@@ -439,6 +439,199 @@
       color: #94a3b8;
       cursor: not-allowed;
     }
+
+    /* --- ПРОФИЛЬ, АВТОРИЗАЦИЯ И ДРУЗЬЯ --- */
+    .glass-box {
+      width: 100%;
+      max-width: 480px;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 12px 32px rgba(100, 116, 139, 0.16);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .glass-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0;
+    }
+
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.06);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .sub-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 7px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sub-tab.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .field-input {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.9);
+      color: #0f172a;
+      font-size: 13.5px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .field-input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .secondary-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: rgba(255, 255, 255, 0.85);
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .danger-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      background: rgba(254, 226, 226, 0.8);
+      color: #b91c1c;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-msg {
+      font-size: 12.5px;
+      font-weight: 600;
+      min-height: 18px;
+      color: #0369a1;
+    }
+
+    .form-msg.error { color: #dc2626; }
+
+    .recovery-box {
+      background: #fefce8;
+      border: 1px dashed #eab308;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      color: #854d0e;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .recovery-box.show { display: flex; }
+
+    .recovery-code {
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      background: #ffffff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      text-align: center;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .avatar-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e0f2fe, #e0e7ff);
+      border: 2px solid #ffffff;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .avatar-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .avatar-preset-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: #ffffff;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 14px;
+      padding: 10px 14px;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    .friend-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
   </style>
 </head>
 <body>
@@ -453,6 +646,8 @@
     <button class="nav-tab active" id="tab-open">Открытие</button>
     <button class="nav-tab" id="tab-collection">Коллекция (0)</button>
     <button class="nav-tab" id="tab-shop">Магазин</button>
+    <button class="nav-tab" id="tab-friends">Друзья</button>
+    <button class="nav-tab" id="tab-account">Войти</button>
   </nav>
 
   <div class="hud-stats">
@@ -481,6 +676,107 @@
   <section class="panel-view" id="shop-view">
     <div class="shop-subtitle">Монеты начисляются автоматически за каждый дубликат карточки при открытии.</div>
     <div class="shop-grid" id="shop-grid"></div>
+  </section>
+
+  <!-- ВКЛАДКА ДРУЗЕЙ -->
+  <section class="panel-view" id="friends-view">
+    <div class="glass-box" id="friends-auth-notice" style="display:none; text-align:center;">
+      <div class="glass-title">Войди в аккаунт, чтобы добавлять друзей</div>
+      <div style="font-size:13px; color:#475569;">Друзья смогут находить тебя по логину и смотреть твои выпавшие карточки.</div>
+      <button class="primary-btn" id="friends-go-login-btn">Войти / Регистрация</button>
+    </div>
+
+    <div id="friends-main" style="width:100%; display:none; flex-direction:column; align-items:center; gap:14px;">
+      <div class="glass-box" style="max-width:540px;">
+        <div class="glass-title">Добавить друга</div>
+        <div style="display:flex; gap:8px;">
+          <input class="field-input" id="friend-username-input" placeholder="@логин друга" />
+          <button class="primary-btn" id="add-friend-btn" style="width:auto; white-space:nowrap;">+ Добавить</button>
+        </div>
+        <div class="form-msg" id="friend-msg"></div>
+      </div>
+
+      <div id="friends-list" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;"></div>
+    </div>
+
+    <div id="friend-cards-panel" style="width:100%; display:none; flex-direction:column; align-items:center; gap:14px;">
+      <div style="width:100%; display:flex; align-items:center; justify-content:space-between;">
+        <button class="secondary-btn" id="back-to-friends-btn">← Назад к друзьям</button>
+        <div id="friend-cards-title" style="font-weight:800; color:#0f172a; font-size:15px;"></div>
+      </div>
+      <div class="collection-grid" id="friend-cards-grid"></div>
+      <div class="collection-empty" id="friend-cards-empty" style="display:none;">У друга пока нет карточек.</div>
+    </div>
+  </section>
+
+  <!-- ВКЛАДКА АККАУНТА / ПРОФИЛЯ -->
+  <section class="panel-view" id="account-view">
+    <!-- Форма входа / регистрации / сброса пароля -->
+    <div class="glass-box" id="auth-box">
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="auth-mode-login">Вход</button>
+        <button class="sub-tab" id="auth-mode-register">Регистрация</button>
+        <button class="sub-tab" id="auth-mode-reset">Забыл пароль</button>
+      </div>
+
+      <input class="field-input" id="auth-username" placeholder="Логин (латиница, например alex_99)" autocomplete="username" />
+      <input class="field-input" id="auth-nickname" placeholder="Никнейм (отображаемое имя)" style="display:none;" />
+      <input class="field-input" id="auth-recovery" placeholder="Код восстановления (PRISMA-XXXX-...)" style="display:none;" />
+      <input class="field-input" id="auth-password" type="password" placeholder="Пароль (от 6 символов)" autocomplete="current-password" />
+
+      <button class="primary-btn" id="auth-submit-btn">Войти</button>
+      <div class="form-msg" id="auth-msg"></div>
+    </div>
+
+    <!-- Личный кабинет (когда авторизован) -->
+    <div class="glass-box" id="profile-box" style="display:none;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <div class="avatar-circle" id="profile-avatar-preview">🦊</div>
+          <div>
+            <div style="font-weight:800; font-size:16px; color:#0f172a;" id="profile-display-name">Игрок</div>
+            <div style="font-size:12px; color:#64748b;" id="profile-username-tag">@user</div>
+          </div>
+        </div>
+        <button class="danger-btn" id="logout-btn">Выйти</button>
+      </div>
+
+      <div class="recovery-box" id="recovery-code-box">
+        <div><strong>Сохрани код восстановления!</strong> Он понадобится, если забудешь пароль (показывается один раз):</div>
+        <div class="recovery-code" id="recovery-code-value"></div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; font-weight:700; color:#475569;">Аватарка</div>
+        <div class="avatar-presets" id="avatar-presets"></div>
+        <label class="secondary-btn" style="display:inline-block; width:fit-content; cursor:pointer;">
+          📷 Загрузить фото
+          <input type="file" id="avatar-file-input" accept="image/*" style="display:none;" />
+        </label>
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; font-weight:700; color:#475569;">Никнейм</div>
+        <div style="display:flex; gap:8px;">
+          <input class="field-input" id="profile-nickname-input" placeholder="Новый никнейм" />
+          <button class="primary-btn" id="save-profile-btn" style="width:auto; white-space:nowrap;">Сохранить</button>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid rgba(15,23,42,0.08); margin:2px 0;" />
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-size:12px; font-weight:700; color:#475569;">Смена пароля</div>
+        <input class="field-input" id="cur-pass-input" type="password" placeholder="Текущий пароль" />
+        <input class="field-input" id="new-pass-input" type="password" placeholder="Новый пароль (от 6 символов)" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="secondary-btn" id="change-pass-btn">Сменить пароль</button>
+          <button class="secondary-btn" id="regen-recovery-btn">🔑 Новый код восстановления</button>
+        </div>
+      </div>
+
+      <div class="form-msg" id="profile-msg"></div>
+    </div>
   </section>
 
   <script type="module">
@@ -550,11 +846,15 @@
     const tabOpen = document.getElementById('tab-open');
     const tabCollection = document.getElementById('tab-collection');
     const tabShop = document.getElementById('tab-shop');
+    const tabFriends = document.getElementById('tab-friends');
+    const tabAccount = document.getElementById('tab-account');
     const collectionView = document.getElementById('collection-view');
     const collectionGrid = document.getElementById('collection-grid');
     const collectionEmpty = document.getElementById('collection-empty');
     const shopView = document.getElementById('shop-view');
     const shopGrid = document.getElementById('shop-grid');
+    const friendsView = document.getElementById('friends-view');
+    const accountView = document.getElementById('account-view');
     const packsCountEl = document.getElementById('packs-count');
     const coinsCountEl = document.getElementById('coins-count');
     const mainHint = document.getElementById('main-hint');
@@ -2050,7 +2350,12 @@
     let downX = 0, downY = 0, lastX = 0, lastY = 0, dragDist = 0;
 
     canvas.addEventListener('pointerdown', (e) => {
-      if (collectionView.classList.contains('active') || shopView.classList.contains('active')) return;
+      if (
+        collectionView.classList.contains('active') ||
+        shopView.classList.contains('active') ||
+        friendsView.classList.contains('active') ||
+        accountView.classList.contains('active')
+      ) return;
       e.preventDefault();
       downX = e.clientX; downY = e.clientY;
       lastX = e.clientX; lastY = e.clientY;
@@ -2425,18 +2730,39 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // --- ВКЛАДКИ, КОЛЛЕКЦИЯ И МАГАЗИН ---
+    // --- ВКЛАДКИ, КОЛЛЕКЦИЯ, МАГАЗИН, АККАУНТ И ДРУЗЬЯ ---
+    let currentUser = null;
+    let syncTimer = null;
+
+    function syncProgressToCloud() {
+      if (!currentUser) return;
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        fetch('/api/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            coins,
+            packsCount,
+            cards: pulledCards.map((c) => ({ uid: c.uid, id: c.id }))
+          })
+        }).catch(() => {});
+      }, 350);
+    }
+
     function saveStats() {
       localStorage.setItem('prisma_coins', String(coins));
       localStorage.setItem('prisma_packs', String(packsCount));
       coinsCountEl.textContent = coins;
       packsCountEl.textContent = packsCount;
       renderShop();
+      syncProgressToCloud();
     }
 
     function saveCollection() {
       localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
       renderCollection();
+      syncProgressToCloud();
     }
 
     function renderShop() {
@@ -2524,23 +2850,417 @@
       tabOpen.classList.toggle('active', m === 'open');
       tabCollection.classList.toggle('active', m === 'collection');
       tabShop.classList.toggle('active', m === 'shop');
+      tabFriends.classList.toggle('active', m === 'friends');
+      tabAccount.classList.toggle('active', m === 'account');
+
       collectionView.classList.toggle('active', m === 'collection');
       shopView.classList.toggle('active', m === 'shop');
+      friendsView.classList.toggle('active', m === 'friends');
+      accountView.classList.toggle('active', m === 'account');
+
       overlayUI.style.display = m === 'open' && stage !== 'empty' ? 'flex' : 'none';
       noPacksBox.classList.toggle('show', m === 'open' && stage === 'empty');
       canvas.style.opacity = m === 'open' ? '1' : '0.18';
+
+      if (m === 'friends') loadFriends();
     }
 
     tabOpen.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('open'); });
     tabCollection.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('collection'); });
     tabShop.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
+    tabFriends.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('friends'); });
+    tabAccount.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('account'); });
     document.getElementById('go-shop-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
+    document.getElementById('friends-go-login-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('account'); });
     document.getElementById('dev-add-coins-btn').addEventListener('click', () => {
       coins += 500;
       playSFX('coin', { volume: 0.48, lpFreq: 3800, reverb: 0.35 });
       saveStats();
     });
     resetBtn.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.12 }); preparePack(); });
+
+    // --- ЛОГИКА АККАУНТА, ПРОФИЛЯ И ДРУЗЕЙ ---
+    const authBox = document.getElementById('auth-box');
+    const profileBox = document.getElementById('profile-box');
+    const authModeLogin = document.getElementById('auth-mode-login');
+    const authModeRegister = document.getElementById('auth-mode-register');
+    const authModeReset = document.getElementById('auth-mode-reset');
+    const authUsername = document.getElementById('auth-username');
+    const authNickname = document.getElementById('auth-nickname');
+    const authRecovery = document.getElementById('auth-recovery');
+    const authPassword = document.getElementById('auth-password');
+    const authSubmitBtn = document.getElementById('auth-submit-btn');
+    const authMsg = document.getElementById('auth-msg');
+    const profileMsg = document.getElementById('profile-msg');
+    const recoveryCodeBox = document.getElementById('recovery-code-box');
+    const recoveryCodeValue = document.getElementById('recovery-code-value');
+    const profileAvatarPreview = document.getElementById('profile-avatar-preview');
+    const profileDisplayName = document.getElementById('profile-display-name');
+    const profileUsernameTag = document.getElementById('profile-username-tag');
+    const profileNicknameInput = document.getElementById('profile-nickname-input');
+    const avatarPresetsEl = document.getElementById('avatar-presets');
+
+    const AVATAR_PRESETS = ['🦊', '🐱', '🐸', '🐉', '👾', '🌙', '⚡', '👑', '🎧', '✨'];
+    let authMode = 'login';
+    let selectedAvatar = '🦊';
+
+    function renderAvatarContent(el, avatar) {
+      el.innerHTML = '';
+      if (avatar && avatar.startsWith('data:image/')) {
+        const img = document.createElement('img');
+        img.src = avatar;
+        el.appendChild(img);
+      } else {
+        el.textContent = avatar || '🦊';
+      }
+    }
+
+    AVATAR_PRESETS.forEach((em) => {
+      const b = document.createElement('button');
+      b.className = 'avatar-preset-btn';
+      b.textContent = em;
+      b.addEventListener('click', () => {
+        selectedAvatar = em;
+        renderAvatarContent(profileAvatarPreview, em);
+        playSFX('click', { volume: 0.35, reverb: 0.08 });
+      });
+      avatarPresetsEl.appendChild(b);
+    });
+
+    document.getElementById('avatar-file-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement('canvas');
+          c.width = 128; c.height = 128;
+          const g = c.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          g.drawImage(img, sx, sy, minSide, minSide, 0, 0, 128, 128);
+          selectedAvatar = c.toDataURL('image/jpeg', 0.78);
+          renderAvatarContent(profileAvatarPreview, selectedAvatar);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function setAuthMode(m) {
+      authMode = m;
+      authModeLogin.classList.toggle('active', m === 'login');
+      authModeRegister.classList.toggle('active', m === 'register');
+      authModeReset.classList.toggle('active', m === 'reset');
+      authNickname.style.display = m === 'register' ? 'block' : 'none';
+      authRecovery.style.display = m === 'reset' ? 'block' : 'none';
+      authPassword.placeholder = m === 'reset' ? 'Новый пароль (от 6 символов)' : 'Пароль (от 6 символов)';
+      authSubmitBtn.textContent = m === 'login' ? 'Войти' : (m === 'register' ? 'Создать аккаунт' : 'Сбросить пароль');
+      authMsg.textContent = '';
+      authMsg.classList.remove('error');
+    }
+
+    authModeLogin.addEventListener('click', () => setAuthMode('login'));
+    authModeRegister.addEventListener('click', () => setAuthMode('register'));
+    authModeReset.addEventListener('click', () => setAuthMode('reset'));
+
+    function applyLoggedInUser(user, newRecoveryCode = null) {
+      currentUser = user;
+      if (user) {
+        coins = user.coins;
+        packsCount = user.packsCount;
+        pulledCards = (user.cards || []).map((c) => {
+          const deckItem = CARDS_DECK.find((d) => d.id === c.id) || CARDS_DECK[0];
+          return { ...deckItem, uid: c.uid || Date.now() + Math.random() };
+        });
+        localStorage.setItem('prisma_coins', String(coins));
+        localStorage.setItem('prisma_packs', String(packsCount));
+        localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
+        coinsCountEl.textContent = coins;
+        packsCountEl.textContent = packsCount;
+        renderShop();
+        renderCollection();
+        if (stage === 'empty' && packsCount > 0) preparePack();
+
+        tabAccount.textContent = user.nickname.slice(0, 14);
+        authBox.style.display = 'none';
+        profileBox.style.display = 'flex';
+        profileDisplayName.textContent = user.nickname;
+        profileUsernameTag.textContent = `@${user.username}`;
+        profileNicknameInput.value = user.nickname;
+        selectedAvatar = user.avatar || '🦊';
+        renderAvatarContent(profileAvatarPreview, selectedAvatar);
+
+        if (newRecoveryCode) {
+          recoveryCodeValue.textContent = newRecoveryCode;
+          recoveryCodeBox.classList.add('show');
+        }
+      } else {
+        tabAccount.textContent = 'Войти';
+        authBox.style.display = 'flex';
+        profileBox.style.display = 'none';
+        recoveryCodeBox.classList.remove('show');
+      }
+    }
+
+    authSubmitBtn.addEventListener('click', async () => {
+      authMsg.textContent = '';
+      authMsg.classList.remove('error');
+      const payload = {
+        action: authMode === 'reset' ? 'reset-password' : authMode,
+        username: authUsername.value,
+        password: authPassword.value
+      };
+      if (authMode === 'register') {
+        payload.nickname = authNickname.value;
+        payload.coins = coins;
+        payload.packsCount = packsCount;
+        payload.cards = pulledCards.map((c) => ({ uid: c.uid, id: c.id }));
+      }
+      if (authMode === 'reset') {
+        payload.recoveryCode = authRecovery.value;
+        payload.newPassword = authPassword.value;
+      }
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          authMsg.textContent = data.error || 'Ошибка входа';
+          authMsg.classList.add('error');
+          return;
+        }
+        playSFX('shop', { volume: 0.45, reverb: 0.35 });
+        authPassword.value = '';
+        authRecovery.value = '';
+        applyLoggedInUser(data.user, data.recoveryCode || null);
+      } catch {
+        authMsg.textContent = 'Нет связи с сервером';
+        authMsg.classList.add('error');
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await fetch('/api/auth', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'logout' })
+      }).catch(() => {});
+      applyLoggedInUser(null);
+      playSFX('click', { volume: 0.4, reverb: 0.1 });
+    });
+
+    document.getElementById('save-profile-btn').addEventListener('click', async () => {
+      profileMsg.textContent = '';
+      profileMsg.classList.remove('error');
+      const res = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'update-profile',
+          nickname: profileNicknameInput.value,
+          avatar: selectedAvatar
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        profileMsg.textContent = data.error || 'Ошибка сохранения';
+        profileMsg.classList.add('error');
+        return;
+      }
+      applyLoggedInUser(data.user);
+      profileMsg.textContent = 'Профиль обновлён!';
+      playSFX('click', { volume: 0.45, reverb: 0.15 });
+    });
+
+    document.getElementById('change-pass-btn').addEventListener('click', async () => {
+      profileMsg.textContent = '';
+      profileMsg.classList.remove('error');
+      const curInput = document.getElementById('cur-pass-input');
+      const newInput = document.getElementById('new-pass-input');
+      const res = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'change-password',
+          currentPassword: curInput.value,
+          newPassword: newInput.value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        profileMsg.textContent = data.error || 'Ошибка смены пароля';
+        profileMsg.classList.add('error');
+        return;
+      }
+      curInput.value = '';
+      newInput.value = '';
+      profileMsg.textContent = 'Пароль успешно изменён!';
+      playSFX('click', { volume: 0.45, reverb: 0.15 });
+    });
+
+    document.getElementById('regen-recovery-btn').addEventListener('click', async () => {
+      const res = await fetch('/api/profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'regenerate-recovery' })
+      });
+      const data = await res.json();
+      if (res.ok && data.recoveryCode) {
+        recoveryCodeValue.textContent = data.recoveryCode;
+        recoveryCodeBox.classList.add('show');
+        profileMsg.textContent = 'Создан новый код восстановления!';
+        profileMsg.classList.remove('error');
+      }
+    });
+
+    // --- ДРУЗЬЯ ---
+    const friendsAuthNotice = document.getElementById('friends-auth-notice');
+    const friendsMain = document.getElementById('friends-main');
+    const friendsListEl = document.getElementById('friends-list');
+    const friendMsg = document.getElementById('friend-msg');
+    const friendCardsPanel = document.getElementById('friend-cards-panel');
+    const friendCardsGrid = document.getElementById('friend-cards-grid');
+    const friendCardsTitle = document.getElementById('friend-cards-title');
+    const friendCardsEmpty = document.getElementById('friend-cards-empty');
+
+    async function loadFriends() {
+      friendCardsPanel.style.display = 'none';
+      if (!currentUser) {
+        friendsAuthNotice.style.display = 'flex';
+        friendsMain.style.display = 'none';
+        return;
+      }
+      friendsAuthNotice.style.display = 'none';
+      friendsMain.style.display = 'flex';
+      friendsListEl.innerHTML = '<div style="color:#64748b;font-size:13px;">Загрузка друзей...</div>';
+
+      try {
+        const res = await fetch('/api/friends');
+        const data = await res.json();
+        friendsListEl.innerHTML = '';
+        if (!data.friends || data.friends.length === 0) {
+          friendsListEl.innerHTML = '<div style="color:#64748b;font-size:13px;margin-top:16px;">Список друзей пуст — добавь друга по @логину!</div>';
+          return;
+        }
+        data.friends.forEach((f) => {
+          const row = document.createElement('div');
+          row.className = 'friend-row';
+          const info = document.createElement('div');
+          info.className = 'friend-info';
+          const av = document.createElement('div');
+          av.className = 'avatar-circle';
+          av.style.width = '42px'; av.style.height = '42px'; av.style.fontSize = '21px';
+          renderAvatarContent(av, f.avatar);
+          const meta = document.createElement('div');
+          meta.innerHTML = `<div style="font-weight:800;font-size:14px;color:#0f172a;">${f.nickname}</div><div style="font-size:12px;color:#64748b;">@${f.username} • Карточек: ${f.cardsCount}</div>`;
+          info.appendChild(av);
+          info.appendChild(meta);
+
+          const btns = document.createElement('div');
+          btns.style.display = 'flex'; btns.style.gap = '6px';
+          const viewBtn = document.createElement('button');
+          viewBtn.className = 'secondary-btn';
+          viewBtn.textContent = 'Карточки';
+          viewBtn.addEventListener('click', () => openFriendCards(f.username));
+
+          const rmBtn = document.createElement('button');
+          rmBtn.className = 'danger-btn';
+          rmBtn.textContent = '✕';
+          rmBtn.title = 'Удалить из друзей';
+          rmBtn.addEventListener('click', async () => {
+            await fetch('/api/friends', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ action: 'remove', username: f.username })
+            });
+            loadFriends();
+          });
+
+          btns.appendChild(viewBtn);
+          btns.appendChild(rmBtn);
+          row.appendChild(info);
+          row.appendChild(btns);
+          friendsListEl.appendChild(row);
+        });
+      } catch {
+        friendsListEl.innerHTML = '<div style="color:#dc2626;font-size:13px;">Ошибка загрузки списка друзей</div>';
+      }
+    }
+
+    document.getElementById('add-friend-btn').addEventListener('click', async () => {
+      friendMsg.textContent = '';
+      friendMsg.classList.remove('error');
+      const input = document.getElementById('friend-username-input');
+      const res = await fetch('/api/friends', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'add', username: input.value })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        friendMsg.textContent = data.error || 'Не удалось добавить';
+        friendMsg.classList.add('error');
+        return;
+      }
+      input.value = '';
+      friendMsg.textContent = `Друг @${data.friend.username} добавлен!`;
+      playSFX('click', { volume: 0.45, reverb: 0.15 });
+      loadFriends();
+    });
+
+    async function openFriendCards(username) {
+      friendsMain.style.display = 'none';
+      friendCardsPanel.style.display = 'flex';
+      friendCardsGrid.innerHTML = '';
+      friendCardsEmpty.style.display = 'none';
+      friendCardsTitle.textContent = `Загрузка @${username}...`;
+
+      const res = await fetch(`/api/friends?username=${encodeURIComponent(username)}`);
+      const data = await res.json();
+      if (!res.ok || !data.friend) {
+        friendCardsTitle.textContent = 'Не найдено';
+        return;
+      }
+      const f = data.friend;
+      friendCardsTitle.textContent = `Карточки ${f.nickname} (@${f.username}) — ${f.cards.length}`;
+      if (!f.cards.length) {
+        friendCardsEmpty.style.display = 'block';
+        return;
+      }
+      f.cards.forEach((item) => {
+        const deckItem = CARDS_DECK.find((d) => d.id === item.id) || CARDS_DECK[0];
+        const el = document.createElement('div');
+        el.className = 'col-card';
+        el.style.borderColor = deckItem.color;
+        el.innerHTML = `
+          <div class="col-card-top" style="color: ${deckItem.color}; padding-right:0;">
+            <span>${deckItem.rarity}</span><span>${deckItem.id}</span>
+          </div>
+          <div class="col-card-art" style="background: linear-gradient(135deg, ${deckItem.color}33, #090d16);">${deckItem.stat}</div>
+          <div class="col-card-name">${deckItem.name}</div>
+        `;
+        el.addEventListener('click', () => inspectFromCollection(deckItem));
+        friendCardsGrid.appendChild(el);
+      });
+    }
+
+    document.getElementById('back-to-friends-btn').addEventListener('click', () => {
+      playSFX('click', { volume: 0.4, reverb: 0.1 });
+      loadFriends();
+    });
+
+    // Авто-проверка сессии при открытии сайта
+    fetch('/api/auth')
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((d) => { if (d.user) applyLoggedInUser(d.user); })
+      .catch(() => {});
 
     saveStats();
     renderCollection();
