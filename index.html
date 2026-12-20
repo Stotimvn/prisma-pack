@@ -9,7 +9,7 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       background: #dce7fc;
       color: #1e293b;
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -117,8 +117,12 @@
       display: block;
       z-index: 1;
       touch-action: none;
-      /* Мягкая студийная тень точно по 3D-силуэту пакетика и карточки */
-      filter: drop-shadow(0 26px 32px rgba(30, 58, 138, 0.24));
+    }
+
+    .bg-stage.paused .bokeh-dot,
+    .bg-stage.paused .bokeh-star,
+    .bg-stage.paused .bg-halo {
+      animation-play-state: paused;
     }
 
     /* Лёгкая контактная тень внизу под парящим пакетом/карточкой */
@@ -228,9 +232,28 @@
     .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
     @media (max-width: 720px) {
-      .nav-tabs { top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 20px); overflow-x: auto; }
-      .hud-stats { top: 62px; right: 50%; transform: translateX(50%); }
-      .panel-view { inset: 112px 12px 16px 12px; }
+      .nav-tabs {
+        top: 10px;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: calc(100vw - 16px);
+        padding: 3px;
+        gap: 2px;
+      }
+      .nav-tab { padding: 6px 11px; font-size: 12px; white-space: nowrap; }
+      .hud-stats {
+        top: 54px;
+        right: 50%;
+        transform: translateX(50%);
+        gap: 6px;
+        max-width: calc(100vw - 16px);
+      }
+      .stat-pill { padding: 5px 10px; font-size: 12px; }
+      .profile-pill { padding: 3px 10px 3px 4px; font-size: 12px; }
+      .panel-view { inset: 98px 10px 14px 10px; padding: 8px; }
+      .collection-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+      .overlay-ui { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+      .hint-pill { font-size: 11.5px; padding: 6px 12px; text-align: center; max-width: calc(100vw - 24px); }
     }
 
     /* --- ПОДСКАЗКИ И КНОПКИ ПОВЕРХ 3D --- */
@@ -896,34 +919,34 @@
     const bgStage = document.getElementById('bg-stage');
     const bgBokeh = document.getElementById('bg-bokeh');
 
-    // Генерируем живой поток из 42 парящих частиц-боке и 14 мерцающих 4-лучевых звёздочек
-    for (let i = 0; i < 42; i++) {
+    // Генерируем 16 плавных боке-частиц и 6 звёздочек (оптимально для мобильного GPU)
+    for (let i = 0; i < 16; i++) {
       const dot = document.createElement('div');
       dot.className = 'bokeh-dot';
-      const sz = 3 + Math.random() * 11;
+      const sz = 4 + Math.random() * 10;
       dot.style.width = `${sz}px`;
       dot.style.height = `${sz}px`;
       dot.style.left = `${Math.random() * 100}%`;
       dot.style.top = '0';
-      const dur = 9 + Math.random() * 14;
+      const dur = 10 + Math.random() * 12;
       dot.style.setProperty('--dur', `${dur}s`);
       dot.style.setProperty('--delay', `${-Math.random() * dur}s`);
-      dot.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
-      dot.style.setProperty('--op', `${(0.35 + Math.random() * 0.55).toFixed(2)}`);
+      dot.style.setProperty('--dx', `${(Math.random() - 0.5) * 80}px`);
+      dot.style.setProperty('--op', `${(0.38 + Math.random() * 0.45).toFixed(2)}`);
       bgBokeh.appendChild(dot);
     }
 
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 6; i++) {
       const star = document.createElement('div');
       star.className = 'bokeh-star';
-      const sz = 7 + Math.random() * 9;
-      star.style.left = `${6 + Math.random() * 88}%`;
-      star.style.top = `${10 + Math.random() * 82}%`;
-      const dur = 4.5 + Math.random() * 6;
+      const sz = 8 + Math.random() * 8;
+      star.style.left = `${8 + Math.random() * 84}%`;
+      star.style.top = `${12 + Math.random() * 78}%`;
+      const dur = 5 + Math.random() * 5;
       star.style.setProperty('--sz', `${sz}px`);
       star.style.setProperty('--dur', `${dur}s`);
       star.style.setProperty('--delay', `${-Math.random() * dur}s`);
-      star.style.setProperty('--dx', `${(Math.random() - 0.5) * 40}px`);
+      star.style.setProperty('--dx', `${(Math.random() - 0.5) * 35}px`);
       bgBokeh.appendChild(star);
     }
 
@@ -1096,16 +1119,28 @@
 
     window.addEventListener('pointerdown', ensureAudioReady, { once: true });
 
-    // --- THREE.JS СЦЕНА И ЛИНЕЙНЫЕ СТУДИЙНЫЕ ДИФФУЗОРЫ (БЕЗ КРУГЛОГО ПЯТНА ЛАМПЫ!) ---
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // --- THREE.JS СЦЕНА И ОПТИМИЗАЦИЯ ПОД МОБИЛЬНЫЕ И ПК ---
+    const isMobileViewport = () => window.innerWidth < 768;
+    const getMaxPixelRatio = () => (isMobileViewport() ? 1.5 : 2);
+    const getBaseCamZ = () => {
+      const aspect = window.innerWidth / window.innerHeight;
+      return aspect < 0.72 ? 6.2 + (0.72 - aspect) * 4.5 : 6.2;
+    };
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: !isMobileViewport(),
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, getMaxPixelRatio()));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
 
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 50);
-    camera.position.set(0, 0.04, 6.2);
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 30);
+    camera.position.set(0, 0.04, getBaseCamZ());
 
     // Длинные мягкие линейные световые полосы вместо круглых ламп ->
     // на карточке и фольге идут благородные диагональные блики, а не кружок от лампочки!
@@ -2317,13 +2352,13 @@
     let cardIdleElapsed = 0;
     let userHasDraggedCard = false;
     let flarePulse = 0;
-    let tearPct = 0, visualTear = 0;
+    let visualTear = 0;
     let autoOpenElapsed = 0;
     let topCapFlying = false;
     let capFlyVel = { x: 0, y: 0, rot: 0 };
     let packEntryT = 1; // 0..1 плавный влёт нового пакетика
     let camShake = 0;
-    let camTargetZ = 6.2;
+    let camTargetZ = getBaseCamZ();
 
     function rollCardWeighted() {
       const r = Math.random();
@@ -2340,7 +2375,7 @@
       rarityLight.color.set(pendingCard.color);
       seamGlowMat.color.set(pendingCard.color);
       setBgTheme('pack');
-      camTargetZ = 6.2;
+      camTargetZ = getBaseCamZ();
 
       if (packsCount <= 0) {
         stage = 'empty';
@@ -2368,7 +2403,7 @@
 
       cardGroup.visible = false;
       pRotX = 0.04; pRotY = -0.18; pVelX = 0; pVelY = 0;
-      tearPct = 0; visualTear = 0;
+      visualTear = 0;
       deformFoilTear(0, 0);
 
       dupBadge.classList.remove('show');
@@ -2412,11 +2447,6 @@
       lastX = e.clientX; lastY = e.clientY;
 
       if (mode === 'rotate_pack' && dragDist > 6) {
-        const now = performance.now();
-        if (now - lastCrinkleTime > 850) {
-          lastCrinkleTime = now;
-          playSFX('crinkle', { volume: 0.2, lpFreq: 2600, reverb: 0.25, pitchJitter: 0.05 });
-        }
         pVelY = dx * 0.01;
         pVelX = dy * 0.008;
         pRotY += pVelY;
@@ -2436,34 +2466,45 @@
       mode = null;
     });
 
-    let lastCrinkleTime = 0;
-
-    // Открытие пакета одним тапом: единая музыкальная фраза (поп -> интрига-свип + мягкая фольга -> разрыв -> карта)
+    // Открытие пакета одним тапом: единая музыкальная фраза (поп -> интрига-свип -> разрыв -> карта)
     function startTapPackOpening() {
       stage = 'auto_opening';
       autoOpenElapsed = 0;
       mainHint.classList.add('hidden');
-      camTargetZ = 5.6;
+      camTargetZ = getBaseCamZ() - 0.6;
       godRaysGroup.visible = true;
       godRaysLife = 0;
       playSFX('click', { volume: 0.42, reverb: 0.14 });
       playSFX('intrigue', { volume: 0.48, lpFreq: 3400, reverb: 0.48, delay: 0.05 });
-      playSFX('crinkle', { volume: 0.28, lpFreq: 2800, reverb: 0.3, delay: 0.08 });
       playSFX('tear', { volume: 0.42, lpFreq: 3000, reverb: 0.38, delay: 0.28 });
     }
 
+    // Кэш текстур карточек (экономит память и GPU на телефонах)
+    const cardTextureCache = new Map();
+    function getCachedCardTextures(card) {
+      let entry = cardTextureCache.get(card.id);
+      if (!entry) {
+        entry = {
+          front: createCardFrontTexture(card),
+          back: createCardBackTexture(card.color),
+          popout: createCardPopoutTexture(card)
+        };
+        cardTextureCache.set(card.id, entry);
+      }
+      return entry;
+    }
+
     function applyCardTextures(card) {
-      const fTex = createCardFrontTexture(card);
-      cardFrontMat.map = fTex;
-      cardFrontMat.emissiveMap = fTex;
+      const tex = getCachedCardTextures(card);
+      cardFrontMat.map = tex.front;
+      cardFrontMat.emissiveMap = tex.front;
       applyCardRarityFinish(card);
 
-      const bTex = createCardBackTexture(card.color);
-      cardBackMat.map = bTex;
-      cardBackMat.emissiveMap = bTex;
+      cardBackMat.map = tex.back;
+      cardBackMat.emissiveMap = tex.back;
       cardBackMat.needsUpdate = true;
 
-      cardPopoutMat.map = createCardPopoutTexture(card);
+      cardPopoutMat.map = tex.popout;
       cardPopoutMat.needsUpdate = true;
       cardPopoutMesh.visible = (card.tier === 'epic' || card.tier === 'legendary');
     }
@@ -2515,11 +2556,12 @@
         delay: 0.12
       });
 
+      const baseZ = getBaseCamZ();
       if (tier === 'legendary') {
         flipStartY = cRotY + Math.PI * 2; // Дополнительный плавный оборот 360° + 165° -> 0°
         flipDuration = 0.72;
         camShake = 0.05;
-        camTargetZ = 5.85;
+        camTargetZ = baseZ - 0.35;
         rarityLight.intensity = 6.5;
         triggerShockwave('#fbbf24');
         burstSparks(0, '#fbbf24', 75, 0.075);
@@ -2527,7 +2569,7 @@
         flipStartY = cRotY + Math.PI * 2;
         flipDuration = 0.65;
         camShake = 0.03;
-        camTargetZ = 5.95;
+        camTargetZ = baseZ - 0.25;
         rarityLight.intensity = 5.0;
         triggerShockwave('#a855f7');
         burstSparks(0, '#a855f7', 50, 0.065);
@@ -2535,7 +2577,7 @@
         // Классический чистый разворот +165° -> 0° за 0.45s без отскока
         flipStartY = cRotY;
         flipDuration = 0.45;
-        camTargetZ = 6.05;
+        camTargetZ = baseZ - 0.15;
         rarityLight.intensity = tier === 'rare' ? 3.8 : 2.2;
         burstSparks(0, pendingCard.color, tier === 'rare' ? 32 : 14, 0.048);
       }
@@ -2554,10 +2596,32 @@
       saveCollection();
     }
 
-    // --- АНИМАЦИОННЫЙ ЦИКЛ (НАТУРАЛЬНОЕ ПЕРЕЛИВАНИЕ БЕЗ СКАКАНИЯ ВВЕРХ-ВНИЗ!) ---
+    // --- АНИМАЦИОННЫЙ ЦИКЛ (С ПАУЗОЙ КОГДА ВКЛАДКА СКРЫТА ИЛИ ОТКРЫТ ДРУГОЙ РАЗДЕЛ) ---
     const clock = new THREE.Clock();
+    let activeTabMode = 'open';
+    let rafId = null;
+
+    function isRenderActive() {
+      return !document.hidden && activeTabMode === 'open';
+    }
+
+    function ensureRenderLoop() {
+      if (!rafId && isRenderActive()) {
+        clock.getDelta();
+        rafId = requestAnimationFrame(animate);
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (isRenderActive()) ensureRenderLoop();
+    });
+
     function animate() {
-      requestAnimationFrame(animate);
+      if (!isRenderActive()) {
+        rafId = null;
+        return;
+      }
+      rafId = requestAnimationFrame(animate);
       const t = clock.getElapsedTime();
 
       // Плавный зум камеры и микро-дрожание при эпик/легендарном дропе
@@ -2754,12 +2818,14 @@
 
       renderer.render(scene, camera);
     }
-    animate();
+    ensureRenderLoop();
 
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, getMaxPixelRatio()));
       renderer.setSize(window.innerWidth, window.innerHeight);
+      if (stage === 'pack') camTargetZ = getBaseCamZ();
     });
 
     // --- ВКЛАДКИ, КОЛЛЕКЦИЯ, МАГАЗИН, АККАУНТ И ДРУЗЬЯ ---
@@ -2860,7 +2926,7 @@
       rarityLight.color.set(item.color);
       rarityLight.intensity = 3.2;
       setBgTheme(item.tier);
-      camTargetZ = 5.95;
+      camTargetZ = getBaseCamZ() - 0.25;
 
       applyCardTextures(item);
 
@@ -2879,6 +2945,7 @@
     }
 
     function switchTab(m) {
+      activeTabMode = m;
       tabOpen.classList.toggle('active', m === 'open');
       tabCollection.classList.toggle('active', m === 'collection');
       tabShop.classList.toggle('active', m === 'shop');
@@ -2893,7 +2960,9 @@
       overlayUI.style.display = m === 'open' && stage !== 'empty' ? 'flex' : 'none';
       noPacksBox.classList.toggle('show', m === 'open' && stage === 'empty');
       canvas.style.opacity = m === 'open' ? '1' : '0.18';
+      bgStage.classList.toggle('paused', m !== 'open');
 
+      if (m === 'open') ensureRenderLoop();
       if (m === 'friends') loadFriends();
     }
 
