@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
   <title>PRISMA PACK — Three.js 3D TCG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&family=Onest:wght@400;500;600;700;800&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
 
@@ -12,9 +15,16 @@
       min-height: 100dvh;
       background: #dce7fc;
       color: #1e293b;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       overflow: hidden;
       position: relative;
+    }
+
+    button, input {
+      font-family: inherit;
     }
 
     /* --- СВЕТЛЫЙ ВОЗДУШНЫЙ 2D-ФОН В СТИЛЕ POKÉMON TCG POCKET --- */
@@ -186,9 +196,10 @@
       transform: translate(-50%, -50%) scale(0.88);
       z-index: 0;
       pointer-events: none;
-      font-size: clamp(46px, 11vw, 132px);
-      font-weight: 900;
-      letter-spacing: 0.14em;
+      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-size: clamp(38px, 9vw, 112px);
+      font-weight: 800;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       white-space: nowrap;
       color: rgba(255, 255, 255, 0.45);
@@ -211,7 +222,7 @@
     /* Эстетичный верхний баннер раскрытой карты */
     .reveal-banner {
       position: fixed;
-      top: 72px;
+      top: 54px;
       left: 50%;
       transform: translate(-50%, -10px) scale(0.96);
       z-index: 18;
@@ -219,7 +230,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 2px;
       opacity: 0;
       transition: opacity 0.38s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
       text-align: center;
@@ -245,8 +256,9 @@
     }
 
     .reveal-banner-title {
-      font-size: clamp(20px, 3.2vw, 28px);
-      font-weight: 800;
+      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-size: clamp(18px, 2.7vw, 24px);
+      font-weight: 700;
       letter-spacing: -0.02em;
       color: #0f172a;
       text-shadow: 0 2px 14px rgba(255, 255, 255, 0.92);
@@ -367,20 +379,6 @@
     .bg-stage.paused .bg-aurora,
     .bg-stage.paused .bg-sunburst {
       animation-play-state: paused;
-    }
-
-    /* Лёгкая контактная тень внизу под парящим пакетом/карточкой */
-    .bg-floor-shadow {
-      position: absolute;
-      width: 220px;
-      height: 36px;
-      left: 50%;
-      top: calc(50% + 188px);
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(30, 58, 138, 0.22) 0%, rgba(30, 58, 138, 0.06) 55%, transparent 75%);
-      filter: blur(8px);
-      pointer-events: none;
     }
 
     /* --- ДИЗАЙН-СИСТЕМА (8PX СЕТКА, ЧИСТОЕ СТЕКЛО, ЕДИНЫЕ ВЫСОТЫ) --- */
@@ -820,8 +818,9 @@
 
     .timer-ring-value {
       position: absolute;
-      font-size: 18px;
-      font-weight: 800;
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 17px;
+      font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
@@ -970,19 +969,21 @@
 
     .binder-qty {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      height: 22px;
-      padding: 0 7px;
+      top: 4px;
+      left: 4px;
+      height: 18px;
+      padding: 0 6px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.35);
       color: #ffffff;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
       backdrop-filter: blur(6px);
       font-variant-numeric: tabular-nums;
+      z-index: 2;
     }
 
     .col-delete-btn {
@@ -1031,9 +1032,10 @@
     .binder-slot.locked:hover { transform: none; box-shadow: none; }
 
     .locked-num {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.04em;
       color: var(--ink-3);
     }
 
@@ -1334,7 +1336,7 @@
     .recovery-box.show { display: flex; }
 
     .recovery-code {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 14px;
       font-weight: 700;
       color: var(--ink);
@@ -1449,7 +1451,6 @@
     <div class="bg-sunburst" id="bg-sunburst"></div>
     <div class="bg-halo"></div>
     <div class="bg-bokeh" id="bg-bokeh"></div>
-    <div class="bg-floor-shadow"></div>
   </div>
   <div class="reveal-watermark" id="reveal-watermark"></div>
   <canvas id="webgl-canvas"></canvas>
@@ -1698,52 +1699,58 @@
     // --- Расширенная колода: 8 уникальных TCG-карточек (4 тира редкости) ---
     const CARDS_DECK = [
       {
-        id: '#001', tier: 'common', rarity: 'ОБЫЧНАЯ', color: '#94a3b8', accent: '#cbd5e1',
+        id: '#001', tier: 'common', rarity: 'ОБЫЧНАЯ', stars: 1, color: '#94a3b8', accent: '#e2e8f0',
         name: 'Ночной Эспрессо', stat: 'VIBE 70', artKey: 'coffee',
-        move1: ['Двойной шот', '20', 'Возвращает фокус в 02:40 ночи.'],
-        move2: ['Тёплая кружка', '40', 'Уют +15 всем друзьям в чате.']
+        move1: ['Двойной шот', '20', 'Возвращает фокус в 02:40 ночи, но руки уже слегка дрожат.'],
+        joke: '«Обещал себе лечь в 23:00 — в итоге гуглишь, как варят чугун.»'
       },
       {
-        id: '#002', tier: 'common', rarity: 'ОБЫЧНАЯ', color: '#94a3b8', accent: '#e2e8f0',
+        id: '#002', tier: 'common', rarity: 'ОБЫЧНАЯ', stars: 1, color: '#94a3b8', accent: '#cbd5e1',
         name: 'Кассета 98', stat: 'VIBE 80', artKey: 'tape',
-        move1: ['Перемотка', '30', 'Включает тот самый трек из детства.'],
-        move2: ['Лоу-фай шум', '50', 'Снимает стресс после тяжёлого дня.']
+        move1: ['Перемотка карандашом', '30', 'Включает тот самый трек и мгновенно снимает стресс.'],
+        joke: '«Зумеры думают, что это иконка автосохранения. Не переубеждай.»'
       },
       {
-        id: '#003', tier: 'rare', rarity: 'РЕДКАЯ', color: '#38bdf8', accent: '#7dd3fc',
+        id: '#003', tier: 'rare', rarity: 'РЕДКАЯ', stars: 2, color: '#38bdf8', accent: '#7dd3fc',
         name: 'Неон-Квак', stat: 'VIBE 130', artKey: 'frog',
-        move1: ['Мем в 3 ночи', '40', 'Отправляется одновременно тремя друзьями.'],
-        move2: ['Голо-прыжок', '90', 'Переливается на свету под любым углом.']
+        move1: ['Мем в 3 ночи', '90', 'Отправляется одновременно тремя друзьями в один и тот же чат.'],
+        joke: '«Он не спит, не платит налоги и всё равно успешнее нас всех.»'
       },
       {
-        id: '#004', tier: 'rare', rarity: 'РЕДКАЯ', color: '#38bdf8', accent: '#60a5fa',
+        id: '#004', tier: 'rare', rarity: 'РЕДКАЯ', stars: 2, color: '#38bdf8', accent: '#60a5fa',
         name: 'Орбита-7', stat: 'VIBE 140', artKey: 'satellite',
-        move1: ['Сигнал в эфир', '50', 'Собирает всех в голосовой за 2 минуты.'],
-        move2: ['Ионный импульс', '100', 'Усиливает редкий дроп на следующем паке.']
+        move1: ['Сигнал в войс', '100', 'Собирает всю компанию в дискорде ровно за две минуты.'],
+        joke: '«Фраза „зайдём на одну каточку“ всегда заканчивается рассветом.»'
       },
       {
-        id: '#005', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', color: '#a855f7', accent: '#d8b4fe',
+        id: '#005', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#a855f7', accent: '#d8b4fe',
         name: 'Призрачный Кот', stat: 'VIBE 210', artKey: 'cat',
-        move1: ['Прыжок по клавишам', '70', 'Печатает секретный код в общий чат.'],
-        move2: ['Ночной дозор', '140', 'Полноформатный арт с рельефной фольгой.']
+        move1: ['Прыжок по F5', '140', 'Случайно нажимает альт-таб в самый ответственный момент.'],
+        joke: '«Смотрит в пустой угол комнаты так, будто там твой дедлайн.»'
       },
       {
-        id: '#006', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', color: '#a855f7', accent: '#c084fc',
+        id: '#006', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#a855f7', accent: '#c084fc',
         name: 'Хроно-Компас', stat: 'VIBE 220', artKey: 'compass',
-        move1: ['Сдвиг времени', '80', '«Ещё одна катка» превращается в рассвет.'],
-        move2: ['Гравировка звезд', '150', 'Рельефный металлический перелив.']
+        move1: ['Сдвиг времени', '150', 'Превращает „посижу 15 минут“ в четыре утра понедельника.'],
+        joke: '«Всегда показывает направление к холодильнику, даже если ты не голоден.»'
       },
       {
-        id: '#007', tier: 'legendary', rarity: 'ЛЕГЕНДАРНАЯ', color: '#fbbf24', accent: '#fef08a',
+        id: '#007', tier: 'legendary', rarity: 'ЛЕГЕНДАРНАЯ', stars: 4, color: '#fbbf24', accent: '#fef08a',
         name: 'Вольтигор Прайм', stat: 'VIBE 320', artKey: 'dragon',
-        move1: ['Штормовой разряд', '120', 'Ослепляет призматическим блеском.'],
-        move2: ['Радужная вспышка', '240', 'Редчайшая секретная карта серии 01.']
+        move1: ['Штормовой разряд', '240', 'Ослепляет всех в чате радужным хромом и выбивает уважение.'],
+        joke: '«Выпал с первого пака — теперь друзья официально перестали с тобой дружить.»'
       },
       {
-        id: '#008', tier: 'legendary', rarity: 'ЛЕГЕНДАРНАЯ', color: '#fbbf24', accent: '#fde047',
+        id: '#008', tier: 'legendary', rarity: 'ЛЕГЕНДАРНАЯ', stars: 4, color: '#fbbf24', accent: '#fde047',
         name: 'Солнечная Призма', stat: 'VIBE 350', artKey: 'prism',
-        move1: ['Спектр', '130', 'Преломляет свет на все цвета радуги.'],
-        move2: ['Корона коллекции', '260', 'Главная реликвия круга друзей.']
+        move1: ['Корона коллекции', '260', 'Главная реликвия серии, преломляющая свет во все стороны.'],
+        joke: '«Говорят, кто соберёт весь альбом, наконец выспится. Но это не точно.»'
+      },
+      {
+        id: '#009', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#ec4899', accent: '#fbcfe8',
+        name: 'Гаражный Фурри', stat: 'VIBE 240', artKey: 'pinkfox',
+        move1: ['Взгляд из подвала', '160', 'Встретил такого в 3 ночи в подъезде — автоматический пропуск хода.'],
+        joke: '«Зашёл вынести мусор в тапочках и случайно стал эпической картой.»'
       }
     ];
 
@@ -1758,7 +1765,8 @@
     const ART_URLS = {
       frog: './art/frog.jpg',
       cat: './art/cat.jpg',
-      dragon: './art/dragon.jpg'
+      dragon: './art/dragon.jpg',
+      pinkfox: './art/pinkfox.jpg'
     };
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
@@ -2075,7 +2083,7 @@
     const SOUND_FILES = {
       crinkle: './sounds/pack-crinkle.mp3',
       intrigue: './sounds/pack-intrigue.mp3',
-      tear: './sounds/pack-tear.mp3',
+      tear: './sounds/pack-tear.mp3?v=2',
       flip: './sounds/card-flip.mp3',
       click: './sounds/ui-click.mp3',
       coin: './sounds/coin-clink.mp3',
@@ -2278,14 +2286,15 @@
     function createStudioEnv() {
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envScene = new THREE.Scene();
-      envScene.background = new THREE.Color(0x9bb5dc);
+      envScene.background = new THREE.Color(0x64748b);
 
       const strips = [
-        { pos: [3.8, 4.0, 5.2], rotZ: -0.45, scale: [14, 2.8], mid: 'rgba(255,252,245,0.85)', edge: 'rgba(226,232,240,0.22)' },
-        { pos: [-4.6, 1.4, 4.6], rotZ: 0.35, scale: [12, 2.6], mid: 'rgba(186,230,253,0.58)', edge: 'rgba(125,211,252,0.14)' },
-        { pos: [0, 5.8, -1.5], rotZ: 0.0, scale: [16, 3.2], mid: 'rgba(241,245,249,0.6)', edge: 'rgba(148,163,184,0.14)' },
-        { pos: [0, -4.8, 3.2], rotZ: 0.0, scale: [14, 2.4], mid: 'rgba(71,85,105,0.32)', edge: 'rgba(30,41,59,0.06)' },
-        { pos: [0, 1.5, -5.5], rotZ: 0.25, scale: [14, 3.2], mid: 'rgba(203,213,225,0.48)', edge: 'rgba(100,116,139,0.12)' }
+        { pos: [3.8, 4.0, 5.2], rotZ: -0.45, scale: [14, 3.0], mid: 'rgba(255,255,255,0.98)', edge: 'rgba(226,232,240,0.22)' },
+        { pos: [-4.6, 1.4, 4.6], rotZ: 0.35, scale: [12, 2.8], mid: 'rgba(186,230,253,0.88)', edge: 'rgba(125,211,252,0.16)' },
+        { pos: [5.4, -0.8, 3.6], rotZ: 0.52, scale: [10, 2.2], mid: 'rgba(245,208,254,0.78)', edge: 'rgba(192,132,252,0.14)' },
+        { pos: [0, 5.8, -1.5], rotZ: 0.0, scale: [16, 3.2], mid: 'rgba(248,250,252,0.9)', edge: 'rgba(148,163,184,0.16)' },
+        { pos: [0, -4.8, 3.2], rotZ: 0.0, scale: [14, 2.4], mid: 'rgba(100,116,139,0.45)', edge: 'rgba(30,41,59,0.08)' },
+        { pos: [0, 1.5, -5.5], rotZ: 0.25, scale: [14, 3.2], mid: 'rgba(241,245,249,0.88)', edge: 'rgba(148,163,184,0.16)' }
       ];
       strips.forEach((st) => {
         const mat = new THREE.MeshBasicMaterial({
@@ -2301,7 +2310,7 @@
         envScene.add(m);
       });
 
-      const rt = pmrem.fromScene(envScene, 0.05);
+      const rt = pmrem.fromScene(envScene, 0.015);
       pmrem.dispose();
       return rt.texture;
     }
@@ -2518,117 +2527,195 @@
       g.restore();
     }
 
-    // --- ТЕКСТУРА КАРТОЧКИ (ЯРКАЯ НАСЫЩЕННАЯ TCG-ВЁРСТКА КАК В PALDEAN WONDERS) ---
+    function wrapCanvasText(g, text, x, y, maxW, lineH, maxLines = 2) {
+      const words = String(text || '').split(' ');
+      let line = '';
+      let lineCount = 0;
+      for (let i = 0; i < words.length; i++) {
+        const test = line ? `${line} ${words[i]}` : words[i];
+        if (g.measureText(test).width > maxW && line) {
+          g.fillText(line, x, y + lineCount * lineH);
+          lineCount++;
+          line = words[i];
+          if (lineCount >= maxLines) return lineCount;
+        } else {
+          line = test;
+        }
+      }
+      if (line && lineCount < maxLines) {
+        g.fillText(line, x, y + lineCount * lineH);
+        lineCount++;
+      }
+      return lineCount;
+    }
+
+    // --- ТЕКСТУРА КАРТОЧКИ (КОНЦЕПТ 02: FULL-ART FLOATING GLASS В СТИЛЕ PIKACHU EX) ---
     function createCardFrontTexture(card) {
       const c = document.createElement('canvas');
       c.width = 560; c.height = 784;
       const g = c.getContext('2d');
 
-      const isFullArt = card.tier === 'epic' || card.tier === 'legendary';
+      // 1. Полноформатный арт на всю карточку
+      drawCardArt(g, card.artKey, 0, 0, 560, 784, card.accent);
 
-      if (isFullArt) {
-        drawCardArt(g, card.artKey, 0, 0, 560, 784, card.accent);
-        const fade = g.createLinearGradient(0, 390, 0, 784);
-        fade.addColorStop(0, 'rgba(15, 23, 42, 0)');
-        fade.addColorStop(0.5, 'rgba(15, 23, 42, 0.58)');
-        fade.addColorStop(1, 'rgba(15, 23, 42, 0.84)');
-        g.fillStyle = fade;
-        g.fillRect(0, 390, 560, 394);
+      // Мягкая верхняя и нижняя виньетки для идеальной читаемости без коробок
+      const topFade = g.createLinearGradient(0, 0, 0, 178);
+      topFade.addColorStop(0, 'rgba(10, 14, 24, 0.84)');
+      topFade.addColorStop(0.62, 'rgba(10, 14, 24, 0.42)');
+      topFade.addColorStop(1, 'rgba(10, 14, 24, 0)');
+      g.fillStyle = topFade;
+      g.fillRect(0, 0, 560, 178);
+
+      const botFade = g.createLinearGradient(0, 420, 0, 784);
+      botFade.addColorStop(0, 'rgba(10, 14, 24, 0)');
+      botFade.addColorStop(0.38, 'rgba(10, 14, 24, 0.62)');
+      botFade.addColorStop(0.75, 'rgba(10, 14, 24, 0.88)');
+      botFade.addColorStop(1, 'rgba(10, 14, 24, 0.95)');
+      g.fillStyle = botFade;
+      g.fillRect(0, 420, 560, 364);
+
+      // 2. Тонкая радужно-хромовая внешняя кайма (по редкости)
+      const borderGrad = g.createLinearGradient(0, 0, 560, 784);
+      if (card.tier === 'legendary') {
+        borderGrad.addColorStop(0, '#fde047');
+        borderGrad.addColorStop(0.28, '#f472b6');
+        borderGrad.addColorStop(0.55, '#38bdf8');
+        borderGrad.addColorStop(0.82, '#a855f7');
+        borderGrad.addColorStop(1, '#fbbf24');
+      } else if (card.tier === 'epic') {
+        borderGrad.addColorStop(0, '#f472b6');
+        borderGrad.addColorStop(0.5, '#a855f7');
+        borderGrad.addColorStop(1, '#38bdf8');
+      } else if (card.tier === 'rare') {
+        borderGrad.addColorStop(0, '#bae6fd');
+        borderGrad.addColorStop(0.5, '#38bdf8');
+        borderGrad.addColorStop(1, '#818cf8');
       } else {
-        // Яркое насыщенное тело карточки (как салатовые/голубые/кремовые карты в Pokémon TCG Pocket)
-        const frameGrad = g.createLinearGradient(0, 0, 560, 784);
-        if (card.tier === 'rare') {
-          frameGrad.addColorStop(0, '#bae6fd');
-          frameGrad.addColorStop(0.45, '#7dd3fc');
-          frameGrad.addColorStop(1, '#38bdf8');
-        } else if (card.id === '#001') {
-          frameGrad.addColorStop(0, '#fef3c7');
-          frameGrad.addColorStop(0.5, '#fde68a');
-          frameGrad.addColorStop(1, '#fcd34d');
-        } else {
-          frameGrad.addColorStop(0, '#d1fae5');
-          frameGrad.addColorStop(0.5, '#a7f3d0');
-          frameGrad.addColorStop(1, '#6ee7b7');
-        }
-        g.fillStyle = frameGrad;
-        g.fillRect(0, 0, 560, 784);
-
-        // Внутренняя иллюстрация с лёгкой тенью-углублением
-        g.save();
-        drawRoundedRect(g, 36, 92, 488, 326, 14);
-        g.shadowColor = 'rgba(15, 23, 42, 0.32)';
-        g.shadowBlur = 14;
-        g.shadowOffsetY = 5;
-        g.fillStyle = '#0f172a';
-        g.fill();
-        g.restore();
-
-        drawCardArt(g, card.artKey, 38, 94, 484, 322, card.accent);
-        drawRoundedRect(g, 38, 94, 484, 322, 14);
-        g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.stroke();
+        borderGrad.addColorStop(0, '#e2e8f0');
+        borderGrad.addColorStop(0.5, '#94a3b8');
+        borderGrad.addColorStop(1, '#cbd5e1');
       }
-
-      // Внешняя металлическая скруглённая рамка
-      drawRoundedRect(g, 14, 14, 532, 756, 26);
-      g.strokeStyle = isFullArt ? card.accent : '#e2e8f0';
-      g.lineWidth = isFullArt ? 10 : 14;
+      drawRoundedRect(g, 11, 11, 538, 762, 26);
+      g.strokeStyle = borderGrad;
+      g.lineWidth = 11;
       g.stroke();
 
-      // Верхняя строка: контрастный бейдж + название + VIBE-стат
-      const darkText = !isFullArt;
-      drawRoundedRect(g, 36, 36, 92, 30, 8);
-      g.fillStyle = darkText ? '#0f172a' : 'rgba(255,255,255,0.22)'; g.fill();
+      drawRoundedRect(g, 17, 17, 526, 750, 22);
+      g.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+      g.lineWidth = 1.5;
+      g.stroke();
+
+      // 3. Верхняя строка: кейс + серия слева, номер + VIBE справа
+      drawRoundedRect(g, 34, 34, 212, 28, 14);
+      g.fillStyle = 'rgba(15, 23, 42, 0.62)';
+      g.fill();
+      g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      g.lineWidth = 1;
+      g.stroke();
+      g.fillStyle = '#e2e8f0';
+      g.font = "700 11.5px 'JetBrains Mono', monospace";
+      g.fillText('МУСОР ДРОП · СЕРИЯ 01', 46, 52);
+
+      const totalStr = String(CARDS_DECK.length).padStart(3, '0');
+      const numText = `${card.id}/${totalStr} · ${card.stat}`;
+      g.font = "700 12px 'JetBrains Mono', monospace";
+      const numW = Math.ceil(g.measureText(numText).width) + 22;
+      drawRoundedRect(g, 526 - numW, 34, numW, 28, 14);
+      g.fillStyle = 'rgba(15, 23, 42, 0.62)';
+      g.fill();
+      g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+      g.stroke();
+      g.textAlign = 'right';
+      g.fillStyle = card.accent;
+      g.fillText(numText, 515, 52);
+      g.textAlign = 'left';
+
+      // 4. Крупное название карточки сверху
+      g.save();
+      g.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      g.shadowBlur = 14;
+      g.shadowOffsetY = 3;
       g.fillStyle = '#ffffff';
-      g.font = '800 13px system-ui, sans-serif';
-      g.fillText('SERIES 01', 48, 56);
+      g.font = "800 30px 'Unbounded', 'Onest', sans-serif";
+      g.fillText(card.name, 36, 104, 488);
+      g.restore();
 
-      g.fillStyle = darkText ? '#0f172a' : '#ffffff';
-      g.font = '900 26px system-ui, sans-serif';
-      g.fillText(card.name, 140, 60);
+      // 5. Нижняя часть (без громоздких плашек): способность + описание
+      const mv = card.move1;
+      g.fillStyle = card.accent;
+      g.beginPath(); g.arc(44, 534, 6, 0, Math.PI * 2); g.fill();
+
+      g.save();
+      g.shadowColor = 'rgba(0, 0, 0, 0.7)';
+      g.shadowBlur = 8;
+      g.fillStyle = '#ffffff';
+      g.font = "700 20px 'Onest', sans-serif";
+      g.fillText(mv[0], 60, 541, 380);
 
       g.textAlign = 'right';
-      g.fillStyle = darkText ? '#0f172a' : card.accent;
-      g.font = '900 21px system-ui, sans-serif';
-      g.fillText(card.stat, 522, 60);
+      g.fillStyle = card.accent;
+      g.font = "700 22px 'JetBrains Mono', monospace";
+      g.fillText(mv[1], 522, 541);
       g.textAlign = 'left';
 
-      // Блок способностей с высоким контрастом
-      const drawMove = (mv, yTop) => {
-        drawRoundedRect(g, 38, yTop, 484, 108, 12);
-        g.fillStyle = darkText ? 'rgba(255, 255, 255, 0.78)' : 'rgba(15, 23, 42, 0.62)';
-        g.fill();
-        g.strokeStyle = darkText ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.22)';
-        g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#e2e8f0';
+      g.font = "500 15.5px 'Onest', sans-serif";
+      const usedLines = wrapCanvasText(g, mv[2], 36, 572, 486, 21, 2);
 
-        g.fillStyle = card.color;
-        g.beginPath(); g.arc(64, yTop + 34, 10, 0, Math.PI * 2); g.fill();
+      // 6. Шутка / лорный текст с тонкой акцентной чертой слева
+      const jokeY = 572 + usedLines * 21 + 14;
+      g.fillStyle = card.color;
+      g.fillRect(36, jokeY - 12, 3, 38);
 
-        g.fillStyle = darkText ? '#0f172a' : '#ffffff';
-        g.font = '800 22px system-ui, sans-serif';
-        g.fillText(mv[0], 86, yTop + 42);
+      g.fillStyle = 'rgba(226, 232, 240, 0.86)';
+      g.font = "italic 500 14px 'Onest', sans-serif";
+      wrapCanvasText(g, card.joke || '', 49, jokeY + 2, 470, 19, 2);
+      g.restore();
 
-        g.textAlign = 'right';
-        g.fillStyle = darkText ? '#0f172a' : card.accent;
-        g.font = '900 24px system-ui, sans-serif';
-        g.fillText(mv[1], 500, yTop + 42);
-        g.textAlign = 'left';
+      // 7. Нижний ряд: звёзды редкости слева + косая цветная лента редкости справа (как на концепте 02)
+      const starsCount = card.stars || 1;
+      g.fillStyle = card.tier === 'common' ? '#cbd5e1' : card.accent;
+      g.font = "700 18px 'Onest', sans-serif";
+      g.fillText('★'.repeat(starsCount), 36, 742);
 
-        g.fillStyle = darkText ? '#334155' : '#e2e8f0';
-        g.font = '600 16px system-ui, sans-serif';
-        g.fillText(mv[2], 54, yTop + 80);
-      };
+      g.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      g.font = "600 11.5px 'JetBrains Mono', monospace";
+      g.fillText(`S01 · ${card.id}`, 36 + starsCount * 20 + 10, 740);
 
-      drawMove(card.move1, 456);
-      drawMove(card.move2, 580);
+      // Скошенная лента редкости в правом нижнем углу
+      const ribGrad = g.createLinearGradient(310, 712, 530, 752);
+      if (card.tier === 'legendary') {
+        ribGrad.addColorStop(0, '#fef08a');
+        ribGrad.addColorStop(1, '#f59e0b');
+      } else if (card.tier === 'epic') {
+        ribGrad.addColorStop(0, '#e879f9');
+        ribGrad.addColorStop(1, '#9333ea');
+      } else if (card.tier === 'rare') {
+        ribGrad.addColorStop(0, '#7dd3fc');
+        ribGrad.addColorStop(1, '#0284c7');
+      } else {
+        ribGrad.addColorStop(0, '#cbd5e1');
+        ribGrad.addColorStop(1, '#64748b');
+      }
 
-      // Нижняя строка
-      g.fillStyle = darkText ? '#334155' : 'rgba(255, 255, 255, 0.85)';
-      g.font = '800 14px monospace';
-      g.fillText(`PRISMA // ${card.rarity}`, 42, 736);
-      g.textAlign = 'right';
-      g.fillStyle = darkText ? '#0f172a' : card.accent;
-      g.fillText(`${card.id} / 008 ★`, 518, 736);
-      g.textAlign = 'left';
+      g.save();
+      g.beginPath();
+      g.moveTo(334, 714);
+      g.lineTo(532, 714);
+      g.lineTo(516, 752);
+      g.lineTo(318, 752);
+      g.closePath();
+      g.fillStyle = ribGrad;
+      g.fill();
+      g.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      g.lineWidth = 1.5;
+      g.stroke();
+
+      g.fillStyle = card.tier === 'legendary' || card.tier === 'common' ? '#0f172a' : '#ffffff';
+      g.font = "800 13px 'Unbounded', 'Onest', sans-serif";
+      g.textAlign = 'center';
+      g.fillText(card.rarity, 425, 738, 176);
+      g.restore();
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -2998,8 +3085,9 @@
     const cardEtchTex = createCardEtchBumpTexture();
 
     const chromeSideMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe2e8f0, metalness: 0.48, roughness: 0.28,
-      clearcoat: 0.35, clearcoatRoughness: 0.26, envMapIntensity: 0.95,
+      color: 0xf1f5f9, metalness: 0.9, roughness: 0.16,
+      clearcoat: 0.65, clearcoatRoughness: 0.16, iridescence: 0.65, iridescenceIOR: 1.45,
+      envMapIntensity: 1.55,
       bumpMap: foilBumpTex, bumpScale: 0.014
     });
 
@@ -3102,15 +3190,15 @@
       norm.needsUpdate = true;
       partGroup.add(new THREE.Mesh(geo, wrapMat));
 
-      // Сложенный вертикальный шов сзади
-      const finGeo = new THREE.PlaneGeometry(0.14, height, 4, segY);
+      // Сложенный вертикальный шов сзади (ровно по центру, не перекрывает текст)
+      const finGeo = new THREE.PlaneGeometry(0.08, height, 4, segY);
       const fPos = finGeo.attributes.position;
       for (let k = 0; k < fPos.count; k++) {
         const fx = fPos.getX(k), fy = fPos.getY(k);
         const vLocal = (fy / height) + 0.5;
         const backPt = evalPoint(segAround * 0.75, vLocal * segY);
-        const lift = ((fx + 0.07) / 0.14) * 0.015;
-        fPos.setXYZ(k, fx + 0.032, backPt.y, backPt.z - 0.005 - lift);
+        const lift = ((fx + 0.04) / 0.08) * 0.012;
+        fPos.setXYZ(k, fx + 0.015, backPt.y, backPt.z - 0.004 - lift);
       }
       const fIdx = finGeo.index;
       for (let k = 0; k < fIdx.count; k += 3) {
@@ -3143,6 +3231,150 @@
     });
     const topCapMesh = createSeamlessPouchPart(1.76, 0.38, 0, 0.878, 1.0, topCapMat, true, false);
     topCapGroup.add(topCapMesh);
+
+    // --- НАТЯЖКА ДИЗАЙНА «МУСОР ДРОП» (ЧЁРНЫЙ ХРОМ + СЕРЕБРЯНАЯ СПИНКА) И ГЕНЕРАЦИЯ PBR-КАРТ ---
+    function buildPackPBRMapsFromCanvas(srcCanvas) {
+      const w = srcCanvas.width, h = srcCanvas.height;
+      const srcData = srcCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      const halfW = w >> 1;
+
+      const metC = document.createElement('canvas');
+      metC.width = w; metC.height = h;
+      const metCtx = metC.getContext('2d');
+      const metImg = metCtx.createImageData(w, h);
+
+      const roughC = document.createElement('canvas');
+      roughC.width = w; roughC.height = h;
+      const roughCtx = roughC.getContext('2d');
+      const roughImg = roughCtx.createImageData(w, h);
+
+      const emC = document.createElement('canvas');
+      emC.width = w; emC.height = h;
+      const emCtx = emC.getContext('2d');
+      const emImg = emCtx.createImageData(w, h);
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const r = srcData[i], g = srcData[i + 1], b = srcData[i + 2];
+          const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          let met, rough, emScale;
+          if (x < halfW) {
+            // Лицевая: глубокий чёрный сатин (0 свечения) + яркий зеркальный хром и текст
+            const chromeFactor = Math.max(0, Math.min(1, (lum - 0.18) / 0.36));
+            met = Math.round((0.06 + chromeFactor * 0.86) * 255);
+            rough = Math.round((0.30 - chromeFactor * 0.20) * 255);
+            emScale = chromeFactor; // чёрный фон = 0, хром/ведро/текст = яркие
+          } else {
+            // Обратная сторона: светлая серебряная фольга + матовая чёрная печать
+            const inkFactor = Math.max(0, Math.min(1, (0.52 - lum) / 0.32));
+            met = Math.round((0.88 - inkFactor * 0.80) * 255);
+            rough = Math.round((0.16 + inkFactor * 0.58) * 255);
+            emScale = 1.0 - inkFactor * 0.85;
+          }
+          metImg.data[i] = metImg.data[i + 1] = metImg.data[i + 2] = met;
+          metImg.data[i + 3] = 255;
+          roughImg.data[i] = roughImg.data[i + 1] = roughImg.data[i + 2] = rough;
+          roughImg.data[i + 3] = 255;
+          emImg.data[i] = Math.round(r * emScale);
+          emImg.data[i + 1] = Math.round(g * emScale);
+          emImg.data[i + 2] = Math.round(b * emScale);
+          emImg.data[i + 3] = 255;
+        }
+      }
+      metCtx.putImageData(metImg, 0, 0);
+      roughCtx.putImageData(roughImg, 0, 0);
+      emCtx.putImageData(emImg, 0, 0);
+
+      const metalnessMap = new THREE.CanvasTexture(metC);
+      metalnessMap.wrapS = THREE.RepeatWrapping;
+      const roughnessMap = new THREE.CanvasTexture(roughC);
+      roughnessMap.wrapS = THREE.RepeatWrapping;
+      const emissiveMap = new THREE.CanvasTexture(emC);
+      emissiveMap.colorSpace = THREE.SRGBColorSpace;
+      emissiveMap.wrapS = THREE.RepeatWrapping;
+      return { metalnessMap, roughnessMap, emissiveMap };
+    }
+
+    function loadCustomPackSkin() {
+      const fImg = new Image();
+      const bImg = new Image();
+      let loaded = 0;
+      const onBothLoaded = () => {
+        if (++loaded < 2) return;
+        const capSplitRatio = 0.122; // ровно 1 - 0.878 (стык верхней отрываемой полоски)
+        const fCapH = Math.round(fImg.naturalHeight * capSplitRatio);
+        const bCapH = Math.round(bImg.naturalHeight * capSplitRatio);
+
+        // 1. Тело пакетика (нижние 87.8%) в высоком разрешении 2048x1760
+        const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8;
+        const bodyC = document.createElement('canvas');
+        bodyC.width = 2048; bodyC.height = 1760;
+        const bg = bodyC.getContext('2d');
+        bg.imageSmoothingEnabled = true;
+        bg.imageSmoothingQuality = 'high';
+        bg.drawImage(fImg, 0, fCapH, fImg.naturalWidth, fImg.naturalHeight - fCapH, 0, 0, 1024, 1760);
+        bg.drawImage(bImg, 0, bCapH, bImg.naturalWidth, bImg.naturalHeight - bCapH, 1024, 0, 1024, 1760);
+
+        const bodyMap = new THREE.CanvasTexture(bodyC);
+        bodyMap.colorSpace = THREE.SRGBColorSpace;
+        bodyMap.wrapS = THREE.RepeatWrapping;
+        bodyMap.anisotropy = maxAniso;
+        const bodyPBR = buildPackPBRMapsFromCanvas(bodyC);
+
+        packWrapMat.map = bodyMap;
+        packWrapMat.emissiveMap = bodyPBR.emissiveMap;
+        packWrapMat.emissiveIntensity = 0.56;
+        packWrapMat.metalnessMap = bodyPBR.metalnessMap;
+        packWrapMat.roughnessMap = bodyPBR.roughnessMap;
+        packWrapMat.metalness = 1.0;
+        packWrapMat.roughness = 1.0;
+        packWrapMat.clearcoat = 0.68;
+        packWrapMat.clearcoatRoughness = 0.14;
+        packWrapMat.iridescence = 0.48;
+        packWrapMat.iridescenceIOR = 1.48;
+        packWrapMat.iridescenceThicknessRange = [180, 440];
+        packWrapMat.envMapIntensity = 1.45;
+        packWrapMat.bumpScale = 0.008;
+        packWrapMat.needsUpdate = true;
+
+        // 2. Верхняя отрываемая полоска (верхние 12.2%)
+        const capC = document.createElement('canvas');
+        capC.width = 2048; capC.height = 240;
+        const cg = capC.getContext('2d');
+        cg.imageSmoothingEnabled = true;
+        cg.imageSmoothingQuality = 'high';
+        cg.drawImage(fImg, 0, 0, fImg.naturalWidth, fCapH, 0, 0, 1024, 240);
+        cg.drawImage(bImg, 0, 0, bImg.naturalWidth, bCapH, 1024, 0, 1024, 240);
+
+        const capMap = new THREE.CanvasTexture(capC);
+        capMap.colorSpace = THREE.SRGBColorSpace;
+        capMap.wrapS = THREE.RepeatWrapping;
+        capMap.anisotropy = maxAniso;
+        const capPBR = buildPackPBRMapsFromCanvas(capC);
+
+        topCapMat.map = capMap;
+        topCapMat.emissiveMap = capPBR.emissiveMap;
+        topCapMat.emissiveIntensity = 0.56;
+        topCapMat.metalnessMap = capPBR.metalnessMap;
+        topCapMat.roughnessMap = capPBR.roughnessMap;
+        topCapMat.metalness = 1.0;
+        topCapMat.roughness = 1.0;
+        topCapMat.clearcoat = 0.65;
+        topCapMat.clearcoatRoughness = 0.14;
+        topCapMat.iridescence = 0.42;
+        topCapMat.iridescenceIOR = 1.48;
+        topCapMat.iridescenceThicknessRange = [180, 440];
+        topCapMat.envMapIntensity = 1.35;
+        topCapMat.bumpScale = 0.006;
+        topCapMat.needsUpdate = true;
+      };
+      fImg.onload = onBothLoaded;
+      bImg.onload = onBothLoaded;
+      fImg.src = './art/pack-front.jpg?v=2';
+      bImg.src = './art/pack-back.jpg?v=2';
+    }
+    loadCustomPackSkin();
 
     // Сохраняем базовые вершины для деформации фольги
     const capMeshRecords = [];
@@ -3650,8 +3882,8 @@
       godRaysGroup.visible = true;
       godRaysLife = 0;
       playSFX('click', { volume: 0.42, reverb: 0.14 });
-      playSFX('intrigue', { volume: 0.48, lpFreq: 3400, reverb: 0.48, delay: 0.05 });
-      playSFX('tear', { volume: 0.42, lpFreq: 3000, reverb: 0.38, delay: 0.28 });
+      playSFX('intrigue', { volume: 0.46, lpFreq: 3400, reverb: 0.45, delay: 0.04 });
+      playSFX('tear', { volume: 0.56, lpFreq: 3800, reverb: 0.26, delay: 0.12 });
     }
 
     // Кэш текстур карточек (экономит память и GPU на телефонах)
@@ -4893,6 +5125,16 @@
     saveStats();
     renderCollection();
     preparePack();
+
+    // Как только веб-шрифты (Onest, Unbounded, JetBrains Mono) загрузятся — перерисовываем текстуры карт и альбом
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        cardTextureCache.clear();
+        cardPreviewCache.clear();
+        if (stage === 'card_front' && pendingCard) applyCardTextures(pendingCard);
+        renderCollection();
+      });
+    }
   </script>
 </body>
 </html>
