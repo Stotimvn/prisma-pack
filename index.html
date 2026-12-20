@@ -298,6 +298,110 @@
 
     .dup-badge.show { display: inline-block; }
 
+    .upgrade-badge {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: #ffffff;
+      background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6);
+      box-shadow: 0 6px 24px rgba(236, 72, 153, 0.45);
+      padding: 6px 16px;
+      border-radius: 999px;
+      display: none;
+    }
+
+    .upgrade-badge.show { display: inline-block; }
+
+    .pity-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 16px rgba(100, 116, 139, 0.12);
+      backdrop-filter: blur(10px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .pity-pill.hot {
+      background: rgba(254, 243, 199, 0.92);
+      border-color: rgba(245, 158, 11, 0.6);
+      color: #b45309;
+    }
+
+    .pity-bar {
+      width: 54px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.12);
+      overflow: hidden;
+    }
+
+    .pity-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #f59e0b);
+      transition: width 0.35s ease;
+    }
+
+    .album-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .album-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 160px;
+    }
+
+    .album-progress-bar {
+      width: 180px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+    }
+
+    .album-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #6366f1, #ec4899);
+      transition: width 0.4s ease;
+    }
+
+    .col-card.locked {
+      opacity: 0.48;
+      cursor: default;
+      border-style: dashed;
+      border-color: rgba(15, 23, 42, 0.2);
+      background: rgba(255, 255, 255, 0.45);
+    }
+
+    .col-card.locked:hover { transform: none; }
+
+    .col-card-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
     .action-btn {
       pointer-events: auto;
       background: rgba(255, 255, 255, 0.82);
@@ -724,12 +828,24 @@
   </div>
 
   <div class="overlay-ui" id="overlay-ui">
+    <div class="upgrade-badge" id="upgrade-badge">⚡ АПГРЕЙД РЕДКОСТИ!</div>
     <div class="dup-badge" id="dup-badge">Повторка! +25 🪙</div>
+    <div class="pity-pill" id="pity-pill">
+      <span id="pity-text">До Эпик+: 0/5</span>
+      <div class="pity-bar"><div class="pity-fill" id="pity-fill"></div></div>
+    </div>
     <div class="hint-pill" id="main-hint">Тапни по пачке, чтобы открыть</div>
     <button class="action-btn" id="reset-btn">Открыть ещё</button>
   </div>
 
   <section class="panel-view" id="collection-view">
+    <div class="album-header">
+      <div class="album-progress-wrap">
+        <div style="font-size:13px;font-weight:800;color:#0f172a;" id="album-progress-text">Собрано: 0 / 8 (0%)</div>
+        <div class="album-progress-bar"><div class="album-progress-fill" id="album-progress-fill"></div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tradeup-controls"></div>
+    </div>
     <div class="collection-grid" id="collection-grid"></div>
     <div class="collection-empty" id="collection-empty">Тут пока пусто. Открой свой первый пак!</div>
   </section>
@@ -901,8 +1017,29 @@
     const SHOP_OFFERS = [
       { id: 'pack-1', title: '1 пачка', desc: 'Одна фольгированная пачка', packs: 1, price: 50, icon: '📦' },
       { id: 'pack-3', title: '3 пачки', desc: 'Хватит на мини-сессию', packs: 3, price: 120, icon: '🎁' },
-      { id: 'pack-5', title: '5 пачек', desc: 'Выше шанс выбить редкую', packs: 5, price: 180, icon: '✨' }
+      { id: 'pack-gold', title: 'Золотой пак', desc: 'Шанс 80% на Эпик или Легу сразу!', packs: 0, price: 140, icon: '👑', instantGold: true }
     ];
+
+    // Предзагрузка сгенерированных иллюстраций-заглушек для карточек
+    const ART_URLS = {
+      frog: './art/frog.jpg',
+      cat: './art/cat.jpg',
+      dragon: './art/dragon.jpg'
+    };
+    const ART_IMAGES = {};
+    Object.entries(ART_URLS).forEach(([key, url]) => {
+      const img = new Image();
+      img.onload = () => {
+        ART_IMAGES[key] = img;
+        // Сбрасываем кэш текстуры для этой карты, чтобы сразу подхватилась иллюстрация
+        const match = CARDS_DECK.find((c) => c.artKey === key);
+        if (match && typeof cardTextureCache !== 'undefined') {
+          cardTextureCache.delete(match.id);
+        }
+        if (typeof renderCollection === 'function') renderCollection();
+      };
+      img.src = url;
+    });
 
     // --- UI Элементы ---
     const canvas = document.getElementById('webgl-canvas');
@@ -922,6 +1059,10 @@
     const coinsCountEl = document.getElementById('coins-count');
     const mainHint = document.getElementById('main-hint');
     const dupBadge = document.getElementById('dup-badge');
+    const upgradeBadge = document.getElementById('upgrade-badge');
+    const pityPill = document.getElementById('pity-pill');
+    const pityText = document.getElementById('pity-text');
+    const pityFill = document.getElementById('pity-fill');
     const resetBtn = document.getElementById('reset-btn');
     const noPacksBox = document.getElementById('no-packs-box');
     const overlayUI = document.getElementById('overlay-ui');
@@ -1245,6 +1386,24 @@
       g.clip();
 
       const cx = x + w / 2, cy = y + h / 2;
+
+      // Если для карты загружена реальная иллюстрация (заглушка-арт), рисуем её с cover-кропом
+      const loadedImg = ART_IMAGES[artKey];
+      if (loadedImg && loadedImg.complete && loadedImg.naturalWidth > 0) {
+        const imgAspect = loadedImg.naturalWidth / loadedImg.naturalHeight;
+        const boxAspect = w / h;
+        let sx = 0, sy = 0, sw = loadedImg.naturalWidth, sh = loadedImg.naturalHeight;
+        if (imgAspect > boxAspect) {
+          sw = loadedImg.naturalHeight * boxAspect;
+          sx = (loadedImg.naturalWidth - sw) / 2;
+        } else {
+          sh = loadedImg.naturalWidth / boxAspect;
+          sy = (loadedImg.naturalHeight - sh) / 2;
+        }
+        g.drawImage(loadedImg, sx, sy, sw, sh, x, y, w, h);
+        g.restore();
+        return;
+      }
 
       // Глубокий фон иллюстрации
       const bg = g.createLinearGradient(x, y, x + w, y + h);
@@ -2369,24 +2528,61 @@
     let camShake = 0;
     let camTargetZ = getBaseCamZ();
 
-    function rollCardWeighted() {
+    let pityCount = Number(localStorage.getItem('prisma_pity') || 0);
+    let pendingFakeout = false;
+
+    function updatePityUI() {
+      const clamped = Math.min(4, Math.max(0, pityCount));
+      pityFill.style.width = `${(clamped / 4) * 100}%`;
+      if (clamped >= 4) {
+        pityText.textContent = '🔥 Следующий пак — ГАРАНТ Эпик+!';
+        pityPill.classList.add('hot');
+      } else {
+        pityText.textContent = `До гаранта Эпик+: ${clamped}/4`;
+        pityPill.classList.remove('hot');
+      }
+      pityPill.style.display = stage === 'pack' ? 'flex' : 'none';
+    }
+
+    function rollCardWeighted(isGold = false) {
+      pendingFakeout = false;
       const r = Math.random();
       let tier = 'common';
-      if (r < 0.16) tier = 'legendary';
-      else if (r < 0.38) tier = 'epic';
-      else if (r < 0.68) tier = 'rare';
+
+      if (isGold) {
+        if (r < 0.35) tier = 'legendary';
+        else if (r < 0.85) tier = 'epic';
+        else tier = 'rare';
+      } else if (pityCount >= 4) {
+        // Жёсткий гарант на 5-м паке!
+        tier = r < 0.35 ? 'legendary' : 'epic';
+      } else {
+        // Soft pity на 4-м паке
+        const bonus = pityCount === 3 ? 0.14 : 0;
+        if (r < 0.14 + bonus * 0.4) tier = 'legendary';
+        else if (r < 0.34 + bonus) tier = 'epic';
+        else if (r < 0.66) tier = 'rare';
+      }
+
+      // 18% шанс на позитивный «апгрейд в полёте» (Fake-out), если выпала Обычная/Редкая
+      if (!isGold && (tier === 'common' || tier === 'rare') && Math.random() < 0.18) {
+        pendingFakeout = true;
+        tier = Math.random() < 0.35 ? 'legendary' : 'epic';
+      }
+
       const pool = CARDS_DECK.filter((c) => c.tier === tier);
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    function preparePack() {
-      pendingCard = rollCardWeighted();
-      rarityLight.color.set(pendingCard.color);
-      seamGlowMat.color.set(pendingCard.color);
-      setBgTheme('pack');
+    function preparePack(isGold = false) {
+      pendingCard = rollCardWeighted(isGold);
+      const teaserColor = pendingFakeout ? '#38bdf8' : pendingCard.color;
+      rarityLight.color.set(teaserColor);
+      seamGlowMat.color.set(teaserColor);
+      setBgTheme(isGold ? 'legendary' : 'pack');
       camTargetZ = getBaseCamZ();
 
-      if (packsCount <= 0) {
+      if (!isGold && packsCount <= 0) {
         stage = 'empty';
         packGroup.visible = false;
         cardGroup.visible = false;
@@ -2400,7 +2596,7 @@
       noPacksBox.classList.remove('show');
       overlayUI.style.display = 'flex';
       packGroup.visible = true;
-      packEntryT = 0; // Запускаем плавное появление пакетика
+      packEntryT = 0;
       packGroup.position.set(0, 1.5, -1.0);
       packGroup.scale.set(0.88, 0.88, 0.88);
       topCapGroup.visible = true;
@@ -2416,9 +2612,11 @@
       deformFoilTear(0, 0);
 
       dupBadge.classList.remove('show');
-      mainHint.textContent = 'Тапни по пачке, чтобы открыть';
+      upgradeBadge.classList.remove('show');
+      mainHint.textContent = isGold ? 'Золотой пак готов — тапни!' : 'Тапни по пачке, чтобы открыть';
       mainHint.classList.remove('hidden');
       resetBtn.classList.remove('visible');
+      updatePityUI();
     }
 
     // --- ВВОД (ТАП ДЛЯ ОТКРЫТИЯ ПАКЕТА, ПЕРЕТЯГИВАНИЕ ДЛЯ 3D-ОСМОТРА) ---
@@ -2480,6 +2678,7 @@
       stage = 'auto_opening';
       autoOpenElapsed = 0;
       mainHint.classList.add('hidden');
+      pityPill.style.display = 'none';
       camTargetZ = getBaseCamZ() - 0.6;
       godRaysGroup.visible = true;
       godRaysLife = 0;
@@ -2541,10 +2740,11 @@
       setTimeout(() => { revealCardFront(); }, 340);
     }
 
-    // Плавный поворот +165° -> 0° с easeOutQuart + живые звуки переворота и редкости
-    function revealCardFront() {
+    // Плавный поворот +165° -> 0° с easeOutQuart + живые звуки + Fake-out апгрейд + Pity-счётчик
+    function revealCardFront(fromTradeUp = false) {
       stage = 'card_front';
       mainHint.classList.add('hidden');
+      pityPill.style.display = 'none';
       resetBtn.classList.add('visible');
       setBgTheme(pendingCard.tier);
 
@@ -2554,6 +2754,21 @@
       cardIdleElapsed = 0;
       userHasDraggedCard = false;
       flarePulse = 0;
+
+      if (!fromTradeUp) {
+        if (tier === 'epic' || tier === 'legendary') pityCount = 0;
+        else pityCount = Math.min(4, pityCount + 1);
+        localStorage.setItem('prisma_pity', String(pityCount));
+      }
+
+      if (pendingFakeout) {
+        upgradeBadge.textContent = tier === 'legendary' ? '⚡ АПГРЕЙД ДО ЛЕГЕНДАРНОЙ!' : '⚡ АПГРЕЙД ДО ЭПИЧЕСКОЙ!';
+        upgradeBadge.classList.add('show');
+        rarityLight.color.set(pendingCard.color);
+        pendingFakeout = false;
+      } else {
+        upgradeBadge.classList.remove('show');
+      }
 
       // Мягкий взмах карты + единый гармоничный музыкальный хвост редкости в стерео-ревербе
       playSFX('flip', { volume: 0.42, lpFreq: 3400, reverb: 0.32 });
@@ -2884,6 +3099,14 @@
         card.querySelector('.shop-buy-btn').addEventListener('click', () => {
           if (coins < offer.price) return;
           coins -= offer.price;
+          if (offer.instantGold) {
+            playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
+            saveStats();
+            switchTab('open');
+            preparePack(true);
+            setTimeout(() => startTapPackOpening(), 220);
+            return;
+          }
           packsCount += offer.packs;
           playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
           saveStats();
@@ -2893,15 +3116,75 @@
       });
     }
 
+    const albumProgressText = document.getElementById('album-progress-text');
+    const albumProgressFill = document.getElementById('album-progress-fill');
+    const tradeupControls = document.getElementById('tradeup-controls');
+
+    function triggerTradeUp(fromTier, toTier) {
+      const indices = [];
+      for (let i = pulledCards.length - 1; i >= 0 && indices.length < 3; i--) {
+        const deckItem = CARDS_DECK.find((d) => d.id === pulledCards[i].id);
+        if (deckItem && deckItem.tier === fromTier) indices.push(i);
+      }
+      if (indices.length < 3) return;
+      indices.forEach((idx) => pulledCards.splice(idx, 1));
+      saveCollection();
+
+      const nextPool = CARDS_DECK.filter((c) => c.tier === toTier);
+      pendingCard = nextPool[Math.floor(Math.random() * nextPool.length)];
+      pendingFakeout = false;
+
+      switchTab('open');
+      packGroup.visible = false;
+      noPacksBox.classList.remove('show');
+      overlayUI.style.display = 'flex';
+      applyCardTextures(pendingCard);
+      cardGroup.visible = true;
+      cardGroup.position.set(0, -1.2, -0.2);
+      cardGroup.scale.set(0.84, 0.84, 0.84);
+      cRotX = 0; cRotY = (165 * Math.PI) / 180; cRotZ = 0.035;
+      revealCardFront(true);
+    }
+
     function renderCollection() {
       tabCollection.textContent = `Альбом (${pulledCards.length})`;
       collectionGrid.innerHTML = '';
       collectionEmpty.style.display = pulledCards.length ? 'none' : 'block';
 
+      // Прогресс заполнения альбома (эффект Зейгарник)
+      const uniqueIds = new Set(pulledCards.map((c) => c.id));
+      const pct = Math.round((uniqueIds.size / CARDS_DECK.length) * 100);
+      albumProgressText.textContent = `Собрано: ${uniqueIds.size} / ${CARDS_DECK.length} (${pct}%)`;
+      albumProgressFill.style.width = `${pct}%`;
+
+      // Кнопки контракта обмена 3 -> 1 (как в CS2)
+      tradeupControls.innerHTML = '';
+      const tierCounts = { common: 0, rare: 0, epic: 0 };
+      pulledCards.forEach((c) => {
+        const d = CARDS_DECK.find((x) => x.id === c.id);
+        if (d && tierCounts[d.tier] !== undefined) tierCounts[d.tier]++;
+      });
+      const recipes = [
+        { from: 'common', to: 'rare', label: '🔥 3 Обыч. → Редкая' },
+        { from: 'rare', to: 'epic', label: '🔥 3 Редк. → Эпик' },
+        { from: 'epic', to: 'legendary', label: '🔥 3 Эпик → Лега' }
+      ];
+      recipes.forEach((rec) => {
+        if (tierCounts[rec.from] >= 3) {
+          const btn = document.createElement('button');
+          btn.className = 'primary-btn';
+          btn.style.cssText = 'width:auto;padding:7px 12px;font-size:12px;';
+          btn.textContent = rec.label;
+          btn.addEventListener('click', () => triggerTradeUp(rec.from, rec.to));
+          tradeupControls.appendChild(btn);
+        }
+      });
+
+      // Собранные карты
       pulledCards.forEach((item) => {
-        // Совместимость со старыми сохранёнными карточками из localStorage
         const deckItem = CARDS_DECK.find((d) => d.id === item.id) || CARDS_DECK[0];
         const cardData = { ...deckItem, uid: item.uid };
+        const artUrl = ART_URLS[cardData.artKey];
 
         const el = document.createElement('div');
         el.className = 'col-card';
@@ -2911,7 +3194,9 @@
           <div class="col-card-top" style="color: ${cardData.color}">
             <span>${cardData.rarity}</span><span>${cardData.id}</span>
           </div>
-          <div class="col-card-art" style="background: linear-gradient(135deg, ${cardData.color}33, #090d16);">${cardData.stat}</div>
+          <div class="col-card-art" style="background: linear-gradient(135deg, ${cardData.color}33, #090d16);">
+            ${artUrl ? `<img src="${artUrl}" alt="${cardData.name}" loading="lazy" />` : cardData.stat}
+          </div>
           <div class="col-card-name">${cardData.name}</div>
         `;
         el.querySelector('.col-delete-btn').addEventListener('click', (e) => {
@@ -2920,6 +3205,20 @@
           saveCollection();
         });
         el.addEventListener('click', () => inspectFromCollection(cardData));
+        collectionGrid.appendChild(el);
+      });
+
+      // Силуэты ещё не собранных карт (мотивируют дособирать 8/8)
+      CARDS_DECK.filter((d) => !uniqueIds.has(d.id)).forEach((missing) => {
+        const el = document.createElement('div');
+        el.className = 'col-card locked';
+        el.innerHTML = `
+          <div class="col-card-top" style="color:#64748b;padding-right:0;">
+            <span>${missing.rarity}</span><span>${missing.id}</span>
+          </div>
+          <div class="col-card-art" style="background:rgba(15,23,42,0.08);color:#64748b;font-size:20px;">?</div>
+          <div class="col-card-name" style="color:#64748b;">Не открыто</div>
+        `;
         collectionGrid.appendChild(el);
       });
     }
@@ -2944,7 +3243,9 @@
       flipping = false; cardIdleElapsed = 0; userHasDraggedCard = false; flarePulse = 0.85;
       stage = 'card_front';
       mainHint.classList.add('hidden');
+      pityPill.style.display = 'none';
       dupBadge.classList.remove('show');
+      upgradeBadge.classList.remove('show');
       resetBtn.classList.add('visible');
     }
 
