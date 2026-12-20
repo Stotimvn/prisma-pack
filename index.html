@@ -57,6 +57,248 @@
       100% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
     }
 
+    /* Живые пастельные ауры на фоне (мягкий объём без тяжёлого 3D) */
+    .bg-aurora {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(52px);
+      opacity: 0.55;
+      pointer-events: none;
+      transition: background 0.9s ease, opacity 0.9s ease;
+      will-change: transform;
+    }
+
+    .bg-aurora-1 {
+      width: 48vmax;
+      height: 48vmax;
+      top: -12vmax;
+      left: -8vmax;
+      background: radial-gradient(circle, rgba(147, 197, 253, 0.72) 0%, rgba(196, 181, 253, 0.25) 55%, transparent 75%);
+      animation: driftAurora1 18s ease-in-out infinite alternate;
+    }
+
+    .bg-aurora-2 {
+      width: 44vmax;
+      height: 44vmax;
+      bottom: -14vmax;
+      right: -8vmax;
+      background: radial-gradient(circle, rgba(216, 180, 254, 0.62) 0%, rgba(186, 230, 253, 0.24) 55%, transparent 75%);
+      animation: driftAurora2 22s ease-in-out infinite alternate;
+    }
+
+    .bg-stage.theme-epic .bg-aurora-1 {
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.48) 0%, rgba(192, 132, 252, 0.18) 55%, transparent 75%);
+    }
+    .bg-stage.theme-epic .bg-aurora-2 {
+      background: radial-gradient(circle, rgba(129, 140, 248, 0.52) 0%, rgba(232, 121, 249, 0.18) 55%, transparent 75%);
+    }
+    .bg-stage.theme-legendary .bg-aurora-1 {
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.52) 0%, rgba(253, 186, 116, 0.22) 55%, transparent 75%);
+    }
+    .bg-stage.theme-legendary .bg-aurora-2 {
+      background: radial-gradient(circle, rgba(244, 114, 182, 0.44) 0%, rgba(254, 240, 138, 0.22) 55%, transparent 75%);
+    }
+
+    @keyframes driftAurora1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(8vw, 6vh, 0) scale(1.12); }
+    }
+
+    @keyframes driftAurora2 {
+      0% { transform: translate3d(0, 0, 0) scale(1.05); }
+      100% { transform: translate3d(-7vw, -6vh, 0) scale(0.94); }
+    }
+
+    /* Тонкие вращающиеся световые лучи для Эпик/Легендарных карт */
+    .bg-sunburst {
+      position: absolute;
+      width: 130vmax;
+      height: 130vmax;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+      pointer-events: none;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.32) 0deg 8deg,
+        rgba(255, 255, 255, 0) 8deg 24deg
+      );
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 38%, transparent 64%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 38%, transparent 64%);
+      transition: opacity 0.7s ease;
+      animation: spinSunburst 36s linear infinite;
+    }
+
+    .bg-stage.theme-epic .bg-sunburst { opacity: 0.36; }
+    .bg-stage.theme-legendary .bg-sunburst { opacity: 0.62; }
+
+    @keyframes spinSunburst {
+      from { transform: translate(-50%, -50%) rotate(0deg); }
+      to   { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+
+    /* Мягкая световая вспышка в момент разрыва пачки */
+    .reveal-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.45) 48%, rgba(255, 255, 255, 0) 80%);
+    }
+
+    .reveal-flash.burst {
+      animation: flashFade 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .reveal-flash.burst-gold {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 253, 240, 0.98) 0%, rgba(253, 224, 71, 0.48) 46%, rgba(251, 191, 36, 0) 82%);
+      animation: flashFade 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .reveal-flash.burst-epic {
+      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.96) 0%, rgba(192, 132, 252, 0.42) 48%, rgba(168, 85, 247, 0) 82%);
+      animation: flashFade 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes flashFade {
+      0% { opacity: 0; transform: scale(0.82); }
+      18% { opacity: 0.85; transform: scale(1.04); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+
+    /* 2D Canvas для звёздочек, конфетти и колец (лёгкий, 60fps, спит когда пустой) */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 11;
+      pointer-events: none;
+    }
+
+    /* Кинематографичный фоновый водяной знак редкости позади карты */
+    .reveal-watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.88);
+      z-index: 0;
+      pointer-events: none;
+      font-size: clamp(46px, 11vw, 132px);
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: rgba(255, 255, 255, 0.45);
+      opacity: 0;
+      transition: opacity 0.55s ease, transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal-watermark.show {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .reveal-watermark.tier-rare { color: rgba(56, 189, 248, 0.24); }
+    .reveal-watermark.tier-epic { color: rgba(168, 85, 247, 0.24); }
+    .reveal-watermark.tier-legendary {
+      color: rgba(245, 158, 11, 0.28);
+      text-shadow: 0 0 42px rgba(251, 191, 36, 0.35);
+    }
+
+    /* Эстетичный верхний баннер раскрытой карты */
+    .reveal-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translate(-50%, -10px) scale(0.96);
+      z-index: 18;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      opacity: 0;
+      transition: opacity 0.38s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+      text-align: center;
+      max-width: calc(100vw - 28px);
+    }
+
+    .reveal-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .reveal-banner-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      color: #475569;
+    }
+
+    .reveal-banner-title {
+      font-size: clamp(20px, 3.2vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #0f172a;
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.92);
+    }
+
+    .reveal-banner-sub {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #475569;
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
+    }
+
+    .reveal-banner.tier-rare .reveal-banner-kicker { color: #0284c7; background: rgba(224, 242, 254, 0.92); }
+    .reveal-banner.tier-epic .reveal-banner-kicker { color: #7e22ce; background: rgba(243, 232, 255, 0.94); }
+    .reveal-banner.tier-legendary .reveal-banner-kicker {
+      color: #b45309;
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Упругий «поп» для счётчиков HUD и всплывающий +монеты */
+    .stat-pill.pop {
+      animation: statPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes statPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .float-toast {
+      position: fixed;
+      z-index: 60;
+      pointer-events: none;
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #b45309;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+      animation: floatUpFade 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes floatUpFade {
+      0%   { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+      20%  { opacity: 1; transform: translate(-50%, -6px) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -44px) scale(0.96); }
+    }
+
     /* Лёгкие парящие боке-блики и 4-лучевые звёздочки на светлом фоне */
     .bg-bokeh {
       position: absolute;
@@ -121,7 +363,9 @@
 
     .bg-stage.paused .bokeh-dot,
     .bg-stage.paused .bokeh-star,
-    .bg-stage.paused .bg-halo {
+    .bg-stage.paused .bg-halo,
+    .bg-stage.paused .bg-aurora,
+    .bg-stage.paused .bg-sunburst {
       animation-play-state: paused;
     }
 
@@ -254,6 +498,9 @@
       .collection-grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 10px; }
       .overlay-ui { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
       .hint-pill { font-size: 11.5px; padding: 6px 12px; text-align: center; max-width: calc(100vw - 24px); }
+      .reveal-banner { top: 96px; }
+      .reveal-banner-title { font-size: 18px; }
+      .reveal-banner-sub { font-size: 11.5px; }
     }
 
     /* --- ПОДСКАЗКИ И КНОПКИ ПОВЕРХ 3D --- */
@@ -404,22 +651,39 @@
 
     .action-btn {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.95);
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.96);
       box-shadow: 0 8px 24px rgba(100, 116, 139, 0.16);
       backdrop-filter: blur(12px);
       color: #0f172a;
-      padding: 10px 22px;
+      padding: 10px 24px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       display: none;
-      transition: background 0.2s, transform 0.1s;
+      transition: background 0.2s, transform 0.12s, box-shadow 0.2s;
+    }
+
+    .action-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.78) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: btnShimmer 3.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes btnShimmer {
+      0%, 62% { transform: translateX(-120%); }
+      100%    { transform: translateX(130%); }
     }
 
     .action-btn.visible { display: inline-block; }
-    .action-btn:hover { background: #ffffff; }
+    .action-btn:hover { background: #ffffff; transform: translateY(-1px); box-shadow: 0 10px 28px rgba(100, 116, 139, 0.22); }
     .action-btn:active { transform: scale(0.95); }
 
     .no-packs-box {
@@ -796,11 +1060,23 @@
 </head>
 <body>
   <div class="bg-stage" id="bg-stage">
+    <div class="bg-aurora bg-aurora-1"></div>
+    <div class="bg-aurora bg-aurora-2"></div>
+    <div class="bg-sunburst" id="bg-sunburst"></div>
     <div class="bg-halo"></div>
     <div class="bg-bokeh" id="bg-bokeh"></div>
     <div class="bg-floor-shadow"></div>
   </div>
+  <div class="reveal-watermark" id="reveal-watermark"></div>
   <canvas id="webgl-canvas"></canvas>
+  <canvas id="fx-canvas"></canvas>
+  <div class="reveal-flash" id="reveal-flash"></div>
+
+  <div class="reveal-banner" id="reveal-banner">
+    <div class="reveal-banner-kicker" id="reveal-banner-kicker"></div>
+    <div class="reveal-banner-title" id="reveal-banner-title"></div>
+    <div class="reveal-banner-sub" id="reveal-banner-sub"></div>
+  </div>
 
   <nav class="nav-tabs" id="nav-tabs">
     <button class="nav-tab active" id="tab-open">Паки</button>
@@ -811,8 +1087,8 @@
 
   <div class="hud-stats">
     <button class="stat-pill" id="sound-toggle-btn" style="cursor: pointer;" title="Звук">🔊</button>
-    <div class="stat-pill">📦 <span id="packs-count">3</span></div>
-    <div class="stat-pill">🪙 <span id="coins-count">0</span></div>
+    <div class="stat-pill" id="packs-pill">📦 <span id="packs-count">3</span></div>
+    <div class="stat-pill" id="coins-pill">🪙 <span id="coins-count">0</span></div>
     <button class="profile-pill" id="tab-account">
       <span class="mini-avatar" id="hud-avatar">🦊</span>
       <span id="hud-account-label">Войти</span>
@@ -1057,6 +1333,16 @@
     const accountView = document.getElementById('account-view');
     const packsCountEl = document.getElementById('packs-count');
     const coinsCountEl = document.getElementById('coins-count');
+    const packsPill = document.getElementById('packs-pill');
+    const coinsPill = document.getElementById('coins-pill');
+    const fxCanvas = document.getElementById('fx-canvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    const revealFlash = document.getElementById('reveal-flash');
+    const revealWatermark = document.getElementById('reveal-watermark');
+    const revealBanner = document.getElementById('reveal-banner');
+    const revealBannerKicker = document.getElementById('reveal-banner-kicker');
+    const revealBannerTitle = document.getElementById('reveal-banner-title');
+    const revealBannerSub = document.getElementById('reveal-banner-sub');
     const mainHint = document.getElementById('main-hint');
     const dupBadge = document.getElementById('dup-badge');
     const upgradeBadge = document.getElementById('upgrade-badge');
@@ -1105,6 +1391,214 @@
       if (tier === 'legendary') bgStage.classList.add('theme-legendary');
       else if (tier === 'epic') bgStage.classList.add('theme-epic');
       else if (tier === 'rare' || tier === 'common') bgStage.classList.add('theme-cool');
+    }
+
+    // --- ЛЁГКИЙ 2D FX-ДВИЖОК (ЗВЁЗДОЧКИ, КОНФЕТТИ, КОЛЬЦА, ВСПЫШКИ, ТИПОГРАФИКА) ---
+    let fxParticles = [];
+    let fxRings = [];
+    let fxRafId = null;
+
+    function resizeFxCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      fxCanvas.width = Math.floor(window.innerWidth * dpr);
+      fxCanvas.height = Math.floor(window.innerHeight * dpr);
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resizeFxCanvas();
+    window.addEventListener('resize', resizeFxCanvas);
+
+    function drawFourPointStar(ctx, x, y, r, rot, color, alpha) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const inner = r * 0.24;
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : inner;
+        const a = (i * Math.PI) / 4;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function burstFx2D(tier, opts = {}) {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const cx = opts.x ?? w * 0.5;
+      const cy = opts.y ?? h * 0.48;
+      const palettes = {
+        common: ['#ffffff', '#cbd5e1', '#94a3b8'],
+        rare: ['#ffffff', '#38bdf8', '#7dd3fc', '#bae6fd'],
+        epic: ['#ffffff', '#c084fc', '#a855f7', '#f0abfc', '#818cf8'],
+        legendary: ['#ffffff', '#fde047', '#fbbf24', '#f59e0b', '#f9a8d4', '#fef3c7']
+      };
+      const pal = palettes[tier] || palettes.common;
+      const counts = { common: 16, rare: 34, epic: 56, legendary: 88 };
+      const count = opts.count ?? counts[tier] ?? 20;
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+        const speed = (tier === 'legendary' ? 4.2 : tier === 'epic' ? 3.5 : 2.6) + Math.random() * (tier === 'legendary' ? 7.2 : 5.0);
+        const isStar = Math.random() < (tier === 'legendary' ? 0.65 : 0.55);
+        fxParticles.push({
+          x: cx + (Math.random() - 0.5) * 28,
+          y: cy + (Math.random() - 0.5) * 28,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (1.2 + Math.random() * 2.2),
+          size: isStar ? (5 + Math.random() * (tier === 'legendary' ? 9 : 6.5)) : (3.5 + Math.random() * 5.5),
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.16,
+          color: pal[Math.floor(Math.random() * pal.length)],
+          kind: isStar ? 'star' : 'diamond',
+          life: 1.0,
+          decay: (tier === 'legendary' ? 0.009 : 0.014) + Math.random() * 0.008,
+          gravity: tier === 'legendary' ? 0.075 : 0.095,
+          drag: 0.965
+        });
+      }
+
+      if (tier !== 'common') {
+        const ringColor = tier === 'legendary' ? '#fbbf24' : (tier === 'epic' ? '#a855f7' : '#38bdf8');
+        fxRings.push({
+          x: cx, y: cy, r: 24,
+          maxR: Math.min(w, h) * (tier === 'legendary' ? 0.56 : 0.44),
+          color: ringColor,
+          lineW: tier === 'legendary' ? 4.5 : 3.2,
+          life: 1.0
+        });
+        if (tier === 'legendary' || tier === 'epic') {
+          fxRings.push({
+            x: cx, y: cy, r: 10,
+            maxR: Math.min(w, h) * 0.34,
+            color: '#ffffff',
+            lineW: 2.2,
+            life: 0.95
+          });
+        }
+      }
+
+      if (!fxRafId) fxRafId = requestAnimationFrame(tickFx2D);
+    }
+
+    function tickFx2D() {
+      fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+      for (let i = fxRings.length - 1; i >= 0; i--) {
+        const rg = fxRings[i];
+        rg.r += (rg.maxR - rg.r) * 0.11;
+        rg.life -= 0.026;
+        if (rg.life <= 0) {
+          fxRings.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.beginPath();
+        fxCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        fxCtx.strokeStyle = rg.color;
+        fxCtx.globalAlpha = rg.life * 0.55;
+        fxCtx.lineWidth = rg.lineW * rg.life;
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.rot += p.vrot;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          fxParticles.splice(i, 1);
+          continue;
+        }
+        const alpha = Math.min(1, p.life * 1.4);
+        if (p.kind === 'star') {
+          drawFourPointStar(fxCtx, p.x, p.y, p.size * (0.65 + p.life * 0.45), p.rot, p.color, alpha);
+        } else {
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.globalAlpha = alpha * 0.92;
+          fxCtx.fillStyle = p.color;
+          const s = p.size;
+          fxCtx.beginPath();
+          fxCtx.moveTo(0, -s);
+          fxCtx.lineTo(s * 0.62, 0);
+          fxCtx.lineTo(0, s);
+          fxCtx.lineTo(-s * 0.62, 0);
+          fxCtx.closePath();
+          fxCtx.fill();
+          fxCtx.restore();
+        }
+      }
+
+      if (fxParticles.length > 0 || fxRings.length > 0) {
+        fxRafId = requestAnimationFrame(tickFx2D);
+      } else {
+        fxRafId = null;
+      }
+    }
+
+    function triggerRevealFlash(tier) {
+      revealFlash.classList.remove('burst', 'burst-gold', 'burst-epic');
+      void revealFlash.offsetWidth;
+      if (tier === 'legendary') revealFlash.classList.add('burst-gold');
+      else if (tier === 'epic') revealFlash.classList.add('burst-epic');
+      else revealFlash.classList.add('burst');
+    }
+
+    function showRevealCallouts(card, { isNew = false, isFakeout = false, fromTradeUp = false } = {}) {
+      revealWatermark.className = `reveal-watermark tier-${card.tier}`;
+      revealWatermark.textContent = isFakeout ? 'АПГРЕЙД!' : card.rarity;
+      requestAnimationFrame(() => revealWatermark.classList.add('show'));
+
+      revealBanner.className = `reveal-banner tier-${card.tier}`;
+      const kickerParts = [card.rarity];
+      if (isNew) kickerParts.push('• НОВАЯ');
+      if (fromTradeUp) kickerParts.push('• ИЗ ОБМЕНА');
+      revealBannerKicker.textContent = kickerParts.join(' ');
+      revealBannerTitle.textContent = card.name;
+
+      const subMap = {
+        legendary: isFakeout ? 'Невероятно! Апгрейд прямо в полёте' : 'Реликвия серии — редчайший дроп',
+        epic: isFakeout ? 'Повезло! Вспышка подняла редкость' : 'Отличный улов в альбом',
+        rare: isNew ? 'Новая редкая карта в коллекции' : 'Приятное пополнение коллекции',
+        common: isNew ? 'Первая такая карта у тебя в альбоме' : 'Потяни карту, чтобы осмотреть'
+      };
+      revealBannerSub.textContent = subMap[card.tier] || '';
+      requestAnimationFrame(() => revealBanner.classList.add('show'));
+    }
+
+    function hideRevealCallouts() {
+      revealWatermark.classList.remove('show');
+      revealBanner.classList.remove('show');
+    }
+
+    function popStatPill(el) {
+      if (!el) return;
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+
+    function spawnCoinToast(text, anchorEl = coinsPill) {
+      const rect = anchorEl ? anchorEl.getBoundingClientRect() : { left: window.innerWidth - 90, top: 44, width: 60 };
+      const el = document.createElement('div');
+      el.className = 'float-toast';
+      el.textContent = text;
+      el.style.left = `${rect.left + rect.width * 0.5}px`;
+      el.style.top = `${rect.top + 36}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1200);
     }
 
     let pulledCards = JSON.parse(localStorage.getItem('prisma_pulled_cards') || '[]');
@@ -2613,6 +3107,7 @@
 
       dupBadge.classList.remove('show');
       upgradeBadge.classList.remove('show');
+      hideRevealCallouts();
       mainHint.textContent = isGold ? 'Золотой пак готов — тапни!' : 'Тапни по пачке, чтобы открыть';
       mainHint.classList.remove('hidden');
       resetBtn.classList.remove('visible');
@@ -2718,13 +3213,19 @@
     }
 
     function triggerPackOpen() {
-      if (packsCount > 0) { packsCount--; saveStats(); }
+      if (packsCount > 0) {
+        packsCount--;
+        saveStats();
+        popStatPill(packsPill);
+      }
       stage = 'emerging';
       topCapFlying = true;
       capFlyVel = { x: 0.065, y: 0.095, rot: -0.085 };
       rarityLight.intensity = 5.5;
       godRaysLife = 1.0;
-      burstSparks(1.18, pendingCard.color, 42, 0.06);
+      burstSparks(1.18, pendingCard.color, 46, 0.064);
+      triggerRevealFlash(pendingFakeout ? 'rare' : pendingCard.tier);
+      burstFx2D(pendingFakeout ? 'rare' : pendingCard.tier, { count: 22, y: window.innerHeight * 0.36 });
 
       applyCardTextures(pendingCard);
 
@@ -2737,7 +3238,8 @@
       cornerFlareMat.opacity = 0;
 
       // Сразу плавно переводим вылетевшую карточку в разворот +165° -> 0° без лишнего клика!
-      setTimeout(() => { revealCardFront(); }, 340);
+      const revealDelay = (pendingCard.tier === 'legendary' || pendingFakeout) ? 400 : 320;
+      setTimeout(() => { revealCardFront(); }, revealDelay);
     }
 
     // Плавный поворот +165° -> 0° с easeOutQuart + живые звуки + Fake-out апгрейд + Pity-счётчик
@@ -2749,6 +3251,7 @@
       setBgTheme(pendingCard.tier);
 
       const tier = pendingCard.tier;
+      const wasFakeout = pendingFakeout;
       flipping = true;
       flipElapsed = 0;
       cardIdleElapsed = 0;
@@ -2761,7 +3264,7 @@
         localStorage.setItem('prisma_pity', String(pityCount));
       }
 
-      if (pendingFakeout) {
+      if (wasFakeout) {
         upgradeBadge.textContent = tier === 'legendary' ? '⚡ АПГРЕЙД ДО ЛЕГЕНДАРНОЙ!' : '⚡ АПГРЕЙД ДО ЭПИЧЕСКОЙ!';
         upgradeBadge.classList.add('show');
         rarityLight.color.set(pendingCard.color);
@@ -2784,36 +3287,48 @@
       if (tier === 'legendary') {
         flipStartY = cRotY + Math.PI * 2; // Дополнительный плавный оборот 360° + 165° -> 0°
         flipDuration = 0.72;
-        camShake = 0.05;
-        camTargetZ = baseZ - 0.35;
-        rarityLight.intensity = 6.5;
+        camShake = 0.055;
+        camTargetZ = baseZ - 0.38;
+        rarityLight.intensity = 6.8;
         triggerShockwave('#fbbf24');
-        burstSparks(0, '#fbbf24', 75, 0.075);
+        triggerRevealFlash('legendary');
+        burstSparks(0, '#fbbf24', 85, 0.08);
+        burstFx2D('legendary');
+        setTimeout(() => { if (stage === 'card_front') burstFx2D('legendary', { count: 44, y: window.innerHeight * 0.42 }); }, 280);
       } else if (tier === 'epic') {
         flipStartY = cRotY + Math.PI * 2;
         flipDuration = 0.65;
-        camShake = 0.03;
-        camTargetZ = baseZ - 0.25;
-        rarityLight.intensity = 5.0;
+        camShake = 0.035;
+        camTargetZ = baseZ - 0.28;
+        rarityLight.intensity = 5.2;
         triggerShockwave('#a855f7');
-        burstSparks(0, '#a855f7', 50, 0.065);
+        triggerRevealFlash('epic');
+        burstSparks(0, '#a855f7', 58, 0.068);
+        burstFx2D('epic');
       } else {
         // Классический чистый разворот +165° -> 0° за 0.45s без отскока
         flipStartY = cRotY;
         flipDuration = 0.45;
-        camTargetZ = baseZ - 0.15;
+        camTargetZ = baseZ - 0.16;
         rarityLight.intensity = tier === 'rare' ? 3.8 : 2.2;
-        burstSparks(0, pendingCard.color, tier === 'rare' ? 32 : 14, 0.048);
+        burstSparks(0, pendingCard.color, tier === 'rare' ? 36 : 16, 0.05);
+        burstFx2D(tier);
       }
       flipStartZ = cRotZ;
 
       const isDuplicate = pulledCards.some((c) => c.id === pendingCard.id);
+      showRevealCallouts(pendingCard, { isNew: !isDuplicate, isFakeout: wasFakeout, fromTradeUp });
+
       if (isDuplicate) {
         const reward = DUP_REWARDS[pendingCard.tier] || 25;
         coins += reward;
         dupBadge.textContent = `Дубликат! +${reward} 🪙`;
         dupBadge.classList.add('show');
         saveStats();
+        setTimeout(() => {
+          popStatPill(coinsPill);
+          spawnCoinToast(`+${reward} 🪙`, coinsPill);
+        }, 420);
         playSFX('coin', { volume: 0.45, lpFreq: 3800, reverb: 0.42, delay: 0.55 });
       }
       pulledCards.unshift({ uid: Date.now() + Math.random(), ...pendingCard });
@@ -2890,13 +3405,22 @@
 
         if (autoOpenElapsed < 0.28) {
           const k = autoOpenElapsed / 0.28;
-          const trem = (Math.random() - 0.5) * k * (isHigh ? 0.045 : 0.02);
-          packGroup.rotation.set(pRotX, pRotY, trem);
-          packGroup.position.y = -k * 0.12;
-          seamGlowMat.opacity = k * 0.5;
+          const easeIn = k * k;
+          const trem = (Math.random() - 0.5) * k * (isHigh ? 0.055 : 0.024);
+          packGroup.rotation.set(pRotX - easeIn * 0.08, pRotY, trem);
+          packGroup.position.y = -easeIn * 0.15;
+          // Мягкий «вдох» (squash & stretch) перед разрывом фольги
+          packGroup.scale.set(1 + easeIn * 0.045, 1 - easeIn * 0.05, 1);
+          seamGlowMat.opacity = k * 0.6;
         } else {
           const p = Math.min(1, (autoOpenElapsed - 0.28) / 0.54);
           const easeTear = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          // Плавный возврат масштаба в упругий натяг
+          packGroup.scale.set(
+            packGroup.scale.x + (1 - packGroup.scale.x) * 0.22,
+            packGroup.scale.y + (1.02 - packGroup.scale.y) * 0.22,
+            1
+          );
           visualTear = easeTear;
           deformFoilTear(visualTear, t);
 
@@ -3110,6 +3634,9 @@
           packsCount += offer.packs;
           playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
           saveStats();
+          popStatPill(packsPill);
+          popStatPill(coinsPill);
+          spawnCoinToast(`+${offer.packs} 📦`, packsPill);
           if (stage === 'empty') preparePack();
         });
         shopGrid.appendChild(card);
@@ -3246,6 +3773,7 @@
       pityPill.style.display = 'none';
       dupBadge.classList.remove('show');
       upgradeBadge.classList.remove('show');
+      showRevealCallouts(item, { isNew: false });
       resetBtn.classList.add('visible');
     }
 
@@ -3265,6 +3793,9 @@
       overlayUI.style.display = m === 'open' && stage !== 'empty' ? 'flex' : 'none';
       noPacksBox.classList.toggle('show', m === 'open' && stage === 'empty');
       canvas.style.opacity = m === 'open' ? '1' : '0.18';
+      fxCanvas.style.opacity = m === 'open' ? '1' : '0';
+      if (m !== 'open') hideRevealCallouts();
+      else if (stage === 'card_front' && pendingCard) showRevealCallouts(pendingCard, { isNew: false });
       bgStage.classList.toggle('paused', m !== 'open');
 
       if (m === 'open') ensureRenderLoop();
