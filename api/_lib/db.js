@@ -41,9 +41,13 @@ export async function ensureSchema() {
     CREATE TABLE IF NOT EXISTS friendships (
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
       friend_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'accepted',
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       PRIMARY KEY (user_id, friend_id)
     )
+  `;
+  await sql`
+    ALTER TABLE friendships ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'accepted'
   `;
   _schemaReady = true;
 }

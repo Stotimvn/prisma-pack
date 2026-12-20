@@ -193,21 +193,45 @@
       gap: 6px;
     }
 
-    .dev-coin-btn {
-      background: rgba(254, 243, 199, 0.88);
-      border: 1px dashed rgba(217, 119, 6, 0.55);
-      color: #b45309;
-      padding: 7px 12px;
+    .profile-pill {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: 0 8px 24px rgba(100, 116, 139, 0.14);
+      backdrop-filter: blur(14px);
+      padding: 4px 12px 4px 5px;
       border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 800;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 7px;
       cursor: pointer;
-      backdrop-filter: blur(12px);
       transition: background 0.15s, transform 0.1s;
     }
 
-    .dev-coin-btn:hover { background: rgba(253, 230, 138, 0.95); }
-    .dev-coin-btn:active { transform: scale(0.95); }
+    .profile-pill:hover { background: #ffffff; }
+    .profile-pill.active { box-shadow: 0 0 0 2px #6366f1; background: #ffffff; }
+
+    .mini-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #e0f2fe, #e0e7ff);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      overflow: hidden;
+    }
+
+    .mini-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    @media (max-width: 720px) {
+      .nav-tabs { top: 12px; left: 50%; transform: translateX(-50%); max-width: calc(100vw - 20px); overflow-x: auto; }
+      .hud-stats { top: 62px; right: 50%; transform: translateX(50%); }
+      .panel-view { inset: 112px 12px 16px 12px; }
+    }
 
     /* --- ПОДСКАЗКИ И КНОПКИ ПОВЕРХ 3D --- */
     .overlay-ui {
@@ -643,69 +667,76 @@
   <canvas id="webgl-canvas"></canvas>
 
   <nav class="nav-tabs" id="nav-tabs">
-    <button class="nav-tab active" id="tab-open">Открытие</button>
-    <button class="nav-tab" id="tab-collection">Коллекция (0)</button>
+    <button class="nav-tab active" id="tab-open">Паки</button>
+    <button class="nav-tab" id="tab-collection">Альбом (0)</button>
     <button class="nav-tab" id="tab-shop">Магазин</button>
     <button class="nav-tab" id="tab-friends">Друзья</button>
-    <button class="nav-tab" id="tab-account">Войти</button>
   </nav>
 
   <div class="hud-stats">
-    <button class="stat-pill" id="sound-toggle-btn" style="cursor: pointer;" title="Включить/выключить звук">🔊</button>
+    <button class="stat-pill" id="sound-toggle-btn" style="cursor: pointer;" title="Звук">🔊</button>
     <div class="stat-pill">📦 <span id="packs-count">3</span></div>
     <div class="stat-pill">🪙 <span id="coins-count">0</span></div>
-    <button class="dev-coin-btn" id="dev-add-coins-btn" title="Dev: добавить монеты для теста">+500 🪙 DEV</button>
+    <button class="profile-pill" id="tab-account">
+      <span class="mini-avatar" id="hud-avatar">🦊</span>
+      <span id="hud-account-label">Войти</span>
+    </button>
   </div>
 
   <div class="no-packs-box" id="no-packs-box">
-    <div>Пакетики закончились! Загляни в магазин, чтобы купить ещё.</div>
-    <button class="action-btn visible" id="go-shop-btn">Перейти в магазин</button>
+    <div id="free-pack-timer-text">Паки кончились. Новый бесплатный пак через 00:15</div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
+      <button class="action-btn visible" id="claim-free-pack-btn" style="display:none;">Забрать бесплатный пак</button>
+      <button class="action-btn visible" id="go-shop-btn">В магазин</button>
+    </div>
   </div>
 
   <div class="overlay-ui" id="overlay-ui">
-    <div class="dup-badge" id="dup-badge">Дубликат! +25 🪙</div>
-    <div class="hint-pill" id="main-hint">Крути пакетик • Потяни верхнюю полоску OPEN ▶ вправо</div>
-    <button class="action-btn" id="reset-btn">Ещё один пакетик</button>
+    <div class="dup-badge" id="dup-badge">Повторка! +25 🪙</div>
+    <div class="hint-pill" id="main-hint">Тапни по пачке, чтобы открыть</div>
+    <button class="action-btn" id="reset-btn">Открыть ещё</button>
   </div>
 
   <section class="panel-view" id="collection-view">
     <div class="collection-grid" id="collection-grid"></div>
-    <div class="collection-empty" id="collection-empty">Пока пусто — открой первый пакетик!</div>
+    <div class="collection-empty" id="collection-empty">Тут пока пусто. Открой свой первый пак!</div>
   </section>
 
   <section class="panel-view" id="shop-view">
-    <div class="shop-subtitle">Монеты начисляются автоматически за каждый дубликат карточки при открытии.</div>
+    <div class="shop-subtitle">Повторки сразу меняются на монеты — трать их тут на новые паки.</div>
     <div class="shop-grid" id="shop-grid"></div>
   </section>
 
   <!-- ВКЛАДКА ДРУЗЕЙ -->
   <section class="panel-view" id="friends-view">
     <div class="glass-box" id="friends-auth-notice" style="display:none; text-align:center;">
-      <div class="glass-title">Войди в аккаунт, чтобы добавлять друзей</div>
-      <div style="font-size:13px; color:#475569;">Друзья смогут находить тебя по логину и смотреть твои выпавшие карточки.</div>
-      <button class="primary-btn" id="friends-go-login-btn">Войти / Регистрация</button>
+      <div class="glass-title">Нужен профиль</div>
+      <div style="font-size:13px; color:#475569;">Зайди в свой аккаунт, чтобы добавлять друзей и смотреть их альбомы.</div>
+      <button class="primary-btn" id="friends-go-login-btn">Войти</button>
     </div>
 
     <div id="friends-main" style="width:100%; display:none; flex-direction:column; align-items:center; gap:14px;">
       <div class="glass-box" style="max-width:540px;">
-        <div class="glass-title">Добавить друга</div>
+        <div class="glass-title">Найти друга</div>
         <div style="display:flex; gap:8px;">
           <input class="field-input" id="friend-username-input" placeholder="@логин друга" />
-          <button class="primary-btn" id="add-friend-btn" style="width:auto; white-space:nowrap;">+ Добавить</button>
+          <button class="primary-btn" id="add-friend-btn" style="width:auto; white-space:nowrap;">Отправить заявку</button>
         </div>
         <div class="form-msg" id="friend-msg"></div>
       </div>
 
+      <div id="friends-incoming-list" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px;"></div>
       <div id="friends-list" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;"></div>
+      <div id="friends-outgoing-list" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:8px;"></div>
     </div>
 
     <div id="friend-cards-panel" style="width:100%; display:none; flex-direction:column; align-items:center; gap:14px;">
       <div style="width:100%; display:flex; align-items:center; justify-content:space-between;">
-        <button class="secondary-btn" id="back-to-friends-btn">← Назад к друзьям</button>
+        <button class="secondary-btn" id="back-to-friends-btn">← Назад</button>
         <div id="friend-cards-title" style="font-weight:800; color:#0f172a; font-size:15px;"></div>
       </div>
       <div class="collection-grid" id="friend-cards-grid"></div>
-      <div class="collection-empty" id="friend-cards-empty" style="display:none;">У друга пока нет карточек.</div>
+      <div class="collection-empty" id="friend-cards-empty" style="display:none;">У друга в альбоме пока пусто.</div>
     </div>
   </section>
 
@@ -836,9 +867,9 @@
 
     const DUP_REWARDS = { common: 25, rare: 50, epic: 100, legendary: 200 };
     const SHOP_OFFERS = [
-      { id: 'pack-1', title: '1× Пакетик', desc: 'Стандартный фольгированный пакет', packs: 1, price: 50, icon: '📦' },
-      { id: 'pack-3', title: '3× Набор пакетов', desc: 'Выгодный набор для открытия', packs: 3, price: 120, icon: '🎁' },
-      { id: 'pack-5', title: '5× Мега-набор', desc: 'Максимум шансов на редкость', packs: 5, price: 180, icon: '✨' }
+      { id: 'pack-1', title: '1 пачка', desc: 'Одна фольгированная пачка', packs: 1, price: 50, icon: '📦' },
+      { id: 'pack-3', title: '3 пачки', desc: 'Хватит на мини-сессию', packs: 3, price: 120, icon: '🎁' },
+      { id: 'pack-5', title: '5 пачек', desc: 'Выше шанс выбить редкую', packs: 5, price: 180, icon: '✨' }
     ];
 
     // --- UI Элементы ---
@@ -2317,6 +2348,7 @@
         cardGroup.visible = false;
         noPacksBox.classList.add('show');
         overlayUI.style.display = 'none';
+        startFreePackTimer();
         return;
       }
 
@@ -2340,7 +2372,7 @@
       deformFoilTear(0, 0);
 
       dupBadge.classList.remove('show');
-      mainHint.textContent = 'Нажми на пакетик, чтобы открыть • Потяни, чтобы осмотреть';
+      mainHint.textContent = 'Тапни по пачке, чтобы открыть';
       mainHint.classList.remove('hidden');
       resetBtn.classList.remove('visible');
     }
@@ -2792,7 +2824,7 @@
     }
 
     function renderCollection() {
-      tabCollection.textContent = `Коллекция (${pulledCards.length})`;
+      tabCollection.textContent = `Альбом (${pulledCards.length})`;
       collectionGrid.innerHTML = '';
       collectionEmpty.style.display = pulledCards.length ? 'none' : 'block';
 
@@ -2865,6 +2897,42 @@
       if (m === 'friends') loadFriends();
     }
 
+    // --- ТАЙМЕР БЕСПЛАТНОГО ПАКА ---
+    const freePackTimerText = document.getElementById('free-pack-timer-text');
+    const claimFreePackBtn = document.getElementById('claim-free-pack-btn');
+    let freePackSeconds = 15;
+    let freePackInterval = null;
+
+    function startFreePackTimer() {
+      if (freePackInterval) return;
+      freePackSeconds = 15;
+      claimFreePackBtn.style.display = 'none';
+      freePackTimerText.textContent = `Паки кончились. Бесплатный пак через 00:${String(freePackSeconds).padStart(2, '0')}`;
+      freePackInterval = setInterval(() => {
+        if (packsCount > 0) {
+          clearInterval(freePackInterval);
+          freePackInterval = null;
+          return;
+        }
+        freePackSeconds--;
+        if (freePackSeconds <= 0) {
+          clearInterval(freePackInterval);
+          freePackInterval = null;
+          freePackTimerText.textContent = 'Бесплатный пак готов!';
+          claimFreePackBtn.style.display = 'inline-block';
+        } else {
+          freePackTimerText.textContent = `Паки кончились. Бесплатный пак через 00:${String(freePackSeconds).padStart(2, '0')}`;
+        }
+      }, 1000);
+    }
+
+    claimFreePackBtn.addEventListener('click', () => {
+      packsCount += 1;
+      playSFX('shop', { volume: 0.45, reverb: 0.3 });
+      saveStats();
+      preparePack();
+    });
+
     tabOpen.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('open'); });
     tabCollection.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('collection'); });
     tabShop.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
@@ -2872,11 +2940,6 @@
     tabAccount.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('account'); });
     document.getElementById('go-shop-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
     document.getElementById('friends-go-login-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('account'); });
-    document.getElementById('dev-add-coins-btn').addEventListener('click', () => {
-      coins += 500;
-      playSFX('coin', { volume: 0.48, lpFreq: 3800, reverb: 0.35 });
-      saveStats();
-    });
     resetBtn.addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.12 }); preparePack(); });
 
     // --- ЛОГИКА АККАУНТА, ПРОФИЛЯ И ДРУЗЕЙ ---
@@ -2966,6 +3029,9 @@
     authModeRegister.addEventListener('click', () => setAuthMode('register'));
     authModeReset.addEventListener('click', () => setAuthMode('reset'));
 
+    const hudAvatar = document.getElementById('hud-avatar');
+    const hudAccountLabel = document.getElementById('hud-account-label');
+
     function applyLoggedInUser(user, newRecoveryCode = null) {
       currentUser = user;
       if (user) {
@@ -2984,7 +3050,8 @@
         renderCollection();
         if (stage === 'empty' && packsCount > 0) preparePack();
 
-        tabAccount.textContent = user.nickname.slice(0, 14);
+        hudAccountLabel.textContent = user.nickname.slice(0, 12);
+        renderAvatarContent(hudAvatar, user.avatar || '🦊');
         authBox.style.display = 'none';
         profileBox.style.display = 'flex';
         profileDisplayName.textContent = user.nickname;
@@ -2997,8 +3064,11 @@
           recoveryCodeValue.textContent = newRecoveryCode;
           recoveryCodeBox.classList.add('show');
         }
+        refreshFriendBadge();
       } else {
-        tabAccount.textContent = 'Войти';
+        hudAccountLabel.textContent = 'Войти';
+        renderAvatarContent(hudAvatar, '🦊');
+        tabFriends.textContent = 'Друзья';
         authBox.style.display = 'flex';
         profileBox.style.display = 'none';
         recoveryCodeBox.classList.remove('show');
@@ -3052,6 +3122,16 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'logout' })
       }).catch(() => {});
+      coins = 0;
+      packsCount = 3;
+      pulledCards = [];
+      localStorage.removeItem('prisma_coins');
+      localStorage.removeItem('prisma_packs');
+      localStorage.removeItem('prisma_pulled_cards');
+      coinsCountEl.textContent = coins;
+      packsCountEl.textContent = packsCount;
+      renderShop();
+      renderCollection();
       applyLoggedInUser(null);
       playSFX('click', { volume: 0.4, reverb: 0.1 });
     });
@@ -3120,15 +3200,49 @@
       }
     });
 
-    // --- ДРУЗЬЯ ---
+    // --- ДРУЗЬЯ И ЗАЯВКИ ---
     const friendsAuthNotice = document.getElementById('friends-auth-notice');
     const friendsMain = document.getElementById('friends-main');
+    const friendsIncomingEl = document.getElementById('friends-incoming-list');
     const friendsListEl = document.getElementById('friends-list');
+    const friendsOutgoingEl = document.getElementById('friends-outgoing-list');
     const friendMsg = document.getElementById('friend-msg');
     const friendCardsPanel = document.getElementById('friend-cards-panel');
     const friendCardsGrid = document.getElementById('friend-cards-grid');
     const friendCardsTitle = document.getElementById('friend-cards-title');
     const friendCardsEmpty = document.getElementById('friend-cards-empty');
+
+    async function refreshFriendBadge() {
+      if (!currentUser) return;
+      try {
+        const res = await fetch('/api/friends');
+        const data = await res.json();
+        const inc = (data.incoming || []).length;
+        tabFriends.textContent = inc > 0 ? `Друзья (${inc})` : 'Друзья';
+      } catch {}
+    }
+
+    function createFriendRow(person, rightButtons) {
+      const row = document.createElement('div');
+      row.className = 'friend-row';
+      const info = document.createElement('div');
+      info.className = 'friend-info';
+      const av = document.createElement('div');
+      av.className = 'avatar-circle';
+      av.style.width = '42px'; av.style.height = '42px'; av.style.fontSize = '21px';
+      renderAvatarContent(av, person.avatar);
+      const meta = document.createElement('div');
+      const sub = person.cardsCount !== undefined ? ` • Карт: ${person.cardsCount}` : '';
+      meta.innerHTML = `<div style="font-weight:800;font-size:14px;color:#0f172a;">${person.nickname}</div><div style="font-size:12px;color:#64748b;">@${person.username}${sub}</div>`;
+      info.appendChild(av);
+      info.appendChild(meta);
+      const btns = document.createElement('div');
+      btns.style.display = 'flex'; btns.style.gap = '6px';
+      rightButtons.forEach((b) => btns.appendChild(b));
+      row.appendChild(info);
+      row.appendChild(btns);
+      return row;
+    }
 
     async function loadFriends() {
       friendCardsPanel.style.display = 'none';
@@ -3139,58 +3253,99 @@
       }
       friendsAuthNotice.style.display = 'none';
       friendsMain.style.display = 'flex';
-      friendsListEl.innerHTML = '<div style="color:#64748b;font-size:13px;">Загрузка друзей...</div>';
+      friendsIncomingEl.innerHTML = '';
+      friendsListEl.innerHTML = '<div style="color:#64748b;font-size:13px;">Загружаем...</div>';
+      friendsOutgoingEl.innerHTML = '';
 
       try {
         const res = await fetch('/api/friends');
         const data = await res.json();
-        friendsListEl.innerHTML = '';
-        if (!data.friends || data.friends.length === 0) {
-          friendsListEl.innerHTML = '<div style="color:#64748b;font-size:13px;margin-top:16px;">Список друзей пуст — добавь друга по @логину!</div>';
-          return;
-        }
-        data.friends.forEach((f) => {
-          const row = document.createElement('div');
-          row.className = 'friend-row';
-          const info = document.createElement('div');
-          info.className = 'friend-info';
-          const av = document.createElement('div');
-          av.className = 'avatar-circle';
-          av.style.width = '42px'; av.style.height = '42px'; av.style.fontSize = '21px';
-          renderAvatarContent(av, f.avatar);
-          const meta = document.createElement('div');
-          meta.innerHTML = `<div style="font-weight:800;font-size:14px;color:#0f172a;">${f.nickname}</div><div style="font-size:12px;color:#64748b;">@${f.username} • Карточек: ${f.cardsCount}</div>`;
-          info.appendChild(av);
-          info.appendChild(meta);
+        const incoming = data.incoming || [];
+        const friends = data.friends || [];
+        const outgoing = data.outgoing || [];
 
-          const btns = document.createElement('div');
-          btns.style.display = 'flex'; btns.style.gap = '6px';
-          const viewBtn = document.createElement('button');
-          viewBtn.className = 'secondary-btn';
-          viewBtn.textContent = 'Карточки';
-          viewBtn.addEventListener('click', () => openFriendCards(f.username));
+        tabFriends.textContent = incoming.length > 0 ? `Друзья (${incoming.length})` : 'Друзья';
 
-          const rmBtn = document.createElement('button');
-          rmBtn.className = 'danger-btn';
-          rmBtn.textContent = '✕';
-          rmBtn.title = 'Удалить из друзей';
-          rmBtn.addEventListener('click', async () => {
-            await fetch('/api/friends', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ action: 'remove', username: f.username })
+        // Входящие заявки
+        if (incoming.length > 0) {
+          const h = document.createElement('div');
+          h.style.cssText = 'font-size:12px;font-weight:800;color:#475569;width:100%;max-width:540px;';
+          h.textContent = `Входящие заявки (${incoming.length})`;
+          friendsIncomingEl.appendChild(h);
+          incoming.forEach((reqUser) => {
+            const acceptBtn = document.createElement('button');
+            acceptBtn.className = 'primary-btn';
+            acceptBtn.style.cssText = 'width:auto;padding:7px 12px;font-size:12px;';
+            acceptBtn.textContent = 'Принять';
+            acceptBtn.addEventListener('click', async () => {
+              await fetch('/api/friends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'accept', username: reqUser.username })
+              });
+              playSFX('shop', { volume: 0.45, reverb: 0.25 });
+              loadFriends();
             });
-            loadFriends();
-          });
 
-          btns.appendChild(viewBtn);
-          btns.appendChild(rmBtn);
-          row.appendChild(info);
-          row.appendChild(btns);
-          friendsListEl.appendChild(row);
-        });
+            const decBtn = document.createElement('button');
+            decBtn.className = 'danger-btn';
+            decBtn.textContent = '✕';
+            decBtn.addEventListener('click', async () => {
+              await fetch('/api/friends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'decline', username: reqUser.username })
+              });
+              loadFriends();
+            });
+
+            friendsIncomingEl.appendChild(createFriendRow({ ...reqUser, cardsCount: undefined }, [acceptBtn, decBtn]));
+          });
+        }
+
+        // Подтверждённые друзья
+        friendsListEl.innerHTML = '';
+        if (friends.length === 0) {
+          friendsListEl.innerHTML = '<div style="color:#64748b;font-size:13px;margin-top:12px;">Друзей пока нет. Отправь заявку по @логину.</div>';
+        } else {
+          friends.forEach((f) => {
+            const viewBtn = document.createElement('button');
+            viewBtn.className = 'secondary-btn';
+            viewBtn.textContent = 'Альбом';
+            viewBtn.addEventListener('click', () => openFriendCards(f.username));
+
+            const rmBtn = document.createElement('button');
+            rmBtn.className = 'danger-btn';
+            rmBtn.textContent = '✕';
+            rmBtn.title = 'Удалить из друзей';
+            rmBtn.addEventListener('click', async () => {
+              await fetch('/api/friends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'remove', username: f.username })
+              });
+              loadFriends();
+            });
+
+            friendsListEl.appendChild(createFriendRow(f, [viewBtn, rmBtn]));
+          });
+        }
+
+        // Исходящие заявки
+        if (outgoing.length > 0) {
+          const h = document.createElement('div');
+          h.style.cssText = 'font-size:12px;font-weight:700;color:#64748b;width:100%;max-width:540px;margin-top:6px;';
+          h.textContent = 'Ждут подтверждения';
+          friendsOutgoingEl.appendChild(h);
+          outgoing.forEach((o) => {
+            const badge = document.createElement('span');
+            badge.style.cssText = 'font-size:11.5px;color:#64748b;font-weight:600;';
+            badge.textContent = 'Заявка отправлена';
+            friendsOutgoingEl.appendChild(createFriendRow({ ...o, cardsCount: undefined }, [badge]));
+          });
+        }
       } catch {
-        friendsListEl.innerHTML = '<div style="color:#dc2626;font-size:13px;">Ошибка загрузки списка друзей</div>';
+        friendsListEl.innerHTML = '<div style="color:#dc2626;font-size:13px;">Не удалось загрузить друзей</div>';
       }
     }
 
@@ -3205,12 +3360,12 @@
       });
       const data = await res.json();
       if (!res.ok) {
-        friendMsg.textContent = data.error || 'Не удалось добавить';
+        friendMsg.textContent = data.error || 'Не удалось отправить заявку';
         friendMsg.classList.add('error');
         return;
       }
       input.value = '';
-      friendMsg.textContent = `Друг @${data.friend.username} добавлен!`;
+      friendMsg.textContent = data.message || 'Готово!';
       playSFX('click', { volume: 0.45, reverb: 0.15 });
       loadFriends();
     });
