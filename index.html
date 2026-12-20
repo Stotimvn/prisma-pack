@@ -250,8 +250,8 @@
       }
       .stat-pill { padding: 5px 10px; font-size: 12px; }
       .profile-pill { padding: 3px 10px 3px 4px; font-size: 12px; }
-      .panel-view { inset: 98px 10px 14px 10px; padding: 8px; }
-      .collection-grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 10px; }
+      .panel-view { inset: 108px 10px 14px 10px; padding: 10px 6px; }
+      .collection-grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 10px; }
       .overlay-ui { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
       .hint-pill { font-size: 11.5px; padding: 6px 12px; text-align: center; max-width: calc(100vw - 24px); }
     }
@@ -380,10 +380,19 @@
     .col-card-top {
       display: flex;
       justify-content: space-between;
-      font-size: 10px;
+      align-items: center;
+      gap: 4px;
+      font-size: 9.5px;
       font-weight: 800;
-      letter-spacing: 0.08em;
-      padding-right: 22px;
+      letter-spacing: 0.04em;
+      padding-right: 26px;
+      min-width: 0;
+    }
+
+    .col-card-top span:first-child {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .col-card-art {
@@ -2645,11 +2654,6 @@
           packGroup.scale.set(sc, sc, sc);
         } else {
           packGroup.position.set(0, 0, 0);
-        }
-
-        if (Math.abs(tearPct - visualTear) > 0.001) {
-          visualTear += (tearPct - visualTear) * 0.22;
-          deformFoilTear(visualTear, t);
         }
 
         // Натуральное переливание света по фольге (плавный микро-наклон вместо скакания по Y)
