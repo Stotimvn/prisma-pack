@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>МУСОР ДРОП</title>
+  <link rel="preload" as="image" href="./art/pack-front.jpg?v=2" />
+  <link rel="preload" as="image" href="./art/pack-back.jpg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -2246,9 +2248,9 @@
     .shop-coverflow {
       position: relative;
       width: 100%;
-      height: clamp(270px, 44dvh, 385px);
+      height: clamp(335px, 50dvh, 415px);
       perspective: 1100px;
-      overflow: hidden;
+      overflow: visible;
       touch-action: pan-y;
     }
 
@@ -2497,7 +2499,7 @@
 
     .shop-pack-preview {
       position: relative;
-      width: 214px;
+      width: clamp(166px, 38vw, 202px);
       aspect-ratio: 2 / 3.1;
       overflow: hidden;
       background: #0b0f19;
@@ -2523,7 +2525,7 @@
     .empty-actions > button { white-space: nowrap; }
 
     @media (max-width: 720px) {
-      .shop-pack-preview { width: 190px; }
+      .shop-pack-preview { width: 174px; }
       .shop-dock { flex-wrap: wrap; justify-content: center; }
     }
 
@@ -3569,12 +3571,45 @@
       margin-top: 1px;
     }
 
-    /* Список уведомлений в модалке */
+    /* Выпадающая шторка уведомлений под колокольчиком */
+    .notif-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: min(336px, calc(100vw - 20px));
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 95;
+    }
+    .notif-popover.open {
+      display: flex;
+      animation: craftSlotPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .notif-popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 0 2px;
+    }
+    .notif-popover-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+    }
     .notif-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: min(62vh, 420px);
+      gap: 7px;
+      max-height: min(52vh, 360px);
       overflow-y: auto;
       padding-right: 2px;
     }
@@ -3702,6 +3737,15 @@
       </svg>
       <span class="notif-badge" id="notif-badge" style="display:none;">0</span>
     </button>
+    <div class="notif-popover" id="notif-popover" role="dialog" aria-label="Уведомления">
+      <div class="notif-popover-head">
+        <div class="notif-popover-title">Уведомления</div>
+        <button type="button" class="secondary-btn" id="notif-read-all-btn" style="height:26px;padding:0 10px;font-size:11.5px;">Прочитать все</button>
+      </div>
+      <div class="notif-list" id="notif-list">
+        <div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:14px 0;">Пока нет уведомлений</div>
+      </div>
+    </div>
     <button class="stat-pill daily-pill" id="daily-streak-btn" title="Ежедневные награды" aria-label="Ежедневные награды">
       <svg class="ic" viewBox="0 0 24 24" fill="none">
         <rect x="3" y="5.5" width="18" height="15.5" rx="3.5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
@@ -3814,19 +3858,18 @@
   <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ О ДЕЙСТВИЯХ ДРУЗЕЙ -->
   <div class="notif-toast-stack" id="notif-toast-stack" aria-live="polite"></div>
 
-  <!-- МОДАЛКА УВЕДОМЛЕНИЙ -->
-  <div class="modal-backdrop" id="notif-modal">
+  <!-- МОДАЛКА ВЫБОРА КАРТЫ НА ВИТРИНУ -->
+  <div class="modal-backdrop" id="showcase-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title">Уведомления</div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <button type="button" class="secondary-btn" id="notif-read-all-btn" style="height:30px;padding:0 11px;font-size:12px;">Прочитать все</button>
-          <button type="button" class="modal-close" id="notif-modal-close" aria-label="Закрыть">✕</button>
-        </div>
+        <div class="modal-title" id="showcase-modal-title">Выбор карты на витрину</div>
+        <button type="button" class="modal-close" id="showcase-modal-close" aria-label="Закрыть">✕</button>
       </div>
-      <div class="notif-list" id="notif-list">
-        <div style="color:var(--ink-3);font-size:13px;text-align:center;padding:18px 0;">Пока нет уведомлений</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+        <div style="font-size:12.5px; color:var(--ink-2);">Выбери открытую карту для этого слота</div>
+        <div style="display:flex;gap:6px;" id="showcase-slot-actions"></div>
       </div>
+      <div class="gift-grid" id="showcase-card-grid"></div>
     </div>
   </div>
 
@@ -5300,10 +5343,9 @@
       const w = window.innerWidth;
       const h = window.innerHeight;
       const aspect = w / h;
-      if (aspect < 0.72) return 6.2 + (0.72 - aspect) * 4.5;
-      // На широких мониторах приближаем камеру, чтобы 3D-пакетик и карта были крупными и сочными
-      if (w >= 1100 && aspect >= 1.2) return Math.max(5.05, 5.55 - (w - 1100) / 3200);
-      return 5.85;
+      if (aspect < 0.72) return 7.0 + (0.72 - aspect) * 4.5;
+      if (w >= 1100 && aspect >= 1.2) return Math.max(6.15, 6.65 - (w - 1100) / 3600);
+      return 6.8;
     };
 
     const renderer = new THREE.WebGLRenderer({
@@ -6640,9 +6682,17 @@
     topCapGroup.add(topCapMesh);
 
     // --- НАТЯЖКА ДИЗАЙНА «МУСОР ДРОП» (ЧЁРНЫЙ ХРОМ + СЕРЕБРЯНАЯ СПИНКА) И ГЕНЕРАЦИЯ PBR-КАРТ ---
+    let packSkinReady = false;
+
     function buildPackPBRMapsFromCanvas(srcCanvas) {
-      const w = srcCanvas.width, h = srcCanvas.height;
-      const srcData = srcCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+      // Считаем PBR-маски на компактном 512px-буфере (в 16x быстрее без потери чёткости альбедо)
+      const w = Math.min(512, srcCanvas.width);
+      const h = Math.max(64, Math.round(srcCanvas.height * (w / srcCanvas.width)));
+      const tmpC = document.createElement('canvas');
+      tmpC.width = w; tmpC.height = h;
+      const tmpCtx = tmpC.getContext('2d');
+      tmpCtx.drawImage(srcCanvas, 0, 0, w, h);
+      const srcData = tmpCtx.getImageData(0, 0, w, h).data;
       const halfW = w >> 1;
 
       const metC = document.createElement('canvas');
@@ -6713,15 +6763,19 @@
         const fCapH = Math.round(fImg.naturalHeight * capSplitRatio);
         const bCapH = Math.round(bImg.naturalHeight * capSplitRatio);
 
-        // 1. Тело пакетика (нижние 87.8%) в высоком разрешении 2048x1760
-        const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8;
+        // 1. Тело пакетика (нижние 87.8%) — 1024x880 на мобилках, 1536x1320 на десктопе
+        const isMob = isMobileViewport();
+        const bodyW = isMob ? 1024 : 1536;
+        const bodyH = isMob ? 880 : 1320;
+        const bodyHalfW = bodyW >> 1;
+        const maxAniso = renderer.capabilities.getMaxAnisotropy ? Math.min(8, renderer.capabilities.getMaxAnisotropy()) : 4;
         const bodyC = document.createElement('canvas');
-        bodyC.width = 2048; bodyC.height = 1760;
+        bodyC.width = bodyW; bodyC.height = bodyH;
         const bg = bodyC.getContext('2d');
         bg.imageSmoothingEnabled = true;
         bg.imageSmoothingQuality = 'high';
-        bg.drawImage(fImg, 0, fCapH, fImg.naturalWidth, fImg.naturalHeight - fCapH, 0, 0, 1024, 1760);
-        bg.drawImage(bImg, 0, bCapH, bImg.naturalWidth, bImg.naturalHeight - bCapH, 1024, 0, 1024, 1760);
+        bg.drawImage(fImg, 0, fCapH, fImg.naturalWidth, fImg.naturalHeight - fCapH, 0, 0, bodyHalfW, bodyH);
+        bg.drawImage(bImg, 0, bCapH, bImg.naturalWidth, bImg.naturalHeight - bCapH, bodyHalfW, 0, bodyHalfW, bodyH);
 
         const bodyMap = new THREE.CanvasTexture(bodyC);
         bodyMap.colorSpace = THREE.SRGBColorSpace;
@@ -6746,13 +6800,16 @@
         packWrapMat.needsUpdate = true;
 
         // 2. Верхняя отрываемая полоска (верхние 12.2%)
+        const capW = isMob ? 1024 : 1536;
+        const capH = isMob ? 120 : 180;
+        const capHalfW = capW >> 1;
         const capC = document.createElement('canvas');
-        capC.width = 2048; capC.height = 240;
+        capC.width = capW; capC.height = capH;
         const cg = capC.getContext('2d');
         cg.imageSmoothingEnabled = true;
         cg.imageSmoothingQuality = 'high';
-        cg.drawImage(fImg, 0, 0, fImg.naturalWidth, fCapH, 0, 0, 1024, 240);
-        cg.drawImage(bImg, 0, 0, bImg.naturalWidth, bCapH, 1024, 0, 1024, 240);
+        cg.drawImage(fImg, 0, 0, fImg.naturalWidth, fCapH, 0, 0, capHalfW, capH);
+        cg.drawImage(bImg, 0, 0, bImg.naturalWidth, bCapH, capHalfW, 0, capHalfW, capH);
 
         const capMap = new THREE.CanvasTexture(capC);
         capMap.colorSpace = THREE.SRGBColorSpace;
@@ -6775,6 +6832,11 @@
         topCapMat.envMapIntensity = 1.35;
         topCapMat.bumpScale = 0.006;
         topCapMat.needsUpdate = true;
+        packSkinReady = true;
+        if (stage === 'pack' && !packGroup.visible) {
+          packGroup.visible = true;
+          packEntryT = 0;
+        }
       };
       fImg.onload = onBothLoaded;
       bImg.onload = onBothLoaded;
@@ -7522,7 +7584,7 @@
       stage = 'pack';
       noPacksBox.classList.remove('show');
       overlayUI.style.display = activeTabMode === 'open' ? 'flex' : 'none';
-      packGroup.visible = true;
+      packGroup.visible = packSkinReady;
       packEntryT = 0;
       packGroup.position.set(0, 1.5, -1.0);
       packGroup.scale.set(0.88, 0.88, 0.88);
@@ -7934,7 +7996,7 @@
         camera.position.y += (0.04 - camera.position.y) * 0.1;
       }
 
-      const PACK_BASE_Y = 0.24;
+      const PACK_BASE_Y = 0.16;
       if (stage === 'pack') {
         // Плавный влёт нового пакетика с чистым воздухом над нижней панелью
         if (packEntryT < 1) {
@@ -8745,6 +8807,103 @@
     const SVG_LOCK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 
     const profileShowcaseGrid = document.getElementById('profile-showcase-grid');
+    const showcaseModal = document.getElementById('showcase-modal');
+    const showcaseModalTitle = document.getElementById('showcase-modal-title');
+    const showcaseModalClose = document.getElementById('showcase-modal-close');
+    const showcaseSlotActions = document.getElementById('showcase-slot-actions');
+    const showcaseCardGrid = document.getElementById('showcase-card-grid');
+
+    if (showcaseModalClose) showcaseModalClose.addEventListener('click', () => showcaseModal.classList.remove('open'));
+    if (showcaseModal) showcaseModal.addEventListener('click', (e) => { if (e.target === showcaseModal) showcaseModal.classList.remove('open'); });
+
+    function saveShowcaseIds() {
+      localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
+      renderCollection();
+      renderProfileShowcase();
+      if (currentUser) {
+        fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update-showcase', showcase: showcaseIds })
+        }).catch(() => {});
+      }
+    }
+
+    function openShowcasePicker(slotIdx) {
+      if (!showcaseModal) return;
+      const currentCid = showcaseIds[slotIdx] || null;
+      showcaseModalTitle.textContent = `Витрина · Слот ${slotIdx + 1}`;
+      showcaseSlotActions.innerHTML = '';
+      showcaseCardGrid.innerHTML = '';
+
+      if (currentCid) {
+        const curCopies = pulledCards.filter((c) => c.id === currentCid);
+        const curBest = curCopies.length ? getBestCopy(curCopies) : null;
+        if (curBest) {
+          const inspectBtn = document.createElement('button');
+          inspectBtn.type = 'button';
+          inspectBtn.className = 'secondary-btn';
+          inspectBtn.style.cssText = 'height:30px;padding:0 11px;font-size:12px;';
+          inspectBtn.textContent = 'Осмотреть';
+          inspectBtn.addEventListener('click', () => {
+            showcaseModal.classList.remove('open');
+            inspectFromCollection(curBest);
+          });
+          showcaseSlotActions.appendChild(inspectBtn);
+        }
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'album-delete-btn';
+        clearBtn.style.cssText = 'height:30px;padding:0 11px;font-size:12px;';
+        clearBtn.textContent = 'Убрать';
+        clearBtn.addEventListener('click', () => {
+          showcaseIds = showcaseIds.filter((_, idx) => idx !== slotIdx);
+          playSFX('click', { volume: 0.34, reverb: 0.08 });
+          showcaseModal.classList.remove('open');
+          saveShowcaseIds();
+        });
+        showcaseSlotActions.appendChild(clearBtn);
+      }
+
+      const byId = new Map();
+      pulledCards.forEach((c) => {
+        if (!byId.has(c.id)) byId.set(c.id, []);
+        byId.get(c.id).push(c);
+      });
+      const ownedDeck = CARDS_DECK.filter((d) => byId.has(d.id));
+      if (!ownedDeck.length) {
+        showcaseCardGrid.innerHTML = '<div style="grid-column:span 2;color:var(--ink-3);font-size:12.5px;text-align:center;padding:16px;">Сначала открой хотя бы одну карту в паках</div>';
+        showcaseModal.classList.add('open');
+        return;
+      }
+
+      ownedDeck.forEach((deckItem) => {
+        const best = getBestCopy(byId.get(deckItem.id));
+        const isInThisSlot = currentCid === deckItem.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'gift-card-btn';
+        if (isInThisSlot) btn.style.borderColor = '#3b82f6';
+        btn.innerHTML = `
+          <img class="gift-card-thumb" src="${getCardPreviewUrl(best)}" alt="${deckItem.name}" />
+          <div style="min-width:0;">
+            <div style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${deckItem.name}</div>
+            <div style="font-size:10.5px;color:var(--ink-3);">${isInThisSlot ? 'В этом слоте' : deckItem.rarity}</div>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          const next = showcaseIds.filter((id) => id !== deckItem.id);
+          const targetIdx = Math.min(slotIdx, next.length);
+          next.splice(targetIdx, 0, deckItem.id);
+          showcaseIds = next.slice(0, 3);
+          playSFX('click', { volume: 0.4, reverb: 0.1 });
+          showcaseModal.classList.remove('open');
+          saveShowcaseIds();
+        });
+        showcaseCardGrid.appendChild(btn);
+      });
+      showcaseModal.classList.add('open');
+    }
 
     function renderProfileShowcase() {
       if (!profileShowcaseGrid) return;
@@ -8757,13 +8916,16 @@
           const best = getBestCopy(copies);
           slot.className = 'showcase-slot filled';
           slot.innerHTML = `<img src="${getCardPreviewUrl(best)}" alt="${best.name}" />`;
-          slot.title = `${best.name} (осмотреть)`;
-          slot.addEventListener('click', () => inspectFromCollection(best));
+          slot.title = `${best.name} (нажми, чтобы изменить)`;
         } else {
           slot.className = 'showcase-slot';
           slot.textContent = '★ Слот';
-          slot.addEventListener('click', () => switchTab('collection'));
+          slot.title = 'Выбрать карту на витрину';
         }
+        slot.addEventListener('click', () => {
+          playSFX('click', { volume: 0.34, reverb: 0.08 });
+          openShowcasePicker(i);
+        });
         profileShowcaseGrid.appendChild(slot);
       }
     }
@@ -8775,17 +8937,8 @@
         if (showcaseIds.length >= 3) showcaseIds.shift();
         showcaseIds.push(cardId);
       }
-      localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
       playSFX('click', { volume: 0.36, reverb: 0.1 });
-      renderCollection();
-      renderProfileShowcase();
-      if (currentUser) {
-        fetch('/api/profile', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'update-showcase', showcase: showcaseIds })
-        }).catch(() => {});
-      }
+      saveShowcaseIds();
     }
 
     let deleteMode = false;
@@ -10246,7 +10399,6 @@
 
       if (profileBox) {
         profileBox.style.display = 'flex';
-        const avatarSvg = AVATAR_SVGS[f.avatar] || AVATAR_SVGS.fox;
         const streakChip = f.dailyStreak > 0 ? `<span class="rating-chip">Серия ${f.dailyStreak}д</span>` : '';
         const showcaseItems = (Array.isArray(f.showcase) ? f.showcase : [])
           .map((id) => CARDS_DECK.find((d) => d.id === id))
@@ -10255,7 +10407,7 @@
         profileBox.innerHTML = `
           <div class="player-profile-head">
             <div class="player-profile-user">
-              <div class="avatar-chip" style="width:46px;height:46px;flex-shrink:0;">${avatarSvg}</div>
+              <div class="avatar-chip" id="profile-view-avatar" style="width:46px;height:46px;flex-shrink:0;"></div>
               <div class="player-profile-meta">
                 <div class="player-profile-name"><span>${f.nickname}</span>${streakChip}</div>
                 <div class="player-profile-handle">@${f.username}</div>
@@ -10271,6 +10423,8 @@
           </div>
           ${showcaseItems.length ? `<div class="player-profile-showcase" id="profile-showcase-row"></div>` : ''}
         `;
+        const profAvEl = profileBox.querySelector('#profile-view-avatar');
+        if (profAvEl) renderAvatarContent(profAvEl, f.avatar);
 
         const actionsEl = profileBox.querySelector('#profile-action-btns');
         if (actionsEl) {
@@ -10929,8 +11083,7 @@
     // --- УВЕДОМЛЕНИЯ О ВЗАИМОДЕЙСТВИЯХ ДРУЗЕЙ ---
     const notifBtn = document.getElementById('notif-btn');
     const notifBadge = document.getElementById('notif-badge');
-    const notifModal = document.getElementById('notif-modal');
-    const notifModalClose = document.getElementById('notif-modal-close');
+    const notifPopover = document.getElementById('notif-popover');
     const notifReadAllBtn = document.getElementById('notif-read-all-btn');
     const notifListEl = document.getElementById('notif-list');
     const notifToastStack = document.getElementById('notif-toast-stack');
@@ -10961,7 +11114,7 @@
           body: JSON.stringify({ action: 'read', id: n.id })
         }).catch(() => {});
       }
-      notifModal.classList.remove('open');
+      notifPopover.classList.remove('open');
 
       if (n.type === 'gift') {
         switchTab('collection');
@@ -10982,14 +11135,14 @@
       if (!notifToastStack) return;
       const toast = document.createElement('div');
       toast.className = 'notif-toast';
-      const avatarHtml = n.actor?.avatar ? (AVATAR_SVGS[n.actor.avatar] || AVATAR_SVGS.fox) : AVATAR_SVGS.fox;
       toast.innerHTML = `
-        <div class="avatar-chip" style="width:34px;height:34px;flex-shrink:0;">${avatarHtml}</div>
+        <div class="avatar-chip" style="width:34px;height:34px;flex-shrink:0;"></div>
         <div class="notif-toast-body">
           <div class="notif-toast-title">${n.title}</div>
           ${n.body ? `<div class="notif-toast-sub">${n.body}</div>` : ''}
         </div>
       `;
+      renderAvatarContent(toast.querySelector('.avatar-chip'), n.actor?.avatar || '🦊');
       toast.addEventListener('click', () => {
         toast.remove();
         handleNotifAction(n);
@@ -11006,20 +11159,19 @@
     function renderNotifList() {
       if (!notifListEl) return;
       if (!currentUser) {
-        notifListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:18px 0;">Войди в профиль, чтобы видеть уведомления</div>';
+        notifListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:14px 0;">Войди в профиль, чтобы видеть уведомления</div>';
         return;
       }
       if (!notifItems.length) {
-        notifListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:18px 0;">Пока нет уведомлений</div>';
+        notifListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:14px 0;">Пока нет уведомлений</div>';
         return;
       }
       notifListEl.innerHTML = '';
       notifItems.forEach((n) => {
         const row = document.createElement('div');
         row.className = `notif-item${n.isRead ? '' : ' unread'}`;
-        const avatarHtml = n.actor?.avatar ? (AVATAR_SVGS[n.actor.avatar] || AVATAR_SVGS.fox) : AVATAR_SVGS.fox;
         row.innerHTML = `
-          <div class="avatar-chip" style="width:36px;height:36px;flex-shrink:0;">${avatarHtml}</div>
+          <div class="avatar-chip" style="width:34px;height:34px;flex-shrink:0;"></div>
           <div class="notif-item-content">
             <div class="notif-item-title">${n.title}</div>
             ${n.body ? `<div class="notif-item-sub">${n.body}</div>` : ''}
@@ -11029,6 +11181,7 @@
             ${n.isRead ? '' : '<span class="notif-dot"></span>'}
           </div>
         `;
+        renderAvatarContent(row.querySelector('.avatar-chip'), n.actor?.avatar || '🦊');
         row.addEventListener('click', () => handleNotifAction(n));
         notifListEl.appendChild(row);
       });
@@ -11068,27 +11221,30 @@
           if (activeTabMode === 'friends') refreshFriendBadge();
         }
 
-        if (notifModal.classList.contains('open')) renderNotifList();
+        if (notifPopover.classList.contains('open')) renderNotifList();
       } catch {}
     }
 
-    notifBtn.addEventListener('click', () => {
+    notifBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
       playSFX('click', { volume: 0.36, reverb: 0.1 });
       if (!currentUser) {
         switchTab('account');
         return;
       }
-      renderNotifList();
-      notifModal.classList.add('open');
-      fetchNotifications({ showToasts: false });
+      const willOpen = !notifPopover.classList.contains('open');
+      if (typeof soundPopover !== 'undefined' && soundPopover) soundPopover.classList.remove('open');
+      notifPopover.classList.toggle('open', willOpen);
+      if (willOpen) {
+        renderNotifList();
+        fetchNotifications({ showToasts: false });
+      }
     });
 
-    notifModalClose.addEventListener('click', () => {
-      playSFX('click', { volume: 0.3, reverb: 0.08 });
-      notifModal.classList.remove('open');
-    });
-    notifModal.addEventListener('click', (e) => {
-      if (e.target === notifModal) notifModal.classList.remove('open');
+    document.addEventListener('click', (e) => {
+      if (notifPopover.classList.contains('open') && !notifPopover.contains(e.target) && !notifBtn.contains(e.target)) {
+        notifPopover.classList.remove('open');
+      }
     });
 
     notifReadAllBtn.addEventListener('click', async () => {
