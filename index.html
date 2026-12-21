@@ -3805,7 +3805,7 @@
         <div class="modal-title" id="gift-modal-title">Подарить дубликат</div>
         <button type="button" class="modal-close" id="gift-modal-close" aria-label="Закрыть">✕</button>
       </div>
-      <div style="font-size:12.5px; color:var(--ink-2);">Выбери лишнюю копию (1 подарок в день). Последняя карта всегда остаётся у тебя.</div>
+      <div id="gift-modal-sub" style="font-size:12.5px; color:var(--ink-2);">Выбери лишнюю копию (лимит: 5 карт за 3 дня). Последняя карта всегда остаётся у тебя.</div>
       <div class="gift-grid" id="gift-card-grid"></div>
       <div class="form-msg" id="gift-modal-msg"></div>
     </div>
@@ -10006,6 +10006,12 @@
     function openGiftModal(friend) {
       giftTargetFriend = friend;
       giftModalTitle.textContent = `Подарок для ${friend.nickname}`;
+      const giftSubEl = document.getElementById('gift-modal-sub');
+      if (giftSubEl) {
+        const rem = typeof currentUser?.giftsRemaining === 'number' ? currentUser.giftsRemaining : 5;
+        const lim = typeof currentUser?.giftsLimit === 'number' ? currentUser.giftsLimit : 5;
+        giftSubEl.textContent = `Выбери лишнюю копию (осталось ${rem} из ${lim} за 3 дня). Последняя карта остаётся у тебя.`;
+      }
       giftModalMsg.textContent = '';
       giftModalMsg.className = 'form-msg';
       giftCardGrid.innerHTML = '';
@@ -10334,7 +10340,7 @@
             giftBtn.className = 'secondary-btn';
             giftBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
             giftBtn.textContent = 'Подарить';
-            giftBtn.addEventListener('click', () => openGiftModal(f.username, f.nickname));
+            giftBtn.addEventListener('click', () => openGiftModal({ username: f.username, nickname: f.nickname }));
 
             actionsEl.appendChild(duelBtn);
             actionsEl.appendChild(giftBtn);

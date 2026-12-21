@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification, getActiveGiftTimestamps, GIFT_LIMIT_COUNT, GIFT_WINDOW_MS } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
@@ -225,8 +225,12 @@ export default async function handler(req, res) {
 
       if (action === 'gift-card') {
         const today = getUtcDayString(0);
-        if (user.last_gift_date === today) {
-          return res.status(400).json({ error: 'Подарить карту другу можно 1 раз в день' });
+        const recentGifts = getActiveGiftTimestamps(user.gift_history_json);
+        if (recentGifts.length >= GIFT_LIMIT_COUNT) {
+          const waitMs = Math.max(60000, recentGifts[0] + GIFT_WINDOW_MS - Date.now());
+          const waitHrs = Math.ceil(waitMs / (60 * 60 * 1000));
+          const waitText = waitHrs >= 24 ? `${Math.ceil(waitHrs / 24)} дн.` : `${waitHrs} ч.`;
+          return res.status(400).json({ error: `Лимит ${GIFT_LIMIT_COUNT} подарков за 3 дня исчерпан. Новый слот через ${waitText}` });
         }
 
         const rel = await sql`
@@ -257,11 +261,14 @@ export default async function handler(req, res) {
         const targetCards = Array.isArray(targetRows[0]?.cards_json) ? [...targetRows[0].cards_json] : [];
         targetCards.unshift(giftedCard);
 
+        const nextGiftHistory = [...recentGifts, Date.now()];
         const updatedSender = await sql`
           UPDATE users
-          SET cards_json = ${JSON.stringify(senderCards)}::jsonb, last_gift_date = ${today}
+          SET cards_json = ${JSON.stringify(senderCards)}::jsonb,
+              last_gift_date = ${today},
+              gift_history_json = ${JSON.stringify(nextGiftHistory)}::jsonb
           WHERE id = ${user.id}
-          RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+          RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, created_at
         `;
         await sql`
           UPDATE users

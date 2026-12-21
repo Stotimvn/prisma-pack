@@ -62,6 +62,9 @@ export async function ensureSchema() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS last_gift_date TEXT DEFAULT NULL
   `;
   await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS gift_history_json JSONB NOT NULL DEFAULT '[]'::jsonb
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS drop_events (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -383,7 +386,7 @@ export async function getAuthUser(req) {
   const tokenHash = hashToken(token);
   const rows = await sql`
     SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json,
-           u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.created_at
+           u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -392,7 +395,22 @@ export async function getAuthUser(req) {
   return rows[0] || null;
 }
 
+export const GIFT_LIMIT_COUNT = 5;
+export const GIFT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+
+export function getActiveGiftTimestamps(rawHistory) {
+  const cutoff = Date.now() - GIFT_WINDOW_MS;
+  const arr = Array.isArray(rawHistory) ? rawHistory : [];
+  return arr
+    .map((x) => Number(x))
+    .filter((ts) => Number.isFinite(ts) && ts > cutoff)
+    .sort((a, b) => a - b);
+}
+
 export function sanitizeUser(u) {
+  const activeGifts = getActiveGiftTimestamps(u.gift_history_json);
+  const giftsRemaining = Math.max(0, GIFT_LIMIT_COUNT - activeGifts.length);
+  const nextGiftAt = activeGifts.length >= GIFT_LIMIT_COUNT ? activeGifts[0] + GIFT_WINDOW_MS : null;
   return {
     id: u.id,
     username: u.username,
@@ -405,6 +423,10 @@ export function sanitizeUser(u) {
     dailyStreak: Number(u.daily_streak) || 0,
     lastDailyClaim: u.last_daily_claim || null,
     lastGiftDate: u.last_gift_date || null,
+    giftsUsed: activeGifts.length,
+    giftsLimit: GIFT_LIMIT_COUNT,
+    giftsRemaining,
+    nextGiftAt,
     createdAt: u.created_at
   };
 }
