@@ -281,7 +281,7 @@ export default async function handler(req, res) {
           type: 'gift',
           title: `${user.nickname} подарил(а) карту`,
           body: giftedCard.name || cardId,
-          meta: { username: user.username, cardId }
+          meta: { username: user.username, cardId, cardUid: giftedCard.uid }
         });
 
         return res.status(200).json({
