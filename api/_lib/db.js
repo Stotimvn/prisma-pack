@@ -76,9 +76,13 @@ export async function ensureSchema() {
   _schemaReady = true;
 }
 
-export function getUtcDayString(offsetDays = 0) {
-  const d = new Date(Date.now() + offsetDays * 86400000);
-  return d.toISOString().slice(0, 10);
+export function getUtcDayString(offsetDays = 0, tzOffsetMin = 0) {
+  const safeTz = Number.isFinite(Number(tzOffsetMin))
+    ? Math.max(-840, Math.min(840, Math.round(Number(tzOffsetMin))))
+    : 0;
+  // Игровой день обновляется ровно в 07:00 утра по времени игрока
+  const shiftedMs = Date.now() - safeTz * 60000 - 7 * 3600000 + offsetDays * 86400000;
+  return new Date(shiftedMs).toISOString().slice(0, 10);
 }
 
 export const DAILY_REWARDS = [

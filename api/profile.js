@@ -89,11 +89,12 @@ export default async function handler(req, res) {
     }
 
     if (action === 'claim-daily') {
-      const today = getUtcDayString(0);
-      const yesterday = getUtcDayString(-1);
+      const tzOffsetMin = Number.isFinite(Number(body.tzOffsetMin)) ? Number(body.tzOffsetMin) : 0;
+      const today = getUtcDayString(0, tzOffsetMin);
+      const yesterday = getUtcDayString(-1, tzOffsetMin);
 
       if (user.last_daily_claim === today) {
-        return res.status(400).json({ error: 'Сегодняшний бонус уже получен' });
+        return res.status(400).json({ error: 'Уже получено' });
       }
 
       const prevStreak = Number(user.daily_streak) || 0;
