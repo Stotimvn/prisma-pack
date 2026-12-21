@@ -2,13 +2,14 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>МУСОР ДРОП</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+    button, a, [role="button"] { touch-action: manipulation; }
 
     body {
       margin: 0;
@@ -826,30 +827,46 @@
 
     @media (max-width: 720px) {
       .nav-tabs {
-        top: 10px;
+        top: calc(8px + env(safe-area-inset-top, 0px));
         left: 50%;
         transform: translateX(-50%);
-        max-width: calc(100vw - 16px);
-        padding: 3px;
+        width: calc(100vw - 16px);
+        max-width: 420px;
+        padding: 4px;
         gap: 2px;
+        justify-content: space-between;
       }
-      .nav-tab { height: 30px; padding: 0 9px; font-size: 11.5px; gap: 4px; white-space: nowrap; }
-      .nav-tab .ic { width: 13px; height: 13px; }
+      .nav-tab {
+        flex: 1 1 0;
+        justify-content: center;
+        height: 38px;
+        padding: 0 6px;
+        font-size: 12px;
+        gap: 5px;
+        white-space: nowrap;
+      }
+      .nav-tab .ic { width: 14px; height: 14px; }
       .hud-stats {
-        top: 52px;
+        top: calc(58px + env(safe-area-inset-top, 0px));
         right: 50%;
         transform: translateX(50%);
-        gap: 6px;
-        max-width: calc(100vw - 16px);
+        gap: 8px;
+        width: calc(100vw - 16px);
+        max-width: 420px;
+        justify-content: center;
       }
-      .stat-pill { height: 34px; padding: 0 10px; font-size: 12px; gap: 5px; }
-      .icon-pill { width: 34px; height: 34px; padding: 0; }
-      .profile-pill { height: 34px; padding: 3px 10px 3px 4px; font-size: 12px; gap: 6px; }
-      .mini-avatar { width: 24px; height: 24px; font-size: 12px; }
-      .panel-view { inset: 100px 10px 14px 10px; padding: 8px 4px; }
-      .collection-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .stat-pill { height: 38px; padding: 0 11px; font-size: 12.5px; gap: 6px; }
+      .icon-pill { width: 38px; height: 38px; padding: 0; }
+      .profile-pill { height: 38px; padding: 3px 11px 3px 5px; font-size: 12.5px; gap: 6px; }
+      .mini-avatar { width: 28px; height: 28px; font-size: 13px; }
+      .panel-view {
+        inset: calc(106px + env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px)) 10px;
+        padding: 8px 4px 24px 4px;
+        gap: 12px;
+      }
+      .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .shop-grid { grid-template-columns: 1fr; gap: 12px; }
-      .overlay-ui { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+      .overlay-ui { padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
       .settings-grid-2 { grid-template-columns: 1fr !important; }
     }
 
@@ -1576,6 +1593,64 @@
       box-shadow: 0 4px 14px rgba(49, 46, 129, 0.24);
     }
 
+    .album-delete-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+      background: rgba(254, 226, 226, 0.85);
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .album-delete-btn:hover { background: #fee2e2; color: #991b1b; transform: translateY(-1px); }
+    .album-delete-btn:active { transform: scale(0.96); }
+    .album-delete-btn.solid {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.26);
+    }
+    .album-delete-btn.solid:hover { background: #b91c1c; color: #ffffff; }
+    .album-delete-btn:disabled { opacity: 0.42; cursor: not-allowed; transform: none; box-shadow: none; }
+
+    .binder-slot.delete-active {
+      box-shadow: 0 0 0 2.5px #dc2626, 0 10px 24px rgba(220, 38, 38, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .delete-pick-badge {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: #dc2626;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      z-index: 4;
+      box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
+    }
+    .delete-pick-badge.idle {
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.24);
+    }
+
     .binder-new-dot {
       position: absolute;
       top: 8px;
@@ -2126,8 +2201,15 @@
       opacity: 0.78;
     }
 
-    .shop-cf-card.is-far {
-      transform: translate(-50%, -50%) scale(0.55);
+    .shop-cf-card.is-far-left {
+      transform: translate(-50%, -50%) translateX(calc(-1 * clamp(210px, 50vw, 350px))) scale(0.56) rotateY(20deg);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .shop-cf-card.is-far-right {
+      transform: translate(-50%, -50%) translateX(clamp(210px, 50vw, 350px)) scale(0.56) rotateY(-20deg);
       opacity: 0;
       pointer-events: none;
       z-index: 1;
@@ -2735,9 +2817,36 @@
     .empty-actions > button { white-space: nowrap; }
 
     @media (max-width: 720px) {
-      .panel-view { inset: 98px 10px 14px 10px; padding: 8px 4px 24px 4px; }
-      .collection-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      .panel-view {
+        inset: calc(106px + env(safe-area-inset-top, 0px)) 8px calc(12px + env(safe-area-inset-bottom, 0px)) 8px;
+        padding: 8px 4px 28px 4px;
+      }
+      .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+      .binder-slot { border-radius: 10px; padding: 4px; }
+      .binder-card-img { border-radius: 7px; }
+      .binder-qty { top: 6px; right: 6px; height: 18px; padding: 0 5px; font-size: 9.5px; }
+      .binder-pin-btn { top: 6px; left: 6px; width: 22px; height: 22px; font-size: 11px; }
+      .binder-new-dot { top: 6px; left: 32px; font-size: 8.5px; padding: 2px 5px; }
+      .binder-variant-tag { bottom: 5px; left: 5px; height: 17px; padding: 0 5px; font-size: 8.5px; }
+      .album-header { padding: 10px; gap: 8px; }
+      .album-pill-btn { height: 34px; padding: 0 11px; font-size: 12px; }
+      .tradeup-btn, .album-delete-btn { height: 36px; padding: 0 13px; font-size: 12.5px; }
       .shop-grid { grid-template-columns: 1fr; gap: 12px; }
+      .shop-nav-btn { width: 42px; height: 42px; }
+      .shop-qty-btn { width: 40px; height: 40px; }
+      .shop-buy-btn { min-height: 44px; padding: 0 20px; }
+      .primary-btn, .secondary-btn, .danger-btn, .action-btn, .action-btn-ghost { min-height: 44px; }
+      .field-input, input, textarea, select { font-size: 16px; }
+      .modal-backdrop { padding: 10px; align-items: flex-end; }
+      .modal-card {
+        width: 100%;
+        max-height: 90dvh;
+        border-radius: 20px;
+        padding: 16px 14px calc(16px + env(safe-area-inset-bottom, 0px));
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+      }
+      .modal-close { width: 38px; height: 38px; }
       .settings-grid-2 { grid-template-columns: 1fr; }
     }
   </style>
@@ -6882,7 +6991,9 @@
     let shopSlideIdx = 0;
     const SHOP_SERIES = [
       { id: 's1', img: './art/pack-front.jpg', alt: 'Серия 01', locked: false },
-      { id: 's2', img: './art/pack-front-s2.jpg?v=2', alt: 'Серия 02', locked: true }
+      { id: 's2', img: './art/pack-front-s2.jpg?v=2', alt: 'Серия 02', locked: true },
+      { id: 's3', img: './art/pack-front-s3.jpg?v=1', alt: 'Серия 03', locked: true },
+      { id: 's4', img: './art/pack-front-s4.jpg?v=1', alt: 'Серия 04', locked: true }
     ];
     let shopDom = null;
 
@@ -6951,8 +7062,11 @@
       shopDom.nextBtn.disabled = shopSlideIdx >= SHOP_SERIES.length - 1;
       shopDom.cards.forEach((cardEl, idx) => {
         const diff = idx - shopSlideIdx;
-        cardEl.classList.remove('is-center', 'is-left', 'is-right', 'is-far');
-        cardEl.classList.add(diff === 0 ? 'is-center' : (diff === 1 ? 'is-right' : (diff === -1 ? 'is-left' : 'is-far')));
+        cardEl.classList.remove('is-center', 'is-left', 'is-right', 'is-far-left', 'is-far-right');
+        const cls = diff === 0
+          ? 'is-center'
+          : (diff === 1 ? 'is-right' : (diff === -1 ? 'is-left' : (diff > 1 ? 'is-far-right' : 'is-far-left')));
+        cardEl.classList.add(cls);
       });
       updateShopActionSlot();
     }
@@ -7317,6 +7431,42 @@
       }
     }
 
+    let deleteMode = false;
+    const deleteSelected = new Map(); // cardId -> количество копий к удалению
+
+    function getTotalDeleteSelected() {
+      let sum = 0;
+      deleteSelected.forEach((v) => { sum += v; });
+      return sum;
+    }
+
+    function executeAlbumDelete() {
+      if (getTotalDeleteSelected() === 0) return;
+      deleteSelected.forEach((countToRemove, cardId) => {
+        const copies = pulledCards
+          .filter((c) => c.id === cardId)
+          .sort((a, b) => {
+            const va = a.variant === 'gold' ? 2 : (a.variant === 'chrome' ? 1 : 0);
+            const vb = b.variant === 'gold' ? 2 : (b.variant === 'chrome' ? 1 : 0);
+            if (va !== vb) return va - vb;
+            return (b.floatVal ?? 0.5) - (a.floatVal ?? 0.5);
+          });
+        const removeCount = Math.min(countToRemove, copies.length);
+        for (let k = 0; k < removeCount; k++) {
+          const idx = pulledCards.findIndex((c) => c.uid === copies[k].uid);
+          if (idx !== -1) pulledCards.splice(idx, 1);
+        }
+        if (!pulledCards.some((c) => c.id === cardId)) {
+          showcaseIds = showcaseIds.filter((id) => id !== cardId);
+          localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
+        }
+      });
+      deleteMode = false;
+      deleteSelected.clear();
+      playSFX('click', { volume: 0.34, reverb: 0.1, pitchShift: -0.1 });
+      saveCollection();
+    }
+
     function renderCollection() {
       tabCollectionCount.textContent = pulledCards.length;
       collectionGrid.innerHTML = '';
@@ -7343,14 +7493,58 @@
       if (albumDupSummary) albumDupSummary.textContent = `Дубликаты: ${totalSparesAll}`;
       const canCraftAny = spareDupCounts.common >= 3 || spareDupCounts.rare >= 3;
 
-      // Кнопка «Крафт» с иконкой карт сверху Альбома
+      if (pulledCards.length === 0) {
+        deleteMode = false;
+        deleteSelected.clear();
+      }
+
+      // Кнопки управления сверху Альбома («Крафт» + отдельная красная кнопка «Удалить»)
       tradeupControls.innerHTML = '';
-      const craftBtn = document.createElement('button');
-      craftBtn.type = 'button';
-      craftBtn.className = `tradeup-btn${canCraftAny ? ' ready' : ''}`;
-      craftBtn.innerHTML = `${SVG_CRAFT_CARDS}<span>Крафт</span>`;
-      craftBtn.addEventListener('click', openCraftModal);
-      tradeupControls.appendChild(craftBtn);
+      if (!deleteMode) {
+        const craftBtn = document.createElement('button');
+        craftBtn.type = 'button';
+        craftBtn.className = `tradeup-btn${canCraftAny ? ' ready' : ''}`;
+        craftBtn.innerHTML = `${SVG_CRAFT_CARDS}<span>Крафт</span>`;
+        craftBtn.addEventListener('click', openCraftModal);
+        tradeupControls.appendChild(craftBtn);
+
+        if (pulledCards.length > 0) {
+          const delModeBtn = document.createElement('button');
+          delModeBtn.type = 'button';
+          delModeBtn.className = 'album-delete-btn';
+          delModeBtn.textContent = 'Удалить';
+          delModeBtn.addEventListener('click', () => {
+            deleteMode = true;
+            deleteSelected.clear();
+            playSFX('click', { volume: 0.3, reverb: 0.08 });
+            renderCollection();
+          });
+          tradeupControls.appendChild(delModeBtn);
+        }
+      } else {
+        const selTotal = getTotalDeleteSelected();
+        const confirmDelBtn = document.createElement('button');
+        confirmDelBtn.type = 'button';
+        confirmDelBtn.className = 'album-delete-btn solid';
+        confirmDelBtn.disabled = selTotal === 0;
+        confirmDelBtn.textContent = selTotal > 0 ? `Удалить (${selTotal})` : 'Выбери карты';
+        confirmDelBtn.addEventListener('click', executeAlbumDelete);
+
+        const cancelDelBtn = document.createElement('button');
+        cancelDelBtn.type = 'button';
+        cancelDelBtn.className = 'secondary-btn';
+        cancelDelBtn.style.cssText = 'height:34px;padding:0 13px;font-size:12.5px;border-radius:999px;';
+        cancelDelBtn.textContent = 'Отмена';
+        cancelDelBtn.addEventListener('click', () => {
+          deleteMode = false;
+          deleteSelected.clear();
+          playSFX('click', { volume: 0.28, reverb: 0.08 });
+          renderCollection();
+        });
+
+        tradeupControls.appendChild(confirmDelBtn);
+        tradeupControls.appendChild(cancelDelBtn);
+      }
 
       // Показываем только открытые карты игрока
       let list = CARDS_DECK.map((deckItem, catalogIdx) => {
@@ -7388,15 +7582,15 @@
 
       list.forEach(({ deckItem, ownedList, newestIdx }) => {
         const el = document.createElement('div');
+        const selDel = deleteSelected.get(deckItem.id) || 0;
         el.className = 'binder-slot';
-        if (albumSort === 'dups' && ownedList.length === 1) {
-          el.classList.add('dimmed-single');
-        }
+        if (deleteMode && selDel > 0) el.classList.add('delete-active');
+        else if (!deleteMode && albumSort === 'dups' && ownedList.length === 1) el.classList.add('dimmed-single');
 
         const bestCopy = getBestCopy(ownedList) || deckItem;
         const previewUrl = getCardPreviewUrl(bestCopy);
         const isPinned = showcaseIds.includes(deckItem.id);
-        const isRecentNew = albumSort === 'newest' && newestIdx < 3;
+        const isRecentNew = !deleteMode && albumSort === 'newest' && newestIdx < 3;
 
         let variantBadgeHtml = '';
         if (bestCopy.variant === 'gold') {
@@ -7407,36 +7601,35 @@
           variantBadgeHtml = `<span class="binder-variant-tag ideal">${bestCopy.floatVal.toFixed(3)}</span>`;
         }
 
+        const delBadgeHtml = deleteMode
+          ? (selDel > 0
+              ? `<span class="delete-pick-badge">−${selDel}${ownedList.length > 1 ? ` / ${ownedList.length}` : ''}</span>`
+              : `<span class="delete-pick-badge idle">Выбрать</span>`)
+          : '';
+
         el.innerHTML = `
           <img class="binder-card-img" src="${previewUrl}" alt="${deckItem.name}" loading="lazy" />
           ${isRecentNew ? `<span class="binder-new-dot">НОВАЯ</span>` : ''}
-          <button class="binder-pin-btn ${isPinned ? 'pinned' : ''}" type="button" title="${isPinned ? 'Убрать с витрины' : 'На витрину профиля'}">★</button>
+          ${!deleteMode ? `<button class="binder-pin-btn ${isPinned ? 'pinned' : ''}" type="button" title="${isPinned ? 'Убрать с витрины' : 'На витрину профиля'}">★</button>` : ''}
           ${ownedList.length > 1 ? `<span class="binder-qty">×${ownedList.length}</span>` : ''}
-          <button class="col-delete-btn" title="Удалить 1 копию">${SVG_X}</button>
-          ${variantBadgeHtml}
+          ${!deleteMode ? variantBadgeHtml : delBadgeHtml}
         `;
 
-        el.querySelector('.binder-pin-btn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleShowcasePin(deckItem.id);
-        });
-        el.querySelector('.col-delete-btn').addEventListener('click', (e) => {
-          e.stopPropagation();
-          const sorted = [...ownedList].sort((a, b) => {
-            const va = a.variant === 'gold' ? 2 : (a.variant === 'chrome' ? 1 : 0);
-            const vb = b.variant === 'gold' ? 2 : (b.variant === 'chrome' ? 1 : 0);
-            if (va !== vb) return va - vb;
-            return (b.floatVal ?? 0.5) - (a.floatVal ?? 0.5);
+        if (!deleteMode) {
+          el.querySelector('.binder-pin-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleShowcasePin(deckItem.id);
           });
-          const targetUid = sorted[0].uid;
-          pulledCards = pulledCards.filter((c) => c.uid !== targetUid);
-          if (!pulledCards.some((c) => c.id === deckItem.id)) {
-            showcaseIds = showcaseIds.filter((id) => id !== deckItem.id);
-            localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
-          }
-          saveCollection();
-        });
-        el.addEventListener('click', () => inspectFromCollection(bestCopy));
+          el.addEventListener('click', () => inspectFromCollection(bestCopy));
+        } else {
+          el.addEventListener('click', () => {
+            const nextVal = selDel < ownedList.length ? selDel + 1 : 0;
+            if (nextVal === 0) deleteSelected.delete(deckItem.id);
+            else deleteSelected.set(deckItem.id, nextVal);
+            playSFX('click', { volume: 0.3, reverb: 0.08, pitchShift: nextVal > 0 ? 0.04 : -0.06 });
+            renderCollection();
+          });
+        }
         collectionGrid.appendChild(el);
       });
     }
