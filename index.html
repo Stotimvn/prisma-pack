@@ -2272,11 +2272,11 @@
     .binder-slot {
       position: relative;
       aspect-ratio: 63 / 88;
-      border-radius: 14px;
-      padding: 6px;
-      background: rgba(255, 255, 255, 0.46);
-      border: 1px solid rgba(255, 255, 255, 0.85);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      border-radius: 10px;
+      padding: 0;
+      background: transparent;
+      border: none;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
       cursor: pointer;
       transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
       display: flex;
@@ -2459,6 +2459,7 @@
 
     .binder-slot.locked {
       cursor: default;
+      padding: 6px;
       background: rgba(255, 255, 255, 0.3);
       border: 1.5px dashed rgba(15, 23, 42, 0.14);
       box-shadow: none;
@@ -3302,8 +3303,8 @@
         padding: 8px 4px 28px 4px;
       }
       .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-      .binder-slot { border-radius: 10px; padding: 4px; }
-      .binder-card-img { border-radius: 7px; }
+      .binder-slot { border-radius: 8px; padding: 0; }
+      .binder-card-img { border-radius: 8px; }
       .binder-qty { top: 6px; right: 6px; height: 18px; padding: 0 5px; font-size: 9.5px; }
       .binder-pin-btn { top: 6px; left: 6px; width: 22px; height: 22px; font-size: 11px; }
       .binder-new-dot { top: auto; bottom: 5px; right: 5px; left: auto; font-size: 7.5px; padding: 1px 4px; }
