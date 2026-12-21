@@ -3259,19 +3259,23 @@
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
-      max-width: 720px;
+      max-width: 760px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-evenly;
-      gap: 6px;
+      justify-content: center;
+      gap: clamp(8px, 1.8dvh, 14px);
     }
 
     .duel-player-strip {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
+      padding: 5px 12px 5px 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       font-size: 12.5px;
       font-weight: 600;
       color: #e2e8f0;
@@ -3279,7 +3283,7 @@
     .duel-status-badge {
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.09);
       font-size: 11px;
       font-weight: 700;
       color: #94a3b8;
@@ -3289,23 +3293,51 @@
       color: #6ee7b7;
     }
 
+    /* Овальный тактический стол (Концепт 1) */
     .duel-board-row {
       width: 100%;
+      max-width: 580px;
+      padding: clamp(18px, 3.2dvh, 30px) clamp(16px, 4vw, 42px);
+      border-radius: 999px;
+      background:
+        radial-gradient(ellipse 44% 68% at 26% 52%, rgba(251, 191, 36, 0.075), transparent 72%),
+        radial-gradient(ellipse 44% 68% at 74% 52%, rgba(56, 189, 248, 0.06), transparent 72%),
+        rgba(255, 255, 255, 0.028);
+      border: 1px solid rgba(148, 163, 184, 0.17);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        inset 0 -18px 36px rgba(0, 0, 0, 0.28),
+        0 20px 50px rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: clamp(14px, 4vw, 42px);
+      gap: clamp(14px, 4vw, 38px);
+      position: relative;
+    }
+    @media (max-width: 540px) {
+      .duel-board-row {
+        border-radius: 36px;
+        padding: 16px 12px;
+      }
     }
 
     .duel-slot-col {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 9px;
+    }
+    .duel-slot-col:first-child .duel-card-slot {
+      transform: rotate(-1.8deg);
+      transition: transform 0.25s ease;
+    }
+    .duel-slot-col:last-child .duel-card-slot {
+      transform: rotate(1.8deg);
+      transition: transform 0.25s ease;
     }
 
     .duel-card-slot {
-      width: clamp(118px, 28vw, 158px);
+      width: clamp(114px, 27vw, 154px);
       aspect-ratio: 63 / 88;
       perspective: 900px;
       position: relative;
@@ -3313,15 +3345,15 @@
     .duel-slot-empty {
       width: 100%;
       height: 100%;
-      border-radius: 12px;
+      border-radius: 13px;
       border: 1.5px dashed rgba(255, 255, 255, 0.22);
-      background: rgba(255, 255, 255, 0.03);
+      background: rgba(15, 23, 42, 0.42);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      color: rgba(255, 255, 255, 0.45);
+      color: rgba(255, 255, 255, 0.48);
       font-size: 11.5px;
       font-weight: 600;
       text-align: center;
@@ -3339,12 +3371,12 @@
     .duel-flip-face {
       position: absolute;
       inset: 0;
-      border-radius: 12px;
+      border-radius: 13px;
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
-      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
     }
     .duel-flip-face.back { transform: rotateY(180deg); }
     .duel-flip-face img {
@@ -3364,16 +3396,30 @@
     }
 
     .duel-power-pill {
-      min-height: 22px;
-      padding: 2px 10px;
+      min-height: 24px;
+      padding: 3px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 800;
-      color: #f8fafc;
+      color: #e2e8f0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
-    .duel-power-pill.win { background: #f59e0b; color: #1c1917; }
+    .duel-power-pill.active-pwr {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.42);
+      color: #fde047;
+    }
+    .duel-power-pill.win {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      border-color: #fde047;
+      color: #1c1917;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+    }
 
     .duel-vs-center {
       display: flex;
@@ -3381,22 +3427,23 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-width: 56px;
+      min-width: 48px;
     }
     .duel-vs-text {
       font-family: 'Unbounded', sans-serif;
-      font-size: clamp(18px, 4vw, 26px);
+      font-size: clamp(18px, 4vw, 24px);
       font-weight: 800;
-      color: rgba(255, 255, 255, 0.85);
-      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.9);
+      letter-spacing: 0.06em;
+      text-shadow: 0 2px 16px rgba(255, 255, 255, 0.18);
     }
     .duel-result-box {
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      min-height: 44px;
+      gap: 3px;
+      min-height: 28px;
     }
     .duel-result-headline {
       font-family: 'Unbounded', sans-serif;
@@ -3454,9 +3501,10 @@
     }
     .duel-hand {
       display: flex;
-      gap: 8px;
+      justify-content: safe center;
+      gap: 10px;
       overflow-x: auto;
-      padding: 6px 2px 4px;
+      padding: 10px 6px 6px;
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
     }
@@ -4165,10 +4213,6 @@
       </div>
 
       <div class="duel-result-box" id="duel-result-box"></div>
-
-      <div class="duel-controls" id="duel-controls">
-        <button type="button" class="duel-cta-btn" id="duel-action-btn" disabled>Выбери карту ниже</button>
-      </div>
     </div>
 
     <div class="duel-hand-wrap" id="duel-hand-wrap">
@@ -4177,6 +4221,10 @@
         <span id="duel-hand-count">0 шт.</span>
       </div>
       <div class="duel-hand" id="duel-hand"></div>
+    </div>
+
+    <div class="duel-controls" id="duel-controls" style="margin:0 auto;">
+      <button type="button" class="duel-cta-btn" id="duel-action-btn" disabled>Выбери карту выше</button>
     </div>
   </div>
 
@@ -10843,8 +10891,8 @@
 
       duelMySlot.classList.remove('win-glow', 'lose-dim');
       duelOppSlot.classList.remove('win-glow', 'lose-dim');
-      duelMyPower.classList.remove('win');
-      duelOppPower.classList.remove('win');
+      duelMyPower.classList.remove('win', 'active-pwr');
+      duelOppPower.classList.remove('win', 'active-pwr');
 
       if (duel.status === 'pending') {
         duelOppStatus.textContent = 'Ждём ответа…';
@@ -10887,6 +10935,7 @@
             </div>
           `;
           duelMyPower.textContent = `⚡ ${pwr}`;
+          duelMyPower.classList.add('active-pwr');
         } else {
           duelMySlot.innerHTML = '<div class="duel-slot-empty">Выбери карту ниже</div>';
           duelMyPower.textContent = 'Твоя карта';
