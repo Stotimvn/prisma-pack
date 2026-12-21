@@ -6,6 +6,8 @@ import {
   pickRandomDuelModifier,
   resolveDuelRound,
   DUEL_MODIFIERS,
+  DUEL_CARD_COOLDOWN_MS,
+  getActiveDuelCooldowns,
   createNotification
 } from './_lib/db.js';
 
@@ -35,6 +37,7 @@ function formatDuelForUser(duel, viewerId, p1User, p2User, extra = {}) {
     myComebackBonus: oppScore - myScore >= 2 ? 85 : 0,
     oppComebackBonus: myScore - oppScore >= 2 ? 85 : 0,
     myCooldownUid,
+    myCooldowns: getActiveDuelCooldowns(myUser.duel_cooldowns_json),
     roundStartedAt: duel.round_started_at || duel.updated_at,
     turnLimitSec: 45,
     myCommitted: Boolean(myCardUid),
@@ -72,7 +75,7 @@ async function fetchDuelWithUsers(sql, duelId) {
   const duel = rows[0];
   if (!duel) return null;
   const users = await sql`
-    SELECT id, username, nickname, avatar, cards_json
+    SELECT id, username, nickname, avatar, cards_json, duel_cooldowns_json
     FROM users
     WHERE id IN (${duel.p1_id}, ${duel.p2_id})
   `;
@@ -304,6 +307,13 @@ export default async function handler(req, res) {
         if (myCards.length > 1 && myCooldownUid && String(myCooldownUid) === cardUid) {
           return res.status(400).json({ error: 'Эта карта отдыхает 1 раунд после прошлой игры' });
         }
+        const myTimeCooldowns = getActiveDuelCooldowns(myUser.duel_cooldowns_json);
+        if (myCards.length > 1 && myTimeCooldowns[cardUid] && myTimeCooldowns[cardUid] > Date.now()) {
+          const leftSec = Math.ceil((myTimeCooldowns[cardUid] - Date.now()) / 1000);
+          const m = Math.floor(leftSec / 60);
+          const s = leftSec % 60;
+          return res.status(400).json({ error: `Карта на КД ещё ${m}:${String(s).padStart(2, '0')}` });
+        }
 
         const snapJson = JSON.stringify(ownedCard);
         const commitRows = isP1
@@ -345,7 +355,7 @@ export default async function handler(req, res) {
           if (lockRows[0]) {
             const lockedDuel = lockRows[0];
             const freshUsers = await sql`
-              SELECT id, username, nickname, avatar, cards_json
+              SELECT id, username, nickname, avatar, cards_json, duel_cooldowns_json
               FROM users
               WHERE id IN (${lockedDuel.p1_id}, ${lockedDuel.p2_id})
             `;
@@ -364,6 +374,17 @@ export default async function handler(req, res) {
             let nextP2Score = Number(lockedDuel.p2_score || 0);
 
             const txQueries = [];
+            const cd1 = getActiveDuelCooldowns(u1?.duel_cooldowns_json);
+            const cd2 = getActiveDuelCooldowns(u2?.duel_cooldowns_json);
+            const nextExp = Date.now() + DUEL_CARD_COOLDOWN_MS;
+            if (c1List.length > 1 && lockedDuel.p1_card_uid && resObj.outcome !== 2) {
+              cd1[String(lockedDuel.p1_card_uid)] = nextExp;
+            }
+            if (c2List.length > 1 && lockedDuel.p2_card_uid && resObj.outcome !== 1) {
+              cd2[String(lockedDuel.p2_card_uid)] = nextExp;
+            }
+            txQueries.push(sql`UPDATE users SET duel_cooldowns_json = ${JSON.stringify(cd1)}::jsonb WHERE id = ${lockedDuel.p1_id}`);
+            txQueries.push(sql`UPDATE users SET duel_cooldowns_json = ${JSON.stringify(cd2)}::jsonb WHERE id = ${lockedDuel.p2_id}`);
             if (resObj.outcome === 1) {
               winnerId = Number(lockedDuel.p1_id);
               nextP1Score += 1;

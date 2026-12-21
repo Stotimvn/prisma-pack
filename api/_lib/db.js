@@ -71,6 +71,9 @@ export async function ensureSchema() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_count INTEGER NOT NULL DEFAULT 0
   `;
   await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS duel_cooldowns_json JSONB NOT NULL DEFAULT '{}'::jsonb
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS drop_events (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -386,7 +389,7 @@ export async function getAuthUser(req) {
   const rows = await sql`
     SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json,
            u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
-           u.referral_count, u.created_at
+           u.referral_count, u.duel_cooldowns_json, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -397,6 +400,18 @@ export async function getAuthUser(req) {
 
 export const GIFT_LIMIT_COUNT = 5;
 export const GIFT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
+export const DUEL_CARD_COOLDOWN_MS = 3 * 60 * 1000;
+
+export function getActiveDuelCooldowns(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const now = Date.now();
+  const out = {};
+  for (const [uid, exp] of Object.entries(raw)) {
+    const ts = Number(exp);
+    if (Number.isFinite(ts) && ts > now) out[String(uid)] = ts;
+  }
+  return out;
+}
 
 export function getActiveGiftTimestamps(rawHistory) {
   const cutoff = Date.now() - GIFT_WINDOW_MS;
@@ -428,6 +443,7 @@ export function sanitizeUser(u) {
     giftsRemaining,
     nextGiftAt,
     referralCount: Number(u.referral_count) || 0,
+    duelCooldowns: getActiveDuelCooldowns(u.duel_cooldowns_json),
     createdAt: u.created_at
   };
 }

@@ -537,11 +537,64 @@
       color: #e2e8f0;
     }
     [data-theme="dark"] .modal-card,
+    [data-theme="dark"] #daily-modal .modal-card,
     [data-theme="dark"] .notif-popover,
     [data-theme="dark"] .sound-popover,
     [data-theme="dark"] .notif-toast {
-      background: rgba(17, 24, 39, 0.97);
+      background: linear-gradient(180deg, rgba(24, 33, 52, 0.98) 0%, rgba(15, 23, 42, 0.96) 100%);
       border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .modal-close,
+    [data-theme="dark"] #daily-modal .modal-close {
+      background: rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+    }
+    [data-theme="dark"] .modal-close:hover,
+    [data-theme="dark"] #daily-modal .modal-close:hover {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+    [data-theme="dark"] #daily-modal .primary-btn {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #0b0f1a;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="dark"] #daily-modal .primary-btn:hover:not(:disabled) {
+      background: #ffffff;
+    }
+    [data-theme="dark"] #daily-modal .primary-btn:disabled {
+      background: rgba(255, 255, 255, 0.08);
+      color: #94a3b8;
+      box-shadow: none;
+    }
+    [data-theme="dark"] .daily-countdown-bar {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .streak-cell {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .streak-cell.done {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.36);
+    }
+    [data-theme="dark"] .streak-cell.today {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: #f59e0b;
+    }
+    [data-theme="dark"] .streak-cell.day7 {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(139, 92, 246, 0.22) 100%);
+      border-color: rgba(251, 191, 36, 0.45);
+    }
+    [data-theme="dark"] .duel-hand-nav {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.16);
       color: #f8fafc;
     }
     [data-theme="dark"] .duel-overlay {
@@ -4232,7 +4285,10 @@
         <span id="music-toggle-state" style="font-family:'JetBrains Mono',monospace;font-weight:700;">ВКЛ</span>
       </button>
     </div>
-    <audio id="bg-music-audio" loop preload="none" crossorigin="anonymous" src="https://archive.org/download/TwiceUpon/upon-a-bright-day.mp3"></audio>
+    <audio id="bg-music-audio" loop preload="none">
+      <source src="https://upload.wikimedia.org/wikipedia/commons/0/0a/Winter_Chimes_%28ISRC_USUAN1100009%29.mp3" type="audio/mpeg" />
+      <source src="https://archive.org/download/WinteryLoop/wintery%20loop.mp3" type="audio/mpeg" />
+    </audio>
     <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления">
       <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -11440,25 +11496,41 @@
       const duelHandSliderRow = document.getElementById('duel-hand-slider-row');
       const duelHandSlider = document.getElementById('duel-hand-slider');
       const cdUid = pulledCards.length > 1 && duel.myCooldownUid ? String(duel.myCooldownUid) : null;
+      const timeCooldowns = (pulledCards.length > 1 ? (duel.myCooldowns || currentUser?.duelCooldowns) : null) || {};
+      const nowMs = Date.now();
       const selectableCards = [];
+
+      const formatCdTime = (msLeft) => {
+        const s = Math.max(0, Math.ceil(msLeft / 1000));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${String(r).padStart(2, '0')}`;
+      };
 
       sorted.forEach((card) => {
         const pwr = getClientCardPower(card, mod) + (duel.myComebackBonus || 0);
         const btn = document.createElement('button');
         btn.type = 'button';
-        const isCooling = cdUid && String(card.uid) === cdUid;
-        const isSel = !isCooling && String(card.uid) === String(duelSelectedUid);
+        const uidStr = String(card.uid);
+        const roundCooling = cdUid && uidStr === cdUid;
+        const cdUntil = Number(timeCooldowns[uidStr] || 0);
+        const timeCooling = cdUntil > nowMs;
+        const isCooling = roundCooling || timeCooling;
+        const isSel = !isCooling && uidStr === String(duelSelectedUid);
         btn.className = `duel-hand-card${isSel ? ' selected' : ''}`;
-        btn.dataset.uid = String(card.uid);
+        btn.dataset.uid = uidStr;
         if (isCooling) btn.disabled = true;
         else selectableCards.push({ card, btn });
+        const cdBadge = timeCooling
+          ? `<span class="duel-hand-cooldown" data-cd-until="${cdUntil}">⏱ ${formatCdTime(cdUntil - nowMs)}</span>`
+          : (roundCooling ? '<span class="duel-hand-cooldown">Отдых</span>' : `<span class="duel-hand-pwr">⚡${pwr}</span>`);
         btn.innerHTML = `
           <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
-          ${isCooling ? '<span class="duel-hand-cooldown">Отдых</span>' : `<span class="duel-hand-pwr">⚡${pwr}</span>`}
+          ${cdBadge}
         `;
         if (!isCooling) {
           btn.addEventListener('click', () => {
-            duelSelectedUid = String(card.uid);
+            duelSelectedUid = uidStr;
             playSFX('click', { volume: 0.34, reverb: 0.1 });
             renderDuelArena(activeDuelData);
           });
@@ -12245,7 +12317,6 @@
       const musicStateEl = document.getElementById('music-toggle-state');
       let musicEnabled = localStorage.getItem('prisma_music_on') !== '0';
       let musicStarted = false;
-      let fallbackTimer = null;
 
       function updateMusicUI() {
         if (musicStateEl) musicStateEl.textContent = musicEnabled ? 'ВКЛ' : 'ВЫКЛ';
@@ -12253,77 +12324,16 @@
       updateMusicUI();
 
       function syncMusicVolume() {
-        const vol = (soundMuted || soundVolume === 0 || !musicEnabled) ? 0 : (soundVolume / 100) * 0.16;
+        const vol = (soundMuted || soundVolume === 0 || !musicEnabled) ? 0 : (soundVolume / 100) * 0.18;
         if (bgAudio) bgAudio.volume = vol;
       }
 
-      function startFallbackAmbient() {
-        if (fallbackTimer) return;
-        const chords = [
-          [220, 261.63, 329.63, 392],   // Am7
-          [174.61, 220, 261.63, 329.63], // Fmaj7
-          [146.83, 174.61, 220, 261.63], // Dm7
-          [164.81, 207.65, 246.94, 329.63] // E7
-        ];
-        const bellNotes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
-        let step = 0;
-
-        const playAmbientStep = () => {
-          if (!musicEnabled || soundMuted || soundVolume === 0 || document.hidden) return;
-          try {
-            const ctx = ensureAudio();
-            if (!ctx) return;
-            const now = ctx.currentTime;
-            const chord = chords[step % chords.length];
-            step++;
-            chord.forEach((freq) => {
-              const osc = ctx.createOscillator();
-              const g = ctx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(freq, now);
-              g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.014, now + 1.4);
-              g.gain.exponentialRampToValueAtTime(0.0001, now + 5.8);
-              osc.connect(g);
-              g.connect(reverbNode || masterBus);
-              osc.start(now);
-              osc.stop(now + 6.0);
-            });
-            const bFreq = bellNotes[Math.floor(Math.random() * bellNotes.length)];
-            const bOsc = ctx.createOscillator();
-            const bGain = ctx.createGain();
-            bOsc.type = 'sine';
-            bOsc.frequency.setValueAtTime(bFreq, now + 0.6);
-            bGain.gain.setValueAtTime(0.0001, now + 0.6);
-            bGain.gain.linearRampToValueAtTime(0.016, now + 0.64);
-            bGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
-            bOsc.connect(bGain);
-            bGain.connect(reverbNode || masterBus);
-            bOsc.start(now + 0.6);
-            bOsc.stop(now + 3.8);
-          } catch {}
-        };
-        playAmbientStep();
-        fallbackTimer = setInterval(playAmbientStep, 5500);
-      }
-
       function tryStartMusic() {
-        if (!musicEnabled || musicStarted) return;
-        musicStarted = true;
+        if (!musicEnabled || musicStarted || !bgAudio) return;
         syncMusicVolume();
-        if (bgAudio) {
-          bgAudio.play().catch(() => {
-            startFallbackAmbient();
-          });
-        } else {
-          startFallbackAmbient();
-        }
-      }
-
-      if (bgAudio) {
-        bgAudio.addEventListener('error', () => {
-          if (musicEnabled && musicStarted) startFallbackAmbient();
-        });
+        bgAudio.play().then(() => {
+          musicStarted = true;
+        }).catch(() => {});
       }
 
       if (musicBtn) {
@@ -12346,6 +12356,26 @@
       if (soundVolumeSlider) soundVolumeSlider.addEventListener('input', syncMusicVolume);
       if (soundMuteChip) soundMuteChip.addEventListener('click', () => setTimeout(syncMusicVolume, 10));
     })();
+
+    // Живой тик для таймеров КД на картах в дуэли
+    setInterval(() => {
+      if (!duelOverlay || !duelOverlay.classList.contains('open')) return;
+      const cdEls = duelHand ? duelHand.querySelectorAll('.duel-hand-cooldown[data-cd-until]') : [];
+      if (!cdEls.length) return;
+      const now = Date.now();
+      let needRefresh = false;
+      cdEls.forEach((el) => {
+        const until = Number(el.dataset.cdUntil || 0);
+        const leftMs = until - now;
+        if (leftMs <= 0) {
+          needRefresh = true;
+        } else {
+          const s = Math.ceil(leftMs / 1000);
+          el.textContent = `⏱ ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+        }
+      });
+      if (needRefresh && activeDuelData) renderDuelHand(activeDuelData);
+    }, 1000);
   </script>
 </body>
 </html>
