@@ -248,29 +248,17 @@ export default async function handler(req, res) {
         });
       }
 
-      if (action === 'decline' || action === 'cancel') {
+        if (action === 'decline' || action === 'cancel') {
         const duelId = Number(body.duelId);
         if (!duelId) return res.status(400).json({ error: 'Неверный ID дуэли' });
         const nextStatus = action === 'decline' ? 'declined' : 'cancelled';
-        const rows = await sql`
+        await sql`
           UPDATE duels
           SET status = ${nextStatus}, updated_at = NOW()
           WHERE id = ${duelId}
             AND (p1_id = ${user.id} OR p2_id = ${user.id})
             AND status IN ('pending', 'active', 'resolved')
-          RETURNING p1_id, p2_id
         `;
-        if (action === 'decline' && rows[0]) {
-          const otherId = Number(rows[0].p1_id) === Number(user.id) ? rows[0].p2_id : rows[0].p1_id;
-          await createNotification(sql, {
-            userId: otherId,
-            actorId: user.id,
-            type: 'duel_decline',
-            title: `${user.nickname} отклонил(а) дуэль`,
-            body: '',
-            meta: { duelId, username: user.username }
-          });
-        }
         return res.status(200).json({ ok: true });
       }
 
@@ -397,19 +385,6 @@ export default async function handler(req, res) {
             `);
 
             await sql.transaction(txQueries);
-            const otherId = Number(lockedDuel.p1_id) === Number(user.id) ? lockedDuel.p2_id : lockedDuel.p1_id;
-            const wonOther = winnerId && Number(winnerId) === Number(otherId);
-            const notifTitle = !winnerId
-              ? `Ничья в дуэли с ${user.nickname}`
-              : (wonOther ? `Победа в дуэли с ${user.nickname}!` : `${user.nickname} выиграл(а) раунд дуэли`);
-            await createNotification(sql, {
-              userId: otherId,
-              actorId: user.id,
-              type: 'duel_result',
-              title: notifTitle,
-              body: resObj.note || `Раунд ${lockedDuel.round_number}`,
-              meta: { duelId, username: user.username }
-            });
           }
         }
 
@@ -462,15 +437,6 @@ export default async function handler(req, res) {
         `;
 
         const updatedBundle = await fetchDuelWithUsers(sql, duelId);
-        const otherId = Number(duel.p1_id) === Number(user.id) ? duel.p2_id : duel.p1_id;
-        await createNotification(sql, {
-          userId: otherId,
-          actorId: user.id,
-          type: 'duel_rematch',
-          title: `${user.nickname} ждёт в новом раунде`,
-          body: `Раунд ${Number(duel.round_number || 1) + 1}`,
-          meta: { duelId, username: user.username }
-        });
         return res.status(200).json({
           duel: formatDuelForUser(updatedBundle.duel, user.id, updatedBundle.p1, updatedBundle.p2)
         });
@@ -523,14 +489,6 @@ export default async function handler(req, res) {
               updated_at = NOW()
           WHERE id = ${duelId} AND status = 'active'
         `;
-        await createNotification(sql, {
-          userId: loserId,
-          actorId: winnerId,
-          type: 'duel_result',
-          title: action === 'surrender' ? 'Ты сдался в дуэли' : 'Время хода вышло',
-          body: note,
-          meta: { duelId }
-        });
         const b2 = await fetchDuelWithUsers(sql, duelId);
         return res.status(200).json({ duel: formatDuelForUser(b2.duel, user.id, b2.p1, b2.p2) });
       }

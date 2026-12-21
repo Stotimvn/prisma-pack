@@ -45,7 +45,7 @@ export default async function handler(req, res) {
         UPDATE users
         SET nickname = ${nickname}, avatar = ${avatar}
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
@@ -83,7 +83,7 @@ export default async function handler(req, res) {
         UPDATE users
         SET showcase_json = ${JSON.stringify(cleaned)}::jsonb
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
@@ -111,7 +111,7 @@ export default async function handler(req, res) {
             daily_streak = ${nextStreak},
             last_daily_claim = ${today}
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
       return res.status(200).json({
         user: sanitizeUser(updated[0]),

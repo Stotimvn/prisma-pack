@@ -15,6 +15,7 @@ export default async function handler(req, res) {
         FROM notifications n
         LEFT JOIN users u ON u.id = n.actor_id
         WHERE n.user_id = ${user.id}
+          AND n.type NOT IN ('duel_result', 'duel_decline', 'duel_rematch')
         ORDER BY n.created_at DESC
         LIMIT 30
       `;
@@ -22,7 +23,9 @@ export default async function handler(req, res) {
       const unreadRows = await sql`
         SELECT COUNT(*)::int AS cnt
         FROM notifications
-        WHERE user_id = ${user.id} AND is_read = FALSE
+        WHERE user_id = ${user.id}
+          AND is_read = FALSE
+          AND type NOT IN ('duel_result', 'duel_decline', 'duel_rematch')
       `;
 
       return res.status(200).json({
