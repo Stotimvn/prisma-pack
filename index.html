@@ -5570,13 +5570,14 @@
       intrigue: './sounds/pack-intrigue.mp3',
       tear: './sounds/pack-tear.mp3?v=3',
       flip: './sounds/card-flip.mp3?v=2',
-      click: './sounds/ui-click.mp3',
+      click: './sounds/ui-click.mp3?v=2',
       coin: './sounds/coin-clink.mp3',
       shop: './sounds/shop-marimba.mp3',
-      common: './sounds/reveal-common.mp3',
+      common: './sounds/reveal-common.mp3?v=2',
+      common2: './sounds/reveal-common-2.mp3?v=2',
       rare: './sounds/reveal-rare.mp3',
       epic: './sounds/reveal-epic.mp3',
-      legendary: './sounds/reveal-legendary.mp3'
+      legendary: './sounds/reveal-legendary.mp3?v=2'
     };
 
     const SVG_SOUND_ON = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 9.2h3.4L12 5v14l-5.1-4.2H3.5A1.5 1.5 0 0 1 2 13.3v-2.6a1.5 1.5 0 0 1 1.5-1.5zm12.3-.7a1 1 0 0 1 1.4 0 5.5 5.5 0 0 1 0 7.7 1 1 0 1 1-1.4-1.4 3.5 3.5 0 0 0 0-4.9 1 1 0 0 1 0-1.4zm2.9-2.8a1 1 0 0 1 1.4 0 9.5 9.5 0 0 1 0 13.3 1 1 0 1 1-1.4-1.4 7.5 7.5 0 0 0 0-10.5 1 1 0 0 1 0-1.4z"/></svg>';
@@ -5894,7 +5895,8 @@
       } = typeof opts === 'number' ? { volume: opts } : opts;
 
       ensureAudioReady();
-      const buffer = audioBuffers[key];
+      const resolvedKey = key === 'common' && audioBuffers.common2 && Math.random() < 0.5 ? 'common2' : key;
+      const buffer = audioBuffers[resolvedKey];
       if (!audioCtx || !masterBus || !buffer) return;
 
       const now = audioCtx.currentTime + delay;
