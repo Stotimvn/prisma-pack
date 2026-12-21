@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
@@ -11,34 +11,50 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const targetUsername = req.query?.username ? String(req.query.username).trim().toLowerCase() : null;
 
-      // Просмотр карточек подтверждённого друга
+      // Просмотр профиля игрока (и альбома, если это друг или свой профиль)
       if (targetUsername) {
         const rows = await sql`
-          SELECT id, username, nickname, avatar, cards_json, created_at
+          SELECT id, username, nickname, avatar, cards_json, showcase_json, daily_streak, created_at
           FROM users WHERE username = ${targetUsername} LIMIT 1
         `;
-        const friend = rows[0];
-        if (!friend) return res.status(404).json({ error: 'Пользователь не найден' });
+        const target = rows[0];
+        if (!target) return res.status(404).json({ error: 'Пользователь не найден' });
 
-        if (friend.id !== user.id) {
-          const rel = await sql`
-            SELECT status FROM friendships
-            WHERE user_id = ${user.id} AND friend_id = ${friend.id} AND status = 'accepted'
-            LIMIT 1
-          `;
-          if (rel.length === 0) {
-            return res.status(403).json({ error: 'Сначала добавь человека в друзья и дождись подтверждения' });
-          }
+        let relation = 'none';
+        if (target.id === user.id) {
+          relation = 'self';
+        } else {
+          const [outRel, inRel] = await Promise.all([
+            sql`SELECT status FROM friendships WHERE user_id = ${user.id} AND friend_id = ${target.id} LIMIT 1`,
+            sql`SELECT status FROM friendships WHERE user_id = ${target.id} AND friend_id = ${user.id} LIMIT 1`
+          ]);
+          if (outRel[0]?.status === 'accepted') relation = 'friend';
+          else if (outRel[0]?.status === 'pending') relation = 'pending_out';
+          else if (inRel[0]?.status === 'pending') relation = 'pending_in';
         }
+
+        const cards = Array.isArray(target.cards_json) ? target.cards_json : [];
+        const stats = computeCollectionScore(cards);
+        const showcase = Array.isArray(target.showcase_json) ? target.showcase_json.slice(0, 3) : [];
+        const canViewAlbum = relation === 'self' || relation === 'friend';
 
         return res.status(200).json({
           friend: {
-            id: friend.id,
-            username: friend.username,
-            nickname: friend.nickname,
-            avatar: friend.avatar,
-            cards: Array.isArray(friend.cards_json) ? friend.cards_json : [],
-            createdAt: friend.created_at
+            id: target.id,
+            username: target.username,
+            nickname: target.nickname,
+            avatar: target.avatar,
+            relation,
+            cardsCount: cards.length,
+            uniqueCards: stats.uniqueCards,
+            score: stats.score,
+            chromeCount: stats.chromeCount,
+            goldCount: stats.goldCount,
+            dailyStreak: Number(target.daily_streak) || 0,
+            showcase,
+            cards: canViewAlbum ? cards : [],
+            canViewAlbum,
+            createdAt: target.created_at
           }
         });
       }

@@ -2256,7 +2256,6 @@
       position: absolute;
       left: 50%;
       top: 50%;
-      transform-style: preserve-3d;
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
                   opacity 0.28s ease,
                   filter 0.28s ease;
@@ -2339,7 +2338,7 @@
     }
 
     .shop-pack-wrap.secret-pack {
-      filter: drop-shadow(0 20px 28px rgba(15, 23, 42, 0.2));
+      position: relative;
     }
 
     .shop-pack-preview.secret-preview {
@@ -2376,7 +2375,7 @@
     }
 
     .shop-pack-wrap {
-      filter: drop-shadow(0 24px 34px rgba(11, 15, 26, 0.34));
+      position: relative;
       animation: shopPackFloat 4.6s ease-in-out infinite;
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -2384,6 +2383,116 @@
     .shop-pack-wrap:hover {
       animation-play-state: paused;
       transform: translateY(-6px) scale(1.03);
+    }
+
+    .shop-pack-shadow {
+      width: 156px;
+      height: 18px;
+      margin: 8px auto 0;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.26) 0%, rgba(15, 23, 42, 0.09) 56%, transparent 78%);
+      filter: blur(5px);
+      pointer-events: none;
+    }
+
+    .player-profile-card {
+      width: 100%;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+    .player-profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .player-profile-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .player-profile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .player-profile-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .player-profile-handle {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .player-profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .player-profile-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .player-stat-box {
+      background: rgba(15, 23, 42, 0.035);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .player-stat-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .player-stat-lbl {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .player-profile-showcase {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .player-showcase-thumb {
+      width: 52px;
+      aspect-ratio: 2.5 / 3.5;
+      border-radius: 7px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      cursor: pointer;
+    }
+    .player-showcase-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @media (max-width: 520px) {
+      .player-profile-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     .shop-pack-preview {
@@ -3571,6 +3680,7 @@
         <button type="button" class="album-pill-btn active" data-sort="newest">Новые</button>
         <button type="button" class="album-pill-btn" data-sort="rarity">Редкие</button>
         <button type="button" class="album-pill-btn" data-sort="dups">Дубликаты</button>
+        <button type="button" class="album-pill-btn" data-sort="all">Все</button>
       </div>
       <div class="album-right-group">
         <span class="album-dup-summary" id="album-dup-summary">Дубликаты: 0</span>
@@ -3628,6 +3738,7 @@
         </button>
         <div id="friend-cards-title" style="font-weight:700; color:var(--ink); font-size:14px;"></div>
       </div>
+      <div id="friend-profile-box" class="player-profile-card" style="display:none;"></div>
       <div class="collection-grid" id="friend-cards-grid"></div>
       <div class="collection-empty" id="friend-cards-empty" style="display:none; color:var(--ink-3); font-size:13px; margin-top:24px;">Альбом пока пуст</div>
     </div>
@@ -7922,16 +8033,22 @@
       return out;
     }
 
+    let isSyncInFlight = false;
+    let isSessionRefreshing = false;
+
     function syncProgressToCloud(dropEvent = null) {
       if (dropEvent) pendingDropEvent = dropEvent;
       if (!currentUser || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
+        syncTimer = null;
         const ev = pendingDropEvent;
         pendingDropEvent = null;
+        isSyncInFlight = true;
         fetch('/api/progress', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
+          keepalive: true,
           body: JSON.stringify({
             coins,
             packsCount,
@@ -7939,9 +8056,52 @@
             showcase: buildShowcasePayload(),
             dropEvent: ev
           })
-        }).catch(() => {});
+        })
+          .catch(() => {})
+          .finally(() => { isSyncInFlight = false; });
       }, 350);
     }
+
+    async function refreshSessionFromServer() {
+      if (!currentUser || syncTimer || isSyncInFlight || isSessionRefreshing || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
+      isSessionRefreshing = true;
+      try {
+        const res = await fetch('/api/auth', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.user || syncTimer || isSyncInFlight || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
+
+        const serverCards = Array.isArray(data.user.cards) ? data.user.cards : [];
+        const localSerialized = JSON.stringify(pulledCards.map(serializeCardForCloud));
+        const serverSerialized = JSON.stringify(serverCards);
+        const cardsChanged = localSerialized !== serverSerialized;
+
+        if (cardsChanged) {
+          pulledCards = serverCards.map((c) => {
+            const deckItem = CARDS_DECK.find((d) => d.id === c.id) || CARDS_DECK[0];
+            const copy = { ...deckItem, uid: c.uid || Date.now() + Math.random() };
+            if (c.variant) copy.variant = c.variant;
+            if (typeof c.floatVal === 'number') copy.floatVal = c.floatVal;
+            if (typeof c.wearSeed === 'number') copy.wearSeed = c.wearSeed;
+            return copy;
+          });
+        }
+        if (typeof data.user.coins === 'number') coins = data.user.coins;
+        if (typeof data.user.packsCount === 'number') packsCount = data.user.packsCount;
+        if (Array.isArray(data.user.showcase)) showcaseIds = data.user.showcase.slice(0, 3);
+        currentUser = { ...currentUser, ...data.user };
+
+        updateBalanceUI();
+        if (typeof updatePackCountUI === 'function') updatePackCountUI();
+        tabCollectionCount.textContent = pulledCards.length;
+        if (cardsChanged && activeTabMode === 'collection') renderCollection();
+      } catch {}
+      finally { isSessionRefreshing = false; }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') refreshSessionFromServer();
+    });
 
     function saveStats() {
       localStorage.setItem('prisma_coins', String(coins));
@@ -8089,6 +8249,7 @@
                 <img src="${series.img}" alt="${series.alt}" draggable="false" />
               </div>
             </div>
+            <div class="shop-pack-shadow"></div>
           `;
           cardEl.addEventListener('click', () => {
             if (idx !== shopSlideIdx) goSlide(idx);
@@ -8568,7 +8729,7 @@
         tradeupControls.appendChild(cancelDelBtn);
       }
 
-      // Показываем только открытые карты игрока
+      // Показываем открытые карты игрока или весь каталог во вкладке «Все»
       let list = CARDS_DECK.map((deckItem, catalogIdx) => {
         const ownedList = byId.get(deckItem.id) || [];
         return {
@@ -8578,7 +8739,10 @@
           count: ownedList.length,
           newestIdx: newestIdxById.has(deckItem.id) ? newestIdxById.get(deckItem.id) : 999999
         };
-      }).filter((x) => x.count > 0);
+      });
+      if (albumSort !== 'all') {
+        list = list.filter((x) => x.count > 0);
+      }
 
       if (albumSort === 'newest') {
         list.sort((a, b) => (a.newestIdx !== b.newestIdx ? a.newestIdx - b.newestIdx : a.catalogIdx - b.catalogIdx));
@@ -8594,6 +8758,8 @@
           if (b.count !== a.count) return b.count - a.count;
           return (TIER_RANK[b.deckItem.tier] || 0) - (TIER_RANK[a.deckItem.tier] || 0);
         });
+      } else if (albumSort === 'all') {
+        list.sort((a, b) => a.catalogIdx - b.catalogIdx);
       }
 
       if (list.length === 0) {
@@ -8604,6 +8770,12 @@
 
       list.forEach(({ deckItem, ownedList, newestIdx }) => {
         const el = document.createElement('div');
+        if (ownedList.length === 0) {
+          el.className = 'binder-slot locked';
+          el.innerHTML = `${SVG_LOCK}<div class="locked-num">${deckItem.id}</div><div class="locked-tier">${deckItem.rarity}</div>`;
+          collectionGrid.appendChild(el);
+          return;
+        }
         const selDel = deleteSelected.get(deckItem.id) || 0;
         el.className = 'binder-slot';
         if (deleteMode && selDel > 0) el.classList.add('delete-active');
@@ -8760,6 +8932,7 @@
       if (m === 'open') ensureRenderLoop();
       if (m === 'collection') renderCollection();
       if (m === 'friends') loadFriends();
+      if (m === 'collection' || m === 'open' || m === 'shop') refreshSessionFromServer();
     }
 
     // --- КАМЕРА ЗАРЯДКИ БЕСПЛАТНОГО ПАКА (2 ЧАСА, ДО 3 В СТЕКЕ, С ЖИВЫМ ПРОГРЕССОМ) ---
@@ -9274,6 +9447,7 @@
           const copy = { ...deckItem, uid: c.uid || Date.now() + Math.random() };
           if (c.variant) copy.variant = c.variant;
           if (typeof c.floatVal === 'number') copy.floatVal = c.floatVal;
+          if (typeof c.wearSeed === 'number') copy.wearSeed = c.wearSeed;
           return copy;
         });
         if (Array.isArray(user.showcase)) {
@@ -9626,6 +9800,11 @@
           score.className = 'rating-score';
           score.innerHTML = `<div class="rating-score-main">${player.score ?? player.totalCards} очк.</div><div class="rating-score-sub">${player.totalCards} карт</div>`;
 
+          row.style.cursor = 'pointer';
+          row.addEventListener('click', () => {
+            playSFX('click', { volume: 0.34, reverb: 0.08 });
+            openFriendCards(player.username);
+          });
           row.appendChild(info);
           row.appendChild(score);
           leaderboardListEl.appendChild(row);
@@ -9861,36 +10040,176 @@
     });
 
     async function openFriendCards(username) {
+      friendsSubtabs.style.display = 'none';
       friendsMain.style.display = 'none';
+      friendsRatingPanel.style.display = 'none';
       friendCardsPanel.style.display = 'flex';
+      const profileBox = document.getElementById('friend-profile-box');
+      if (profileBox) { profileBox.style.display = 'none'; profileBox.innerHTML = ''; }
       friendCardsGrid.innerHTML = '';
       friendCardsEmpty.style.display = 'none';
       friendCardsTitle.textContent = `Загрузка @${username}...`;
 
-      const res = await fetch(`/api/friends?username=${encodeURIComponent(username)}`);
+      const res = await fetch(`/api/friends?username=${encodeURIComponent(username)}`, { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok || !data.friend) {
         friendCardsTitle.textContent = 'Не найдено';
         return;
       }
       const f = data.friend;
-      friendCardsTitle.textContent = `${f.nickname} · ${f.cards.length} карт`;
-      if (!f.cards.length) {
+      const cardsList = Array.isArray(f.cards) ? f.cards : [];
+      friendCardsTitle.textContent = `${f.nickname} · ${f.cardsCount ?? cardsList.length} карт`;
+
+      if (profileBox) {
+        profileBox.style.display = 'flex';
+        const avatarSvg = AVATAR_SVGS[f.avatar] || AVATAR_SVGS.fox;
+        const streakChip = f.dailyStreak > 0 ? `<span class="rating-chip">Серия ${f.dailyStreak}д</span>` : '';
+        const showcaseItems = (Array.isArray(f.showcase) ? f.showcase : [])
+          .map((id) => CARDS_DECK.find((d) => d.id === id))
+          .filter(Boolean);
+
+        profileBox.innerHTML = `
+          <div class="player-profile-head">
+            <div class="player-profile-user">
+              <div class="avatar-chip" style="width:46px;height:46px;flex-shrink:0;">${avatarSvg}</div>
+              <div class="player-profile-meta">
+                <div class="player-profile-name"><span>${f.nickname}</span>${streakChip}</div>
+                <div class="player-profile-handle">@${f.username}</div>
+              </div>
+            </div>
+            <div class="player-profile-actions" id="profile-action-btns"></div>
+          </div>
+          <div class="player-profile-stats">
+            <div class="player-stat-box"><div class="player-stat-val">${f.score ?? 0}</div><div class="player-stat-lbl">Очки</div></div>
+            <div class="player-stat-box"><div class="player-stat-val">${f.cardsCount ?? cardsList.length}</div><div class="player-stat-lbl">Карт</div></div>
+            <div class="player-stat-box"><div class="player-stat-val">${f.uniqueCards ?? 0}/18</div><div class="player-stat-lbl">Альбом</div></div>
+            <div class="player-stat-box"><div class="player-stat-val">${(f.goldCount ?? 0) + (f.chromeCount ?? 0)}</div><div class="player-stat-lbl">Хром / Голд</div></div>
+          </div>
+          ${showcaseItems.length ? `<div class="player-profile-showcase" id="profile-showcase-row"></div>` : ''}
+        `;
+
+        const actionsEl = profileBox.querySelector('#profile-action-btns');
+        if (actionsEl) {
+          if (f.relation === 'none' && currentUser) {
+            const addBtn = document.createElement('button');
+            addBtn.type = 'button';
+            addBtn.className = 'primary-btn';
+            addBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
+            addBtn.textContent = 'Добавить в друзья';
+            addBtn.addEventListener('click', async () => {
+              addBtn.disabled = true;
+              addBtn.textContent = 'Отправка...';
+              const r = await fetch('/api/friends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'request', username: f.username })
+              });
+              if (r.ok) {
+                addBtn.textContent = 'Заявка отправлена';
+                addBtn.className = 'secondary-btn';
+                playSFX('click', { volume: 0.4, reverb: 0.12 });
+              } else {
+                addBtn.disabled = false;
+                addBtn.textContent = 'Добавить в друзья';
+              }
+            });
+            actionsEl.appendChild(addBtn);
+          } else if (f.relation === 'pending_out') {
+            const pBtn = document.createElement('button');
+            pBtn.type = 'button';
+            pBtn.className = 'secondary-btn';
+            pBtn.disabled = true;
+            pBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
+            pBtn.textContent = 'Заявка отправлена';
+            actionsEl.appendChild(pBtn);
+          } else if (f.relation === 'pending_in') {
+            const accBtn = document.createElement('button');
+            accBtn.type = 'button';
+            accBtn.className = 'primary-btn';
+            accBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
+            accBtn.textContent = 'Принять в друзья';
+            accBtn.addEventListener('click', async () => {
+              accBtn.disabled = true;
+              const r = await fetch('/api/friends', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'accept', username: f.username })
+              });
+              if (r.ok) {
+                playSFX('click', { volume: 0.4, reverb: 0.12 });
+                openFriendCards(f.username);
+              } else {
+                accBtn.disabled = false;
+              }
+            });
+            actionsEl.appendChild(accBtn);
+          } else if (f.relation === 'friend') {
+            const duelBtn = document.createElement('button');
+            duelBtn.type = 'button';
+            duelBtn.className = 'primary-btn';
+            duelBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
+            duelBtn.textContent = '⚔ Дуэль';
+            duelBtn.addEventListener('click', () => openDuelSetupModal(f.username));
+
+            const giftBtn = document.createElement('button');
+            giftBtn.type = 'button';
+            giftBtn.className = 'secondary-btn';
+            giftBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
+            giftBtn.textContent = 'Подарить';
+            giftBtn.addEventListener('click', () => openGiftModal(f.username, f.nickname));
+
+            actionsEl.appendChild(duelBtn);
+            actionsEl.appendChild(giftBtn);
+          }
+        }
+
+        const scRow = profileBox.querySelector('#profile-showcase-row');
+        if (scRow) {
+          showcaseItems.forEach((item) => {
+            const thumb = document.createElement('div');
+            thumb.className = 'player-showcase-thumb';
+            thumb.innerHTML = `<img src="${getCardPreviewUrl(item)}" alt="${item.name}" loading="lazy" />`;
+            thumb.addEventListener('click', () => inspectFromCollection(item));
+            scRow.appendChild(thumb);
+          });
+        }
+      }
+
+      if (!f.canViewAlbum) {
         friendCardsEmpty.style.display = 'block';
+        friendCardsEmpty.textContent = 'Добавь игрока в друзья, чтобы смотреть весь его альбом';
         return;
       }
+
+      if (!cardsList.length) {
+        friendCardsEmpty.style.display = 'block';
+        friendCardsEmpty.textContent = 'Альбом пока пуст';
+        return;
+      }
+
       const byId = new Map();
-      f.cards.forEach((c) => byId.set(c.id, (byId.get(c.id) || 0) + 1));
+      cardsList.forEach((c) => {
+        const deckItem = CARDS_DECK.find((d) => d.id === c.id);
+        if (!deckItem) return;
+        const copy = { ...deckItem, uid: c.uid || Math.random() };
+        if (c.variant) copy.variant = c.variant;
+        if (typeof c.floatVal === 'number') copy.floatVal = c.floatVal;
+        if (typeof c.wearSeed === 'number') copy.wearSeed = c.wearSeed;
+        if (!byId.has(deckItem.id)) byId.set(deckItem.id, []);
+        byId.get(deckItem.id).push(copy);
+      });
+
       CARDS_DECK.forEach((deckItem) => {
-        const qty = byId.get(deckItem.id) || 0;
+        const copies = byId.get(deckItem.id) || [];
         const el = document.createElement('div');
-        if (qty > 0) {
+        if (copies.length > 0) {
+          const bestCopy = getBestCopy(copies) || deckItem;
           el.className = 'binder-slot';
           el.innerHTML = `
-            <img class="binder-card-img" src="${getCardPreviewUrl(deckItem)}" alt="${deckItem.name}" loading="lazy" />
-            ${qty > 1 ? `<span class="binder-qty">×${qty}</span>` : ''}
+            <img class="binder-card-img" src="${getCardPreviewUrl(bestCopy)}" alt="${deckItem.name}" loading="lazy" />
+            ${copies.length > 1 ? `<span class="binder-qty">×${copies.length}</span>` : ''}
           `;
-          el.addEventListener('click', () => inspectFromCollection(deckItem));
+          el.addEventListener('click', () => inspectFromCollection(bestCopy));
         } else {
           el.className = 'binder-slot locked';
           el.innerHTML = `${SVG_LOCK}<div class="locked-num">${deckItem.id}</div><div class="locked-tier">${deckItem.rarity}</div>`;
