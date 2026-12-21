@@ -63,7 +63,7 @@ export default async function handler(req, res) {
       const inserted = await sql`
         INSERT INTO users (username, nickname, avatar, password_hash, recovery_code_hash, coins, packs_count, cards_json)
         VALUES (${rawUsername}, ${nickname}, '🦊', ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initCards)}::jsonb)
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
       `;
       const user = inserted[0];
       await createSession(user.id, res, req);
@@ -78,7 +78,7 @@ export default async function handler(req, res) {
       }
 
       const rows = await sql`
-        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, created_at
+        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
         FROM users WHERE username = ${rawUsername} LIMIT 1
       `;
       const user = rows[0];
@@ -133,7 +133,7 @@ export default async function handler(req, res) {
       await createSession(user.id, res, req);
 
       const updated = await sql`
-        SELECT id, username, nickname, avatar, coins, packs_count, cards_json, created_at
+        SELECT id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
         FROM users WHERE id = ${user.id} LIMIT 1
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]), recoveryCode: nextRecoveryCode });

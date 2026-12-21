@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
@@ -179,6 +179,59 @@ export default async function handler(req, res) {
              OR (user_id = ${target.id} AND friend_id = ${user.id})
         `;
         return res.status(200).json({ ok: true });
+      }
+
+      if (action === 'gift-card') {
+        const today = getUtcDayString(0);
+        if (user.last_gift_date === today) {
+          return res.status(400).json({ error: 'Подарить карту другу можно 1 раз в день' });
+        }
+
+        const rel = await sql`
+          SELECT status FROM friendships
+          WHERE user_id = ${user.id} AND friend_id = ${target.id} AND status = 'accepted'
+          LIMIT 1
+        `;
+        if (rel.length === 0) {
+          return res.status(403).json({ error: 'Сначала добавь человека в друзья' });
+        }
+
+        const cardId = String(body.cardId || '').trim();
+        const senderCards = Array.isArray(user.cards_json) ? [...user.cards_json] : [];
+        const matchingIndices = [];
+        for (let i = 0; i < senderCards.length; i++) {
+          if (senderCards[i] && senderCards[i].id === cardId) matchingIndices.push(i);
+        }
+        if (matchingIndices.length < 2) {
+          return res.status(400).json({ error: 'Можно подарить только дубликат — последняя копия остаётся в альбоме' });
+        }
+
+        // Отдаём последнюю (обычно самую обычную) лишнюю копию
+        const removeIdx = matchingIndices[matchingIndices.length - 1];
+        const giftedCard = { ...senderCards[removeIdx], uid: Date.now() + Math.random(), giftedBy: user.nickname };
+        senderCards.splice(removeIdx, 1);
+
+        const targetRows = await sql`SELECT cards_json FROM users WHERE id = ${target.id} LIMIT 1`;
+        const targetCards = Array.isArray(targetRows[0]?.cards_json) ? [...targetRows[0].cards_json] : [];
+        targetCards.unshift(giftedCard);
+
+        const updatedSender = await sql`
+          UPDATE users
+          SET cards_json = ${JSON.stringify(senderCards)}::jsonb, last_gift_date = ${today}
+          WHERE id = ${user.id}
+          RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+        `;
+        await sql`
+          UPDATE users
+          SET cards_json = ${JSON.stringify(targetCards.slice(0, 300))}::jsonb
+          WHERE id = ${target.id}
+        `;
+
+        return res.status(200).json({
+          ok: true,
+          message: `Карта «${giftedCard.name || cardId}» отправлена @${target.username}`,
+          user: sanitizeUser(updatedSender[0])
+        });
       }
 
       return res.status(400).json({ error: 'Неизвестное действие' });

@@ -14,13 +14,44 @@ export default async function handler(req, res) {
     const coins = Math.max(0, Math.min(999999, Math.floor(Number(body.coins) || 0)));
     const packsCount = Math.max(0, Math.min(999, Math.floor(Number(body.packsCount) || 0)));
     const cards = Array.isArray(body.cards) ? body.cards.slice(0, 300) : [];
+    const showcase = Array.isArray(body.showcase) ? body.showcase.slice(0, 3) : null;
 
     const sql = getSql();
-    await sql`
-      UPDATE users
-      SET coins = ${coins}, packs_count = ${packsCount}, cards_json = ${JSON.stringify(cards)}::jsonb
-      WHERE id = ${user.id}
-    `;
+    if (showcase !== null) {
+      await sql`
+        UPDATE users
+        SET coins = ${coins}, packs_count = ${packsCount},
+            cards_json = ${JSON.stringify(cards)}::jsonb,
+            showcase_json = ${JSON.stringify(showcase)}::jsonb
+        WHERE id = ${user.id}
+      `;
+    } else {
+      await sql`
+        UPDATE users
+        SET coins = ${coins}, packs_count = ${packsCount}, cards_json = ${JSON.stringify(cards)}::jsonb
+        WHERE id = ${user.id}
+      `;
+    }
+
+    // Записываем редкие дропы в общую ленту друзей (Эпик+, Хром или Золото)
+    const dropEvent = body.dropEvent;
+    if (dropEvent && typeof dropEvent === 'object' && dropEvent.cardId && dropEvent.cardName) {
+      const tier = String(dropEvent.tier || 'common');
+      const variant = String(dropEvent.variant || 'normal');
+      const isNotable = tier === 'epic' || tier === 'legendary' || variant === 'chrome' || variant === 'gold';
+      if (isNotable) {
+        const floatVal = typeof dropEvent.floatVal === 'number' ? Math.max(0, Math.min(1, dropEvent.floatVal)) : null;
+        await sql`
+          INSERT INTO drop_events (user_id, card_id, card_name, tier, variant, float_val)
+          VALUES (${user.id}, ${String(dropEvent.cardId).slice(0, 16)}, ${String(dropEvent.cardName).slice(0, 48)}, ${tier.slice(0, 16)}, ${variant.slice(0, 16)}, ${floatVal})
+        `;
+        await sql`
+          DELETE FROM drop_events
+          WHERE id NOT IN (SELECT id FROM drop_events ORDER BY id DESC LIMIT 40)
+        `;
+      }
+    }
+
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('progress error:', err);

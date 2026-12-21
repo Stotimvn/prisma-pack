@@ -49,7 +49,91 @@ export async function ensureSchema() {
   await sql`
     ALTER TABLE friendships ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'accepted'
   `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS showcase_json JSONB NOT NULL DEFAULT '[]'::jsonb
+  `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS daily_streak INTEGER NOT NULL DEFAULT 0
+  `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_daily_claim TEXT DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_gift_date TEXT DEFAULT NULL
+  `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS drop_events (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      card_id TEXT NOT NULL,
+      card_name TEXT NOT NULL,
+      tier TEXT NOT NULL,
+      variant TEXT NOT NULL DEFAULT 'normal',
+      float_val DOUBLE PRECISION DEFAULT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
   _schemaReady = true;
+}
+
+export function getUtcDayString(offsetDays = 0) {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  return d.toISOString().slice(0, 10);
+}
+
+export const DAILY_REWARDS = [
+  { day: 1, packs: 1, coins: 0, label: '+1 пак' },
+  { day: 2, packs: 0, coins: 40, label: '+40 монет' },
+  { day: 3, packs: 2, coins: 0, label: '+2 пака' },
+  { day: 4, packs: 0, coins: 60, label: '+60 монет' },
+  { day: 5, packs: 2, coins: 0, label: '+2 пака' },
+  { day: 6, packs: 0, coins: 80, label: '+80 монет' },
+  { day: 7, packs: 1, coins: 0, guaranteeEpic: true, label: 'Гарант Эпик+' }
+];
+
+export function computeCollectionScore(cards) {
+  if (!Array.isArray(cards) || cards.length === 0) {
+    return { score: 0, uniqueCards: 0, chromeCount: 0, goldCount: 0, legendaryCount: 0 };
+  }
+  const tierBase = { common: 10, rare: 25, epic: 60, legendary: 150 };
+  const byId = new Map();
+  let chromeCount = 0;
+  let goldCount = 0;
+  let legendaryCount = 0;
+
+  for (const c of cards) {
+    if (!c || !c.id) continue;
+    if (c.variant === 'chrome') chromeCount++;
+    if (c.variant === 'gold') goldCount++;
+    if (c.tier === 'legendary') legendaryCount++;
+    const prev = byId.get(c.id);
+    const vRank = c.variant === 'gold' ? 2 : (c.variant === 'chrome' ? 1 : 0);
+    const fl = typeof c.floatVal === 'number' ? c.floatVal : 0.5;
+    if (!prev) {
+      byId.set(c.id, { tier: c.tier || 'common', bestVariant: vRank, bestFloat: fl });
+    } else {
+      if (vRank > prev.bestVariant) prev.bestVariant = vRank;
+      if (fl < prev.bestFloat) prev.bestFloat = fl;
+    }
+  }
+
+  let score = 0;
+  byId.forEach((info) => {
+    score += tierBase[info.tier] || 10;
+    if (info.bestVariant === 1) score += 45;
+    else if (info.bestVariant === 2) score += 140;
+    if (info.bestFloat <= 0.05) score += 35;
+  });
+  // Небольшой бонус за общий объём, чтобы не ломать рейтинг спамом обычных карт
+  score += Math.min(200, cards.length * 2);
+
+  return {
+    score,
+    uniqueCards: byId.size,
+    chromeCount,
+    goldCount,
+    legendaryCount
+  };
 }
 
 export function hashSecret(secret) {
@@ -135,7 +219,8 @@ export async function getAuthUser(req) {
   const sql = getSql();
   const tokenHash = hashToken(token);
   const rows = await sql`
-    SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json, u.created_at
+    SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json,
+           u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -153,6 +238,10 @@ export function sanitizeUser(u) {
     coins: u.coins,
     packsCount: u.packs_count,
     cards: Array.isArray(u.cards_json) ? u.cards_json : [],
+    showcase: Array.isArray(u.showcase_json) ? u.showcase_json.slice(0, 3) : [],
+    dailyStreak: Number(u.daily_streak) || 0,
+    lastDailyClaim: u.last_daily_claim || null,
+    lastGiftDate: u.last_gift_date || null,
     createdAt: u.created_at
   };
 }

@@ -7,7 +7,9 @@ import {
   verifySecret,
   generateRecoveryCode,
   validateAvatar,
-  readJsonBody
+  readJsonBody,
+  getUtcDayString,
+  DAILY_REWARDS
 } from './_lib/db.js';
 
 export default async function handler(req, res) {
@@ -43,9 +45,78 @@ export default async function handler(req, res) {
         UPDATE users
         SET nickname = ${nickname}, avatar = ${avatar}
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
+    }
+
+    if (action === 'update-showcase') {
+      const rawList = Array.isArray(body.showcase) ? body.showcase.slice(0, 3) : [];
+      const userCards = Array.isArray(user.cards_json) ? user.cards_json : [];
+      const cleaned = [];
+      const seen = new Set();
+      for (const item of rawList) {
+        const cid = typeof item === 'string' ? item : String(item?.id || '');
+        if (!cid || seen.has(cid)) continue;
+        const owned = userCards.find((c) => c && c.id === cid);
+        if (!owned) continue;
+        seen.add(cid);
+        // Берём лучший экземпляр этой карты (золото > хром > минимальный float)
+        const copies = userCards.filter((c) => c && c.id === cid);
+        copies.sort((a, b) => {
+          const va = a.variant === 'gold' ? 2 : (a.variant === 'chrome' ? 1 : 0);
+          const vb = b.variant === 'gold' ? 2 : (b.variant === 'chrome' ? 1 : 0);
+          if (vb !== va) return vb - va;
+          return (a.floatVal ?? 0.5) - (b.floatVal ?? 0.5);
+        });
+        const best = copies[0];
+        cleaned.push({
+          id: best.id,
+          name: best.name || '',
+          tier: best.tier || 'common',
+          variant: best.variant || 'normal',
+          floatVal: typeof best.floatVal === 'number' ? best.floatVal : null
+        });
+      }
+
+      const updated = await sql`
+        UPDATE users
+        SET showcase_json = ${JSON.stringify(cleaned)}::jsonb
+        WHERE id = ${user.id}
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+      `;
+      return res.status(200).json({ user: sanitizeUser(updated[0]) });
+    }
+
+    if (action === 'claim-daily') {
+      const today = getUtcDayString(0);
+      const yesterday = getUtcDayString(-1);
+
+      if (user.last_daily_claim === today) {
+        return res.status(400).json({ error: 'Сегодняшний бонус уже получен' });
+      }
+
+      const prevStreak = Number(user.daily_streak) || 0;
+      const nextStreak = user.last_daily_claim === yesterday ? ((prevStreak % 7) + 1) : 1;
+      const reward = DAILY_REWARDS[nextStreak - 1] || DAILY_REWARDS[0];
+
+      const nextPacks = Math.min(999, (Number(user.packs_count) || 0) + (reward.packs || 0));
+      const nextCoins = Math.min(999999, (Number(user.coins) || 0) + (reward.coins || 0));
+
+      const updated = await sql`
+        UPDATE users
+        SET packs_count = ${nextPacks},
+            coins = ${nextCoins},
+            daily_streak = ${nextStreak},
+            last_daily_claim = ${today}
+        WHERE id = ${user.id}
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+      `;
+      return res.status(200).json({
+        user: sanitizeUser(updated[0]),
+        reward,
+        streak: nextStreak
+      });
     }
 
     if (action === 'change-password') {
