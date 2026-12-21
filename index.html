@@ -4538,7 +4538,7 @@
         <span id="music-toggle-state" style="font-family:'JetBrains Mono',monospace;font-weight:700;">ВКЛ</span>
       </button>
     </div>
-    <audio id="bg-music-audio" loop preload="none" src="./art/christmas-fireplace.mp3"></audio>
+    <audio id="bg-music-audio" loop preload="auto" src="./art/christmas-fireplace.mp3"></audio>
     <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления">
       <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -12645,12 +12645,39 @@
         if (bgAudio) bgAudio.volume = vol;
       }
 
+      function onUserUnlock() {
+        tryStartMusic();
+      }
+
+      function attachUnlockListeners() {
+        ['click', 'pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+          window.addEventListener(ev, onUserUnlock, { passive: true });
+        });
+      }
+
+      function detachUnlockListeners() {
+        ['click', 'pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
+          window.removeEventListener(ev, onUserUnlock);
+        });
+      }
+
       function tryStartMusic() {
-        if (!musicEnabled || musicStarted || !bgAudio) return;
+        if (!musicEnabled || !bgAudio) return;
         syncMusicVolume();
-        bgAudio.play().then(() => {
+        if (!bgAudio.paused && musicStarted) {
+          detachUnlockListeners();
+          return;
+        }
+        const p = bgAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            musicStarted = true;
+            detachUnlockListeners();
+          }).catch(() => {});
+        } else {
           musicStarted = true;
-        }).catch(() => {});
+          detachUnlockListeners();
+        }
       }
 
       if (musicBtn) {
@@ -12662,14 +12689,19 @@
           if (musicEnabled) {
             musicStarted = false;
             tryStartMusic();
+            attachUnlockListeners();
           } else {
+            detachUnlockListeners();
             if (bgAudio) bgAudio.pause();
           }
           playSFX('click', { volume: 0.32, reverb: 0.08 });
         });
       }
 
-      window.addEventListener('pointerdown', tryStartMusic, { once: true, passive: true });
+      if (musicEnabled) {
+        attachUnlockListeners();
+        tryStartMusic();
+      }
       if (soundVolumeSlider) soundVolumeSlider.addEventListener('input', syncMusicVolume);
       if (soundMuteChip) soundMuteChip.addEventListener('click', () => setTimeout(syncMusicVolume, 10));
     })();
