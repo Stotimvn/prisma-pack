@@ -3244,6 +3244,133 @@
     .rank-badge.r2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #1e293b; }
     .rank-badge.r3 { background: linear-gradient(135deg, #fed7aa, #ea580c); color: #7c2d12; }
 
+    .friends-hub-grid {
+      width: 100%;
+      max-width: 820px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .friends-hub-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .hub-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 2px;
+    }
+    .hub-invite-btn {
+      width: 100%;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.04);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .hub-invite-btn:hover { background: rgba(15, 23, 42, 0.08); }
+    .hub-invite-btn:active { transform: scale(0.98); }
+    [data-theme="dark"] .hub-invite-btn {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--ink);
+    }
+    [data-theme="dark"] .hub-invite-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .hub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+    }
+    .hub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 6px;
+      border-radius: 12px;
+      transition: background 0.15s ease;
+    }
+    .hub-row + .hub-row {
+      border-top: 1px solid rgba(15, 23, 42, 0.06);
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
+    }
+    [data-theme="dark"] .hub-row + .hub-row {
+      border-top-color: rgba(255, 255, 255, 0.06);
+    }
+    .hub-row:hover {
+      background: rgba(15, 23, 42, 0.04);
+    }
+    [data-theme="dark"] .hub-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .hub-row.rating-me {
+      background: rgba(99, 102, 241, 0.1);
+      border-radius: 12px !important;
+    }
+    .hub-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.04);
+      color: var(--ink-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+      flex-shrink: 0;
+    }
+    .hub-icon-btn:hover { background: rgba(15, 23, 42, 0.09); color: var(--ink); }
+    .hub-icon-btn:active { transform: scale(0.94); }
+    [data-theme="dark"] .hub-icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: var(--ink-2);
+    }
+    [data-theme="dark"] .hub-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+    .hub-icon-btn.duel {
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      border-color: rgba(139, 92, 246, 0.5);
+      color: #ffffff;
+    }
+    .hub-icon-btn.duel:hover {
+      filter: brightness(1.1);
+      color: #ffffff;
+    }
+    .hub-icon-btn.danger:hover {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+    @media (max-width: 760px) {
+      .friends-hub-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+
     .rating-score {
       text-align: right;
       flex-shrink: 0;
@@ -4491,51 +4618,48 @@
     <div class="shop-grid" id="shop-grid"></div>
   </section>
 
-  <!-- ВКЛАДКА ДРУЗЕЙ И РЕЙТИНГА -->
+  <!-- ВКЛАДКА ДРУЗЕЙ И РЕЙТИНГА (СОЦИАЛЬНЫЙ ХАБ) -->
   <section class="panel-view" id="friends-view">
-    <div class="sub-tabs" id="friends-subtabs" style="max-width:440px; width:100%; margin-bottom:14px;">
-      <button type="button" class="sub-tab active" id="friends-subtab-list">Друзья</button>
-      <button type="button" class="sub-tab" id="friends-subtab-rating">Рейтинг</button>
-    </div>
-
     <div class="glass-box" id="friends-auth-notice" style="display:none; text-align:center; align-items:center;">
       <div class="glass-title">Войдите в профиль</div>
       <div style="font-size:13px; color:var(--ink-2);">Чтобы добавлять друзей и смотреть их альбомы.</div>
       <button class="primary-btn" id="friends-go-login-btn" style="max-width:200px;">Войти</button>
     </div>
 
-    <div class="settings-stack" id="friends-main" style="display:none;">
-      <div class="glass-box">
-        <div class="settings-section-title">Добавить друга</div>
-        <div style="display:flex; gap:8px;">
-          <input class="field-input" id="friend-username-input" placeholder="@логин" />
-          <button class="primary-btn" id="add-friend-btn" style="width:auto; white-space:nowrap;">
-            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-            <span>Добавить</span>
+    <div class="friends-hub-grid" id="friends-main" style="display:none;">
+      <div class="friends-hub-col">
+        <div class="glass-box">
+          <div class="settings-section-title">Добавить / Пригласить</div>
+          <div style="display:flex; gap:8px;">
+            <input class="field-input" id="friend-username-input" placeholder="@логин" />
+            <button class="primary-btn" id="add-friend-btn" style="width:auto; white-space:nowrap; padding:0 16px;">Добавить</button>
+          </div>
+          <button type="button" class="hub-invite-btn" id="copy-ref-btn" title="Друг получит +2 пака и +50 жетонов, а ты +2 пака и +60 жетонов">
+            <svg class="ic" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span>Инвайт · +2 пака</span>
           </button>
+          <div class="form-msg" id="friend-msg"></div>
         </div>
-        <div class="form-msg" id="friend-msg"></div>
-      </div>
 
-      <div class="glass-box" id="referral-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <div class="settings-section-title" style="margin:0;">Пригласить друга</div>
-          <span class="rating-chip" id="referral-count-badge">Приглашено: 0</span>
-        </div>
-        <div style="font-size:12.5px;color:var(--ink-2);line-height:1.4;">Друг получит <strong>+2 пака и +50 жетонов</strong> при регистрации, а ты <strong>+2 пака и +60 жетонов</strong>.</div>
-        <div style="display:flex;gap:8px;">
-          <input class="field-input" id="referral-link-input" readonly value="" style="font-family:'JetBrains Mono',monospace;font-size:12px;" />
-          <button type="button" class="secondary-btn" id="copy-ref-btn" style="width:auto;white-space:nowrap;padding:0 14px;">Скопировать</button>
+        <div class="glass-box">
+          <div class="hub-card-head">
+            <div class="settings-section-title" id="friends-count-title" style="margin:0;">Ваши друзья (0)</div>
+          </div>
+          <div id="friends-incoming-list" class="hub-list" style="display:none; margin-bottom:8px;"></div>
+          <div id="friends-list" class="hub-list"></div>
+          <div id="friends-outgoing-list" class="hub-list" style="display:none; margin-top:8px;"></div>
         </div>
       </div>
 
-      <div id="friends-incoming-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
-      <div id="friends-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
-      <div id="friends-outgoing-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
-    </div>
-
-    <div id="friends-rating-panel" class="settings-stack" style="display:none;">
-      <div id="leaderboard-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
+      <div class="friends-hub-col">
+        <div class="glass-box">
+          <div class="hub-card-head">
+            <div class="settings-section-title" style="margin:0;">Топ игроков</div>
+            <span class="rating-chip" id="referral-count-badge">Приглашено: 0</span>
+          </div>
+          <div id="leaderboard-list" class="hub-list"></div>
+        </div>
+      </div>
     </div>
 
     <div id="friend-cards-panel" style="width:100%; display:none; flex-direction:column; align-items:center; gap:16px;">
@@ -10572,7 +10696,6 @@
     }
 
     // Реферальная система: чтение ?ref=... и копирование ссылки
-    const referralLinkInput = document.getElementById('referral-link-input');
     const referralCountBadge = document.getElementById('referral-count-badge');
     const copyRefBtn = document.getElementById('copy-ref-btn');
     const authRefBanner = document.getElementById('auth-ref-banner');
@@ -10606,8 +10729,8 @@
     })();
 
     function updateReferralBox(user) {
-      if (referralLinkInput) {
-        referralLinkInput.value = user ? `${window.location.origin}/?ref=${encodeURIComponent(user.username)}` : '';
+      if (copyRefBtn) {
+        copyRefBtn.dataset.refUrl = user ? `${window.location.origin}/?ref=${encodeURIComponent(user.username)}` : '';
       }
       if (referralCountBadge) {
         referralCountBadge.textContent = `Приглашено: ${user?.referralCount || 0}`;
@@ -10617,17 +10740,29 @@
 
     if (copyRefBtn) {
       copyRefBtn.addEventListener('click', async () => {
-        if (!referralLinkInput?.value) return;
+        const refUrl = copyRefBtn.dataset.refUrl || (currentUser ? `${window.location.origin}/?ref=${encodeURIComponent(currentUser.username)}` : '');
+        if (!refUrl) return;
         playSFX('click', { volume: 0.36, reverb: 0.1 });
         try {
-          await navigator.clipboard.writeText(referralLinkInput.value);
+          await navigator.clipboard.writeText(refUrl);
         } catch {
-          referralLinkInput.select();
+          const ta = document.createElement('textarea');
+          ta.value = refUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
           document.execCommand('copy');
+          ta.remove();
         }
-        const prev = copyRefBtn.textContent;
-        copyRefBtn.textContent = 'Скопировано ✓';
-        setTimeout(() => { copyRefBtn.textContent = prev || 'Скопировать'; }, 1800);
+        const label = copyRefBtn.querySelector('span');
+        const prev = label ? label.textContent : copyRefBtn.textContent;
+        if (label) label.textContent = 'Ссылка скопирована ✓';
+        else copyRefBtn.textContent = 'Ссылка скопирована ✓';
+        setTimeout(() => {
+          if (label) label.textContent = prev || 'Инвайт · +2 пака';
+          else copyRefBtn.textContent = prev || 'Инвайт · +2 пака';
+        }, 1800);
       });
     }
 
@@ -10759,13 +10894,9 @@
       }
     });
 
-    // --- ДРУЗЬЯ, ЗАЯВКИ И РЕЙТИНГ ---
-    const friendsSubtabs = document.getElementById('friends-subtabs');
-    const friendsSubtabList = document.getElementById('friends-subtab-list');
-    const friendsSubtabRating = document.getElementById('friends-subtab-rating');
-    const friendsRatingPanel = document.getElementById('friends-rating-panel');
+    // --- ДРУЗЬЯ, ЗАЯВКИ И РЕЙТИНГ (СОЦИАЛЬНЫЙ ХАБ) ---
     const leaderboardListEl = document.getElementById('leaderboard-list');
-    let friendsSubMode = 'friends';
+    const friendsCountTitle = document.getElementById('friends-count-title');
 
     const friendsAuthNotice = document.getElementById('friends-auth-notice');
     const friendsMain = document.getElementById('friends-main');
@@ -10778,6 +10909,8 @@
     const friendCardsTitle = document.getElementById('friend-cards-title');
     const friendCardsEmpty = document.getElementById('friend-cards-empty');
 
+    const SVG_GIFT = '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
+
     async function refreshFriendBadge() {
       if (!currentUser) return;
       try {
@@ -10789,19 +10922,24 @@
       } catch {}
     }
 
-    function createFriendRow(person, rightButtons) {
+    function createFriendRow(person, rightButtons, onClickInfo) {
       const row = document.createElement('div');
-      row.className = 'friend-row';
+      row.className = 'hub-row';
       const info = document.createElement('div');
       info.className = 'friend-info';
+      if (onClickInfo) {
+        info.style.cursor = 'pointer';
+        info.title = 'Открыть профиль и альбом';
+        info.addEventListener('click', onClickInfo);
+      }
       const av = document.createElement('div');
       av.className = 'avatar-circle';
-      av.style.width = '40px'; av.style.height = '40px'; av.style.fontSize = '20px';
+      av.style.width = '36px'; av.style.height = '36px'; av.style.fontSize = '18px';
       renderAvatarContent(av, person.avatar);
       const meta = document.createElement('div');
       meta.className = 'friend-meta';
-      const sub = person.cardsCount !== undefined ? `<span>·</span><span>${person.cardsCount} карт</span>` : '';
-      meta.innerHTML = `<div class="friend-name">${person.nickname}</div><div class="friend-sub"><span>@${person.username}</span>${sub}</div>`;
+      const sub = person.cardsCount !== undefined ? `<span>${person.cardsCount} карт</span>` : '';
+      meta.innerHTML = `<div class="friend-name">@${person.username}</div>${sub ? `<div class="friend-sub">${sub}</div>` : ''}`;
       info.appendChild(av);
       info.appendChild(meta);
       const btns = document.createElement('div');
@@ -10812,139 +10950,60 @@
       return row;
     }
 
-    function setFriendsSubMode(mode) {
-      friendsSubMode = mode;
-      friendsSubtabList.classList.toggle('active', mode === 'friends');
-      friendsSubtabRating.classList.toggle('active', mode === 'rating');
-      loadFriends();
-    }
-
-    friendsSubtabList.addEventListener('click', () => {
-      playSFX('click', { volume: 0.36, reverb: 0.1 });
-      setFriendsSubMode('friends');
-    });
-    friendsSubtabRating.addEventListener('click', () => {
-      playSFX('click', { volume: 0.36, reverb: 0.1 });
-      setFriendsSubMode('rating');
-    });
-
-    function formatRelativeTime(isoStr) {
-      const ms = Date.now() - new Date(isoStr).getTime();
-      const min = Math.max(0, Math.floor(ms / 60000));
-      if (min < 1) return 'только что';
-      if (min < 60) return `${min} мин`;
-      const hrs = Math.floor(min / 60);
-      if (hrs < 24) return `${hrs} ч`;
-      return `${Math.floor(hrs / 24)} д`;
-    }
-
     async function loadLeaderboard() {
-      friendsSubtabs.style.display = 'flex';
-      friendsAuthNotice.style.display = 'none';
-      friendsMain.style.display = 'none';
-      friendCardsPanel.style.display = 'none';
-      friendsRatingPanel.style.display = 'flex';
-      leaderboardListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:16px;">Загрузка рейтинга...</div>';
+      leaderboardListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
 
       try {
         const res = await fetch('/api/leaderboard');
         const data = await res.json();
         const list = data.leaderboard || [];
-        const feed = data.feed || [];
         leaderboardListEl.innerHTML = '';
 
-        // 1. Живая лента редких дропов друзей
-        if (feed.length > 0) {
-          const fh = document.createElement('div');
-          fh.className = 'section-label';
-          fh.textContent = 'Лента дропов';
-          leaderboardListEl.appendChild(fh);
-
-          const feedWrap = document.createElement('div');
-          feedWrap.className = 'feed-box';
-          feed.slice(0, 6).forEach((ev) => {
-            const fRow = document.createElement('div');
-            fRow.className = 'feed-row';
-            const tag = ev.variant === 'gold'
-              ? '<span class="rating-chip gold">★ ЗОЛОТО</span>'
-              : (ev.variant === 'chrome'
-                ? '<span class="rating-chip chrome">✦ ХРОМ</span>'
-                : (ev.tier === 'legendary' ? '<span class="rating-chip gold">ЛЕГА</span>' : '<span class="rating-chip">ЭПИК</span>'));
-            const flText = typeof ev.floatVal === 'number' && ev.floatVal <= 0.05 ? ` · ${ev.floatVal.toFixed(3)}` : '';
-            fRow.innerHTML = `
-              <div class="feed-left">
-                ${tag}
-                <div class="feed-text"><strong>${ev.nickname}</strong> выбил(а) <strong>${ev.cardName}</strong>${flText}</div>
-              </div>
-              <div class="feed-time">${formatRelativeTime(ev.createdAt)}</div>
-            `;
-            feedWrap.appendChild(fRow);
-          });
-          leaderboardListEl.appendChild(feedWrap);
-        }
-
         if (list.length === 0) {
-          leaderboardListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:16px;">Пока нет игроков</div>';
+          leaderboardListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Пока нет игроков</div>';
           return;
         }
 
-        const header = document.createElement('div');
-        header.className = 'section-label';
-        header.textContent = `Рейтинг · ${list.length}`;
-        leaderboardListEl.appendChild(header);
-
-        list.forEach((player) => {
+        list.slice(0, 10).forEach((player) => {
           const isMe = currentUser && currentUser.username === player.username;
           const row = document.createElement('div');
-          row.className = `friend-row${isMe ? ' rating-me' : ''}`;
+          row.className = `hub-row${isMe ? ' rating-me' : ''}`;
+          row.style.cursor = 'pointer';
+          row.title = 'Открыть профиль игрока';
 
           const info = document.createElement('div');
           info.className = 'friend-info';
 
           const rank = document.createElement('div');
           rank.className = `rank-badge${player.rank <= 3 ? ` r${player.rank}` : ''}`;
-          rank.textContent = `#${player.rank}`;
+          rank.textContent = `${player.rank}`;
 
           const av = document.createElement('div');
           av.className = 'avatar-circle';
-          av.style.width = '38px';
-          av.style.height = '38px';
-          av.style.fontSize = '19px';
+          av.style.width = '36px';
+          av.style.height = '36px';
+          av.style.fontSize = '18px';
           renderAvatarContent(av, player.avatar);
 
           const meta = document.createElement('div');
           meta.className = 'friend-meta';
-          const meBadge = isMe ? '<span style="font-size:10px;font-weight:700;color:#4f46e5;margin-left:6px;">Вы</span>' : '';
-          const streakBadge = player.dailyStreak > 0 ? `<span style="font-size:10px;font-weight:700;color:#d97706;margin-left:6px;">🔥${player.dailyStreak}</span>` : '';
-          let showcaseHtml = '';
-          if (Array.isArray(player.showcase) && player.showcase.length > 0) {
-            showcaseHtml = '<div class="rating-showcase-chips">' + player.showcase.slice(0, 3).map((s) => {
-              const cls = s.variant === 'gold' ? ' gold' : (s.variant === 'chrome' ? ' chrome' : '');
-              const prefix = s.variant === 'gold' ? '★ ' : (s.variant === 'chrome' ? '✦ ' : '');
-              return `<span class="rating-chip${cls}">${prefix}${s.name || s.id}</span>`;
-            }).join('') + '</div>';
-          }
-          meta.innerHTML = `<div class="friend-name">${player.nickname}${meBadge}${streakBadge}</div><div class="friend-sub"><span>@${player.username}</span><span>·</span><span>${player.uniqueCards}/${CARDS_DECK.length} уник.</span></div>${showcaseHtml}`;
+          const meBadge = isMe ? '<span style="font-size:10px;font-weight:700;color:#6366f1;margin-left:5px;">Вы</span>' : '';
+          const streakBadge = player.dailyStreak > 0 ? `<span style="font-size:10px;font-weight:700;color:#d97706;margin-left:5px;">🔥${player.dailyStreak}</span>` : '';
+          meta.innerHTML = `<div class="friend-name">@${player.username}${meBadge}${streakBadge}</div><div class="friend-sub"><span>${player.totalCards} карт</span></div>`;
 
           info.appendChild(rank);
           info.appendChild(av);
           info.appendChild(meta);
 
-          const score = document.createElement('div');
-          score.className = 'rating-score';
-          score.innerHTML = `<div class="rating-score-main">${player.score ?? player.totalCards} очк.</div><div class="rating-score-sub">${player.totalCards} карт</div>`;
-
-          row.style.cursor = 'pointer';
           row.addEventListener('click', () => {
             playSFX('click', { volume: 0.34, reverb: 0.08 });
             openFriendCards(player.username);
           });
           row.appendChild(info);
-          row.appendChild(score);
           leaderboardListEl.appendChild(row);
         });
       } catch {
-        leaderboardListEl.innerHTML = '<div class="glass-box" style="text-align:center;color:var(--ink-2);font-size:13px;">Рейтинг недоступен. Проверь подключение</div>';
+        leaderboardListEl.innerHTML = '<div style="text-align:center;color:var(--ink-3);font-size:12.5px;padding:12px;">Рейтинг недоступен</div>';
       }
     }
 
@@ -11031,22 +11090,20 @@
 
     async function loadFriends() {
       friendCardsPanel.style.display = 'none';
-      if (friendsSubMode === 'rating') {
-        await loadLeaderboard();
-        return;
-      }
-      friendsSubtabs.style.display = 'flex';
-      friendsRatingPanel.style.display = 'none';
       if (!currentUser) {
         friendsAuthNotice.style.display = 'flex';
         friendsMain.style.display = 'none';
         return;
       }
       friendsAuthNotice.style.display = 'none';
-      friendsMain.style.display = 'flex';
+      friendsMain.style.display = 'grid';
       friendsIncomingEl.innerHTML = '';
-      friendsListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:12px;">Загрузка...</div>';
+      friendsIncomingEl.style.display = 'none';
+      friendsListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
       friendsOutgoingEl.innerHTML = '';
+      friendsOutgoingEl.style.display = 'none';
+
+      loadLeaderboard();
 
       try {
         const res = await fetch('/api/friends');
@@ -11057,8 +11114,10 @@
 
         tabFriendsCount.textContent = incoming.length;
         tabFriendsCount.style.display = incoming.length > 0 ? 'inline-block' : 'none';
+        if (friendsCountTitle) friendsCountTitle.textContent = `Ваши друзья (${friends.length})`;
 
         if (incoming.length > 0) {
+          friendsIncomingEl.style.display = 'flex';
           const h = document.createElement('div');
           h.className = 'section-label';
           h.textContent = `Заявки · ${incoming.length}`;
@@ -11066,7 +11125,7 @@
           incoming.forEach((reqUser) => {
             const acceptBtn = document.createElement('button');
             acceptBtn.className = 'primary-btn';
-            acceptBtn.style.cssText = 'width:auto;height:34px;padding:0 12px;font-size:12px;';
+            acceptBtn.style.cssText = 'width:auto;height:32px;padding:0 10px;font-size:12px;';
             acceptBtn.textContent = 'Принять';
             acceptBtn.addEventListener('click', async () => {
               await fetch('/api/friends', {
@@ -11079,8 +11138,7 @@
             });
 
             const decBtn = document.createElement('button');
-            decBtn.className = 'danger-btn';
-            decBtn.style.cssText = 'height:34px;width:34px;padding:0;';
+            decBtn.className = 'hub-icon-btn danger';
             decBtn.innerHTML = SVG_X;
             decBtn.addEventListener('click', async () => {
               await fetch('/api/friends', {
@@ -11097,35 +11155,23 @@
 
         friendsListEl.innerHTML = '';
         if (friends.length === 0) {
-          friendsListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:12px;">Список друзей пуст</div>';
+          friendsListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Список друзей пуст</div>';
         } else {
-          const h = document.createElement('div');
-          h.className = 'section-label';
-          h.textContent = `Друзья · ${friends.length}`;
-          friendsListEl.appendChild(h);
           friends.forEach((f) => {
             const duelBtn = document.createElement('button');
-            duelBtn.className = 'duel-btn-inline';
-            duelBtn.textContent = '⚔ Дуэль';
-            duelBtn.title = 'Вызвать на дуэль на карту';
+            duelBtn.className = 'hub-icon-btn duel';
+            duelBtn.innerHTML = '⚔';
+            duelBtn.title = 'Вызвать на дуэль';
             duelBtn.addEventListener('click', () => startDuelInvite(f));
 
             const giftBtn = document.createElement('button');
-            giftBtn.className = 'secondary-btn';
-            giftBtn.style.height = '34px';
-            giftBtn.textContent = 'Подарить';
-            giftBtn.title = 'Подарить дубликат (1 раз в день)';
+            giftBtn.className = 'hub-icon-btn';
+            giftBtn.innerHTML = SVG_GIFT;
+            giftBtn.title = 'Подарить дубликат';
             giftBtn.addEventListener('click', () => openGiftModal(f));
 
-            const viewBtn = document.createElement('button');
-            viewBtn.className = 'secondary-btn';
-            viewBtn.style.height = '34px';
-            viewBtn.textContent = 'Альбом';
-            viewBtn.addEventListener('click', () => openFriendCards(f.username));
-
             const rmBtn = document.createElement('button');
-            rmBtn.className = 'danger-btn';
-            rmBtn.style.cssText = 'height:34px;width:34px;padding:0;';
+            rmBtn.className = 'hub-icon-btn danger';
             rmBtn.innerHTML = SVG_X;
             rmBtn.title = 'Удалить из друзей';
             rmBtn.addEventListener('click', async () => {
@@ -11137,24 +11183,32 @@
               loadFriends();
             });
 
-            friendsListEl.appendChild(createFriendRow(f, [duelBtn, giftBtn, viewBtn, rmBtn]));
+            friendsListEl.appendChild(createFriendRow(
+              f,
+              [duelBtn, giftBtn, rmBtn],
+              () => {
+                playSFX('click', { volume: 0.34, reverb: 0.08 });
+                openFriendCards(f.username);
+              }
+            ));
           });
         }
 
         if (outgoing.length > 0) {
+          friendsOutgoingEl.style.display = 'flex';
           const h = document.createElement('div');
           h.className = 'section-label';
           h.textContent = 'Отправленные';
           friendsOutgoingEl.appendChild(h);
           outgoing.forEach((o) => {
             const badge = document.createElement('span');
-            badge.style.cssText = 'font-size:12px;color:var(--ink-3);font-weight:600;';
+            badge.style.cssText = 'font-size:11.5px;color:var(--ink-3);font-weight:600;';
             badge.textContent = 'Ожидает';
             friendsOutgoingEl.appendChild(createFriendRow({ ...o, cardsCount: undefined }, [badge]));
           });
         }
       } catch {
-        friendsListEl.innerHTML = '<div style="color:#dc2626;font-size:13px;text-align:center;">Не удалось загрузить друзей</div>';
+        friendsListEl.innerHTML = '<div style="color:#dc2626;font-size:12.5px;text-align:center;">Не удалось загрузить друзей</div>';
       }
     }
 
@@ -11180,9 +11234,7 @@
     });
 
     async function openFriendCards(username) {
-      friendsSubtabs.style.display = 'none';
       friendsMain.style.display = 'none';
-      friendsRatingPanel.style.display = 'none';
       friendCardsPanel.style.display = 'flex';
       const profileBox = document.getElementById('friend-profile-box');
       if (profileBox) { profileBox.style.display = 'none'; profileBox.innerHTML = ''; }
