@@ -4449,6 +4449,238 @@
       .hud-snow-cap { height: 9px; top: -4px; }
       .santa-hat-svg { width: 19px; height: 14px; top: -7px; left: 7px; }
     }
+
+    /* === КОНЦЕПТ 3: ФОКУС-СТУДИЯ (ЕДИНАЯ КАПСУЛА НА ПК + НИЖНИЙ ДОК НА ТЕЛЕФОНЕ) === */
+    .focus-topbar {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: min(calc(100vw - 28px), 1080px);
+      height: 50px;
+      padding: 0 8px 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 40;
+    }
+    .focus-topbar::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      z-index: -1;
+      pointer-events: none;
+    }
+    [data-theme="dark"] .focus-topbar::before {
+      background: rgba(15, 22, 38, 0.86);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+    .focus-brand {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      white-space: nowrap;
+      flex-shrink: 0;
+      user-select: none;
+    }
+    .focus-topbar .nav-tabs {
+      position: relative;
+      top: auto;
+      left: auto;
+      transform: none;
+      width: auto;
+      max-width: none;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      padding: 4px;
+      gap: 2px;
+      z-index: 2;
+    }
+    .focus-topbar .nav-snow-left,
+    .focus-topbar .nav-snow-right,
+    .focus-topbar .hud-snow-cap {
+      display: none !important;
+    }
+    .focus-topbar .hud-stats {
+      position: relative;
+      top: auto;
+      right: auto;
+      transform: none;
+      width: auto;
+      max-width: none;
+      gap: 4px;
+      z-index: 2;
+    }
+    .focus-topbar .stat-pill {
+      height: 34px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      font-size: 12.5px;
+    }
+    .focus-topbar .stat-pill:hover {
+      background: rgba(15, 23, 42, 0.06);
+    }
+    [data-theme="dark"] .focus-topbar .stat-pill:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .focus-topbar .icon-pill {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+    }
+    .focus-topbar .profile-pill {
+      height: 34px;
+      padding: 2px 10px 2px 3px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.055);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      font-size: 12.5px;
+      gap: 6px;
+    }
+    [data-theme="dark"] .focus-topbar .profile-pill {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .focus-topbar .site-version-tag {
+      top: calc(100% + 10px);
+      right: 8px;
+    }
+    .focus-topbar .sound-popover,
+    .focus-topbar .notif-popover {
+      top: calc(100% + 14px);
+    }
+    .panel-view {
+      top: 78px;
+    }
+
+    @media (max-width: 1020px) {
+      .focus-brand { display: none; }
+      .focus-topbar { padding: 0 8px; }
+    }
+
+    @media (max-width: 768px) {
+      .focus-topbar {
+        top: calc(8px + env(safe-area-inset-top, 0px));
+        width: calc(100vw - 16px);
+        max-width: 480px;
+        height: 46px;
+        padding: 0 6px;
+        justify-content: center;
+      }
+      .focus-topbar .hud-stats {
+        width: 100%;
+        justify-content: space-between;
+        gap: 2px;
+      }
+      .focus-topbar .stat-pill {
+        height: 34px;
+        padding: 0 6px;
+        font-size: 12px;
+        gap: 4px;
+      }
+      .focus-topbar .icon-pill {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
+      .focus-topbar .profile-pill {
+        height: 34px;
+        padding: 2px 8px 2px 3px;
+        font-size: 11.5px;
+        gap: 5px;
+        max-width: 114px;
+      }
+      #hud-account-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .focus-topbar .nav-tabs {
+        position: fixed;
+        top: auto;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100vw - 20px);
+        max-width: 440px;
+        height: 58px;
+        padding: 4px;
+        gap: 2px;
+        border-radius: 20px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        justify-content: space-between;
+        z-index: 45;
+      }
+      [data-theme="dark"] .focus-topbar .nav-tabs {
+        background: rgba(15, 22, 38, 0.92);
+        border-color: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      }
+      .focus-topbar .nav-glider {
+        top: 4px;
+        height: calc(100% - 8px);
+        border-radius: 14px;
+      }
+      .focus-topbar .nav-tab {
+        flex: 1 1 0;
+        min-width: 0;
+        flex-direction: column;
+        justify-content: center;
+        height: 48px;
+        padding: 2px;
+        gap: 2px;
+        font-size: 9.5px;
+        font-weight: 700;
+        border-radius: 14px;
+        white-space: nowrap;
+      }
+      .focus-topbar .nav-tab .ic {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+      }
+      .focus-topbar .nav-badge {
+        position: absolute;
+        top: 3px;
+        right: 6px;
+        font-size: 8.5px;
+        padding: 0 4px;
+        line-height: 14px;
+      }
+      .panel-view {
+        inset: calc(64px + env(safe-area-inset-top, 0px)) 8px calc(78px + env(safe-area-inset-bottom, 0px)) 8px !important;
+        padding: 8px 4px 20px 4px;
+      }
+      .reveal-dock {
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      }
+    }
   </style>
 </head>
 <body>
@@ -4488,7 +4720,10 @@
     </defs>
   </svg>
 
-  <nav class="nav-tabs" id="nav-tabs">
+  <header class="focus-topbar" id="focus-topbar">
+    <div class="focus-brand" id="focus-brand">МУСОР ДРОП</div>
+
+    <nav class="nav-tabs" id="nav-tabs">
     <svg class="snow-cap-svg nav-snow-left" viewBox="0 0 112 20" fill="none" aria-hidden="true">
       <path d="M2 14C6 6 16 3 28 5C42 7 54 2 70 4C86 6 98 3 109 8C104 12 94 10 84 12C72 14 62 11 48 13C34 15 20 12 10 15C5 16 2 16 2 14Z" fill="#ffffff"/>
       <path d="M4 13C14 11 24 14 38 12C54 10 68 13 84 11C94 10 102 11 108 8" stroke="#dbeafe" stroke-width="1.3" stroke-linecap="round"/>
@@ -4597,6 +4832,7 @@
       <span class="site-version-tag" id="site-version-tag">v3.5</span>
     </div>
   </div>
+  </header>
 
   <div class="no-packs-box" id="no-packs-box">
     <div class="charge-pack-stage" id="charge-pack-stage">
