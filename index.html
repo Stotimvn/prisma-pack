@@ -3716,6 +3716,14 @@
       transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .duel-flip-inner.face-down { transform: rotateY(180deg); }
+    .duel-flip-inner.placing {
+      animation: duelCardPlace 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes duelCardPlace {
+      0% { transform: translateY(38px) scale(0.82); opacity: 0.35; }
+      65% { transform: translateY(-4px) scale(1.03); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
     .duel-flip-face {
       position: absolute;
       inset: 0;
@@ -5560,8 +5568,8 @@
     const SOUND_FILES = {
       crinkle: './sounds/pack-crinkle.mp3',
       intrigue: './sounds/pack-intrigue.mp3',
-      tear: './sounds/pack-tear.mp3?v=2',
-      flip: './sounds/card-flip.mp3',
+      tear: './sounds/pack-tear.mp3?v=3',
+      flip: './sounds/card-flip.mp3?v=2',
       click: './sounds/ui-click.mp3',
       coin: './sounds/coin-clink.mp3',
       shop: './sounds/shop-marimba.mp3',
@@ -11937,6 +11945,8 @@
           const data = await res.json();
           if (res.ok && data.duel) {
             renderDuelArena(data.duel);
+            const placed = duelMySlot?.querySelector('.duel-flip-inner');
+            if (placed) placed.classList.add('placing');
           } else {
             duelResultBox.innerHTML = `<div class="duel-result-note" style="color:#f87171;">${data.error || 'Ошибка хода'}</div>`;
             duelActionBtn.disabled = false;
