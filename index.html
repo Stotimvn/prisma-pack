@@ -4617,6 +4617,19 @@
       background: rgba(255, 255, 255, 0.07);
       border-color: rgba(255, 255, 255, 0.1);
     }
+    .focus-topbar .profile-pill.active {
+      background: #0b0f1a;
+      color: #ffffff;
+      border-color: #0b0f1a;
+    }
+    [data-theme="dark"] .focus-topbar .profile-pill.active {
+      background: #ffffff;
+      color: #0b0f1a;
+      border-color: #ffffff;
+    }
+    [data-theme="dark"] .daily-dot {
+      box-shadow: 0 0 0 2px #0f1626;
+    }
     .focus-topbar .site-version-tag {
       top: calc(100% + 10px);
       right: 8px;
@@ -4731,9 +4744,29 @@
         inset: calc(64px + env(safe-area-inset-top, 0px)) 8px calc(78px + env(safe-area-inset-bottom, 0px)) 8px !important;
         padding: 8px 4px 20px 4px;
       }
-      .reveal-dock {
-        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+      .overlay-ui {
+        padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
       }
+      .focus-topbar .notif-popover,
+      .focus-topbar .sound-popover {
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: min(320px, calc(100vw - 24px)) !important;
+      }
+      .daily-pill {
+        position: relative;
+        padding: 0 7px !important;
+      }
+      .daily-dot {
+        top: 3px !important;
+        right: 3px !important;
+        width: 6px !important;
+        height: 6px !important;
+      }
+      .binder-qty { top: 22px !important; right: 4px !important; height: 17px !important; padding: 0 5px !important; font-size: 9px !important; }
+      .binder-pin-btn { top: auto !important; bottom: 24px !important; left: 4px !important; width: 20px !important; height: 20px !important; font-size: 10px !important; }
+      .binder-new-dot { top: 22px !important; bottom: auto !important; left: 4px !important; right: auto !important; font-size: 7px !important; padding: 1px 4px !important; }
     }
 
     /* === НОВОГОДНЯЯ ПЛАШКА — ВАРИАНТ 2 (ХВОЯ, КРАСНАЯ ЛЕНТА, МОРОЗНЫЙ БЛЕСК) === */
@@ -4762,30 +4795,30 @@
     }
     .ny-holly-left {
       position: absolute;
-      left: -18px;
-      top: -15px;
-      width: 82px;
+      left: -20px;
+      top: -13px;
+      width: 56px;
       height: auto;
       pointer-events: none;
       z-index: 6;
       user-select: none;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.38));
     }
     .ny-frost-right {
       position: absolute;
-      right: -12px;
-      top: -19px;
-      width: 62px;
+      right: -16px;
+      top: -13px;
+      width: 58px;
       height: auto;
       pointer-events: none;
       z-index: 6;
       user-select: none;
-      mix-blend-mode: screen;
-      opacity: 0.92;
+      opacity: 0.95;
+      filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.45));
     }
     @media (max-width: 768px) {
-      .ny-holly-left { width: 56px; left: -12px; top: -11px; }
-      .ny-frost-right { width: 44px; right: -8px; top: -12px; }
+      .ny-holly-left { width: 34px; left: -12px; top: -6px; }
+      .ny-frost-right { width: 36px; right: -10px; top: -6px; }
     }
 
     /* === ПРОФИЛЬ И НАСТРОЙКИ — КОНЦЕПТ 3 (БОКОВОЕ МЕНЮ НАСТРОЕК) === */
@@ -4980,8 +5013,8 @@
   </svg>
 
   <header class="focus-topbar" id="focus-topbar">
-    <img class="ny-holly-left" src="./art/ny-holly-left.png" alt="" aria-hidden="true" />
-    <img class="ny-frost-right" src="./art/ny-frost-right.png" alt="" aria-hidden="true" />
+    <img class="ny-holly-left" src="./art/ny-holly-left.png?v=2" alt="" aria-hidden="true" />
+    <img class="ny-frost-right" src="./art/ny-frost-right.png?v=2" alt="" aria-hidden="true" />
     <div class="focus-brand" id="focus-brand">МУСОР ДРОП</div>
 
     <nav class="nav-tabs" id="nav-tabs">
@@ -10634,6 +10667,8 @@
     requestAnimationFrame(updateNavGlider);
 
     function switchTab(m) {
+      document.getElementById('sound-popover')?.classList.remove('open');
+      document.getElementById('notif-popover')?.classList.remove('open');
       const prevMode = activeTabMode;
       const prevIdx = TAB_ORDER[prevMode] ?? 0;
       const nextIdx = TAB_ORDER[m] ?? 0;
