@@ -73,7 +73,150 @@ export async function ensureSchema() {
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS duels (
+      id SERIAL PRIMARY KEY,
+      p1_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      p2_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      status TEXT NOT NULL DEFAULT 'pending',
+      round_number INTEGER NOT NULL DEFAULT 1,
+      modifier TEXT NOT NULL DEFAULT 'classic',
+      p1_score INTEGER NOT NULL DEFAULT 0,
+      p2_score INTEGER NOT NULL DEFAULT 0,
+      p1_card_uid TEXT DEFAULT NULL,
+      p2_card_uid TEXT DEFAULT NULL,
+      p1_card_json JSONB DEFAULT NULL,
+      p2_card_json JSONB DEFAULT NULL,
+      p1_power INTEGER DEFAULT NULL,
+      p2_power INTEGER DEFAULT NULL,
+      winner_id INTEGER DEFAULT NULL REFERENCES users(id) ON DELETE SET NULL,
+      result_note TEXT DEFAULT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS idx_duels_p1_status ON duels (p1_id, status)
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS idx_duels_p2_status ON duels (p2_id, status)
+  `;
   _schemaReady = true;
+}
+
+export const CARD_BASE_STATS = {
+  '#001': { vibe: 70, tier: 'common', name: 'Поносный Эспрессо' },
+  '#002': { vibe: 80, tier: 'common', name: 'Зажёванная Хрень' },
+  '#003': { vibe: 130, tier: 'rare', name: 'Жаба под Солями' },
+  '#004': { vibe: 140, tier: 'rare', name: 'Спутник Душнилы' },
+  '#005': { vibe: 210, tier: 'epic', name: 'Кот-Обосрыш' },
+  '#006': { vibe: 220, tier: 'epic', name: 'Компас Зашквара' },
+  '#007': { vibe: 320, tier: 'legendary', name: 'Дракон Пердёж' },
+  '#008': { vibe: 350, tier: 'legendary', name: 'Анальная Призма' },
+  '#009': { vibe: 240, tier: 'epic', name: 'Подъездный Фурри' },
+  '#010': { vibe: 250, tier: 'epic', name: 'Чёрт с Перегаром' },
+  '#011': { vibe: 230, tier: 'epic', name: 'Облизун в Носках' },
+  '#012': { vibe: 240, tier: 'epic', name: 'Пьяный Электрик' },
+  '#013': { vibe: 260, tier: 'epic', name: 'Кладбищенский Движ' },
+  '#014': { vibe: 270, tier: 'epic', name: 'Шея-Монстр 3000' },
+  '#015': { vibe: 245, tier: 'epic', name: 'Скуф в Лифчике' },
+  '#016': { vibe: 235, tier: 'epic', name: 'Бульбулятор-Мастер' },
+  '#017': { vibe: 250, tier: 'epic', name: 'Скрытый Дрочер' },
+  '#018': { vibe: 255, tier: 'epic', name: 'Кот и Кринж-Тапки' }
+};
+
+export const DUEL_MODIFIERS = [
+  { id: 'classic', title: 'Классика', desc: 'Побеждает наибольшая Сила' },
+  { id: 'inverse', title: 'Инверсия', desc: 'Побеждает наименьшая Сила' },
+  { id: 'clean_float', title: 'Чистый флот', desc: 'Побеждает карта с самым низким флотом' },
+  { id: 'bling', title: 'Понты дороже', desc: 'Хром +100, Золото +180 к Силе' },
+  { id: 'underdog', title: 'Апсет', desc: 'Разница редкости 2+ даёт слабой карте +140 Силы' }
+];
+
+export function pickRandomDuelModifier() {
+  const weights = [
+    { id: 'classic', w: 36 },
+    { id: 'inverse', w: 20 },
+    { id: 'clean_float', w: 18 },
+    { id: 'bling', w: 12 },
+    { id: 'underdog', w: 14 }
+  ];
+  const total = weights.reduce((s, x) => s + x.w, 0);
+  let r = Math.random() * total;
+  for (const item of weights) {
+    r -= item.w;
+    if (r <= 0) return item.id;
+  }
+  return 'classic';
+}
+
+const TIER_LEVEL = { common: 0, rare: 1, epic: 2, legendary: 3 };
+
+export function computeCardBasePower(card, modifier = 'classic') {
+  const base = CARD_BASE_STATS[card?.id] || { vibe: 100, tier: card?.tier || 'common' };
+  const variant = card?.variant || 'normal';
+  const fv = typeof card?.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.35;
+  const varBonus = modifier === 'bling'
+    ? (variant === 'gold' ? 180 : (variant === 'chrome' ? 100 : 0))
+    : (variant === 'gold' ? 80 : (variant === 'chrome' ? 40 : 0));
+  const floatBonus = Math.round((1 - fv) * 50);
+  return {
+    power: base.vibe + varBonus + floatBonus,
+    tierLevel: TIER_LEVEL[base.tier] ?? 0,
+    floatVal: fv
+  };
+}
+
+export function resolveDuelRound(p1Card, p2Card, modifier = 'classic') {
+  const a = computeCardBasePower(p1Card, modifier);
+  const b = computeCardBasePower(p2Card, modifier);
+  let p1Power = a.power;
+  let p2Power = b.power;
+
+  if (modifier === 'underdog') {
+    if (b.tierLevel - a.tierLevel >= 2) p1Power += 140;
+    else if (a.tierLevel - b.tierLevel >= 2) p2Power += 140;
+  }
+
+  let outcome = 0; // 1 = p1 wins, 2 = p2 wins, 0 = draw
+  let note = '';
+
+  if (modifier === 'clean_float') {
+    if (Math.abs(a.floatVal - b.floatVal) < 0.0005) {
+      outcome = 0;
+      note = 'Одинаковый флот, ничья';
+    } else if (a.floatVal < b.floatVal) {
+      outcome = 1;
+      note = `Чище флот: ${a.floatVal.toFixed(3)} против ${b.floatVal.toFixed(3)}`;
+    } else {
+      outcome = 2;
+      note = `Чище флот: ${b.floatVal.toFixed(3)} против ${a.floatVal.toFixed(3)}`;
+    }
+  } else if (modifier === 'inverse') {
+    if (p1Power === p2Power) {
+      outcome = 0;
+      note = 'Равная Сила, ничья';
+    } else if (p1Power < p2Power) {
+      outcome = 1;
+      note = `Инверсия: ${p1Power} бьёт ${p2Power}`;
+    } else {
+      outcome = 2;
+      note = `Инверсия: ${p2Power} бьёт ${p1Power}`;
+    }
+  } else {
+    if (p1Power === p2Power) {
+      outcome = 0;
+      note = 'Равная Сила, ничья';
+    } else if (p1Power > p2Power) {
+      outcome = 1;
+      note = `${p1Power} против ${p2Power}`;
+    } else {
+      outcome = 2;
+      note = `${p2Power} против ${p1Power}`;
+    }
+  }
+
+  return { p1Power, p2Power, outcome, note };
 }
 
 export function getUtcDayString(offsetDays = 0, tzOffsetMin = 0) {

@@ -529,6 +529,75 @@
     .icon-pill:hover { background: #ffffff; color: var(--ink); }
     .icon-pill:active { transform: scale(0.94); }
 
+    /* Выпадающий регулятор громкости (удобно и на ПК, и пальцем на телефоне) */
+    .sound-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      width: 224px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      z-index: 90;
+    }
+    .sound-popover.open {
+      display: flex;
+      animation: craftSlotPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sound-mute-chip {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .sound-mute-chip.muted {
+      background: rgba(239, 68, 68, 0.12);
+      color: #dc2626;
+      border-color: rgba(239, 68, 68, 0.25);
+    }
+    .sound-slider {
+      flex: 1 1 auto;
+      width: 100%;
+      height: 28px;
+      margin: 0;
+      accent-color: #0b0f1a;
+      cursor: pointer;
+      touch-action: none;
+    }
+    .sound-pct {
+      min-width: 34px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-2);
+      font-variant-numeric: tabular-nums;
+    }
+    @media (max-width: 720px) {
+      .sound-popover {
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(260px, calc(100vw - 24px));
+        padding: 12px 14px;
+      }
+      .sound-mute-chip { width: 38px; height: 38px; flex-basis: 38px; }
+      .sound-slider { height: 36px; }
+    }
+
     .daily-pill {
       position: relative;
       cursor: pointer;
@@ -1686,6 +1755,21 @@
       gap: 10px;
     }
 
+    .craft-limit-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+    .craft-limit-badge.empty {
+      background: rgba(239, 68, 68, 0.12);
+      color: #b91c1c;
+    }
+
     .craft-top-dock {
       flex: 0 0 auto;
       display: flex;
@@ -2132,16 +2216,23 @@
       opacity: 0.65;
     }
 
-    /* --- МАГАЗИН (R6 SIEGE COVERFLOW-КАРУСЕЛЬ: ВСЕ ПАКЕТЫ ВИДНЫ СРАЗУ) --- */
+    /* --- МАГАЗИН (R6 SIEGE COVERFLOW-КАРУСЕЛЬ: ВСЕ ПАКЕТЫ ВИДНЫ СРАЗУ, БЕЗ СКРОЛЛА НА WINDOWS) --- */
+    #shop-view {
+      overflow: hidden;
+      padding-top: 4px;
+      padding-bottom: 8px;
+    }
+
     .shop-grid {
       width: 100%;
       max-width: 720px;
-      min-height: calc(100dvh - 130px);
+      min-height: 0;
+      height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 18px;
+      gap: 14px;
     }
 
     .shop-carousel-shell {
@@ -2155,7 +2246,7 @@
     .shop-coverflow {
       position: relative;
       width: 100%;
-      height: clamp(325px, 46vh, 385px);
+      height: clamp(270px, 44dvh, 385px);
       perspective: 1100px;
       overflow: hidden;
       touch-action: pan-y;
@@ -2849,6 +2940,437 @@
       .modal-close { width: 38px; height: 38px; }
       .settings-grid-2 { grid-template-columns: 1fr; }
     }
+
+    /* --- ЖИВАЯ ДУЭЛЬ 1v1 (БАННЕР ВЫЗОВА + ПОЛНОЭКРАННАЯ АРЕНА) --- */
+    .duel-invite-banner {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translate(-50%, -140%);
+      width: min(410px, calc(100vw - 20px));
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.42);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 9990;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+    }
+    .duel-invite-banner.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .duel-inv-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .duel-inv-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .duel-inv-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+    }
+    .duel-inv-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .duel-accept-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1c1917;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .duel-decline-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .duel-btn-inline {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #0f172a, #312e81);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .duel-btn-inline:hover { opacity: 0.92; transform: translateY(-1px); }
+    .duel-btn-inline:active { transform: scale(0.95); }
+
+    .duel-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9900;
+      height: 100dvh;
+      background:
+        radial-gradient(ellipse 85% 65% at 50% 45%, #1e293b 0%, #0f172a 60%, #070b14 100%);
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px));
+      gap: 8px;
+      overflow: hidden;
+    }
+    .duel-overlay.open { display: flex; }
+
+    .duel-topbar {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .duel-score-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .duel-exit-btn {
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .duel-exit-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .duel-mod-bar {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 7px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .duel-mod-tag {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fde047;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .duel-mod-desc {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .duel-arena {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 6px;
+    }
+
+    .duel-player-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+    .duel-status-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .duel-status-badge.ready {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+    }
+
+    .duel-board-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(14px, 4vw, 42px);
+    }
+
+    .duel-slot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .duel-card-slot {
+      width: clamp(118px, 28vw, 158px);
+      aspect-ratio: 63 / 88;
+      perspective: 900px;
+      position: relative;
+    }
+    .duel-slot-empty {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-align: center;
+      padding: 8px;
+    }
+
+    .duel-flip-inner {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .duel-flip-inner.face-down { transform: rotateY(180deg); }
+    .duel-flip-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+    }
+    .duel-flip-face.back { transform: rotateY(180deg); }
+    .duel-flip-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .duel-card-slot.win-glow .duel-flip-face.front {
+      border-color: #fbbf24;
+      box-shadow: 0 0 28px rgba(251, 191, 36, 0.55), 0 14px 32px rgba(0, 0, 0, 0.5);
+    }
+    .duel-card-slot.lose-dim .duel-flip-face.front {
+      filter: grayscale(0.7) brightness(0.75);
+      transform: scale(0.92);
+      transition: filter 0.4s ease, transform 0.4s ease;
+    }
+
+    .duel-power-pill {
+      min-height: 22px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .duel-power-pill.win { background: #f59e0b; color: #1c1917; }
+
+    .duel-vs-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 56px;
+    }
+    .duel-vs-text {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(18px, 4vw, 26px);
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.05em;
+    }
+    .duel-result-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-height: 44px;
+    }
+    .duel-result-headline {
+      font-family: 'Unbounded', sans-serif;
+      font-size: clamp(14px, 3.6vw, 18px);
+      font-weight: 800;
+    }
+    .duel-result-headline.win { color: #fde047; }
+    .duel-result-headline.lose { color: #f87171; }
+    .duel-result-headline.draw { color: #cbd5e1; }
+    .duel-result-note { font-size: 12px; color: #94a3b8; }
+
+    .duel-controls {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .duel-cta-btn {
+      flex: 1 1 auto;
+      height: 44px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #1c1917;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.32);
+    }
+    .duel-cta-btn:disabled {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.45);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .duel-hand-wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .duel-hand-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+    }
+    .duel-hand {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 2px 4px;
+      scroll-snap-type: x proximity;
+      -webkit-overflow-scrolling: touch;
+    }
+    .duel-hand-card {
+      position: relative;
+      flex: 0 0 80px;
+      aspect-ratio: 63 / 88;
+      border-radius: 9px;
+      padding: 2px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      overflow: hidden;
+      scroll-snap-align: start;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .duel-hand-card:hover { transform: translateY(-4px); }
+    .duel-hand-card.selected {
+      transform: translateY(-8px);
+      border-color: #fbbf24;
+      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.35);
+    }
+    .duel-hand-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 7px;
+      display: block;
+    }
+    .duel-hand-pwr {
+      position: absolute;
+      bottom: 4px;
+      right: 4px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      color: #fde047;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 800;
+    }
+    .duel-hand-float {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 1px 4px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.84);
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8.5px;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
@@ -2910,7 +3432,12 @@
   </nav>
 
   <div class="hud-stats">
-    <button class="stat-pill icon-pill" id="sound-toggle-btn" title="Звук" aria-label="Звук"></button>
+    <button class="stat-pill icon-pill" id="sound-toggle-btn" title="Громкость звука" aria-label="Громкость звука"></button>
+    <div class="sound-popover" id="sound-popover" role="dialog" aria-label="Громкость">
+      <button type="button" class="sound-mute-chip" id="sound-mute-chip" title="Выключить / включить звук"></button>
+      <input type="range" class="sound-slider" id="sound-volume-slider" min="0" max="100" value="85" aria-label="Уровень громкости" />
+      <span class="sound-pct" id="sound-pct">85%</span>
+    </div>
     <button class="stat-pill daily-pill" id="daily-streak-btn" title="Ежедневные награды" aria-label="Ежедневные награды">
       <svg class="ic" viewBox="0 0 24 24" fill="none">
         <rect x="3" y="5.5" width="18" height="15.5" rx="3.5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
@@ -2957,7 +3484,7 @@
       </div>
     </div>
     <div class="empty-title" id="empty-pack-title">Следующий пак</div>
-    <div class="empty-sub" id="empty-pack-sub">Бесплатный пак каждые 20 минут</div>
+    <div class="empty-sub" id="empty-pack-sub">+1 пак каждые 10 мин · макс. 3</div>
     <div class="empty-actions">
       <button class="action-btn" id="claim-free-pack-btn" style="display:none;">Забрать пак</button>
       <button class="action-btn" id="quick-buy-pack-btn" style="display:none;"></button>
@@ -3024,7 +3551,10 @@
   <div class="modal-backdrop" id="craft-modal">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title">Крафт</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div class="modal-title">Крафт</div>
+          <span class="craft-limit-badge" id="craft-limit-badge">2 / 2</span>
+        </div>
         <button type="button" class="modal-close" id="craft-modal-close" aria-label="Закрыть">✕</button>
       </div>
       <div class="craft-top-dock">
@@ -3206,6 +3736,77 @@
     </div>
   </section>
 
+  <!-- ГЛОБАЛЬНЫЙ БАННЕР ВХОДЯЩЕГО ВЫЗОВА НА ДУЭЛЬ -->
+  <div class="duel-invite-banner" id="duel-invite-banner">
+    <div class="duel-inv-info">
+      <div class="mini-avatar" id="duel-inv-avatar">⚔</div>
+      <div style="min-width:0;">
+        <div class="duel-inv-title" id="duel-inv-title">Друг зовёт на дуэль</div>
+        <div class="duel-inv-sub">Ставка: 1 карта · победитель забирает обе</div>
+      </div>
+    </div>
+    <div class="duel-inv-actions">
+      <button type="button" class="duel-accept-btn" id="duel-inv-accept">Принять</button>
+      <button type="button" class="duel-decline-btn" id="duel-inv-decline" aria-label="Отклонить">✕</button>
+    </div>
+  </div>
+
+  <!-- ПОЛНОЭКРАННАЯ АРЕНА ЖИВОЙ ДУЭЛИ 1 НА 1 -->
+  <div class="duel-overlay" id="duel-overlay">
+    <div class="duel-topbar">
+      <div class="duel-score-pill">
+        <span id="duel-round-badge">Раунд 1</span>
+        <span>·</span>
+        <span id="duel-score-text">Ты 0 : 0 Соперник</span>
+      </div>
+      <button type="button" class="duel-exit-btn" id="duel-exit-btn">Выйти</button>
+    </div>
+
+    <div class="duel-mod-bar" id="duel-mod-bar">
+      <span class="duel-mod-tag" id="duel-mod-tag">КЛАССИКА</span>
+      <span class="duel-mod-desc" id="duel-mod-desc">Побеждает наибольшая Сила</span>
+    </div>
+
+    <div class="duel-arena">
+      <div class="duel-player-strip">
+        <span class="mini-avatar" id="duel-opp-avatar">🦊</span>
+        <span id="duel-opp-name">Соперник</span>
+        <span style="color:#94a3b8;font-size:11.5px;" id="duel-opp-cards">0 карт</span>
+        <span class="duel-status-badge" id="duel-opp-status">Ожидание…</span>
+      </div>
+
+      <div class="duel-board-row">
+        <div class="duel-slot-col">
+          <div class="duel-card-slot" id="duel-my-slot"></div>
+          <div class="duel-power-pill" id="duel-my-power">Твоя карта</div>
+        </div>
+
+        <div class="duel-vs-center">
+          <div class="duel-vs-text">VS</div>
+        </div>
+
+        <div class="duel-slot-col">
+          <div class="duel-card-slot" id="duel-opp-slot"></div>
+          <div class="duel-power-pill" id="duel-opp-power">Соперник</div>
+        </div>
+      </div>
+
+      <div class="duel-result-box" id="duel-result-box"></div>
+
+      <div class="duel-controls" id="duel-controls">
+        <button type="button" class="duel-cta-btn" id="duel-action-btn" disabled>Выбери карту ниже</button>
+      </div>
+    </div>
+
+    <div class="duel-hand-wrap" id="duel-hand-wrap">
+      <div class="duel-hand-label">
+        <span>Твои карты (ставка: 1 карта)</span>
+        <span id="duel-hand-count">0 шт.</span>
+      </div>
+      <div class="duel-hand" id="duel-hand"></div>
+    </div>
+  </div>
+
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
 
@@ -3324,7 +3925,7 @@
     const DUP_REWARDS = { common: 15, rare: 30, epic: 60, legendary: 120 };
     const PACK_PRICE = 120;
     const MAX_FREE_STACK = 3;
-    const REFILL_INTERVAL_MS = 20 * 60 * 1000; // 1 бесплатный пак каждые 20 минут (до 3 в стеке)
+    const REFILL_INTERVAL_MS = 10 * 60 * 1000; // 1 бесплатный пак каждые 10 минут (до 3 в стеке)
     const DAILY_REWARDS = [
       { day: 1, packs: 1, coins: 0, label: '+1 пак' },
       { day: 2, packs: 0, coins: 40, label: '+40' },
@@ -3354,6 +3955,7 @@
     };
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
+    const cardTextureCache = new Map();
     function loadArtImage(key, url) {
       if (ART_IMAGES[key]) return;
       const img = new Image();
@@ -3952,18 +4554,42 @@
       setTimeout(() => el.remove(), 1200);
     }
 
+    // CS2-распределение флота: сначала тир износа (FN 5%, MW 15%, FT 38%, WW 12%, BS 30%), затем равномерно внутри диапазона
+    function rollCS2Float() {
+      const r = Math.random();
+      let min = 0.15, max = 0.38;
+      if (r < 0.05) { min = 0.001; max = 0.070; }
+      else if (r < 0.20) { min = 0.070; max = 0.150; }
+      else if (r < 0.58) { min = 0.150; max = 0.380; }
+      else if (r < 0.70) { min = 0.380; max = 0.450; }
+      else { min = 0.450; max = 0.998; }
+      return Number((min + Math.random() * (max - min)).toFixed(3));
+    }
+
     // Всегда обновляем метаданные старых карт из localStorage по актуальной колоде CARDS_DECK
     let pulledCards = [];
     try {
       const rawCards = JSON.parse(localStorage.getItem('prisma_pulled_cards') || '[]');
+      const needsFloatMigration = localStorage.getItem('prisma_float_v2_migrated') !== '1';
       if (Array.isArray(rawCards)) {
         pulledCards = rawCards.map((c) => {
           const deckItem = CARDS_DECK.find((d) => d.id === c.id) || CARDS_DECK[0];
           const hydrated = { ...deckItem, uid: c.uid || Date.now() + Math.random() };
           if (c.variant) hydrated.variant = c.variant;
-          if (typeof c.floatVal === 'number') hydrated.floatVal = c.floatVal;
+          if (!needsFloatMigration && typeof c.floatVal === 'number') {
+            hydrated.floatVal = c.floatVal;
+          } else {
+            hydrated.floatVal = rollCS2Float();
+          }
+          hydrated.wearSeed = typeof c.wearSeed === 'number'
+            ? c.wearSeed
+            : Math.floor(1 + Math.random() * 999999);
           return hydrated;
         });
+        if (needsFloatMigration) {
+          localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
+          localStorage.setItem('prisma_float_v2_migrated', '1');
+        }
       }
     } catch {}
     let coins = Number(localStorage.getItem('prisma_coins') ?? 0);
@@ -3989,14 +4615,36 @@
     const SVG_COIN = '<svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M12 1.8l8.6 4.9v10.6L12 22.2l-8.6-4.9V6.7L12 1.8z" fill="url(#mcRim)" stroke="#92400e" stroke-width="1.2"/><path d="M12 4.2l6.5 3.7v8.2L12 19.8l-6.5-3.7V7.9L12 4.2z" fill="url(#mcFace)" stroke="#fef08a" stroke-width="0.9" stroke-opacity="0.8"/><path d="M13 7.2l-4.2 5.3h3l-.8 4.3 4.3-5.5h-3l.7-4.1z" fill="#78350f"/><path d="M12.6 7.2l-3.8 4.8h2.6l-.6 3.6 3.7-4.7h-2.6l.7-3.7z" fill="#fffbeb"/></svg>';
 
     const soundToggleBtn = document.getElementById('sound-toggle-btn');
-    let soundMuted = localStorage.getItem('prisma_muted') === '1';
-    soundToggleBtn.innerHTML = soundMuted ? SVG_SOUND_OFF : SVG_SOUND_ON;
+    const soundPopover = document.getElementById('sound-popover');
+    const soundMuteChip = document.getElementById('sound-mute-chip');
+    const soundVolumeSlider = document.getElementById('sound-volume-slider');
+    const soundPctEl = document.getElementById('sound-pct');
+
+    let soundVolume = Number(localStorage.getItem('prisma_volume') ?? 85);
+    if (!Number.isFinite(soundVolume)) soundVolume = 85;
+    soundVolume = Math.max(0, Math.min(100, Math.round(soundVolume)));
+    let soundMuted = localStorage.getItem('prisma_muted') === '1' || soundVolume === 0;
 
     let audioCtx = null;
     let masterBus = null;
     let reverbNode = null;
     const audioBuffers = {};
     let audioLoadingStarted = false;
+
+    function applyVolumeUI() {
+      const effectivePct = soundMuted ? 0 : soundVolume;
+      soundToggleBtn.innerHTML = (soundMuted || soundVolume === 0) ? SVG_SOUND_OFF : SVG_SOUND_ON;
+      if (soundMuteChip) {
+        soundMuteChip.innerHTML = (soundMuted || soundVolume === 0) ? SVG_SOUND_OFF : SVG_SOUND_ON;
+        soundMuteChip.classList.toggle('muted', soundMuted || soundVolume === 0);
+      }
+      if (soundVolumeSlider) soundVolumeSlider.value = String(effectivePct);
+      if (soundPctEl) soundPctEl.textContent = `${effectivePct}%`;
+      if (masterBus && audioCtx) {
+        masterBus.gain.setTargetAtTime(soundMuted ? 0 : (soundVolume / 100) * 0.95, audioCtx.currentTime, 0.02);
+      }
+    }
+    applyVolumeUI();
 
     // Генерируем мягкий стерео-реверб (1.7с экспоненциального тёплого хвоста),
     // чтобы звуки плавно растворялись в воздухе, а не обрезались резко
@@ -4038,7 +4686,7 @@
         compressor.release.value = 0.22;
 
         masterBus = audioCtx.createGain();
-        masterBus.gain.value = 0.85;
+        masterBus.gain.value = soundMuted ? 0 : (soundVolume / 100) * 0.95;
 
         masterBus.connect(masterLP);
         masterLP.connect(compressor);
@@ -4316,21 +4964,61 @@
       src.start(now);
     }
 
-    soundToggleBtn.addEventListener('click', () => {
-      soundMuted = !soundMuted;
-      localStorage.setItem('prisma_muted', soundMuted ? '1' : '0');
-      soundToggleBtn.innerHTML = soundMuted ? SVG_SOUND_OFF : SVG_SOUND_ON;
-      if (!soundMuted) playSFX('click', { volume: 0.45, reverb: 0.12 });
+    soundToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (soundPopover) soundPopover.classList.toggle('open');
+      ensureAudioReady();
+    });
+
+    if (soundMuteChip) {
+      soundMuteChip.addEventListener('click', (e) => {
+        e.stopPropagation();
+        soundMuted = !soundMuted;
+        if (!soundMuted && soundVolume === 0) soundVolume = 60;
+        localStorage.setItem('prisma_muted', soundMuted ? '1' : '0');
+        localStorage.setItem('prisma_volume', String(soundVolume));
+        applyVolumeUI();
+        if (!soundMuted) playSFX('click', { volume: 0.42, reverb: 0.12 });
+      });
+    }
+
+    if (soundVolumeSlider) {
+      soundVolumeSlider.addEventListener('input', (e) => {
+        e.stopPropagation();
+        const val = Math.max(0, Math.min(100, Number(soundVolumeSlider.value) || 0));
+        soundVolume = val;
+        soundMuted = val === 0;
+        localStorage.setItem('prisma_volume', String(soundVolume));
+        localStorage.setItem('prisma_muted', soundMuted ? '1' : '0');
+        ensureAudioReady();
+        applyVolumeUI();
+      });
+      soundVolumeSlider.addEventListener('change', () => {
+        if (!soundMuted) playSFX('click', { volume: 0.36, reverb: 0.1 });
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (soundPopover && soundPopover.classList.contains('open')) {
+        if (!soundPopover.contains(e.target) && e.target !== soundToggleBtn && !soundToggleBtn.contains(e.target)) {
+          soundPopover.classList.remove('open');
+        }
+      }
     });
 
     window.addEventListener('pointerdown', ensureAudioReady, { once: true });
 
-    // --- THREE.JS СЦЕНА И ОПТИМИЗАЦИЯ ПОД МОБИЛЬНЫЕ И ПК ---
+    // --- THREE.JS СЦЕНА И ОПТИМИЗАЦИЯ ПОД МОБИЛЬНЫЕ И БОЛЬШИЕ ЭКРАНЫ ---
     const isMobileViewport = () => window.innerWidth < 768;
     const getMaxPixelRatio = () => (isMobileViewport() ? 1.5 : 2);
     const getBaseCamZ = () => {
-      const aspect = window.innerWidth / window.innerHeight;
-      return aspect < 0.72 ? 6.2 + (0.72 - aspect) * 4.5 : 6.2;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const aspect = w / h;
+      if (aspect < 0.72) return 6.2 + (0.72 - aspect) * 4.5;
+      // На широких мониторах приближаем камеру, чтобы 3D-пакетик и карта были крупными и сочными
+      if (w >= 1100 && aspect >= 1.2) return Math.max(5.05, 5.55 - (w - 1100) / 3200);
+      return 5.85;
     };
 
     const renderer = new THREE.WebGLRenderer({
@@ -4819,10 +5507,244 @@
       g.fillText(card.rarity, 425, 738, 176);
       g.restore();
 
+      // 7. Физический износ по floatVal (0.00 = кристальный глянец, 0.99 = потёртая, с заломами, царапинами и отпечатками)
+      const floatV = typeof card.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.15;
+      const wearSeed = typeof card.wearSeed === 'number' ? card.wearSeed : Math.round(floatV * 1000000 + 17);
+      const wearTex = createProceduralWearOverlay(g, floatV, wearSeed);
+
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
+      tex._wearRoughnessTex = wearTex;
       return tex;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function() {
+        a |= 0;
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Генерируем натуральный износ на лицевой текстуре и параллельную roughnessMap для 3D-света
+    function createProceduralWearOverlay(g, floatVal, wearSeed = 17) {
+      const W = 560, H = 784;
+      const rc = document.createElement('canvas');
+      rc.width = 280; rc.height = 392;
+      const rg = rc.getContext('2d');
+      const rScale = 0.5;
+
+      const w = Math.pow(Math.max(0, Math.min(1, floatVal)), 0.75);
+      const baseRough = Math.round(28 + w * 135);
+      rg.fillStyle = `rgb(${baseRough},${baseRough},${baseRough})`;
+      rg.fillRect(0, 0, rc.width, rc.height);
+
+      // Если карта «Идеал» (<= 0.07) — оставляем её абсолютно новой и сияющей
+      if (floatVal > 0.07) {
+        const rand = mulberry32((wearSeed ^ Math.round(floatVal * 1000000)) >>> 0);
+        const smooth = (edge0, edge1, x) => {
+          const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+          return t * t * (3 - 2 * t);
+        };
+
+        // 1. Лёгкое выцветание / пыльная дымка на сильно потрёпанных (WW/BS)
+        if (floatVal > 0.42) {
+          const fadeAlpha = smooth(0.42, 0.98, floatVal) * 0.14;
+          g.save();
+          g.fillStyle = `rgba(205, 194, 174, ${fadeAlpha.toFixed(3)})`;
+          g.fillRect(0, 0, W, H);
+          g.restore();
+        }
+
+        // 2. Отпечатки пальцев и жирные пятна (делают блеск неравномерным под углом)
+        if (floatVal > 0.10) {
+          const smudgeCount = Math.round(1 + smooth(0.10, 0.90, floatVal) * 5);
+          for (let i = 0; i < smudgeCount; i++) {
+            const sx = (i % 2 === 0 ? 0.72 + rand() * 0.2 : 0.08 + rand() * 0.22) * W;
+            const sy = (0.28 + rand() * 0.52) * H;
+            const rx = 24 + rand() * 28;
+            const ry = 34 + rand() * 34;
+            const rot = (rand() - 0.5) * 0.9;
+            const smAlpha = 0.028 + w * 0.045;
+
+            g.save();
+            g.translate(sx, sy);
+            g.rotate(rot);
+            const smGrad = g.createRadialGradient(0, 0, 2, 0, 0, ry);
+            smGrad.addColorStop(0, `rgba(248, 245, 238, ${smAlpha.toFixed(3)})`);
+            smGrad.addColorStop(0.65, `rgba(230, 225, 215, ${(smAlpha * 0.45).toFixed(3)})`);
+            smGrad.addColorStop(1, 'rgba(230, 225, 215, 0)');
+            g.fillStyle = smGrad;
+            g.scale(rx / ry, 1);
+            g.beginPath();
+            g.arc(0, 0, ry, 0, Math.PI * 2);
+            g.fill();
+
+            g.strokeStyle = `rgba(255, 255, 255, ${(0.022 + w * 0.035).toFixed(3)})`;
+            g.lineWidth = 0.75;
+            for (let k = 0; k < 5; k++) {
+              g.beginPath();
+              g.arc(0, 6, 8 + k * 5.2, Math.PI * 1.15, Math.PI * 1.85);
+              g.stroke();
+            }
+            g.restore();
+
+            rg.save();
+            rg.translate(sx * rScale, sy * rScale);
+            rg.rotate(rot);
+            rg.scale(rx / ry, 1);
+            const rVal = Math.min(220, Math.round(118 + w * 68));
+            const rGrad = rg.createRadialGradient(0, 0, 1, 0, 0, ry * rScale);
+            rGrad.addColorStop(0, `rgba(${rVal},${rVal},${rVal},0.75)`);
+            rGrad.addColorStop(1, `rgba(${rVal},${rVal},${rVal},0)`);
+            rg.fillStyle = rGrad;
+            rg.beginPath();
+            rg.arc(0, 0, ry * rScale, 0, Math.PI * 2);
+            rg.fill();
+            rg.restore();
+          }
+        }
+
+        // 3. Микро-царапины по лаку
+        if (floatVal > 0.14) {
+          const scratchCount = Math.round(8 + smooth(0.14, 0.98, floatVal) * 88);
+          for (let i = 0; i < scratchCount; i++) {
+            const x1 = 18 + rand() * (W - 36);
+            const y1 = 18 + rand() * (H - 36);
+            const len = 14 + rand() * (34 + w * 45);
+            const ang = rand() * Math.PI * 2;
+            const x2 = x1 + Math.cos(ang) * len;
+            const y2 = y1 + Math.sin(ang) * len;
+            const cx = (x1 + x2) * 0.5 + (rand() - 0.5) * 10;
+            const cy = (y1 + y2) * 0.5 + (rand() - 0.5) * 10;
+            const scAlpha = 0.06 + smooth(0.14, 0.95, floatVal) * 0.18;
+
+            g.save();
+            g.strokeStyle = rand() > 0.35
+              ? `rgba(232, 228, 218, ${scAlpha.toFixed(3)})`
+              : `rgba(28, 25, 22, ${(scAlpha * 0.75).toFixed(3)})`;
+            g.lineWidth = 0.55 + rand() * 0.75;
+            g.lineCap = 'round';
+            g.beginPath();
+            g.moveTo(x1, y1);
+            g.quadraticCurveTo(cx, cy, x2, y2);
+            g.stroke();
+            g.restore();
+
+            rg.save();
+            rg.strokeStyle = 'rgb(218, 218, 218)';
+            rg.lineWidth = 0.9;
+            rg.beginPath();
+            rg.moveTo(x1 * rScale, y1 * rScale);
+            rg.quadraticCurveTo(cx * rScale, cy * rScale, x2 * rScale, y2 * rScale);
+            rg.stroke();
+            rg.restore();
+          }
+        }
+
+        // 4. Залом / складка бумаги в случайном месте при среднем и сильном износе (>= 0.34)
+        if (floatVal >= 0.34) {
+          const creaseCount = floatVal >= 0.72 ? 2 : 1;
+          for (let cIdx = 0; cIdx < creaseCount; cIdx++) {
+            const pickEdge = (e) => {
+              const t = 0.12 + rand() * 0.76;
+              if (e === 0) return { x: t * W, y: 0 };
+              if (e === 1) return { x: W, y: t * H };
+              if (e === 2) return { x: t * W, y: H };
+              return { x: 0, y: t * H };
+            };
+            const e1 = Math.floor(rand() * 4);
+            const e2 = (e1 + 1 + Math.floor(rand() * 3)) % 4;
+            const p1 = pickEdge(e1);
+            const p2 = pickEdge(e2);
+            const midX = (p1.x + p2.x) * 0.5 + (rand() - 0.5) * 36;
+            const midY = (p1.y + p2.y) * 0.5 + (rand() - 0.5) * 36;
+            const crStrength = smooth(0.34, 0.95, floatVal);
+
+            g.save();
+            g.strokeStyle = `rgba(18, 16, 14, ${(0.16 + crStrength * 0.28).toFixed(3)})`;
+            g.lineWidth = 1.6 + crStrength * 1.4;
+            g.beginPath();
+            g.moveTo(p1.x, p1.y);
+            g.quadraticCurveTo(midX, midY, p2.x, p2.y);
+            g.stroke();
+
+            g.strokeStyle = `rgba(244, 240, 232, ${(0.22 + crStrength * 0.36).toFixed(3)})`;
+            g.lineWidth = 0.9 + crStrength * 0.7;
+            g.beginPath();
+            g.moveTo(p1.x + 1.5, p1.y + 1.5);
+            g.quadraticCurveTo(midX + 1.5, midY + 1.5, p2.x + 1.5, p2.y + 1.5);
+            g.stroke();
+            g.restore();
+
+            rg.save();
+            rg.strokeStyle = 'rgb(235, 235, 235)';
+            rg.lineWidth = 2.0;
+            rg.beginPath();
+            rg.moveTo(p1.x * rScale, p1.y * rScale);
+            rg.quadraticCurveTo(midX * rScale, midY * rScale, p2.x * rScale, p2.y * rScale);
+            rg.stroke();
+            rg.restore();
+          }
+        }
+
+        // 5. Обтрёпанные края и углы (обнажённый серый картон)
+        if (floatVal > 0.12) {
+          const chipCount = Math.round(6 + smooth(0.12, 0.95, floatVal) * 68);
+          const maxBite = 3 + smooth(0.12, 0.95, floatVal) * 14;
+          for (let i = 0; i < chipCount; i++) {
+            const side = Math.floor(rand() * 4);
+            let t = rand();
+            t = rand() > 0.5 ? t * t : 1 - t * t;
+            let bx = 0, by = 0;
+            if (side === 0) { bx = t * W; by = 4; }
+            else if (side === 1) { bx = W - 4; by = t * H; }
+            else if (side === 2) { bx = t * W; by = H - 4; }
+            else { bx = 4; by = t * H; }
+
+            const biteW = 5 + rand() * maxBite * 1.4;
+            const biteH = 4 + rand() * maxBite;
+            const rot = rand() * Math.PI * 2;
+            const chipAlpha = 0.55 + smooth(0.12, 0.9, floatVal) * 0.38;
+
+            g.save();
+            g.translate(bx, by);
+            g.rotate(rot);
+            g.fillStyle = `rgba(216, 212, 202, ${chipAlpha.toFixed(3)})`;
+            g.beginPath();
+            g.moveTo(-biteW * 0.5, -biteH * 0.3);
+            g.lineTo(0, -biteH * 0.55);
+            g.lineTo(biteW * 0.5, -biteH * 0.2);
+            g.lineTo(biteW * 0.35, biteH * 0.45);
+            g.lineTo(-biteW * 0.4, biteH * 0.4);
+            g.closePath();
+            g.fill();
+            g.strokeStyle = 'rgba(28, 24, 20, 0.28)';
+            g.lineWidth = 0.9;
+            g.stroke();
+            g.restore();
+
+            rg.save();
+            rg.translate(bx * rScale, by * rScale);
+            rg.rotate(rot);
+            rg.fillStyle = 'rgb(232, 232, 232)';
+            rg.beginPath();
+            rg.arc(0, 0, Math.max(biteW, biteH) * 0.42 * rScale, 0, Math.PI * 2);
+            rg.fill();
+            rg.restore();
+          }
+        }
+      }
+
+      const roughTex = new THREE.CanvasTexture(rc);
+      roughTex.colorSpace = THREE.NoColorSpace;
+      roughTex.minFilter = THREE.LinearMipmapLinearFilter;
+      roughTex.generateMipmaps = true;
+      return roughTex;
     }
 
     // 3D-слой «выхода за рамку» для Epic / Legendary (многогранные кристаллы, молнии и звёзды поверх стекла!)
@@ -5712,11 +6634,13 @@
     cardFrontMesh.position.z = 0.015;
     cardGroup.add(cardFrontMesh);
 
-    // ЖИВОЙ ГОЛОГРАФИЧЕСКИЙ ШЕЙДЕР ПОВЕРХ КАРТЫ (реальная переливающаяся радуга, призматическая сетка и блик от поворота!)
+    // ЖИВОЙ ГОЛОГРАФИЧЕСКИЙ ШЕЙДЕР ПОВЕРХ КАРТЫ (только для Epic / Legendary / Chrome / Gold, с реальным облезанием фольги от floatVal)
     const cardHoloUniforms = {
       uTime: { value: 0 },
       uTilt: { value: new THREE.Vector2(0, 0) },
-      uTier: { value: 0 } // 0=common, 1=rare, 2=epic, 3=legendary
+      uTier: { value: 0 }, // 0=common/rare (без блёсток), 2=epic, 3=legendary
+      uWear: { value: 0 },
+      uSeed: { value: 0.17 }
     };
     const cardHoloMat = new THREE.ShaderMaterial({
       uniforms: cardHoloUniforms,
@@ -5734,6 +6658,8 @@
         uniform float uTime;
         uniform vec2 uTilt;
         uniform float uTier;
+        uniform float uWear;
+        uniform float uSeed;
         varying vec2 vUv;
 
         vec3 rainbow(float t) {
@@ -5741,15 +6667,38 @@
         }
 
         float hash21(vec2 p) {
-          p = fract(p * vec2(123.34, 456.21));
+          p = fract(p * vec2(123.34, 456.21) + uSeed * 13.7);
           p += dot(p, p + 45.32);
           return fract(p.x * p.y);
         }
 
+        // Органические проплешины облезания блёсток и фольги при износе (Voronoi + зерно)
+        float foilMask(vec2 uv) {
+          if (uWear <= 0.01) return 1.0;
+          vec2 g = floor(uv * 5.0);
+          vec2 f = fract(uv * 5.0);
+          float d = 1.0;
+          for (int y = -1; y <= 1; y++) {
+            for (int x = -1; x <= 1; x++) {
+              vec2 o = vec2(float(x), float(y));
+              vec2 r = o + hash21(g + o) * 0.85 - f;
+              d = min(d, dot(r, r));
+            }
+          }
+          float blotch = sqrt(d);
+          float grit = hash21(floor(uv * 28.0)) * 0.18;
+          float wearMap = clamp(blotch * 0.85 + grit, 0.0, 1.0);
+          float thresh = uWear * 0.92;
+          return smoothstep(thresh - 0.07, thresh + 0.07, wearMap);
+        }
+
         void main() {
-          if (uTier < 0.5) discard;
+          if (uTier < 1.5) discard;
 
           vec2 uv = vUv;
+          float fMask = foilMask(uv);
+          if (fMask < 0.02) discard;
+
           // Маска внешней рамки (для особо яркого перелива радужной каймы!)
           float edgeDist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
           float borderMask = 1.0 - smoothstep(0.018, 0.065, edgeDist);
@@ -5773,18 +6722,15 @@
             vec3 rbBorder = rainbow(uv.x * 0.8 + uv.y * 0.8 + uTime * 0.45 + uTilt.x * 1.2);
             col = rb * (0.16 + sheen * 0.44 + prismGrid * 0.18) + rbBorder * borderMask * 0.85;
             alpha = clamp(0.12 + sheen * 0.36 + borderMask * 0.62 + prismGrid * 0.14, 0.0, 0.85);
-          } else if (uTier > 1.5) {
+          } else {
             // EPIC: неоново-фиолетово-розовый перелив + треугольный хром-паттерн
             vec3 epCol = mix(vec3(0.92, 0.35, 0.98), vec3(0.35, 0.78, 1.0), 0.5 + 0.5 * sin(phase * 2.2));
             col = epCol * (0.12 + sheen * 0.38 + prismGrid * 0.20) + epCol * borderMask * 0.65;
             alpha = clamp(0.09 + sheen * 0.30 + borderMask * 0.48 + prismGrid * 0.13, 0.0, 0.72);
-          } else {
-            // RARE: чистый серебристо-голубой диагональный foil-блик
-            vec3 rareCol = vec3(0.55, 0.86, 1.0);
-            col = rareCol * (sheen * 0.36 + borderMask * 0.28);
-            alpha = clamp(sheen * 0.28 + borderMask * 0.22, 0.0, 0.45);
           }
 
+          col *= fMask;
+          alpha *= fMask;
           gl_FragColor = vec4(col, alpha);
         }
       `
@@ -5863,15 +6809,21 @@
     cardGroup.add(cornerFlareSprite);
 
     function applyCardRarityFinish(card) {
-      const baseTierNum = card.tier === 'legendary' ? 3 : (card.tier === 'epic' ? 2 : (card.tier === 'rare' ? 1 : 0));
+      // Обычные и Редкие без голографии и блёсток — только чистый картон / глянец; блёстки начинаются с Эпика!
+      const baseTierNum = card.tier === 'legendary' ? 3 : (card.tier === 'epic' ? 2 : 0);
       const tierNum = card.variant === 'gold' ? 3 : (card.variant === 'chrome' ? Math.max(baseTierNum, 2) : baseTierNum);
+      const fv = typeof card.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.15;
+      const w = Math.pow(fv, 0.75);
+
       cardHoloUniforms.uTier.value = tierNum;
-      cardHoloMesh.visible = tierNum > 0;
+      cardHoloUniforms.uWear.value = fv <= 0.07 ? 0.0 : w;
+      cardHoloUniforms.uSeed.value = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
+      cardHoloMesh.visible = tierNum >= 2;
       cardFloatFx.forEach(({ sprite, mat, cfg }) => {
-        sprite.visible = tierNum >= cfg.minTier;
+        sprite.visible = tierNum >= 2 && tierNum >= cfg.minTier && fv < 0.78;
         if (tierNum === 3) mat.color.set(cfg.ph % 2 < 1 ? 0xfef08a : 0xbae6fd);
         else if (tierNum === 2) mat.color.set(cfg.ph % 2 < 1 ? 0xf0abfc : 0x7dd3fc);
-        else mat.color.set(0xbae6fd);
+        else mat.color.set(0xffffff);
       });
 
       if (card.variant === 'gold') {
@@ -5887,13 +6839,14 @@
         cardFrontMat.bumpMap = cardEtchTex; cardFrontMat.bumpScale = 0.014;
         cardEdgeMat.color.set(0xe2e8f0);
       } else if (card.tier === 'common') {
-        cardFrontMat.metalness = 0.04; cardFrontMat.roughness = 0.62;
-        cardFrontMat.clearcoat = 0.12; cardFrontMat.iridescence = 0.0;
+        // Обычная — матовый картон без блёсток и фиолетового сияния
+        cardFrontMat.metalness = 0.0; cardFrontMat.roughness = 0.72;
+        cardFrontMat.clearcoat = 0.06; cardFrontMat.iridescence = 0.0;
         cardFrontMat.bumpMap = null; cardEdgeMat.color.set(0xdbeafe);
       } else if (card.tier === 'rare') {
-        cardFrontMat.metalness = 0.32; cardFrontMat.roughness = 0.32;
-        cardFrontMat.clearcoat = 0.72; cardFrontMat.iridescence = 0.68;
-        cardFrontMat.iridescenceThicknessRange = [150, 460];
+        // Редкая — гладкий ламинированный глянцевый картон без блёсток и голографии
+        cardFrontMat.metalness = 0.04; cardFrontMat.roughness = 0.34;
+        cardFrontMat.clearcoat = 0.45; cardFrontMat.iridescence = 0.0;
         cardFrontMat.bumpMap = null; cardEdgeMat.color.set(0x7dd3fc);
       } else if (card.tier === 'epic') {
         cardFrontMat.metalness = 0.48; cardFrontMat.roughness = 0.26;
@@ -5907,6 +6860,26 @@
         cardFrontMat.iridescenceIOR = 1.65; cardFrontMat.iridescenceThicknessRange = [180, 680];
         cardFrontMat.bumpMap = cardEtchTex; cardFrontMat.bumpScale = 0.015;
         cardEdgeMat.color.set(0xfde047);
+      }
+
+      // Динамическая модуляция блеска/лака по floatVal:
+      // 0.00–0.07 -> кристальный глянец (FN), 0.45–1.00 -> матовая потрёпанная поверхность (BS)
+      if (fv <= 0.07) {
+        if (tierNum >= 2) {
+          cardFrontMat.clearcoat = 1.0;
+          cardFrontMat.clearcoatRoughness = 0.04;
+          cardFrontMat.roughness = Math.max(0.12, cardFrontMat.roughness * 0.85);
+        } else if (card.tier === 'rare') {
+          cardFrontMat.clearcoat = 0.55;
+          cardFrontMat.clearcoatRoughness = 0.06;
+        }
+      } else {
+        cardFrontMat.roughness = Math.min(0.88, cardFrontMat.roughness + w * 0.48);
+        cardFrontMat.clearcoat = Math.max(0.04, cardFrontMat.clearcoat * (1 - w * 0.85));
+        cardFrontMat.clearcoatRoughness = Math.min(0.75, 0.08 + w * 0.62);
+        cardFrontMat.metalness = cardFrontMat.metalness * (1 - w * 0.62);
+        cardFrontMat.iridescence = cardFrontMat.iridescence * (1 - w * 0.72);
+        if (fv > 0.62) cardEdgeMat.color.lerp(new THREE.Color(0xc2bdb0), (fv - 0.62) * 1.4);
       }
       cardFrontMat.needsUpdate = true;
     }
@@ -6129,8 +7102,9 @@
       let variant = 'normal';
       if (vr < 0.02) variant = 'gold';       // 2% Золотая
       else if (vr < 0.12) variant = 'chrome'; // 10% Хром
-      const floatVal = Number((Math.pow(Math.random(), 1.05) * 0.998 + 0.001).toFixed(3));
-      return { ...baseCard, variant, floatVal };
+      const floatVal = rollCS2Float();
+      const wearSeed = Math.floor(1 + Math.random() * 999999);
+      return { ...baseCard, variant, floatVal, wearSeed };
     }
 
     function getDropChanceLabel(card) {
@@ -6369,12 +7343,12 @@
       playSFX('tear', { volume: 0.56, lpFreq: 3800, reverb: 0.26, delay: 0.12 });
     }
 
-    // Кэш текстур карточек (с учётом вариации и float, с лимитом 36 записей для экономии GPU)
-    const cardTextureCache = new Map();
+    // Кэш текстур карточек (объявлен выше у ART_IMAGES; лимит 36 записей для экономии GPU)
     function getCardTextureKey(card) {
       const v = card.variant || 'normal';
       const f = typeof card.floatVal === 'number' ? card.floatVal.toFixed(3) : 'na';
-      return `${card.id}_${v}_${f}`;
+      const s = typeof card.wearSeed === 'number' ? card.wearSeed : 0;
+      return `${card.id}_${v}_${f}_${s}`;
     }
 
     function getCachedCardTextures(card) {
@@ -6385,11 +7359,14 @@
           const oldestKey = cardTextureCache.keys().next().value;
           const old = cardTextureCache.get(oldestKey);
           old?.front?.dispose?.();
+          old?.roughness?.dispose?.();
           old?.popout?.dispose?.();
           cardTextureCache.delete(oldestKey);
         }
+        const frontTex = createCardFrontTexture(card);
         entry = {
-          front: createCardFrontTexture(card),
+          front: frontTex,
+          roughness: frontTex._wearRoughnessTex || null,
           back: createCardBackTexture(card.color),
           popout: createCardPopoutTexture(card)
         };
@@ -6399,7 +7376,8 @@
     }
 
     function getCardPreviewUrl(card) {
-      const pKey = `${card.id}_${card.variant || 'normal'}`;
+      const fTag = typeof card.floatVal === 'number' ? card.floatVal.toFixed(2) : 'na';
+      const pKey = `${card.id}_${card.variant || 'normal'}_${fTag}`;
       let url = cardPreviewCache.get(pKey);
       if (!url) {
         const tex = getCachedCardTextures(card);
@@ -6418,6 +7396,7 @@
       const tex = getCachedCardTextures(card);
       cardFrontMat.map = tex.front;
       cardFrontMat.emissiveMap = tex.front;
+      cardFrontMat.roughnessMap = tex.roughness || null;
       applyCardRarityFinish(card);
 
       cardBackMat.map = tex.back;
@@ -6922,6 +7901,7 @@
       const out = { uid: c.uid, id: c.id, name: c.name, tier: c.tier };
       if (c.variant && c.variant !== 'normal') out.variant = c.variant;
       if (typeof c.floatVal === 'number') out.floatVal = c.floatVal;
+      if (typeof c.wearSeed === 'number') out.wearSeed = c.wearSeed;
       return out;
     }
 
@@ -6944,7 +7924,7 @@
 
     function syncProgressToCloud(dropEvent = null) {
       if (dropEvent) pendingDropEvent = dropEvent;
-      if (!currentUser) return;
+      if (!currentUser || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
         const ev = pendingDropEvent;
@@ -7156,13 +8136,32 @@
     const craftStage = document.getElementById('craft-stage');
     const craftPickerGrid = document.getElementById('craft-picker-grid');
     const craftConfirmBtn = document.getElementById('craft-confirm-btn');
+    const craftLimitBadge = document.getElementById('craft-limit-badge');
 
     let albumSort = 'newest'; // 'newest' | 'rarity' | 'dups'
 
     const TIER_RANK = { legendary: 4, epic: 3, rare: 2, common: 1 };
-    // Крафт только до Эпической (Обычные -> Редкая, Редкие -> Эпик)
+    // Крафт только до Эпической, стоит монеты и ограничен 2 попытками в день (защита от абуза)
     const NEXT_TIER = { common: 'rare', rare: 'epic' };
+    const CRAFT_COST = { common: 40, rare: 100 };
+    const MAX_DAILY_CRAFTS = 5;
     const TIER_RU_SHORT = { rare: 'Редкая', epic: 'Эпик' };
+
+    function getCraftsUsedToday() {
+      const todayKey = getTodayUtcStr(0);
+      try {
+        const raw = JSON.parse(localStorage.getItem('prisma_craft_daily') || '{}');
+        if (raw && raw.day === todayKey) return Math.max(0, Number(raw.count) || 0);
+      } catch {}
+      return 0;
+    }
+
+    function incrementCraftsUsedToday() {
+      const todayKey = getTodayUtcStr(0);
+      const next = getCraftsUsedToday() + 1;
+      localStorage.setItem('prisma_craft_daily', JSON.stringify({ day: todayKey, count: next }));
+      return next;
+    }
 
     let craftSlots = []; // до 3 объектов { cardId, tier, name, previewUrl }
     let craftFusing = false;
@@ -7215,7 +8214,16 @@
       const { byId } = getSpareDupMap();
       const lockedTier = craftSlots.length > 0 ? craftSlots[0].tier : null;
       const targetTier = lockedTier ? NEXT_TIER[lockedTier] : null;
-      const isReady = craftSlots.length === 3 && !!targetTier;
+      const craftCost = lockedTier ? (CRAFT_COST[lockedTier] || 0) : 0;
+      const craftsLeft = Math.max(0, MAX_DAILY_CRAFTS - getCraftsUsedToday());
+      const hasDailyLimit = craftsLeft > 0;
+      const hasCoins = coins >= craftCost;
+      const isReady = craftSlots.length === 3 && !!targetTier && hasDailyLimit && hasCoins;
+
+      if (craftLimitBadge) {
+        craftLimitBadge.textContent = `${craftsLeft} / ${MAX_DAILY_CRAFTS} сегодня`;
+        craftLimitBadge.classList.toggle('empty', craftsLeft === 0);
+      }
 
       // 3 компактных слота + стрелка + превью результата
       craftStage.classList.toggle('fusing', craftFusing);
@@ -7261,9 +8269,15 @@
 
       // Кнопка сразу под слотами (всегда видна без скролла)
       craftConfirmBtn.disabled = !isReady || craftFusing;
-      craftConfirmBtn.textContent = isReady
-        ? `Скрафтить · ${TIER_RU_SHORT[targetTier]}`
-        : `Скрафтить (${craftSlots.length}/3)`;
+      if (!hasDailyLimit) {
+        craftConfirmBtn.innerHTML = `<span>Лимит на сегодня (0/${MAX_DAILY_CRAFTS})</span>`;
+      } else if (craftSlots.length === 3 && !hasCoins) {
+        craftConfirmBtn.innerHTML = `<span>Не хватает монет · ${craftCost}</span>${SVG_COIN}`;
+      } else if (isReady) {
+        craftConfirmBtn.innerHTML = `<span>Скрафтить · ${TIER_RU_SHORT[targetTier]} · ${craftCost}</span>${SVG_COIN}`;
+      } else {
+        craftConfirmBtn.textContent = `Скрафтить (${craftSlots.length}/3)`;
+      }
 
       // Считаем сколько копий каждого cardId уже в слотах
       const usedCount = new Map();
@@ -7325,7 +8339,15 @@
       if (craftSlots.length !== 3 || craftFusing) return;
       const fromTier = craftSlots[0].tier;
       const toTier = NEXT_TIER[fromTier];
+      const craftCost = CRAFT_COST[fromTier] || 0;
       if (!toTier) return;
+      if (getCraftsUsedToday() >= MAX_DAILY_CRAFTS) return;
+      if (coins < craftCost) return;
+
+      coins -= craftCost;
+      incrementCraftsUsedToday();
+      saveStats();
+      popStatPill(coinsPill);
 
       craftFusing = true;
       craftConfirmBtn.disabled = true;
@@ -7826,7 +8848,7 @@
         if (chargePackStage) chargePackStage.classList.remove('ready');
         freePackTimerText.textContent = formatRefillTime(remSec);
         emptyPackTitle.textContent = 'Следующий пак';
-        emptyPackSub.textContent = 'Бесплатный пак каждые 20 минут';
+        emptyPackSub.textContent = `+1 пак каждые 10 мин · макс. ${MAX_FREE_STACK}`;
         claimFreePackBtn.style.display = 'none';
         if (quickBuyPackBtn) {
           if (coins >= PACK_PRICE) {
@@ -8763,6 +9785,12 @@
           h.textContent = `Друзья · ${friends.length}`;
           friendsListEl.appendChild(h);
           friends.forEach((f) => {
+            const duelBtn = document.createElement('button');
+            duelBtn.className = 'duel-btn-inline';
+            duelBtn.textContent = '⚔ Дуэль';
+            duelBtn.title = 'Вызвать на дуэль на карту';
+            duelBtn.addEventListener('click', () => startDuelInvite(f));
+
             const giftBtn = document.createElement('button');
             giftBtn.className = 'secondary-btn';
             giftBtn.style.height = '34px';
@@ -8790,7 +9818,7 @@
               loadFriends();
             });
 
-            friendsListEl.appendChild(createFriendRow(f, [giftBtn, viewBtn, rmBtn]));
+            friendsListEl.appendChild(createFriendRow(f, [duelBtn, giftBtn, viewBtn, rmBtn]));
           });
         }
 
@@ -8895,6 +9923,504 @@
         if (collectionView.classList.contains('active')) renderCollection();
       });
     }
+
+    // --- ЖИВАЯ ОНЛАЙН-ДУЭЛЬ 1v1 НА КАРТУ (LIVE PVP ARENA) ---
+    const DUEL_MOD_INFO = {
+      classic: { title: 'Классика', desc: 'Побеждает наибольшая Сила' },
+      inverse: { title: 'Инверсия', desc: 'Побеждает наименьшая Сила (слабая бьёт сильную!)' },
+      clean_float: { title: 'Чистый флот', desc: 'Побеждает карта с самым низким флотом' },
+      bling: { title: 'Понты дороже', desc: 'Хром +100, Золото +180 к Силе' },
+      underdog: { title: 'Апсет', desc: 'Разница редкости 2+ даёт слабой карте +140 Силы' }
+    };
+
+    const duelInviteBanner = document.getElementById('duel-invite-banner');
+    const duelInvAvatar = document.getElementById('duel-inv-avatar');
+    const duelInvTitle = document.getElementById('duel-inv-title');
+    const duelInvAccept = document.getElementById('duel-inv-accept');
+    const duelInvDecline = document.getElementById('duel-inv-decline');
+
+    const duelOverlay = document.getElementById('duel-overlay');
+    const duelExitBtn = document.getElementById('duel-exit-btn');
+    const duelRoundBadge = document.getElementById('duel-round-badge');
+    const duelScoreText = document.getElementById('duel-score-text');
+    const duelModTag = document.getElementById('duel-mod-tag');
+    const duelModDesc = document.getElementById('duel-mod-desc');
+    const duelOppAvatar = document.getElementById('duel-opp-avatar');
+    const duelOppName = document.getElementById('duel-opp-name');
+    const duelOppCards = document.getElementById('duel-opp-cards');
+    const duelOppStatus = document.getElementById('duel-opp-status');
+    const duelMySlot = document.getElementById('duel-my-slot');
+    const duelOppSlot = document.getElementById('duel-opp-slot');
+    const duelMyPower = document.getElementById('duel-my-power');
+    const duelOppPower = document.getElementById('duel-opp-power');
+    const duelResultBox = document.getElementById('duel-result-box');
+    const duelActionBtn = document.getElementById('duel-action-btn');
+    const duelHandWrap = document.getElementById('duel-hand-wrap');
+    const duelHand = document.getElementById('duel-hand');
+    const duelHandCount = document.getElementById('duel-hand-count');
+
+    let activeDuelId = null;
+    let activeDuelData = null;
+    let duelSelectedUid = null;
+    let duelLastResolvedKey = '';
+    let duelPollTimer = null;
+    let duelInvitePollTimer = null;
+    let currentPendingInvite = null;
+    let lastNotifiedInviteId = null;
+
+    function getClientCardPower(card, modifier = 'classic') {
+      const deckItem = CARDS_DECK.find((d) => d.id === card?.id) || card || {};
+      const vibeMatch = String(deckItem.stat || '100').match(/\d+/);
+      const vibe = vibeMatch ? Number(vibeMatch[0]) : 100;
+      const variant = card?.variant || 'normal';
+      const fv = typeof card?.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.35;
+      const varBonus = modifier === 'bling'
+        ? (variant === 'gold' ? 180 : (variant === 'chrome' ? 100 : 0))
+        : (variant === 'gold' ? 80 : (variant === 'chrome' ? 40 : 0));
+      return vibe + varBonus + Math.round((1 - fv) * 50);
+    }
+
+    function hydrateCardForDuel(rawCard) {
+      if (!rawCard) return null;
+      const deckItem = CARDS_DECK.find((d) => d.id === rawCard.id) || CARDS_DECK[0];
+      const out = { ...deckItem, uid: rawCard.uid };
+      if (rawCard.variant) out.variant = rawCard.variant;
+      if (typeof rawCard.floatVal === 'number') out.floatVal = rawCard.floatVal;
+      if (typeof rawCard.wearSeed === 'number') out.wearSeed = rawCard.wearSeed;
+      return out;
+    }
+
+    async function flushCardsToCloudNow() {
+      if (!currentUser) return;
+      clearTimeout(syncTimer);
+      try {
+        await fetch('/api/progress', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            coins,
+            packsCount,
+            cards: pulledCards.map(serializeCardForCloud),
+            showcase: buildShowcasePayload()
+          })
+        });
+      } catch {}
+    }
+
+    function applyServerCardsFromDuel(serverCards) {
+      if (!Array.isArray(serverCards)) return;
+      pulledCards = serverCards.map((c) => hydrateCardForDuel(c)).filter(Boolean);
+      localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
+      tabCollectionCount.textContent = pulledCards.length;
+      if (collectionView.classList.contains('active')) renderCollection();
+      renderProfileShowcase();
+    }
+
+    function renderDuelHand(duel) {
+      if (!duelHand) return;
+      const canPick = duel.status === 'active' && !duel.myCommitted;
+      duelHandWrap.style.display = canPick ? 'flex' : 'none';
+      if (!canPick) return;
+
+      duelHand.innerHTML = '';
+      duelHandCount.textContent = `${pulledCards.length} шт.`;
+      if (pulledCards.length === 0) {
+        duelHand.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:12px;">У тебя нет карт для ставки.</div>';
+        return;
+      }
+
+      const mod = duel.modifier || 'classic';
+      const sorted = [...pulledCards].sort((a, b) => {
+        if (mod === 'clean_float') return (a.floatVal ?? 0.5) - (b.floatVal ?? 0.5);
+        if (mod === 'inverse') return getClientCardPower(a, mod) - getClientCardPower(b, mod);
+        return getClientCardPower(b, mod) - getClientCardPower(a, mod);
+      });
+
+      sorted.forEach((card) => {
+        const pwr = getClientCardPower(card, mod);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isSel = String(card.uid) === String(duelSelectedUid);
+        btn.className = `duel-hand-card${isSel ? ' selected' : ''}`;
+        const fStr = typeof card.floatVal === 'number' ? card.floatVal.toFixed(2) : '0.35';
+        btn.innerHTML = `
+          <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
+          <span class="duel-hand-float">${fStr}</span>
+          <span class="duel-hand-pwr">⚡${pwr}</span>
+        `;
+        btn.addEventListener('click', () => {
+          duelSelectedUid = String(card.uid);
+          playSFX('click', { volume: 0.34, reverb: 0.1 });
+          renderDuelArena(activeDuelData);
+        });
+        duelHand.appendChild(btn);
+      });
+    }
+
+    function renderDuelArena(duel) {
+      if (!duel) return;
+      activeDuelData = duel;
+      duelOverlay.classList.add('open');
+
+      const modInfo = DUEL_MOD_INFO[duel.modifier] || DUEL_MOD_INFO.classic;
+      duelRoundBadge.textContent = `Раунд ${duel.roundNumber || 1}`;
+      duelScoreText.textContent = `Ты ${duel.myScore || 0} : ${duel.oppScore || 0} ${duel.opponent?.nickname || 'Друг'}`;
+      duelModTag.textContent = modInfo.title;
+      duelModDesc.textContent = modInfo.desc;
+
+      if (duel.opponent) {
+        renderAvatarContent(duelOppAvatar, duel.opponent.avatar || '🦊');
+        duelOppName.textContent = duel.opponent.nickname || duel.opponent.username;
+        duelOppCards.textContent = `Карт: ${duel.opponent.cardsCount ?? 0}`;
+      }
+
+      duelMySlot.classList.remove('win-glow', 'lose-dim');
+      duelOppSlot.classList.remove('win-glow', 'lose-dim');
+      duelMyPower.classList.remove('win');
+      duelOppPower.classList.remove('win');
+
+      if (duel.status === 'pending') {
+        duelOppStatus.textContent = 'Ждём ответа…';
+        duelOppStatus.classList.remove('ready');
+        duelMySlot.innerHTML = '<div class="duel-slot-empty">Ожидаем друга</div>';
+        duelOppSlot.innerHTML = '<div class="duel-slot-empty">Вызов отправлен</div>';
+        duelMyPower.textContent = 'Твоя карта';
+        duelOppPower.textContent = 'Соперник';
+        duelResultBox.innerHTML = '<div class="duel-result-note">Друг увидит приглашение вверху экрана</div>';
+        duelActionBtn.disabled = true;
+        duelActionBtn.textContent = 'Ждём принятия…';
+        duelHandWrap.style.display = 'none';
+        return;
+      }
+
+      if (duel.status === 'declined' || duel.status === 'cancelled') {
+        duelOppStatus.textContent = duel.status === 'declined' ? 'Отклонил' : 'Завершено';
+        duelOppStatus.classList.remove('ready');
+        duelResultBox.innerHTML = `<div class="duel-result-headline draw">${duel.status === 'declined' ? 'Друг отклонил вызов' : 'Дуэль завершена'}</div>`;
+        duelActionBtn.disabled = false;
+        duelActionBtn.textContent = 'Закрыть';
+        duelHandWrap.style.display = 'none';
+        return;
+      }
+
+      if (duel.status === 'active') {
+        duelOppStatus.textContent = duel.oppCommitted ? 'Карта на столе!' : 'Выбирает карту…';
+        duelOppStatus.classList.toggle('ready', Boolean(duel.oppCommitted));
+
+        // Слот моей карты
+        const myCardObj = duel.myCommitted
+          ? hydrateCardForDuel(duel.myCard)
+          : pulledCards.find((c) => String(c.uid) === String(duelSelectedUid));
+        if (myCardObj) {
+          const pwr = getClientCardPower(myCardObj, duel.modifier);
+          duelMySlot.innerHTML = `
+            <div class="duel-flip-inner">
+              <div class="duel-flip-face front"><img src="${getCardPreviewUrl(myCardObj)}" alt="${myCardObj.name}" /></div>
+              <div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div>
+            </div>
+          `;
+          duelMyPower.textContent = `⚡ ${pwr}`;
+        } else {
+          duelMySlot.innerHTML = '<div class="duel-slot-empty">Выбери карту ниже</div>';
+          duelMyPower.textContent = 'Твоя карта';
+        }
+
+        // Слот соперника (рубашка если поставил, пустой если думает)
+        if (duel.oppCommitted) {
+          duelOppSlot.innerHTML = `
+            <div class="duel-flip-inner face-down">
+              <div class="duel-flip-face front"><img src="./art/card-back.jpg" alt="" /></div>
+              <div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div>
+            </div>
+          `;
+          duelOppPower.textContent = 'Скрыта';
+        } else {
+          duelOppSlot.innerHTML = '<div class="duel-slot-empty">Выбирает…</div>';
+          duelOppPower.textContent = 'Соперник';
+        }
+
+        duelResultBox.innerHTML = duel.myCommitted
+          ? '<div class="duel-result-note">Твоя ставка принята. Ждём ход соперника…</div>'
+          : '<div class="duel-result-note">Победитель забирает карту проигравшего в Альбом</div>';
+
+        if (duel.myCommitted) {
+          duelActionBtn.disabled = true;
+          duelActionBtn.textContent = 'Ждём соперника…';
+        } else if (myCardObj) {
+          duelActionBtn.disabled = false;
+          duelActionBtn.textContent = 'Поставить карту (ставка)';
+        } else {
+          duelActionBtn.disabled = true;
+          duelActionBtn.textContent = 'Выбери карту ниже';
+        }
+
+        renderDuelHand(duel);
+        return;
+      }
+
+      if (duel.status === 'resolved') {
+        const resKey = `${duel.id}_${duel.roundNumber}`;
+        const isFreshResolve = duelLastResolvedKey !== resKey;
+        if (isFreshResolve) {
+          duelLastResolvedKey = resKey;
+          duelSelectedUid = null;
+          if (Array.isArray(duel.myCards)) applyServerCardsFromDuel(duel.myCards);
+          if (duel.iWon) {
+            playSFX('legendary', { volume: 0.58, reverb: 0.45 });
+            burstFx2D('legendary', { count: 28, y: window.innerHeight * 0.42 });
+          } else if (duel.isDraw) {
+            playSFX('flip', { volume: 0.45, reverb: 0.3 });
+          } else {
+            playSFX('common', { volume: 0.45, reverb: 0.3 });
+          }
+        }
+
+        duelOppStatus.textContent = 'Раунд завершён';
+        duelOppStatus.classList.add('ready');
+
+        const myC = hydrateCardForDuel(duel.myCard);
+        const oppC = hydrateCardForDuel(duel.oppCard);
+        duelMySlot.innerHTML = myC
+          ? `<div class="duel-flip-inner"><div class="duel-flip-face front"><img src="${getCardPreviewUrl(myC)}" alt="${myC.name}" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`
+          : '';
+        duelOppSlot.innerHTML = oppC
+          ? `<div class="duel-flip-inner${isFreshResolve ? ' face-down' : ''}"><div class="duel-flip-face front"><img src="${getCardPreviewUrl(oppC)}" alt="${oppC.name}" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`
+          : '';
+
+        if (isFreshResolve) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              const inner = duelOppSlot.querySelector('.duel-flip-inner');
+              if (inner) inner.classList.remove('face-down');
+            });
+          });
+        }
+
+        if (duel.iWon) {
+          duelMySlot.classList.add('win-glow');
+          duelOppSlot.classList.add('lose-dim');
+          duelMyPower.classList.add('win');
+        } else if (!duel.isDraw) {
+          duelOppSlot.classList.add('win-glow');
+          duelMySlot.classList.add('lose-dim');
+          duelOppPower.classList.add('win');
+        }
+
+        duelMyPower.textContent = `⚡ ${duel.myPower ?? '-'}`;
+        duelOppPower.textContent = `⚡ ${duel.oppPower ?? '-'}`;
+
+        const headline = duel.isDraw
+          ? 'Ничья · карты при своих'
+          : (duel.iWon ? `Ты забрал «${oppC?.name || 'карту'}»!` : `Карта ушла сопернику`);
+        const hCls = duel.isDraw ? 'draw' : (duel.iWon ? 'win' : 'lose');
+        duelResultBox.innerHTML = `
+          <div class="duel-result-headline ${hCls}">${headline}</div>
+          <div class="duel-result-note">${duel.resultNote || ''}</div>
+        `;
+
+        const canRematch = (duel.me?.cardsCount ?? pulledCards.length) > 0 && (duel.opponent?.cardsCount ?? 0) > 0;
+        duelActionBtn.disabled = !canRematch;
+        duelActionBtn.textContent = canRematch ? 'Ещё раунд' : 'У одного из игроков кончились карты';
+        duelHandWrap.style.display = 'none';
+      }
+    }
+
+    function stopDuelPoll() {
+      if (duelPollTimer) {
+        clearInterval(duelPollTimer);
+        duelPollTimer = null;
+      }
+    }
+
+    async function pollActiveDuel() {
+      if (!activeDuelId || document.hidden) return;
+      try {
+        const res = await fetch(`/api/duel?id=${activeDuelId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.duel) {
+          renderDuelArena(data.duel);
+          if (data.duel.status === 'declined' || data.duel.status === 'cancelled') {
+            stopDuelPoll();
+          }
+        }
+      } catch {}
+    }
+
+    function openDuelArena(duel) {
+      activeDuelId = duel.id;
+      duelSelectedUid = null;
+      duelLastResolvedKey = '';
+      duelInviteBanner.classList.remove('show');
+      currentPendingInvite = null;
+      renderDuelArena(duel);
+      stopDuelPoll();
+      duelPollTimer = setInterval(pollActiveDuel, 1200);
+    }
+
+    async function closeDuelArena(cancelRemote = true) {
+      const idToCancel = activeDuelId;
+      stopDuelPoll();
+      activeDuelId = null;
+      activeDuelData = null;
+      duelSelectedUid = null;
+      duelOverlay.classList.remove('open');
+      if (cancelRemote && idToCancel) {
+        fetch('/api/duel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'cancel', duelId: idToCancel })
+        }).catch(() => {});
+      }
+    }
+
+    async function startDuelInvite(friend) {
+      if (!currentUser) return;
+      if (pulledCards.length < 1) {
+        friendMsg.textContent = 'Сначала открой хотя бы 1 карту для дуэли';
+        friendMsg.classList.add('error');
+        return;
+      }
+      playSFX('click', { volume: 0.4, reverb: 0.12 });
+      await flushCardsToCloudNow();
+      try {
+        const res = await fetch('/api/duel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'invite', username: friend.username })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          friendMsg.textContent = data.error || 'Не удалось вызвать на дуэль';
+          friendMsg.classList.add('error');
+          return;
+        }
+        openDuelArena(data.duel);
+      } catch {
+        friendMsg.textContent = 'Нет связи с сервером';
+        friendMsg.classList.add('error');
+      }
+    }
+
+    duelExitBtn.addEventListener('click', () => {
+      playSFX('click', { volume: 0.34, reverb: 0.1 });
+      const shouldCancel = activeDuelData && (activeDuelData.status === 'pending' || activeDuelData.status === 'active');
+      closeDuelArena(shouldCancel);
+    });
+
+    duelActionBtn.addEventListener('click', async () => {
+      if (!activeDuelData) return;
+      if (activeDuelData.status === 'declined' || activeDuelData.status === 'cancelled') {
+        closeDuelArena(false);
+        return;
+      }
+      if (activeDuelData.status === 'active' && !activeDuelData.myCommitted && duelSelectedUid) {
+        duelActionBtn.disabled = true;
+        duelActionBtn.textContent = 'Ставим…';
+        playSFX('flip', { volume: 0.45, reverb: 0.25 });
+        try {
+          const res = await fetch('/api/duel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'commit', duelId: activeDuelData.id, cardUid: duelSelectedUid })
+          });
+          const data = await res.json();
+          if (res.ok && data.duel) {
+            renderDuelArena(data.duel);
+          } else {
+            duelResultBox.innerHTML = `<div class="duel-result-note" style="color:#f87171;">${data.error || 'Ошибка хода'}</div>`;
+            duelActionBtn.disabled = false;
+            duelActionBtn.textContent = 'Поставить карту (ставка)';
+          }
+        } catch {
+          duelActionBtn.disabled = false;
+          duelActionBtn.textContent = 'Поставить карту (ставка)';
+        }
+        return;
+      }
+      if (activeDuelData.status === 'resolved') {
+        duelActionBtn.disabled = true;
+        duelActionBtn.textContent = 'Запуск раунда…';
+        playSFX('click', { volume: 0.38, reverb: 0.12 });
+        try {
+          const res = await fetch('/api/duel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'rematch', duelId: activeDuelData.id })
+          });
+          const data = await res.json();
+          if (res.ok && data.duel) {
+            duelSelectedUid = null;
+            renderDuelArena(data.duel);
+            if (!duelPollTimer) duelPollTimer = setInterval(pollActiveDuel, 1200);
+          } else {
+            duelResultBox.innerHTML = `<div class="duel-result-note" style="color:#f87171;">${data.error || 'Не удалось начать раунд'}</div>`;
+          }
+        } catch {}
+      }
+    });
+
+    duelInvAccept.addEventListener('click', async () => {
+      if (!currentPendingInvite) return;
+      const invId = currentPendingInvite.id;
+      duelInviteBanner.classList.remove('show');
+      playSFX('click', { volume: 0.42, reverb: 0.12 });
+      await flushCardsToCloudNow();
+      try {
+        const res = await fetch('/api/duel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'accept', duelId: invId })
+        });
+        const data = await res.json();
+        if (res.ok && data.duel) {
+          openDuelArena(data.duel);
+        }
+      } catch {}
+    });
+
+    duelInvDecline.addEventListener('click', async () => {
+      if (!currentPendingInvite) return;
+      const invId = currentPendingInvite.id;
+      currentPendingInvite = null;
+      duelInviteBanner.classList.remove('show');
+      fetch('/api/duel', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'decline', duelId: invId })
+      }).catch(() => {});
+    });
+
+    async function pollIncomingDuelInvites() {
+      if (!currentUser || activeDuelId || document.hidden) return;
+      try {
+        const res = await fetch('/api/duel?mode=invites');
+        if (!res.ok) return;
+        const data = await res.json();
+        const inv = Array.isArray(data.invites) && data.invites[0] ? data.invites[0] : null;
+        if (inv) {
+          currentPendingInvite = inv;
+          renderAvatarContent(duelInvAvatar, inv.from?.avatar || '⚔');
+          duelInvTitle.textContent = `${inv.from?.nickname || inv.from?.username} зовёт на дуэль`;
+          duelInviteBanner.classList.add('show');
+          if (lastNotifiedInviteId !== inv.id) {
+            lastNotifiedInviteId = inv.id;
+            playSFX('shop', { volume: 0.45, reverb: 0.35 });
+          }
+        } else {
+          currentPendingInvite = null;
+          duelInviteBanner.classList.remove('show');
+        }
+      } catch {}
+    }
+
+    duelInvitePollTimer = setInterval(pollIncomingDuelInvites, 5000);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        if (activeDuelId) pollActiveDuel();
+        else pollIncomingDuelInvites();
+      }
+    });
   </script>
 </body>
 </html>
