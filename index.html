@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>МУСОР ДРОП</title>
-  <link rel="preload" as="image" href="./art/pack-front.jpg?v=2" />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="modulepreload" href="https://unpkg.com/three@0.170.0/build/three.module.js" />
+  <link rel="preload" as="image" href="./art/pack-front.jpg?v=2" fetchpriority="high" />
   <link rel="preload" as="image" href="./art/pack-back.jpg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -5032,6 +5034,12 @@
     .bg-stage::after {
       opacity: 0.25;
     }
+    @media (hover: none), (max-width: 768px), (prefers-reduced-motion: reduce) {
+      .bg-stage {
+        animation: none !important;
+        will-change: auto;
+      }
+    }
 
     /* === SKELETON / GHOST-ЗАГЛУШКИ ПРИ ЗАГРУЗКЕ === */
     @keyframes skelShimmer {
@@ -5154,14 +5162,6 @@
     </div>
 
     <nav class="nav-tabs" id="nav-tabs">
-    <svg class="snow-cap-svg nav-snow-left" viewBox="0 0 112 20" fill="none" aria-hidden="true">
-      <path d="M2 14C6 6 16 3 28 5C42 7 54 2 70 4C86 6 98 3 109 8C104 12 94 10 84 12C72 14 62 11 48 13C34 15 20 12 10 15C5 16 2 16 2 14Z" fill="#ffffff"/>
-      <path d="M4 13C14 11 24 14 38 12C54 10 68 13 84 11C94 10 102 11 108 8" stroke="#dbeafe" stroke-width="1.3" stroke-linecap="round"/>
-    </svg>
-    <svg class="snow-cap-svg nav-snow-right" viewBox="0 0 118 30" fill="none" aria-hidden="true">
-      <path d="M8 8C20 4 36 6 52 4C68 2 84 5 98 4C108 3 115 7 116 14C116 16 113 18 111 27C109 18 106 16 103 23C101 16 97 14 91 13C76 11 62 14 46 12C32 10 18 13 8 8Z" fill="#ffffff"/>
-      <path d="M10 9C24 12 38 9 54 11C70 13 84 10 98 13" stroke="#dbeafe" stroke-width="1.3" stroke-linecap="round"/>
-    </svg>
     <div class="nav-glider" id="nav-glider"></div>
     <button class="nav-tab active" id="tab-open">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 2.6l1.6 1.1 1.6-1.1 1.6 1.1 1.7-1.1 1.7 1.1 1.6-1.1 1.6 1.1 1.6-1.1v18.8l-1.6-1.1-1.6 1.1-1.6-1.1-1.7 1.1-1.7-1.1-1.6 1.1-1.6-1.1-1.6 1.1V2.6zm3.3 6v6.8h6.4V8.6H8.8zm3.2 1.7l-1.5 1.7 1.5 1.7 1.5-1.7-1.5-1.7z"/></svg>
@@ -5189,7 +5189,6 @@
 
   <div class="hud-stats">
     <button class="stat-pill icon-pill" id="sound-toggle-btn" title="Громкость звука" aria-label="Громкость звука">
-      <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <span id="sound-icon-slot" style="display:inline-flex;align-items:center;justify-content:center;"></span>
     </button>
     <div class="sound-popover" id="sound-popover" role="dialog" aria-label="Громкость" style="flex-direction:column;align-items:stretch;gap:8px;width:236px;">
@@ -5203,9 +5202,8 @@
         <span id="music-toggle-state" style="font-family:'JetBrains Mono',monospace;font-weight:700;">ВКЛ</span>
       </button>
     </div>
-    <audio id="bg-music-audio" loop preload="auto" src="./art/christmas-fireplace.mp3"></audio>
+    <audio id="bg-music-audio" loop preload="none" src="./art/christmas-fireplace.mp3"></audio>
     <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления">
-      <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
         <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -5222,7 +5220,6 @@
       </div>
     </div>
     <button class="stat-pill daily-pill" id="daily-streak-btn" title="Ежедневные награды" aria-label="Ежедневные награды">
-      <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none">
         <rect x="3" y="5.5" width="18" height="15.5" rx="3.5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
         <path d="M3 9.5h18" stroke="#c2410c" stroke-width="1.4"/>
@@ -5234,7 +5231,6 @@
       <span class="daily-dot"></span>
     </button>
     <div class="stat-pill" id="packs-pill" title="Пакеты">
-      <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none">
         <path d="M5.5 2.4l1.6 1.2 1.6-1.2 1.6 1.2 1.7-1.2 1.7 1.2 1.6-1.2 1.6 1.2 1.6-1.2v19.2l-1.6-1.2-1.6 1.2-1.6-1.2-1.7 1.2-1.7-1.2-1.6 1.2-1.6-1.2-1.6 1.2V2.4z" fill="url(#hudPackG)" stroke="#0f172a" stroke-width="1.15" stroke-linejoin="round"/>
         <path d="M6.2 5.6h11.6M6.2 18.4h11.6" stroke="#94a3b8" stroke-width="1" stroke-opacity="0.55"/>
@@ -5245,7 +5241,6 @@
       <span id="packs-count">3</span>
     </div>
     <div class="stat-pill" id="coins-pill" title="Жетоны">
-      <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M12 1.8l8.6 4.9v10.6L12 22.2l-8.6-4.9V6.7L12 1.8z" fill="url(#mcRim)" stroke="#92400e" stroke-width="1.2"/><path d="M12 4.2l6.5 3.7v8.2L12 19.8l-6.5-3.7V7.9L12 4.2z" fill="url(#mcFace)" stroke="#fef08a" stroke-width="0.9" stroke-opacity="0.8"/><path d="M13 7.2l-4.2 5.3h3l-.8 4.3 4.3-5.5h-3l.7-4.1z" fill="#78350f"/><path d="M12.6 7.2l-3.8 4.8h2.6l-.6 3.6 3.7-4.7h-2.6l.7-3.7z" fill="#fffbeb"/></svg>
       <span id="coins-count">0</span>
     </div>
@@ -13324,14 +13319,15 @@
       }
 
       function spawnFlake(randomY = true) {
+        const alpha = 0.45 + Math.random() * 0.45;
         return {
           x: Math.random() * (w || window.innerWidth),
           y: randomY ? Math.random() * (h || window.innerHeight) : -8,
           r: 1.2 + Math.random() * 2.1,
-          vy: 0.35 + Math.random() * 0.55,
-          vx: (Math.random() - 0.5) * 0.25,
+          vy: 0.55 + Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.35,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.45 + Math.random() * 0.45
+          color: `rgba(255,255,255,${alpha.toFixed(2)})`
         };
       }
 
@@ -13339,29 +13335,50 @@
       flakes = Array.from({ length: count }, () => spawnFlake(true));
       window.addEventListener('resize', resizeSnow, { passive: true });
 
-      function tickSnow() {
-        if (!document.hidden) {
+      let snowRafId = 0;
+      let lastSnowTs = 0;
+
+      function tickSnow(ts) {
+        snowRafId = 0;
+        if (document.hidden) return;
+        if (ts - lastSnowTs >= 32) {
+          lastSnowTs = ts;
           ctx.clearRect(0, 0, w, h);
           for (let i = 0; i < flakes.length; i++) {
             const f = flakes[i];
-            f.phase += 0.018;
+            f.phase += 0.032;
             f.y += f.vy;
-            f.x += f.vx + Math.sin(f.phase) * 0.22;
+            f.x += f.vx + Math.sin(f.phase) * 0.32;
             if (f.y > h + 8) {
               flakes[i] = spawnFlake(false);
               continue;
             }
             if (f.x < -8) f.x = w + 6;
             else if (f.x > w + 8) f.x = -6;
+            ctx.fillStyle = f.color;
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
             ctx.fill();
           }
         }
-        requestAnimationFrame(tickSnow);
+        snowRafId = requestAnimationFrame(tickSnow);
       }
-      requestAnimationFrame(tickSnow);
+
+      function ensureSnowLoop() {
+        if (!document.hidden && !snowRafId) {
+          lastSnowTs = 0;
+          snowRafId = requestAnimationFrame(tickSnow);
+        }
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && snowRafId) {
+          cancelAnimationFrame(snowRafId);
+          snowRafId = 0;
+        } else {
+          ensureSnowLoop();
+        }
+      });
+      ensureSnowLoop();
     })();
 
     // --- СПОКОЙНАЯ НОВОГОДНЯЯ AMBIENT-МУЗЫКА + КНОПКА ВКЛ/ВЫКЛ ---
@@ -13437,7 +13454,7 @@
 
       if (musicEnabled) {
         attachUnlockListeners();
-        tryStartMusic();
+        setTimeout(tryStartMusic, 1500);
       }
       if (soundVolumeSlider) soundVolumeSlider.addEventListener('input', syncMusicVolume);
       if (soundMuteChip) soundMuteChip.addEventListener('click', () => setTimeout(syncMusicVolume, 10));
