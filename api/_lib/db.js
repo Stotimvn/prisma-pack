@@ -111,6 +111,15 @@ export async function ensureSchema() {
     CREATE INDEX IF NOT EXISTS idx_duels_p2_status ON duels (p2_id, status)
   `;
   await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p1_cooldown_uid TEXT DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p2_cooldown_uid TEXT DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS round_started_at TIMESTAMPTZ DEFAULT NOW()
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS notifications (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -187,11 +196,11 @@ export function computeCardBasePower(card, modifier = 'classic') {
   };
 }
 
-export function resolveDuelRound(p1Card, p2Card, modifier = 'classic') {
+export function resolveDuelRound(p1Card, p2Card, modifier = 'classic', { p1Extra = 0, p2Extra = 0 } = {}) {
   const a = computeCardBasePower(p1Card, modifier);
   const b = computeCardBasePower(p2Card, modifier);
-  let p1Power = a.power;
-  let p2Power = b.power;
+  let p1Power = a.power + (Number(p1Extra) || 0);
+  let p2Power = b.power + (Number(p2Extra) || 0);
 
   if (modifier === 'underdog') {
     if (b.tierLevel - a.tierLevel >= 2) p1Power += 140;

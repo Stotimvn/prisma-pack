@@ -213,7 +213,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 95;
+      z-index: 9950;
       pointer-events: none;
     }
 
@@ -3180,19 +3180,63 @@
       z-index: 9900;
       height: 100dvh;
       background:
-        radial-gradient(ellipse 85% 65% at 50% 45%, #1e293b 0%, #0f172a 60%, #070b14 100%);
-      color: #f8fafc;
+        radial-gradient(ellipse 92% 72% at 50% 44%, #f4f7fc 0%, #e4ebf6 55%, #d6e0f0 100%);
+      color: var(--ink);
       display: none;
       flex-direction: column;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 14px calc(12px + env(safe-area-inset-bottom, 0px));
-      gap: 8px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px));
+      gap: 10px;
       overflow: hidden;
     }
+    .duel-overlay::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+      background-size: 38px 38px;
+      pointer-events: none;
+    }
     .duel-overlay.open { display: flex; }
+    .duel-overlay.duel-shake {
+      animation: duelShake 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes duelShake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20% { transform: translate3d(-6px, 2px, 0); }
+      40% { transform: translate3d(6px, -2px, 0); }
+      60% { transform: translate3d(-4px, 1px, 0); }
+      80% { transform: translate3d(4px, -1px, 0); }
+    }
+
+    .duel-fx-flash {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 2;
+      transition: opacity 0.3s ease;
+    }
+    .duel-fx-flash.win-flash {
+      background: radial-gradient(circle at 50% 44%, rgba(251, 191, 36, 0.38) 0%, rgba(245, 158, 11, 0.14) 48%, transparent 76%);
+      animation: duelFlashFade 1.15s ease-out forwards;
+    }
+    .duel-fx-flash.lose-flash {
+      background: radial-gradient(circle at 50% 50%, transparent 32%, rgba(239, 68, 68, 0.26) 84%, rgba(185, 28, 28, 0.36) 100%);
+      animation: duelFlashFade 1.15s ease-out forwards;
+    }
+    @keyframes duelFlashFade {
+      0% { opacity: 0; }
+      18% { opacity: 1; }
+      100% { opacity: 0; }
+    }
 
     .duel-topbar {
+      position: relative;
+      z-index: 3;
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
       display: flex;
       align-items: center;
@@ -3200,40 +3244,76 @@
       gap: 8px;
       flex-shrink: 0;
     }
-    .duel-score-pill {
-      padding: 6px 14px;
+    .duel-topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .duel-score-pill,
+    .duel-timer-pill {
+      height: 36px;
+      padding: 0 14px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: var(--surface-strong);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       font-family: 'JetBrains Mono', monospace;
       font-size: 12.5px;
       font-weight: 700;
-      color: #f8fafc;
+      color: var(--ink);
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+    }
+    .duel-timer-pill.urgent {
+      background: #fef2f2;
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #dc2626;
     }
     .duel-exit-btn {
-      height: 34px;
+      height: 36px;
       padding: 0 14px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.06);
-      color: #e2e8f0;
-      font-size: 12px;
-      font-weight: 600;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      background: var(--surface-strong);
+      box-shadow: var(--shadow-sm);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
-    .duel-exit-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .duel-exit-btn:hover { background: #ffffff; color: var(--ink); }
+    .duel-exit-btn.surrender {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: rgba(239, 68, 68, 0.24);
+      color: #dc2626;
+    }
+    .duel-exit-btn.surrender.confirm {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
 
     .duel-mod-bar {
+      position: relative;
+      z-index: 3;
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
-      padding: 7px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: var(--surface-strong);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3244,18 +3324,34 @@
     }
     .duel-mod-tag {
       font-family: 'Unbounded', sans-serif;
-      font-size: 11px;
-      font-weight: 700;
-      color: #fde047;
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #fef3c7;
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      color: #b45309;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .duel-mod-desc {
-      font-size: 12px;
-      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+    .duel-comeback-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(249, 115, 22, 0.14);
+      border: 1px solid rgba(249, 115, 22, 0.32);
+      color: #c2410c;
     }
 
     .duel-arena {
+      position: relative;
+      z-index: 3;
       flex: 1 1 auto;
       min-height: 0;
       width: 100%;
@@ -3274,40 +3370,42 @@
       gap: 8px;
       padding: 5px 12px 5px 6px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: var(--surface-strong);
+      border: 1px solid rgba(15, 23, 42, 0.09);
+      box-shadow: var(--shadow-sm);
       font-size: 12.5px;
-      font-weight: 600;
-      color: #e2e8f0;
+      font-weight: 700;
+      color: var(--ink);
     }
     .duel-status-badge {
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(15, 23, 42, 0.06);
       font-size: 11px;
       font-weight: 700;
-      color: #94a3b8;
+      color: var(--ink-2);
     }
     .duel-status-badge.ready {
-      background: rgba(16, 185, 129, 0.22);
-      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      color: #047857;
     }
 
-    /* Овальный тактический стол (Концепт 1) */
+    /* Овальный тактический стол (Концепт 1 в светлой эстетике МУСОР ДРОП) */
     .duel-board-row {
       width: 100%;
-      max-width: 580px;
-      padding: clamp(18px, 3.2dvh, 30px) clamp(16px, 4vw, 42px);
+      max-width: 590px;
+      padding: clamp(18px, 3.2dvh, 28px) clamp(16px, 4vw, 42px);
       border-radius: 999px;
       background:
-        radial-gradient(ellipse 44% 68% at 26% 52%, rgba(251, 191, 36, 0.075), transparent 72%),
-        radial-gradient(ellipse 44% 68% at 74% 52%, rgba(56, 189, 248, 0.06), transparent 72%),
-        rgba(255, 255, 255, 0.028);
-      border: 1px solid rgba(148, 163, 184, 0.17);
+        radial-gradient(ellipse 44% 68% at 26% 52%, rgba(245, 158, 11, 0.11), transparent 72%),
+        radial-gradient(ellipse 44% 68% at 74% 52%, rgba(59, 130, 246, 0.08), transparent 72%),
+        rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(15, 23, 42, 0.1);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.07),
-        inset 0 -18px 36px rgba(0, 0, 0, 0.28),
-        0 20px 50px rgba(0, 0, 0, 0.35);
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 18px 44px rgba(15, 23, 42, 0.09);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -3316,7 +3414,7 @@
     }
     @media (max-width: 540px) {
       .duel-board-row {
-        border-radius: 36px;
+        border-radius: 34px;
         padding: 16px 12px;
       }
     }
@@ -3346,14 +3444,14 @@
       width: 100%;
       height: 100%;
       border-radius: 13px;
-      border: 1.5px dashed rgba(255, 255, 255, 0.22);
-      background: rgba(15, 23, 42, 0.42);
+      border: 1.5px dashed rgba(15, 23, 42, 0.22);
+      background: rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      color: rgba(255, 255, 255, 0.48);
+      color: var(--ink-3);
       font-size: 11.5px;
       font-weight: 600;
       text-align: center;
@@ -3375,8 +3473,8 @@
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
-      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.22);
+      border: 1.5px solid rgba(15, 23, 42, 0.14);
     }
     .duel-flip-face.back { transform: rotateY(180deg); }
     .duel-flip-face img {
@@ -3386,11 +3484,11 @@
       display: block;
     }
     .duel-card-slot.win-glow .duel-flip-face.front {
-      border-color: #fbbf24;
-      box-shadow: 0 0 28px rgba(251, 191, 36, 0.55), 0 14px 32px rgba(0, 0, 0, 0.5);
+      border-color: #f59e0b;
+      box-shadow: 0 0 28px rgba(245, 158, 11, 0.55), 0 14px 28px rgba(15, 23, 42, 0.26);
     }
     .duel-card-slot.lose-dim .duel-flip-face.front {
-      filter: grayscale(0.7) brightness(0.75);
+      filter: grayscale(0.75) brightness(0.8);
       transform: scale(0.92);
       transition: filter 0.4s ease, transform 0.4s ease;
     }
@@ -3399,26 +3497,26 @@
       min-height: 24px;
       padding: 3px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(15, 23, 42, 0.06);
+      border: 1px solid rgba(15, 23, 42, 0.1);
       font-family: 'JetBrains Mono', monospace;
       font-size: 12px;
       font-weight: 800;
-      color: #e2e8f0;
+      color: var(--ink-2);
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
     .duel-power-pill.active-pwr {
-      background: rgba(251, 191, 36, 0.16);
-      border-color: rgba(251, 191, 36, 0.42);
-      color: #fde047;
+      background: #fef3c7;
+      border-color: rgba(217, 119, 6, 0.35);
+      color: #b45309;
     }
     .duel-power-pill.win {
       background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      border-color: #fde047;
+      border-color: #f59e0b;
       color: #1c1917;
-      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.35);
     }
 
     .duel-vs-center {
@@ -3433,9 +3531,8 @@
       font-family: 'Unbounded', sans-serif;
       font-size: clamp(18px, 4vw, 24px);
       font-weight: 800;
-      color: rgba(255, 255, 255, 0.9);
+      color: var(--ink);
       letter-spacing: 0.06em;
-      text-shadow: 0 2px 16px rgba(255, 255, 255, 0.18);
     }
     .duel-result-box {
       text-align: center;
@@ -3450,12 +3547,14 @@
       font-size: clamp(14px, 3.6vw, 18px);
       font-weight: 800;
     }
-    .duel-result-headline.win { color: #fde047; }
-    .duel-result-headline.lose { color: #f87171; }
-    .duel-result-headline.draw { color: #cbd5e1; }
-    .duel-result-note { font-size: 12px; color: #94a3b8; }
+    .duel-result-headline.win { color: #d97706; }
+    .duel-result-headline.lose { color: #dc2626; }
+    .duel-result-headline.draw { color: var(--ink-2); }
+    .duel-result-note { font-size: 12.5px; font-weight: 600; color: var(--ink-2); }
 
     .duel-controls {
+      position: relative;
+      z-index: 3;
       width: 100%;
       max-width: 440px;
       display: flex;
@@ -3469,23 +3568,27 @@
       height: 44px;
       border-radius: 999px;
       border: none;
-      background: linear-gradient(135deg, #f59e0b, #fbbf24);
-      color: #1c1917;
+      background: linear-gradient(180deg, #1b2234 0%, #0b0f1a 100%);
+      color: #ffffff;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(245, 158, 11, 0.32);
+      box-shadow: 0 8px 22px rgba(11, 15, 26, 0.24);
+      transition: transform 0.14s ease, box-shadow 0.15s ease;
     }
+    .duel-cta-btn:active:not(:disabled) { transform: scale(0.97); }
     .duel-cta-btn:disabled {
-      background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.45);
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--ink-3);
       box-shadow: none;
       cursor: not-allowed;
     }
 
     .duel-hand-wrap {
+      position: relative;
+      z-index: 3;
       width: 100%;
-      max-width: 720px;
+      max-width: 740px;
       margin: 0 auto;
       flex-shrink: 0;
       display: flex;
@@ -3494,8 +3597,8 @@
     }
     .duel-hand-label {
       font-size: 11.5px;
-      font-weight: 600;
-      color: #94a3b8;
+      font-weight: 700;
+      color: var(--ink-2);
       display: flex;
       justify-content: space-between;
     }
@@ -3512,26 +3615,32 @@
       position: relative;
       flex: 0 0 80px;
       aspect-ratio: 63 / 88;
-      border-radius: 9px;
+      border-radius: 10px;
       padding: 2px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: #ffffff;
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
       overflow: hidden;
       scroll-snap-align: start;
-      transition: transform 0.16s ease, border-color 0.16s ease;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
-    .duel-hand-card:hover { transform: translateY(-4px); }
+    .duel-hand-card:hover:not(:disabled) { transform: translateY(-4px); }
     .duel-hand-card.selected {
       transform: translateY(-8px);
-      border-color: #fbbf24;
-      box-shadow: 0 8px 20px rgba(251, 191, 36, 0.35);
+      border-color: #f59e0b;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.35);
+    }
+    .duel-hand-card:disabled {
+      opacity: 0.45;
+      filter: grayscale(0.6);
+      cursor: not-allowed;
     }
     .duel-hand-card img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      border-radius: 7px;
+      border-radius: 8px;
       display: block;
     }
     .duel-hand-pwr {
@@ -3540,23 +3649,24 @@
       right: 4px;
       padding: 1px 5px;
       border-radius: 6px;
-      background: rgba(15, 23, 42, 0.9);
+      background: rgba(11, 15, 26, 0.9);
       color: #fde047;
       font-family: 'JetBrains Mono', monospace;
       font-size: 9.5px;
       font-weight: 800;
     }
-    .duel-hand-float {
+    .duel-hand-cooldown {
       position: absolute;
-      top: 4px;
-      left: 4px;
-      padding: 1px 4px;
-      border-radius: 5px;
-      background: rgba(15, 23, 42, 0.84);
-      color: #e2e8f0;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 8.5px;
-      font-weight: 700;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     /* Кнопка-колокольчик уведомлений в HUD */
@@ -4174,18 +4284,26 @@
 
   <!-- ПОЛНОЭКРАННАЯ АРЕНА ЖИВОЙ ДУЭЛИ 1 НА 1 -->
   <div class="duel-overlay" id="duel-overlay">
+    <div class="duel-fx-flash" id="duel-fx-flash"></div>
     <div class="duel-topbar">
-      <div class="duel-score-pill">
-        <span id="duel-round-badge">Раунд 1</span>
-        <span>·</span>
-        <span id="duel-score-text">Ты 0 : 0 Соперник</span>
+      <div class="duel-topbar-left">
+        <div class="duel-score-pill">
+          <span id="duel-round-badge">Раунд 1</span>
+          <span>·</span>
+          <span id="duel-score-text">Ты 0 : 0 Соперник</span>
+        </div>
+        <div class="duel-timer-pill" id="duel-timer-pill" style="display:none;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+          <span id="duel-timer-text">45с</span>
+        </div>
       </div>
-      <button type="button" class="duel-exit-btn" id="duel-exit-btn">Выйти</button>
+      <button type="button" class="duel-exit-btn" id="duel-exit-btn">Завершить</button>
     </div>
 
     <div class="duel-mod-bar" id="duel-mod-bar">
       <span class="duel-mod-tag" id="duel-mod-tag">КЛАССИКА</span>
       <span class="duel-mod-desc" id="duel-mod-desc">Побеждает наибольшая Сила</span>
+      <span class="duel-comeback-tag" id="duel-comeback-tag" style="display:none;">Второе дыхание +85</span>
     </div>
 
     <div class="duel-arena">
@@ -10844,30 +10962,82 @@
 
       const mod = duel.modifier || 'classic';
       const sorted = [...pulledCards].sort((a, b) => {
-        if (mod === 'clean_float') return (a.floatVal ?? 0.5) - (b.floatVal ?? 0.5);
         if (mod === 'inverse') return getClientCardPower(a, mod) - getClientCardPower(b, mod);
         return getClientCardPower(b, mod) - getClientCardPower(a, mod);
       });
 
+      const cdUid = pulledCards.length > 1 && duel.myCooldownUid ? String(duel.myCooldownUid) : null;
+
       sorted.forEach((card) => {
-        const pwr = getClientCardPower(card, mod);
+        const pwr = getClientCardPower(card, mod) + (duel.myComebackBonus || 0);
         const btn = document.createElement('button');
         btn.type = 'button';
-        const isSel = String(card.uid) === String(duelSelectedUid);
+        const isCooling = cdUid && String(card.uid) === cdUid;
+        const isSel = !isCooling && String(card.uid) === String(duelSelectedUid);
         btn.className = `duel-hand-card${isSel ? ' selected' : ''}`;
-        const fStr = typeof card.floatVal === 'number' ? card.floatVal.toFixed(2) : '0.35';
+        if (isCooling) btn.disabled = true;
         btn.innerHTML = `
           <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
-          <span class="duel-hand-float">${fStr}</span>
-          <span class="duel-hand-pwr">⚡${pwr}</span>
+          ${isCooling ? '<span class="duel-hand-cooldown">Отдых</span>' : `<span class="duel-hand-pwr">⚡${pwr}</span>`}
         `;
-        btn.addEventListener('click', () => {
-          duelSelectedUid = String(card.uid);
-          playSFX('click', { volume: 0.34, reverb: 0.1 });
-          renderDuelArena(activeDuelData);
-        });
+        if (!isCooling) {
+          btn.addEventListener('click', () => {
+            duelSelectedUid = String(card.uid);
+            playSFX('click', { volume: 0.34, reverb: 0.1 });
+            renderDuelArena(activeDuelData);
+          });
+        }
         duelHand.appendChild(btn);
       });
+    }
+
+    const duelFxFlash = document.getElementById('duel-fx-flash');
+    const duelTimerPill = document.getElementById('duel-timer-pill');
+    const duelTimerText = document.getElementById('duel-timer-text');
+    const duelComebackTag = document.getElementById('duel-comeback-tag');
+    let duelSurrenderArmedUntil = 0;
+    let duelTimeoutSentKey = '';
+
+    function triggerDuelFx(kind) {
+      if (duelFxFlash) {
+        duelFxFlash.className = 'duel-fx-flash';
+        void duelFxFlash.offsetWidth;
+        duelFxFlash.classList.add(kind === 'win' ? 'win-flash' : 'lose-flash');
+      }
+      if (kind === 'lose') {
+        duelOverlay.classList.remove('duel-shake');
+        void duelOverlay.offsetWidth;
+        duelOverlay.classList.add('duel-shake');
+      }
+    }
+
+    function updateDuelTimerUI(duel) {
+      if (!duelTimerPill || !duelTimerText) return;
+      if (!duel || duel.status !== 'active') {
+        duelTimerPill.style.display = 'none';
+        duelTimerPill.classList.remove('urgent');
+        return;
+      }
+      duelTimerPill.style.display = 'inline-flex';
+      const limit = Number(duel.turnLimitSec) || 45;
+      const startedMs = duel.roundStartedAt ? new Date(duel.roundStartedAt).getTime() : Date.now();
+      const elapsed = Math.max(0, Math.floor((Date.now() - startedMs) / 1000));
+      const left = Math.max(0, limit - elapsed);
+      duelTimerText.textContent = `${left}с`;
+      duelTimerPill.classList.toggle('urgent', left <= 10);
+
+      const tKey = `${duel.id}_${duel.roundNumber}`;
+      if (left === 0 && duelTimeoutSentKey !== tKey) {
+        duelTimeoutSentKey = tKey;
+        fetch('/api/duel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'timeout', duelId: duel.id })
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => { if (d?.duel) renderDuelArena(d.duel); })
+          .catch(() => {});
+      }
     }
 
     function renderDuelArena(duel) {
@@ -10880,6 +11050,21 @@
       duelScoreText.textContent = `Ты ${duel.myScore || 0} : ${duel.oppScore || 0} ${duel.opponent?.nickname || 'Друг'}`;
       duelModTag.textContent = modInfo.title;
       duelModDesc.textContent = modInfo.desc;
+      if (duelComebackTag) {
+        duelComebackTag.style.display = duel.myComebackBonus > 0 ? 'inline-flex' : 'none';
+      }
+
+      if (duel.status === 'active') {
+        duelExitBtn.classList.add('surrender');
+        if (Date.now() >= duelSurrenderArmedUntil) {
+          duelExitBtn.classList.remove('confirm');
+          duelExitBtn.textContent = 'Сдаться';
+        }
+      } else {
+        duelExitBtn.classList.remove('surrender', 'confirm');
+        duelExitBtn.textContent = 'Завершить';
+      }
+      updateDuelTimerUI(duel);
 
       if (duel.opponent) {
         renderAvatarContent(duelOppAvatar, duel.opponent.avatar || '🦊');
@@ -10925,7 +11110,7 @@
           ? hydrateCardForDuel(duel.myCard)
           : pulledCards.find((c) => String(c.uid) === String(duelSelectedUid));
         if (myCardObj) {
-          const pwr = getClientCardPower(myCardObj, duel.modifier);
+          const pwr = getClientCardPower(myCardObj, duel.modifier) + (duel.myComebackBonus || 0);
           duelMySlot.innerHTML = `
             <div class="duel-flip-inner">
               <div class="duel-flip-face front"><img src="${getCardPreviewUrl(myCardObj)}" alt="${myCardObj.name}" /></div>
@@ -10981,11 +11166,13 @@
           if (Array.isArray(duel.myCards)) applyServerCardsFromDuel(duel.myCards);
           if (duel.iWon) {
             playSFX('legendary', { volume: 0.58, reverb: 0.45 });
-            burstFx2D('legendary', { count: 28, y: window.innerHeight * 0.42 });
+            burstFx2D('legendary', { count: 36, y: window.innerHeight * 0.42 });
+            triggerDuelFx('win');
           } else if (duel.isDraw) {
             playSFX('flip', { volume: 0.45, reverb: 0.3 });
           } else {
-            playSFX('common', { volume: 0.45, reverb: 0.3 });
+            playSFX('click', { volume: 0.45, pitchShift: -0.38, reverb: 0.28 });
+            triggerDuelFx('lose');
           }
         }
 
@@ -11048,6 +11235,7 @@
 
     async function pollActiveDuel() {
       if (!activeDuelId || document.hidden) return;
+      if (activeDuelData) updateDuelTimerUI(activeDuelData);
       try {
         const res = await fetch(`/api/duel?id=${activeDuelId}`);
         if (!res.ok) return;
@@ -11116,9 +11304,35 @@
       }
     }
 
-    duelExitBtn.addEventListener('click', () => {
+    duelExitBtn.addEventListener('click', async () => {
       playSFX('click', { volume: 0.34, reverb: 0.1 });
-      const shouldCancel = activeDuelData && (activeDuelData.status === 'pending' || activeDuelData.status === 'active');
+      if (activeDuelData && activeDuelData.status === 'active') {
+        if (Date.now() > duelSurrenderArmedUntil) {
+          duelSurrenderArmedUntil = Date.now() + 3500;
+          duelExitBtn.classList.add('confirm');
+          duelExitBtn.textContent = 'Точно сдаться?';
+          setTimeout(() => {
+            if (activeDuelData?.status === 'active' && Date.now() >= duelSurrenderArmedUntil) {
+              duelExitBtn.classList.remove('confirm');
+              duelExitBtn.textContent = 'Сдаться';
+            }
+          }, 3550);
+          return;
+        }
+        duelSurrenderArmedUntil = 0;
+        const res = await fetch('/api/duel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'surrender', duelId: activeDuelData.id })
+        }).catch(() => null);
+        if (res && res.ok) {
+          const data = await res.json();
+          if (data.duel) { renderDuelArena(data.duel); return; }
+        }
+        closeDuelArena(false);
+        return;
+      }
+      const shouldCancel = activeDuelData && activeDuelData.status === 'pending';
       closeDuelArena(shouldCancel);
     });
 
