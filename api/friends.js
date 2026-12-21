@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
@@ -143,6 +143,14 @@ export default async function handler(req, res) {
             VALUES (${user.id}, ${target.id}, 'accepted')
             ON CONFLICT (user_id, friend_id) DO UPDATE SET status = 'accepted'
           `;
+          await createNotification(sql, {
+            userId: target.id,
+            actorId: user.id,
+            type: 'friend_accept',
+            title: `${user.nickname} принял(а) заявку`,
+            body: 'Теперь вы друзья',
+            meta: { username: user.username }
+          });
           return res.status(200).json({ status: 'accepted', message: `@${target.username} теперь в друзьях!` });
         }
 
@@ -160,6 +168,16 @@ export default async function handler(req, res) {
           VALUES (${user.id}, ${target.id}, 'pending')
           ON CONFLICT (user_id, friend_id) DO NOTHING
         `;
+        if (existing[0]?.status !== 'pending') {
+          await createNotification(sql, {
+            userId: target.id,
+            actorId: user.id,
+            type: 'friend_request',
+            title: `${user.nickname} хочет в друзья`,
+            body: `@${user.username}`,
+            meta: { username: user.username }
+          });
+        }
         return res.status(200).json({ status: 'pending', message: `Заявка отправлена @${target.username}` });
       }
 
@@ -177,6 +195,14 @@ export default async function handler(req, res) {
           VALUES (${user.id}, ${target.id}, 'accepted')
           ON CONFLICT (user_id, friend_id) DO UPDATE SET status = 'accepted'
         `;
+        await createNotification(sql, {
+          userId: target.id,
+          actorId: user.id,
+          type: 'friend_accept',
+          title: `${user.nickname} принял(а) заявку`,
+          body: `@${user.username} теперь в друзьях`,
+          meta: { username: user.username }
+        });
         return res.status(200).json({ ok: true });
       }
 
@@ -242,6 +268,14 @@ export default async function handler(req, res) {
           SET cards_json = ${JSON.stringify(targetCards.slice(0, 300))}::jsonb
           WHERE id = ${target.id}
         `;
+        await createNotification(sql, {
+          userId: target.id,
+          actorId: user.id,
+          type: 'gift',
+          title: `${user.nickname} подарил(а) карту`,
+          body: giftedCard.name || cardId,
+          meta: { username: user.username, cardId }
+        });
 
         return res.status(200).json({
           ok: true,

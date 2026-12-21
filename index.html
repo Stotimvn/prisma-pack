@@ -3480,6 +3480,154 @@
       font-size: 8.5px;
       font-weight: 700;
     }
+
+    /* Кнопка-колокольчик уведомлений в HUD */
+    .notif-bell-btn {
+      position: relative;
+    }
+    .notif-badge {
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #f8fafc;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+      pointer-events: none;
+    }
+    @keyframes notifRing {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(15deg); }
+      40% { transform: rotate(-14deg); }
+      60% { transform: rotate(10deg); }
+      80% { transform: rotate(-8deg); }
+    }
+    .notif-bell-btn.ringing svg {
+      animation: notifRing 0.55s ease-in-out;
+      transform-origin: 50% 4px;
+    }
+
+    /* Всплывающие уведомления (toast) о действиях друзей */
+    .notif-toast-stack {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      z-index: 65;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(330px, calc(100vw - 24px));
+      pointer-events: none;
+    }
+    .notif-toast {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      cursor: pointer;
+      animation: notifSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes notifSlideIn {
+      from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .notif-toast-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .notif-toast-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .notif-toast-sub {
+      font-size: 11.5px;
+      color: var(--ink-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* Список уведомлений в модалке */
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: min(62vh, 420px);
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .notif-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.035);
+      border: 1px solid rgba(15, 23, 42, 0.07);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .notif-item:hover {
+      background: rgba(15, 23, 42, 0.06);
+    }
+    .notif-item.unread {
+      background: rgba(59, 130, 246, 0.08);
+      border-color: rgba(59, 130, 246, 0.24);
+    }
+    .notif-item-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .notif-item-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .notif-item-sub {
+      font-size: 12px;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+    .notif-item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .notif-item-time {
+      font-size: 11px;
+      color: var(--ink-3);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3b82f6;
+    }
   </style>
 </head>
 <body>
@@ -3547,6 +3695,13 @@
       <input type="range" class="sound-slider" id="sound-volume-slider" min="0" max="100" value="85" aria-label="Уровень громкости" />
       <span class="sound-pct" id="sound-pct">85%</span>
     </div>
+    <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+      </svg>
+      <span class="notif-badge" id="notif-badge" style="display:none;">0</span>
+    </button>
     <button class="stat-pill daily-pill" id="daily-streak-btn" title="Ежедневные награды" aria-label="Ежедневные награды">
       <svg class="ic" viewBox="0 0 24 24" fill="none">
         <rect x="3" y="5.5" width="18" height="15.5" rx="3.5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
@@ -3653,6 +3808,25 @@
       <div style="font-size:12.5px; color:var(--ink-2);">Выбери лишнюю копию (1 подарок в день). Последняя карта всегда остаётся у тебя.</div>
       <div class="gift-grid" id="gift-card-grid"></div>
       <div class="form-msg" id="gift-modal-msg"></div>
+    </div>
+  </div>
+
+  <!-- ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ О ДЕЙСТВИЯХ ДРУЗЕЙ -->
+  <div class="notif-toast-stack" id="notif-toast-stack" aria-live="polite"></div>
+
+  <!-- МОДАЛКА УВЕДОМЛЕНИЙ -->
+  <div class="modal-backdrop" id="notif-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">Уведомления</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="secondary-btn" id="notif-read-all-btn" style="height:30px;padding:0 11px;font-size:12px;">Прочитать все</button>
+          <button type="button" class="modal-close" id="notif-modal-close" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+      <div class="notif-list" id="notif-list">
+        <div style="color:var(--ink-3);font-size:13px;text-align:center;padding:18px 0;">Пока нет уведомлений</div>
+      </div>
     </div>
   </div>
 
@@ -9490,10 +9664,14 @@
           recoveryCodeBox.classList.add('show');
         }
         refreshFriendBadge();
+        if (typeof fetchNotifications === 'function') fetchNotifications({ showToasts: false });
       } else {
         hudAccountLabel.textContent = 'Войти';
         renderAvatarContent(hudAvatar, guestAvatar);
         tabFriendsCount.style.display = 'none';
+        if (typeof notifBadge !== 'undefined' && notifBadge) notifBadge.style.display = 'none';
+        if (typeof seenNotifIds !== 'undefined') seenNotifIds.clear();
+        if (typeof notifInitialized !== 'undefined') notifInitialized = false;
         authBox.style.display = 'flex';
         profileBox.style.display = 'none';
         recoveryCodeBox.classList.remove('show');
@@ -10102,7 +10280,7 @@
               const r = await fetch('/api/friends', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'request', username: f.username })
+                body: JSON.stringify({ action: 'add', username: f.username })
               });
               if (r.ok) {
                 addBtn.textContent = 'Заявка отправлена';
@@ -10738,8 +10916,191 @@
       if (!document.hidden) {
         if (activeDuelId) pollActiveDuel();
         else pollIncomingDuelInvites();
+        fetchNotifications({ showToasts: true });
       }
     });
+
+    // --- УВЕДОМЛЕНИЯ О ВЗАИМОДЕЙСТВИЯХ ДРУЗЕЙ ---
+    const notifBtn = document.getElementById('notif-btn');
+    const notifBadge = document.getElementById('notif-badge');
+    const notifModal = document.getElementById('notif-modal');
+    const notifModalClose = document.getElementById('notif-modal-close');
+    const notifReadAllBtn = document.getElementById('notif-read-all-btn');
+    const notifListEl = document.getElementById('notif-list');
+    const notifToastStack = document.getElementById('notif-toast-stack');
+
+    let notifItems = [];
+    let notifUnreadCount = 0;
+    let notifInitialized = false;
+    const seenNotifIds = new Set();
+
+    function updateNotifBadge(count) {
+      notifUnreadCount = Math.max(0, Number(count) || 0);
+      if (notifUnreadCount > 0) {
+        notifBadge.style.display = 'inline-flex';
+        notifBadge.textContent = notifUnreadCount > 99 ? '99+' : String(notifUnreadCount);
+      } else {
+        notifBadge.style.display = 'none';
+      }
+    }
+
+    function handleNotifAction(n) {
+      if (!n) return;
+      if (!n.isRead) {
+        n.isRead = true;
+        updateNotifBadge(notifUnreadCount - 1);
+        fetch('/api/notifications', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'read', id: n.id })
+        }).catch(() => {});
+      }
+      notifModal.classList.remove('open');
+
+      if (n.type === 'gift') {
+        switchTab('collection');
+        refreshSessionFromServer();
+      } else if (n.type === 'duel_invite' || n.type === 'duel_accept' || n.type === 'duel_result' || n.type === 'duel_rematch') {
+        if (n.meta?.duelId && typeof openDuelModalById === 'function') {
+          openDuelModalById(n.meta.duelId);
+        } else {
+          switchTab('friends');
+        }
+      } else if (n.type === 'friend_request' || n.type === 'friend_accept') {
+        switchTab('friends');
+        if (n.meta?.username) openFriendCards(n.meta.username);
+      }
+    }
+
+    function showNotifToast(n) {
+      if (!notifToastStack) return;
+      const toast = document.createElement('div');
+      toast.className = 'notif-toast';
+      const avatarHtml = n.actor?.avatar ? (AVATAR_SVGS[n.actor.avatar] || AVATAR_SVGS.fox) : AVATAR_SVGS.fox;
+      toast.innerHTML = `
+        <div class="avatar-chip" style="width:34px;height:34px;flex-shrink:0;">${avatarHtml}</div>
+        <div class="notif-toast-body">
+          <div class="notif-toast-title">${n.title}</div>
+          ${n.body ? `<div class="notif-toast-sub">${n.body}</div>` : ''}
+        </div>
+      `;
+      toast.addEventListener('click', () => {
+        toast.remove();
+        handleNotifAction(n);
+      });
+      notifToastStack.appendChild(toast);
+      while (notifToastStack.children.length > 3) {
+        notifToastStack.firstElementChild.remove();
+      }
+      setTimeout(() => {
+        if (toast.parentNode) toast.remove();
+      }, 5200);
+    }
+
+    function renderNotifList() {
+      if (!notifListEl) return;
+      if (!currentUser) {
+        notifListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:18px 0;">Войди в профиль, чтобы видеть уведомления</div>';
+        return;
+      }
+      if (!notifItems.length) {
+        notifListEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:18px 0;">Пока нет уведомлений</div>';
+        return;
+      }
+      notifListEl.innerHTML = '';
+      notifItems.forEach((n) => {
+        const row = document.createElement('div');
+        row.className = `notif-item${n.isRead ? '' : ' unread'}`;
+        const avatarHtml = n.actor?.avatar ? (AVATAR_SVGS[n.actor.avatar] || AVATAR_SVGS.fox) : AVATAR_SVGS.fox;
+        row.innerHTML = `
+          <div class="avatar-chip" style="width:36px;height:36px;flex-shrink:0;">${avatarHtml}</div>
+          <div class="notif-item-content">
+            <div class="notif-item-title">${n.title}</div>
+            ${n.body ? `<div class="notif-item-sub">${n.body}</div>` : ''}
+          </div>
+          <div class="notif-item-right">
+            <div class="notif-item-time">${formatRelativeTime(n.createdAt)}</div>
+            ${n.isRead ? '' : '<span class="notif-dot"></span>'}
+          </div>
+        `;
+        row.addEventListener('click', () => handleNotifAction(n));
+        notifListEl.appendChild(row);
+      });
+    }
+
+    async function fetchNotifications({ showToasts = true } = {}) {
+      if (!currentUser) return;
+      try {
+        const res = await fetch('/api/notifications', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data.notifications) ? data.notifications : [];
+        notifItems = list;
+        updateNotifBadge(data.unreadCount);
+
+        let hasNew = false;
+        let shouldSyncCards = false;
+        list.forEach((n) => {
+          if (!seenNotifIds.has(n.id)) {
+            seenNotifIds.add(n.id);
+            if (notifInitialized && !n.isRead) {
+              hasNew = true;
+              if (showToasts) showNotifToast(n);
+              if (n.type === 'gift' || n.type === 'duel_result') shouldSyncCards = true;
+            }
+          }
+        });
+
+        if (!notifInitialized) {
+          notifInitialized = true;
+        } else if (hasNew) {
+          notifBtn.classList.remove('ringing');
+          void notifBtn.offsetWidth;
+          notifBtn.classList.add('ringing');
+          playSFX('click', { volume: 0.42, reverb: 0.14 });
+          if (shouldSyncCards) refreshSessionFromServer();
+          if (activeTabMode === 'friends') refreshFriendBadge();
+        }
+
+        if (notifModal.classList.contains('open')) renderNotifList();
+      } catch {}
+    }
+
+    notifBtn.addEventListener('click', () => {
+      playSFX('click', { volume: 0.36, reverb: 0.1 });
+      if (!currentUser) {
+        switchTab('account');
+        return;
+      }
+      renderNotifList();
+      notifModal.classList.add('open');
+      fetchNotifications({ showToasts: false });
+    });
+
+    notifModalClose.addEventListener('click', () => {
+      playSFX('click', { volume: 0.3, reverb: 0.08 });
+      notifModal.classList.remove('open');
+    });
+    notifModal.addEventListener('click', (e) => {
+      if (e.target === notifModal) notifModal.classList.remove('open');
+    });
+
+    notifReadAllBtn.addEventListener('click', async () => {
+      if (!currentUser) return;
+      playSFX('click', { volume: 0.34, reverb: 0.08 });
+      notifItems.forEach((n) => { n.isRead = true; });
+      updateNotifBadge(0);
+      renderNotifList();
+      await fetch('/api/notifications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'read-all' })
+      }).catch(() => {});
+    });
+
+    setInterval(() => {
+      if (currentUser && !document.hidden) fetchNotifications({ showToasts: true });
+    }, 8000);
   </script>
 </body>
 </html>

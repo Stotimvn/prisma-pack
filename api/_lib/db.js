@@ -101,6 +101,22 @@ export async function ensureSchema() {
   await sql`
     CREATE INDEX IF NOT EXISTS idx_duels_p2_status ON duels (p2_id, status)
   `;
+  await sql`
+    CREATE TABLE IF NOT EXISTS notifications (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      actor_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      type TEXT NOT NULL,
+      title TEXT NOT NULL,
+      body TEXT NOT NULL DEFAULT '',
+      meta_json JSONB NOT NULL DEFAULT '{}'::jsonb,
+      is_read BOOLEAN NOT NULL DEFAULT FALSE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications (user_id, is_read, created_at DESC)
+  `;
   _schemaReady = true;
 }
 
@@ -423,4 +439,16 @@ export function readJsonBody(req) {
     });
     req.on('error', reject);
   });
+}
+
+export async function createNotification(sql, { userId, actorId = null, type, title, body = '', meta = {} }) {
+  if (!userId || !type || !title) return;
+  try {
+    await sql`
+      INSERT INTO notifications (user_id, actor_id, type, title, body, meta_json)
+      VALUES (${userId}, ${actorId}, ${String(type)}, ${String(title)}, ${String(body || '')}, ${JSON.stringify(meta || {})}::jsonb)
+    `;
+  } catch (err) {
+    console.error('createNotification error:', err);
+  }
 }
