@@ -930,6 +930,62 @@
 
     .tradeup-btn:hover { background: var(--accent-2); transform: translateY(-1px); }
     .tradeup-btn:active { transform: scale(0.96); }
+    .tradeup-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .binder-slot.craft-disabled {
+      opacity: 0.34;
+      cursor: not-allowed;
+      filter: grayscale(0.45);
+    }
+    .binder-slot.craft-disabled:hover { transform: none; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+
+    .binder-slot.craft-active {
+      box-shadow: 0 0 0 3px var(--accent-2), 0 12px 28px rgba(79, 70, 229, 0.24);
+      transform: translateY(-3px);
+    }
+
+    .craft-badge {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 24px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      z-index: 3;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+
+    .craft-badge.active {
+      background: var(--accent-2);
+      border-color: rgba(255, 255, 255, 0.55);
+    }
+
+    .craft-minus {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 12px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
 
     .collection-grid {
       width: 100%;
@@ -1751,6 +1807,60 @@
         name: 'Гаражный Фурри', stat: 'VIBE 240', artKey: 'pinkfox',
         move1: ['Взгляд из подвала', '160', 'Встретил такого в 3 ночи в подъезде — автоматический пропуск хода.'],
         joke: '«Зашёл вынести мусор в тапочках и случайно стал эпической картой.»'
+      },
+      {
+        id: '#010', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#f97316', accent: '#fed7aa',
+        name: 'Батя из Преисподней', stat: 'VIBE 250', artKey: 'devil',
+        move1: ['Огненная затяжка', '170', 'Поджигает голосовой чат одним взглядом сквозь тёмные очки.'],
+        joke: '«Сказал „сейчас зайду на минутку“ и открыл филиал ада на сервере.»'
+      },
+      {
+        id: '#011', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#06b6d4', accent: '#a5f3fc',
+        name: 'Бешеный Язык', stat: 'VIBE 230', artKey: 'tongue',
+        move1: ['Стойка в носках', '155', 'Включает режим берсерка в белых носках и камуфляжных шортах.'],
+        joke: '«Когда забыл выключить вебку и услышал свой же мем в дискорде.»'
+      },
+      {
+        id: '#012', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#eab308', accent: '#fef08a',
+        name: 'Повелитель Гирлянды', stat: 'VIBE 240', artKey: 'garland',
+        move1: ['Новогодний пробой', '165', 'Забирается на стол в темноте, чтобы повесить 220 вольт уюта.'],
+        joke: '«Свет вырубило во всём подъезде, но его гирлянда всё равно сияет.»'
+      },
+      {
+        id: '#013', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#e11d48', accent: '#fecdd3',
+        name: 'Гот-Сквад 2007', stat: 'VIBE 260', artKey: 'gothduo',
+        move1: ['Умный прищур', '175', 'Один задумчиво трёт подбородок, вторая молча осуждает весь чат.'],
+        joke: '«Идеальный дуэт, чтобы с пафосом молчать в углу на любой тусовке.»'
+      },
+      {
+        id: '#014', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#f59e0b', accent: '#fde68a',
+        name: 'Фанатик на Массе', stat: 'VIBE 270', artKey: 'fanatik',
+        move1: ['Тяжёлый прищур', '180', 'Занимает 90% вебкамеры одной грудью и морально давит на соперника.'],
+        joke: '«Качает трапецию даже во время загрузки катки.»'
+      },
+      {
+        id: '#015', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#ec4899', accent: '#fbcfe8',
+        name: 'Бикини-Геймер', stat: 'VIBE 245', artKey: 'bikini',
+        move1: ['Воздушный чмок', '160', 'Включает вебку в полосатом топе — весь голосовой падает со стула.'],
+        joke: '«Проиграл спор в чате, но вошёл в образ слишком уверенно.»'
+      },
+      {
+        id: '#016', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#10b981', accent: '#a7f3d0',
+        name: 'Консервный Алхимик', stat: 'VIBE 235', artKey: 'alchemy',
+        move1: ['Эликсир из жестянки', '155', 'Заряжает RGB-мышку и варит секретное зелье прямо на столе.'],
+        joke: '«Тот самый друг, у которого на столе помещается всё, кроме порядка.»'
+      },
+      {
+        id: '#017', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#38bdf8', accent: '#bae6fd',
+        name: 'Агент Секрет-Очки', stat: 'VIBE 250', artKey: 'glasses',
+        move1: ['Блик веб-камеры', '165', 'Палит всех в отражении чёрных очков на красном геймерском кресле.'],
+        joke: '«Сидит в тёмной комнате в солнцезащитных очках, потому что будущее слишком яркое.»'
+      },
+      {
+        id: '#018', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#f472b6', accent: '#fce7f3',
+        name: 'Кот и Лапки-Шлёпки', stat: 'VIBE 255', artKey: 'catpaws',
+        move1: ['Мяу-топот', '170', 'Чёрный кот осуждает розовые тапки-когти, но всё равно сидит рядом.'],
+        joke: '«Кот считает, что эти огромные розовые лапы — его единственный достойный конкурент.»'
       }
     ];
 
@@ -1766,7 +1876,17 @@
       frog: './art/frog.jpg',
       cat: './art/cat.jpg',
       dragon: './art/dragon.jpg',
-      pinkfox: './art/pinkfox.jpg'
+      pinkfox: './art/pinkfox.jpg?v=2',
+      devil: './art/devil.jpg',
+      tongue: './art/tongue.jpg',
+      garland: './art/garland.jpg',
+      gothduo: './art/gothduo.jpg',
+      fanatik: './art/fanatik.jpg',
+      bikini: './art/bikini.jpg',
+      alchemy: './art/alchemy.jpg',
+      glasses: './art/glasses.jpg',
+      catpaws: './art/catpaws.jpg',
+      cardback: './art/card-back.jpg'
     };
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
@@ -1779,6 +1899,13 @@
         if (match) {
           if (typeof cardTextureCache !== 'undefined') cardTextureCache.delete(match.id);
           cardPreviewCache.delete(match.id);
+        }
+        if (key === 'cardback' && typeof cardTextureCache !== 'undefined') {
+          sharedCardBackTex = null;
+          cardTextureCache.clear();
+          if (typeof stage !== 'undefined' && stage === 'card_front' && typeof pendingCard !== 'undefined' && pendingCard) {
+            applyCardTextures(pendingCard);
+          }
         }
         if (typeof renderCollection === 'function') renderCollection();
       };
@@ -2605,42 +2732,23 @@
       g.lineWidth = 1.5;
       g.stroke();
 
-      // 3. Верхняя строка: кейс + серия слева, номер + VIBE справа
-      drawRoundedRect(g, 34, 34, 212, 28, 14);
-      g.fillStyle = 'rgba(15, 23, 42, 0.62)';
-      g.fill();
-      g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      g.lineWidth = 1;
-      g.stroke();
-      g.fillStyle = '#e2e8f0';
-      g.font = "700 11.5px 'JetBrains Mono', monospace";
-      g.fillText('МУСОР ДРОП · СЕРИЯ 01', 46, 52);
-
-      const totalStr = String(CARDS_DECK.length).padStart(3, '0');
-      const numText = `${card.id}/${totalStr} · ${card.stat}`;
-      g.font = "700 12px 'JetBrains Mono', monospace";
-      const numW = Math.ceil(g.measureText(numText).width) + 22;
-      drawRoundedRect(g, 526 - numW, 34, numW, 28, 14);
-      g.fillStyle = 'rgba(15, 23, 42, 0.62)';
-      g.fill();
-      g.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      g.stroke();
-      g.textAlign = 'right';
-      g.fillStyle = card.accent;
-      g.fillText(numText, 515, 52);
-      g.textAlign = 'left';
-
-      // 4. Крупное название карточки сверху
+      // 3. Верхняя строка: чистое крупное название карточки слева + VIBE справа (без шаблонной нумерации)
       g.save();
-      g.shadowColor = 'rgba(0, 0, 0, 0.65)';
+      g.shadowColor = 'rgba(0, 0, 0, 0.72)';
       g.shadowBlur = 14;
       g.shadowOffsetY = 3;
       g.fillStyle = '#ffffff';
-      g.font = "800 30px 'Unbounded', 'Onest', sans-serif";
-      g.fillText(card.name, 36, 104, 488);
+      g.font = "800 28px 'Unbounded', 'Onest', sans-serif";
+      g.fillText(card.name, 34, 72, 365);
+
+      g.textAlign = 'right';
+      g.fillStyle = card.accent;
+      g.font = "700 18px 'JetBrains Mono', monospace";
+      g.fillText(card.stat, 524, 68);
+      g.textAlign = 'left';
       g.restore();
 
-      // 5. Нижняя часть (без громоздких плашек): способность + описание
+      // 4. Нижняя часть (без громоздких плашек): способность + описание
       const mv = card.move1;
       g.fillStyle = card.accent;
       g.beginPath(); g.arc(44, 534, 6, 0, Math.PI * 2); g.fill();
@@ -2662,7 +2770,7 @@
       g.font = "500 15.5px 'Onest', sans-serif";
       const usedLines = wrapCanvasText(g, mv[2], 36, 572, 486, 21, 2);
 
-      // 6. Шутка / лорный текст с тонкой акцентной чертой слева
+      // 5. Шутка / лорный текст с тонкой акцентной чертой слева
       const jokeY = 572 + usedLines * 21 + 14;
       g.fillStyle = card.color;
       g.fillRect(36, jokeY - 12, 3, 38);
@@ -2672,15 +2780,15 @@
       wrapCanvasText(g, card.joke || '', 49, jokeY + 2, 470, 19, 2);
       g.restore();
 
-      // 7. Нижний ряд: звёзды редкости слева + косая цветная лента редкости справа (как на концепте 02)
+      // 6. Нижний ряд: звёзды + аккуратная подпись кейса «Мусор Дроп» слева, косая лента редкости справа
       const starsCount = card.stars || 1;
       g.fillStyle = card.tier === 'common' ? '#cbd5e1' : card.accent;
       g.font = "700 18px 'Onest', sans-serif";
       g.fillText('★'.repeat(starsCount), 36, 742);
 
-      g.fillStyle = 'rgba(255, 255, 255, 0.55)';
-      g.font = "600 11.5px 'JetBrains Mono', monospace";
-      g.fillText(`S01 · ${card.id}`, 36 + starsCount * 20 + 10, 740);
+      g.fillStyle = 'rgba(255, 255, 255, 0.68)';
+      g.font = "500 12.5px 'Onest', sans-serif";
+      g.fillText('Мусор Дроп', 36 + starsCount * 20 + 10, 740);
 
       // Скошенная лента редкости в правом нижнем углу
       const ribGrad = g.createLinearGradient(310, 712, 530, 752);
@@ -2723,7 +2831,7 @@
       return tex;
     }
 
-    // 3D-слой «выхода за рамку» для Epic / Legendary (реальный 3D-параллакс поверх стекла карточки!)
+    // 3D-слой «выхода за рамку» для Epic / Legendary (многогранные кристаллы, молнии и звёзды поверх стекла!)
     function createCardPopoutTexture(card) {
       const c = document.createElement('canvas');
       c.width = 560; c.height = 784;
@@ -2733,72 +2841,170 @@
         return new THREE.CanvasTexture(c);
       }
 
-      // Кристаллические угловые грани и 3D-искры поверх рамки (как у ex / Full Art в видео)
-      g.strokeStyle = card.accent;
-      g.lineWidth = 3;
-      const shards = [
-        [28, 120, 68, 86, 46, 152],
-        [532, 120, 492, 86, 514, 152],
-        [24, 420, 62, 392, 50, 450],
-        [536, 420, 498, 392, 510, 450]
-      ];
-      shards.forEach(([x1, y1, x2, y2, x3, y3]) => {
-        g.fillStyle = `${card.accent}66`;
-        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.closePath();
-        g.fill(); g.stroke();
-      });
+      const isLeg = card.tier === 'legendary';
 
-      // Яркий 4-лучевой блик поверх иллюстрации
-      const drawStar = (sx, sy, rad) => {
-        g.fillStyle = '#ffffff';
-        g.beginPath(); g.ellipse(sx, sy, rad, rad * 0.14, 0, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.ellipse(sx, sy, rad * 0.14, rad, 0, 0, Math.PI * 2); g.fill();
+      // 1. Многогранные 3D-треугольные кристаллы с градиентом и внутренними гранями
+      const drawFacetShard = (x1, y1, x2, y2, x3, y3, colA, colB) => {
+        const grad = g.createLinearGradient(x1, y1, x3, y3);
+        grad.addColorStop(0, colA);
+        grad.addColorStop(1, colB);
+        g.save();
+        g.fillStyle = grad;
+        g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.closePath();
+        g.fill();
+        g.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        g.lineWidth = 2;
+        g.stroke();
+        // Внутренняя грань-блик
+        const mx = (x1 + x2 + x3) / 3, my = (y1 + y2 + y3) / 3;
+        g.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.moveTo(x1, y1); g.lineTo(mx, my);
+        g.moveTo(x2, y2); g.lineTo(mx, my);
+        g.moveTo(x3, y3); g.lineTo(mx, my);
+        g.stroke();
+        g.restore();
       };
-      drawStar(115, 165, 22);
-      drawStar(445, 240, 28);
-      drawStar(390, 145, 16);
+
+      const cA = isLeg ? 'rgba(254, 240, 138, 0.78)' : 'rgba(232, 121, 249, 0.68)';
+      const cB = isLeg ? 'rgba(56, 189, 248, 0.58)' : 'rgba(99, 102, 241, 0.55)';
+      const cC = isLeg ? 'rgba(244, 114, 182, 0.68)' : 'rgba(56, 189, 248, 0.58)';
+
+      // Угловые и боковые 3D-кристаллы
+      drawFacetShard(16, 135, 76, 98, 42, 186, cA, cB);
+      drawFacetShard(544, 140, 484, 102, 518, 194, cC, cA);
+      drawFacetShard(12, 415, 66, 378, 44, 466, cB, cC);
+      drawFacetShard(548, 410, 494, 376, 516, 468, cA, cC);
+      drawFacetShard(22, 286, 52, 266, 34, 318, cC, cB);
+      drawFacetShard(538, 280, 506, 260, 524, 314, cB, cA);
+
+      // 2. Энергетические молнии / разряды вдоль боковых краёв
+      const drawBolt = (pts, glowCol) => {
+        g.save();
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        g.shadowColor = glowCol; g.shadowBlur = 14;
+        g.strokeStyle = glowCol; g.lineWidth = 4.5;
+        g.beginPath();
+        pts.forEach(([px, py], i) => (i === 0 ? g.moveTo(px, py) : g.lineTo(px, py)));
+        g.stroke();
+        g.shadowBlur = 0;
+        g.strokeStyle = '#ffffff'; g.lineWidth = 1.8;
+        g.stroke();
+        g.restore();
+      };
+
+      const boltCol = isLeg ? '#fde047' : (card.color || '#c084fc');
+      drawBolt([[24, 198], [46, 224], [30, 246], [56, 274], [36, 304]], boltCol);
+      drawBolt([[536, 206], [512, 232], [530, 256], [502, 284], [522, 316]], isLeg ? '#38bdf8' : '#f472b6');
+
+      if (isLeg) {
+        // Тонкие золотые/призматические орбитальные дуги по центру-верху для Legendary
+        g.save();
+        g.strokeStyle = 'rgba(254, 240, 138, 0.55)';
+        g.lineWidth = 1.6;
+        g.beginPath();
+        g.ellipse(280, 310, 244, 155, -0.22, 0.15, Math.PI * 0.42);
+        g.stroke();
+        g.strokeStyle = 'rgba(125, 211, 252, 0.5)';
+        g.beginPath();
+        g.ellipse(280, 310, 244, 155, -0.22, Math.PI * 1.15, Math.PI * 1.44);
+        g.stroke();
+        g.restore();
+      }
+
+      // 3. Яркие 4-лучевые звёздочки-плюсики поверх иллюстрации
+      const drawStar = (sx, sy, rad) => {
+        g.save();
+        g.shadowColor = '#ffffff'; g.shadowBlur = 10;
+        g.fillStyle = '#ffffff';
+        g.beginPath(); g.ellipse(sx, sy, rad, rad * 0.13, 0, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.ellipse(sx, sy, rad * 0.13, rad, 0, 0, Math.PI * 2); g.fill();
+        g.restore();
+      };
+      drawStar(96, 162, 22);
+      drawStar(464, 226, 26);
+      drawStar(422, 136, 15);
+      drawStar(84, 376, 17);
+      if (isLeg) {
+        drawStar(480, 396, 20);
+        drawStar(280, 126, 18);
+      }
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       return tex;
     }
 
-    function createCardBackTexture(color) {
+    let sharedCardBackTex = null;
+    function getSharedCardBackTexture() {
+      if (sharedCardBackTex) return sharedCardBackTex;
       const c = document.createElement('canvas');
       c.width = 560; c.height = 784;
       const g = c.getContext('2d');
 
-      const bg = g.createRadialGradient(280, 392, 20, 280, 392, 460);
-      bg.addColorStop(0, '#1e1b4b'); bg.addColorStop(1, '#070910');
-      g.fillStyle = bg; g.fillRect(0, 0, 560, 784);
-
-      g.strokeStyle = 'rgba(255,255,255,0.045)'; g.lineWidth = 2;
-      for (let i = -784; i < 1100; i += 24) {
-        g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 784, 784); g.stroke();
-        g.beginPath(); g.moveTo(i + 784, 0); g.lineTo(i, 784); g.stroke();
+      const backImg = ART_IMAGES.cardback;
+      if (backImg && backImg.complete && backImg.naturalWidth > 0) {
+        g.drawImage(backImg, 0, 0, 560, 784);
+      } else {
+        const bg = g.createRadialGradient(280, 392, 20, 280, 392, 460);
+        bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#090b10');
+        g.fillStyle = bg; g.fillRect(0, 0, 560, 784);
+        g.fillStyle = '#e2e8f0';
+        g.font = "800 24px 'Unbounded', 'Onest', sans-serif";
+        g.textAlign = 'center';
+        g.fillText('МУСОР ДРОП', 280, 460);
       }
-
-      drawRoundedRect(g, 24, 24, 512, 736, 24);
-      g.strokeStyle = color; g.lineWidth = 8; g.stroke();
-
-      g.save();
-      g.translate(280, 360);
-      g.beginPath(); g.arc(0, 0, 102, 0, Math.PI * 2);
-      g.fillStyle = '#090d16'; g.fill();
-      g.lineWidth = 8; g.strokeStyle = color; g.stroke();
-      g.rotate(Math.PI / 4);
-      g.fillStyle = color; g.fillRect(-32, -32, 64, 64);
-      g.restore();
-
-      g.fillStyle = 'rgba(255,255,255,0.85)';
-      g.font = '900 24px system-ui, sans-serif';
-      g.textAlign = 'center';
-      g.fillText('PRISMA PACK', 280, 520);
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
+      if (backImg && backImg.complete && backImg.naturalWidth > 0) {
+        sharedCardBackTex = tex;
+        // Генерация селективной PBR-карты (глубокий графит + зеркальный жидкий хром на волнах и ведре)
+        const srcData = g.getImageData(0, 0, 560, 784).data;
+        const metC = document.createElement('canvas');
+        metC.width = 560; metC.height = 784;
+        const metCtx = metC.getContext('2d');
+        const metImg = metCtx.createImageData(560, 784);
+
+        const emC = document.createElement('canvas');
+        emC.width = 560; emC.height = 784;
+        const emCtx = emC.getContext('2d');
+        const emImg = emCtx.createImageData(560, 784);
+
+        for (let i = 0; i < srcData.length; i += 4) {
+          const r = srcData[i], gr = srcData[i + 1], b = srcData[i + 2];
+          const lum = (0.299 * r + 0.587 * gr + 0.114 * b) / 255;
+          const chromeFactor = Math.max(0, Math.min(1, (lum - 0.22) / 0.36));
+          const met = Math.round((0.10 + chromeFactor * 0.84) * 255);
+          metImg.data[i] = metImg.data[i + 1] = metImg.data[i + 2] = met;
+          metImg.data[i + 3] = 255;
+          emImg.data[i] = Math.round(r * chromeFactor);
+          emImg.data[i + 1] = Math.round(gr * chromeFactor);
+          emImg.data[i + 2] = Math.round(b * chromeFactor);
+          emImg.data[i + 3] = 255;
+        }
+        metCtx.putImageData(metImg, 0, 0);
+        emCtx.putImageData(emImg, 0, 0);
+
+        const metTex = new THREE.CanvasTexture(metC);
+        const emTex = new THREE.CanvasTexture(emC);
+        emTex.colorSpace = THREE.SRGBColorSpace;
+        cardBackMat.metalnessMap = metTex;
+        cardBackMat.metalness = 1.0;
+        cardBackMat.emissiveMap = emTex;
+        cardBackMat.emissiveIntensity = 0.52;
+        cardBackMat.iridescence = 0.55;
+        cardBackMat.iridescenceIOR = 1.48;
+        cardBackMat.iridescenceThicknessRange = [180, 460];
+        cardBackMat.needsUpdate = true;
+      }
       return tex;
+    }
+
+    function createCardBackTexture(color) {
+      return getSharedCardBackTexture();
     }
 
     // --- ПРОЦЕДУРНАЯ КАРТА ШЕРОХОВАТОСТИ КАРТОЧКИ: ЕДВА ЗАМЕТНЫЕ ОТПЕЧАТКИ ПАЛЬЦЕВ И МИКРО-ПОТЁРТОСТИ ---
@@ -3512,11 +3718,117 @@
     cardFrontMesh.position.z = 0.015;
     cardGroup.add(cardFrontMesh);
 
+    // ЖИВОЙ ГОЛОГРАФИЧЕСКИЙ ШЕЙДЕР ПОВЕРХ КАРТЫ (реальная переливающаяся радуга, призматическая сетка и блик от поворота!)
+    const cardHoloUniforms = {
+      uTime: { value: 0 },
+      uTilt: { value: new THREE.Vector2(0, 0) },
+      uTier: { value: 0 } // 0=common, 1=rare, 2=epic, 3=legendary
+    };
+    const cardHoloMat = new THREE.ShaderMaterial({
+      uniforms: cardHoloUniforms,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec2 uTilt;
+        uniform float uTier;
+        varying vec2 vUv;
+
+        vec3 rainbow(float t) {
+          return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
+        }
+
+        float hash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+
+        void main() {
+          if (uTier < 0.5) discard;
+
+          vec2 uv = vUv;
+          // Маска внешней рамки (для особо яркого перелива радужной каймы!)
+          float edgeDist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
+          float borderMask = 1.0 - smoothstep(0.018, 0.065, edgeDist);
+
+          // Диагональная волна, бегущая от угла поворота карты + времени
+          float phase = uv.x * 1.4 + uv.y * 0.9 + uTilt.x * 1.45 - uTilt.y * 0.95 + uTime * 0.28;
+          float sheen = pow(max(0.0, sin(phase * 3.14159)), 6.0);
+
+          // Тонкая призматическая волна без квадратных/пиксельных бликов
+          vec2 gUv = uv * vec2(22.0, 31.0);
+          float triA = abs(fract(gUv.x + gUv.y * 0.5) - 0.5);
+          float triB = abs(fract(gUv.x - gUv.y * 0.5) - 0.5);
+          float prismGrid = smoothstep(0.42, 0.5, max(triA, triB));
+
+          vec3 col = vec3(0.0);
+          float alpha = 0.0;
+
+          if (uTier > 2.5) {
+            // LEGENDARY: живая переливающаяся радуга по всей рамке + плавная призматическая волна
+            vec3 rb = rainbow(phase * 0.65);
+            vec3 rbBorder = rainbow(uv.x * 0.8 + uv.y * 0.8 + uTime * 0.45 + uTilt.x * 1.2);
+            col = rb * (0.16 + sheen * 0.44 + prismGrid * 0.18) + rbBorder * borderMask * 0.85;
+            alpha = clamp(0.12 + sheen * 0.36 + borderMask * 0.62 + prismGrid * 0.14, 0.0, 0.85);
+          } else if (uTier > 1.5) {
+            // EPIC: неоново-фиолетово-розовый перелив + треугольный хром-паттерн
+            vec3 epCol = mix(vec3(0.92, 0.35, 0.98), vec3(0.35, 0.78, 1.0), 0.5 + 0.5 * sin(phase * 2.2));
+            col = epCol * (0.12 + sheen * 0.38 + prismGrid * 0.20) + epCol * borderMask * 0.65;
+            alpha = clamp(0.09 + sheen * 0.30 + borderMask * 0.48 + prismGrid * 0.13, 0.0, 0.72);
+          } else {
+            // RARE: чистый серебристо-голубой диагональный foil-блик
+            vec3 rareCol = vec3(0.55, 0.86, 1.0);
+            col = rareCol * (sheen * 0.36 + borderMask * 0.28);
+            alpha = clamp(sheen * 0.28 + borderMask * 0.22, 0.0, 0.45);
+          }
+
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const cardHoloMesh = new THREE.Mesh(createNormalizedFaceGeo(cardShape, cardW, cardH), cardHoloMat);
+    cardHoloMesh.position.z = 0.022;
+    cardGroup.add(cardHoloMesh);
+
     // 3D-слой «выхода за рамку» чуть впереди лицевой стороны для Epic / Legendary
     const cardPopoutMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false });
     const cardPopoutMesh = new THREE.Mesh(new THREE.PlaneGeometry(cardW, cardH), cardPopoutMat);
-    cardPopoutMesh.position.z = 0.055;
+    cardPopoutMesh.position.z = 0.058;
     cardGroup.add(cardPopoutMesh);
+
+    // Парящие 3D-звёздочки-плюсики вокруг карточки на разной глубине Z (загораются при вращении!)
+    const starFlareTex = createStarFlareTexture();
+    const cardFloatFx = [];
+    const floatConfigs = [
+      { x: -0.96, y: 0.92, z: 0.11, s: 0.46, ph: 0.2, minTier: 1 },
+      { x: 0.98, y: 0.64, z: 0.14, s: 0.52, ph: 1.4, minTier: 1 },
+      { x: -0.88, y: -0.78, z: 0.09, s: 0.42, ph: 2.7, minTier: 1 },
+      { x: 0.95, y: -0.68, z: 0.13, s: 0.48, ph: 3.9, minTier: 2 },
+      { x: -1.04, y: 0.12, z: 0.16, s: 0.38, ph: 5.1, minTier: 2 },
+      { x: 1.04, y: -0.05, z: 0.15, s: 0.40, ph: 0.9, minTier: 2 },
+      { x: -0.52, y: 1.38, z: 0.12, s: 0.44, ph: 2.1, minTier: 3 },
+      { x: 0.48, y: -1.36, z: 0.12, s: 0.44, ph: 4.5, minTier: 3 }
+    ];
+    floatConfigs.forEach((cfg) => {
+      const m = new THREE.SpriteMaterial({
+        map: starFlareTex, color: 0xffffff, transparent: true, opacity: 0,
+        blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const sp = new THREE.Sprite(m);
+      sp.position.set(cfg.x, cfg.y, cfg.z);
+      sp.scale.set(cfg.s, cfg.s, 1);
+      cardGroup.add(sp);
+      cardFloatFx.push({ sprite: sp, mat: m, cfg });
+    });
 
     const cardBackMesh = new THREE.Mesh(createNormalizedFaceGeo(cardShape, cardW, cardH), cardBackMat);
     cardBackMesh.rotation.y = Math.PI;
@@ -3557,6 +3869,16 @@
     cardGroup.add(cornerFlareSprite);
 
     function applyCardRarityFinish(card) {
+      const tierNum = card.tier === 'legendary' ? 3 : (card.tier === 'epic' ? 2 : (card.tier === 'rare' ? 1 : 0));
+      cardHoloUniforms.uTier.value = tierNum;
+      cardHoloMesh.visible = tierNum > 0;
+      cardFloatFx.forEach(({ sprite, mat, cfg }) => {
+        sprite.visible = tierNum >= cfg.minTier;
+        if (tierNum === 3) mat.color.set(cfg.ph % 2 < 1 ? 0xfef08a : 0xbae6fd);
+        else if (tierNum === 2) mat.color.set(cfg.ph % 2 < 1 ? 0xf0abfc : 0x7dd3fc);
+        else mat.color.set(0xbae6fd);
+      });
+
       if (card.tier === 'common') {
         cardFrontMat.metalness = 0.04; cardFrontMat.roughness = 0.62;
         cardFrontMat.clearcoat = 0.12; cardFrontMat.iridescence = 0.0;
@@ -3821,6 +4143,8 @@
     // --- ВВОД (ТАП ДЛЯ ОТКРЫТИЯ ПАКЕТА, ПЕРЕТЯГИВАНИЕ ДЛЯ 3D-ОСМОТРА) ---
     let mode = null;
     let downX = 0, downY = 0, lastX = 0, lastY = 0, dragDist = 0;
+    let packIdleAfterDrag = 0;
+    let cardIdleAfterDrag = 0;
 
     canvas.addEventListener('pointerdown', (e) => {
       if (
@@ -3837,10 +4161,12 @@
       if (stage === 'pack') {
         mode = 'rotate_pack';
         pVelX = 0; pVelY = 0;
+        packIdleAfterDrag = 0;
       } else if (stage === 'card_front') {
         mode = 'rotate_card';
         flipping = false;
         userHasDraggedCard = true;
+        cardIdleAfterDrag = 0;
         cVelX = 0; cVelY = 0;
       }
     });
@@ -3868,6 +4194,10 @@
     window.addEventListener('pointerup', () => {
       if (mode === 'rotate_pack' && dragDist < 12 && stage === 'pack') {
         startTapPackOpening();
+      } else if (mode === 'rotate_pack') {
+        packIdleAfterDrag = 0;
+      } else if (mode === 'rotate_card') {
+        cardIdleAfterDrag = 0;
       }
       mode = null;
     });
@@ -4106,11 +4436,19 @@
           packGroup.position.set(0, 0, 0);
         }
 
-        // Натуральное переливание света по фольге (плавный микро-наклон вместо скакания по Y)
+        // Натуральное переливание света по фольге + автовозврат к лицевой стороне через 2.5с после осмотра
         if (mode !== 'rotate_pack') {
           pRotY += pVelY;
           pRotX = Math.max(-0.9, Math.min(0.9, pRotX + pVelX));
           pVelX *= 0.92; pVelY *= 0.94;
+          packIdleAfterDrag += 0.016;
+          if (packIdleAfterDrag > 2.4) {
+            const diffPY = Math.atan2(Math.sin(-0.18 - pRotY), Math.cos(-0.18 - pRotY));
+            pRotY += diffPY * 0.07;
+            pRotX += (0.04 - pRotX) * 0.07;
+          }
+        } else {
+          packIdleAfterDrag = 0;
         }
         const idleSwayY = mode ? 0 : Math.sin(t * 1.15) * 0.11;
         const idleSwayX = mode ? 0 : Math.cos(t * 0.85) * 0.032;
@@ -4233,8 +4571,40 @@
               cRotX = Math.max(-1.1, Math.min(1.1, cRotX + cVelX));
               cVelX *= 0.92; cVelY *= 0.94;
               cRotZ *= 0.9;
+              cardIdleAfterDrag += 0.016;
+              if (cardIdleAfterDrag > 2.4) {
+                const diffCY = Math.atan2(Math.sin(0 - cRotY), Math.cos(0 - cRotY));
+                cRotY += diffCY * 0.08;
+                cRotX += (0 - cRotX) * 0.08;
+                cRotZ += (0 - cRotZ) * 0.08;
+                if (Math.abs(diffCY) < 0.01 && Math.abs(cRotX) < 0.01) {
+                  cRotY = 0; cRotX = 0; cRotZ = 0;
+                  userHasDraggedCard = false;
+                  cardIdleElapsed = 0;
+                }
+              }
             }
+          } else {
+            cardIdleAfterDrag = 0;
           }
+        }
+
+        // Живой голографический шейдер и парящие 3D-звёздочки-плюсики реагируют на поворот карты!
+        cardHoloUniforms.uTime.value = t;
+        cardHoloUniforms.uTilt.value.set(cRotY, cRotX);
+        const frontFacing = Math.max(0, Math.cos(cRotY));
+        const spinBoost = Math.min(1, (Math.abs(cVelY) + Math.abs(cVelX)) * 18);
+        cardHoloMesh.visible = cardHoloUniforms.uTier.value > 0 && frontFacing > 0.08;
+        cardPopoutMesh.visible = (pendingCard && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary')) && frontFacing > 0.08;
+
+        for (let i = 0; i < cardFloatFx.length; i++) {
+          const fx = cardFloatFx[i];
+          if (!fx.sprite.visible) continue;
+          const wave = 0.5 + 0.5 * Math.sin(t * 2.6 + fx.cfg.ph + cRotY * 2.2);
+          fx.mat.opacity = frontFacing * (0.28 + wave * 0.55 + spinBoost * 0.35);
+          const sc = fx.cfg.s * (0.72 + wave * 0.45 + spinBoost * 0.35);
+          fx.sprite.scale.set(sc, sc, 1);
+          fx.sprite.position.y = fx.cfg.y + Math.sin(t * 1.5 + fx.cfg.ph) * 0.05;
         }
 
         // Угловая 4-лучевая звезда: мягко вспыхивает когда карточка стоит ровно на 0°
@@ -4393,14 +4763,39 @@
     const albumProgressFill = document.getElementById('album-progress-fill');
     const tradeupControls = document.getElementById('tradeup-controls');
 
-    function triggerTradeUp(fromTier, toTier) {
-      const indices = [];
-      for (let i = pulledCards.length - 1; i >= 0 && indices.length < 3; i--) {
-        const deckItem = CARDS_DECK.find((d) => d.id === pulledCards[i].id);
-        if (deckItem && deckItem.tier === fromTier) indices.push(i);
-      }
-      if (indices.length < 3) return;
-      indices.forEach((idx) => pulledCards.splice(idx, 1));
+    let craftMode = false;
+    let craftTier = null;
+    const craftSelected = new Map(); // cardId -> количество выбранных дубликатов
+    const NEXT_TIER = { common: 'rare', rare: 'epic', epic: 'legendary' };
+    const NEXT_TIER_LABEL = { common: 'Редкую', rare: 'Эпик', epic: 'Легу' };
+
+    function getCraftTotalSelected() {
+      let sum = 0;
+      craftSelected.forEach((v) => { sum += v; });
+      return sum;
+    }
+
+    function executeCustomCraft() {
+      if (!craftTier || getCraftTotalSelected() !== 3) return;
+      const toTier = NEXT_TIER[craftTier];
+      if (!toTier) return;
+
+      // Удаляем строго выбранные дубликаты, всегда оставляя минимум 1 экземпляр каждой карты
+      craftSelected.forEach((countToRemove, cardId) => {
+        const ownedIndices = [];
+        for (let i = 0; i < pulledCards.length; i++) {
+          if (pulledCards[i].id === cardId) ownedIndices.push(i);
+        }
+        const safeRemove = Math.min(countToRemove, Math.max(0, ownedIndices.length - 1));
+        for (let k = 0; k < safeRemove; k++) {
+          const idx = pulledCards.findIndex((c) => c.id === cardId);
+          if (idx !== -1) pulledCards.splice(idx, 1);
+        }
+      });
+
+      craftMode = false;
+      craftTier = null;
+      craftSelected.clear();
       saveCollection();
 
       const nextPool = CARDS_DECK.filter((c) => c.tier === toTier);
@@ -4428,7 +4823,7 @@
       collectionGrid.innerHTML = '';
       collectionEmpty.style.display = 'none';
 
-      // Группируем по слотам серии (8 слотов как настоящий TCG Binder)
+      // Группируем по слотам серии
       const byId = new Map();
       pulledCards.forEach((item) => {
         if (!byId.has(item.id)) byId.set(item.id, []);
@@ -4440,49 +4835,137 @@
       albumProgressText.textContent = `Собрано ${uniqueCount} / ${CARDS_DECK.length}`;
       albumProgressFill.style.width = `${pct}%`;
 
-      // Кнопки контракта обмена 3 -> 1
-      tradeupControls.innerHTML = '';
-      const tierCounts = { common: 0, rare: 0, epic: 0 };
-      pulledCards.forEach((c) => {
-        const d = CARDS_DECK.find((x) => x.id === c.id);
-        if (d && tierCounts[d.tier] !== undefined) tierCounts[d.tier]++;
+      // Считаем только свободные ДУБЛИКАТЫ (1 копия каждой карты всегда защищена!)
+      const spareDupCounts = { common: 0, rare: 0, epic: 0 };
+      CARDS_DECK.forEach((d) => {
+        const owned = byId.get(d.id)?.length || 0;
+        const spares = Math.max(0, owned - 1);
+        if (spareDupCounts[d.tier] !== undefined) spareDupCounts[d.tier] += spares;
       });
-      const recipes = [
-        { from: 'common', to: 'rare', label: '3 Обыч. → Редкая' },
-        { from: 'rare', to: 'epic', label: '3 Редк. → Эпик' },
-        { from: 'epic', to: 'legendary', label: '3 Эпик → Лега' }
-      ];
-      recipes.forEach((rec) => {
-        if (tierCounts[rec.from] >= 3) {
-          const btn = document.createElement('button');
-          btn.className = 'tradeup-btn';
-          btn.innerHTML = `${SVG_SWAP}<span>${rec.label}</span>`;
-          btn.addEventListener('click', () => triggerTradeUp(rec.from, rec.to));
-          tradeupControls.appendChild(btn);
-        }
-      });
+      const canCraftAny = spareDupCounts.common >= 3 || spareDupCounts.rare >= 3 || spareDupCounts.epic >= 3;
+      if (craftMode && !canCraftAny) {
+        craftMode = false;
+        craftTier = null;
+        craftSelected.clear();
+      }
 
-      // Рисуем все 8 слотов по порядку (#001..#008): открытые — настоящие карточки, закрытые — силуэты
+      // Панель управления крафтом дубликатов
+      tradeupControls.innerHTML = '';
+      if (!craftMode) {
+        if (canCraftAny) {
+          const startBtn = document.createElement('button');
+          startBtn.className = 'tradeup-btn';
+          startBtn.innerHTML = `${SVG_SWAP}<span>Обмен дубликатов</span>`;
+          startBtn.addEventListener('click', () => {
+            craftMode = true;
+            craftTier = null;
+            craftSelected.clear();
+            renderCollection();
+          });
+          tradeupControls.appendChild(startBtn);
+        }
+      } else {
+        const totalSel = getCraftTotalSelected();
+        const hintSpan = document.createElement('span');
+        hintSpan.style.cssText = 'font-size:12px;font-weight:600;color:var(--ink-2);align-self:center;';
+        hintSpan.textContent = craftTier
+          ? `Выбрано ${totalSel}/3`
+          : 'Выбери 3 дубликата одного тира';
+
+        const confirmBtn = document.createElement('button');
+        confirmBtn.className = 'tradeup-btn';
+        confirmBtn.disabled = totalSel !== 3;
+        confirmBtn.innerHTML = `${SVG_SWAP}<span>${craftTier ? `Скрафтить ${NEXT_TIER_LABEL[craftTier]}` : 'Скрафтить'}</span>`;
+        confirmBtn.addEventListener('click', executeCustomCraft);
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'secondary-btn';
+        cancelBtn.style.cssText = 'height:32px;padding:0 12px;font-size:12px;border-radius:999px;';
+        cancelBtn.textContent = 'Отмена';
+        cancelBtn.addEventListener('click', () => {
+          craftMode = false;
+          craftTier = null;
+          craftSelected.clear();
+          renderCollection();
+        });
+
+        tradeupControls.appendChild(hintSpan);
+        tradeupControls.appendChild(confirmBtn);
+        tradeupControls.appendChild(cancelBtn);
+      }
+
+      // Рисуем все слоты по порядку (#001..#009)
       CARDS_DECK.forEach((deckItem) => {
         const ownedList = byId.get(deckItem.id) || [];
         const el = document.createElement('div');
         if (ownedList.length > 0) {
+          const spares = Math.max(0, ownedList.length - 1);
+          const sel = craftSelected.get(deckItem.id) || 0;
+          const totalSel = getCraftTotalSelected();
+          const tierAllowed = !craftTier || craftTier === deckItem.tier;
+          const canPickInCraft = spares > 0 && NEXT_TIER[deckItem.tier] && tierAllowed && (spareDupCounts[deckItem.tier] >= 3 || craftTier === deckItem.tier);
+
           el.className = 'binder-slot';
+          if (craftMode) {
+            if (!canPickInCraft) el.classList.add('craft-disabled');
+            else if (sel > 0) el.classList.add('craft-active');
+          }
+
           const previewUrl = getCardPreviewUrl(deckItem);
+          let badgeHtml = '';
+          if (craftMode) {
+            if (spares === 0) {
+              badgeHtml = `<span class="craft-badge">×1 · Защита</span>`;
+            } else if (canPickInCraft) {
+              badgeHtml = `<span class="craft-badge ${sel > 0 ? 'active' : ''}">
+                ${sel > 0 ? `Выбрано: ${sel}/${spares}` : `Дубли: ${spares}`}
+                ${sel > 0 ? `<button class="craft-minus" type="button" title="Убрать 1">−</button>` : ''}
+              </span>`;
+            }
+          }
+
           el.innerHTML = `
             <img class="binder-card-img" src="${previewUrl}" alt="${deckItem.name}" loading="lazy" />
             ${ownedList.length > 1 ? `<span class="binder-qty">×${ownedList.length}</span>` : ''}
-            <button class="col-delete-btn" title="Удалить 1 копию">${SVG_X}</button>
+            ${!craftMode ? `<button class="col-delete-btn" title="Удалить 1 копию">${SVG_X}</button>` : ''}
+            ${badgeHtml}
           `;
-          el.querySelector('.col-delete-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            const targetUid = ownedList[0].uid;
-            pulledCards = pulledCards.filter((c) => c.uid !== targetUid);
-            saveCollection();
-          });
-          el.addEventListener('click', () => inspectFromCollection(deckItem));
+
+          if (!craftMode) {
+            el.querySelector('.col-delete-btn').addEventListener('click', (e) => {
+              e.stopPropagation();
+              const targetUid = ownedList[0].uid;
+              pulledCards = pulledCards.filter((c) => c.uid !== targetUid);
+              saveCollection();
+            });
+            el.addEventListener('click', () => inspectFromCollection(deckItem));
+          } else if (canPickInCraft) {
+            const minusBtn = el.querySelector('.craft-minus');
+            if (minusBtn) {
+              minusBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (sel <= 1) craftSelected.delete(deckItem.id);
+                else craftSelected.set(deckItem.id, sel - 1);
+                if (getCraftTotalSelected() === 0) craftTier = null;
+                renderCollection();
+              });
+            }
+            el.addEventListener('click', () => {
+              const roomLeft = 3 - totalSel;
+              if (sel < spares && roomLeft > 0) {
+                craftTier = deckItem.tier;
+                craftSelected.set(deckItem.id, sel + 1);
+              } else if (sel > 0) {
+                craftSelected.delete(deckItem.id);
+                if (getCraftTotalSelected() === 0) craftTier = null;
+              }
+              playSFX('click', { volume: 0.35, reverb: 0.08 });
+              renderCollection();
+            });
+          }
         } else {
           el.className = 'binder-slot locked';
+          if (craftMode) el.classList.add('craft-disabled');
           el.innerHTML = `
             ${SVG_LOCK}
             <div class="locked-num">${deckItem.id}</div>
