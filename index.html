@@ -3614,7 +3614,7 @@
       .shop-buy-btn { min-height: 44px; padding: 0 20px; }
       .primary-btn, .secondary-btn, .danger-btn, .action-btn, .action-btn-ghost { min-height: 44px; }
       .field-input, input, textarea, select { font-size: 16px; }
-      .modal-backdrop { padding: 10px; align-items: flex-end; }
+      .modal-backdrop { padding: 14px; align-items: center; justify-content: center; }
       .modal-card {
         width: 100%;
         max-height: 90dvh;
@@ -4929,7 +4929,7 @@
     }
     @media (max-width: 680px) {
       .profile-studio-split {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         min-height: 0;
       }
       .profile-sidebar {
@@ -4937,6 +4937,9 @@
         border-bottom: 1px solid var(--border);
         padding: 14px 12px 12px 12px;
         gap: 10px;
+        min-width: 0;
+        width: 100%;
+        overflow: hidden;
       }
       [data-theme="dark"] .profile-sidebar {
         border-bottom-color: rgba(255, 255, 255, 0.08);
@@ -4946,17 +4949,21 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
+        min-width: 0;
+        width: 100%;
       }
       .profile-side-user {
         border-bottom: none;
         padding: 0;
-        flex: 1;
+        flex: 1 1 0;
+        min-width: 0;
       }
       .profile-side-nav {
         flex-direction: row;
         overflow-x: auto;
         gap: 6px;
         padding-bottom: 2px;
+        max-width: 100%;
         scrollbar-width: none;
       }
       .profile-side-nav::-webkit-scrollbar { display: none; }
@@ -4969,8 +4976,10 @@
         white-space: nowrap;
       }
       .profile-logout-desktop { display: none !important; }
-      .profile-logout-mobile { display: inline-flex !important; }
-      .profile-pane-wrap { padding: 16px 14px; }
+      .profile-logout-mobile { display: inline-flex !important; flex-shrink: 0; }
+      .profile-pane-wrap { padding: 16px 12px; min-width: 0; width: 100%; }
+      .profile-pane .field-input { min-width: 0; flex: 1 1 0; }
+      #profile-box .profile-showcase-grid { gap: 8px; }
     }
     .profile-logout-mobile { display: none; }
   </style>
