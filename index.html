@@ -219,66 +219,6 @@
       text-shadow: 0 0 42px rgba(251, 191, 36, 0.35);
     }
 
-    /* Эстетичный верхний баннер раскрытой карты */
-    .reveal-banner {
-      position: fixed;
-      top: 54px;
-      left: 50%;
-      transform: translate(-50%, -10px) scale(0.96);
-      z-index: 18;
-      pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      opacity: 0;
-      transition: opacity 0.38s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-      text-align: center;
-      max-width: calc(100vw - 28px);
-    }
-
-    .reveal-banner.show {
-      opacity: 1;
-      transform: translate(-50%, 0) scale(1);
-    }
-
-    .reveal-banner-kicker {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.98);
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
-      color: #475569;
-    }
-
-    .reveal-banner-title {
-      font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: clamp(18px, 2.7vw, 24px);
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #0f172a;
-      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.92);
-    }
-
-    .reveal-banner-sub {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #475569;
-      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.85);
-    }
-
-    .reveal-banner.tier-rare .reveal-banner-kicker { color: #0284c7; background: rgba(224, 242, 254, 0.92); }
-    .reveal-banner.tier-epic .reveal-banner-kicker { color: #7e22ce; background: rgba(243, 232, 255, 0.94); }
-    .reveal-banner.tier-legendary .reveal-banner-kicker {
-      color: #b45309;
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
     /* Упругий «поп» для счётчиков HUD и всплывающий +монеты */
     .stat-pill.pop {
       animation: statPop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -574,10 +514,6 @@
       .collection-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
       .shop-grid { grid-template-columns: 1fr; gap: 12px; }
       .overlay-ui { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
-      .reveal-banner { top: 92px; gap: 2px; }
-      .reveal-banner-kicker { font-size: 9.5px; padding: 2px 8px; }
-      .reveal-banner-title { font-size: 16.5px; line-height: 1.15; }
-      .reveal-banner-sub { display: none; }
       .settings-grid-2 { grid-template-columns: 1fr !important; }
     }
 
@@ -1513,12 +1449,6 @@
   <canvas id="fx-canvas"></canvas>
   <div class="reveal-flash" id="reveal-flash"></div>
 
-  <div class="reveal-banner" id="reveal-banner">
-    <div class="reveal-banner-kicker" id="reveal-banner-kicker"></div>
-    <div class="reveal-banner-title" id="reveal-banner-title"></div>
-    <div class="reveal-banner-sub" id="reveal-banner-sub"></div>
-  </div>
-
   <nav class="nav-tabs" id="nav-tabs">
     <button class="nav-tab active" id="tab-open">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M5 7h14M9 12h6"/></svg>
@@ -1876,29 +1806,32 @@
       frog: './art/frog.jpg',
       cat: './art/cat.jpg',
       dragon: './art/dragon.jpg',
-      pinkfox: './art/pinkfox.jpg?v=2',
-      devil: './art/devil.jpg',
-      tongue: './art/tongue.jpg',
-      garland: './art/garland.jpg',
-      gothduo: './art/gothduo.jpg',
-      fanatik: './art/fanatik.jpg',
-      bikini: './art/bikini.jpg',
-      alchemy: './art/alchemy.jpg',
-      glasses: './art/glasses.jpg',
-      catpaws: './art/catpaws.jpg',
+      pinkfox: './art/pinkfox.jpg?v=3',
+      devil: './art/devil.jpg?v=3',
+      tongue: './art/tongue.jpg?v=3',
+      garland: './art/garland.jpg?v=3',
+      gothduo: './art/gothduo.jpg?v=3',
+      fanatik: './art/fanatik.jpg?v=3',
+      bikini: './art/bikini.jpg?v=3',
+      alchemy: './art/alchemy.jpg?v=3',
+      glasses: './art/glasses.jpg?v=3',
+      catpaws: './art/catpaws.jpg?v=3',
       cardback: './art/card-back.jpg'
     };
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
-    Object.entries(ART_URLS).forEach(([key, url]) => {
+    function loadArtImage(key, url) {
+      if (ART_IMAGES[key]) return;
       const img = new Image();
       img.onload = () => {
         ART_IMAGES[key] = img;
-        // Сбрасываем кэш текстуры и превью для этой карты, чтобы сразу подхватилась иллюстрация
         const match = CARDS_DECK.find((c) => c.artKey === key);
         if (match) {
           if (typeof cardTextureCache !== 'undefined') cardTextureCache.delete(match.id);
           cardPreviewCache.delete(match.id);
+          if (typeof stage !== 'undefined' && stage === 'card_front' && typeof pendingCard !== 'undefined' && pendingCard?.id === match.id) {
+            applyCardTextures(pendingCard);
+          }
         }
         if (key === 'cardback' && typeof cardTextureCache !== 'undefined') {
           sharedCardBackTex = null;
@@ -1907,9 +1840,20 @@
             applyCardTextures(pendingCard);
           }
         }
-        if (typeof renderCollection === 'function') renderCollection();
+        if (typeof collectionView !== 'undefined' && collectionView.classList.contains('active') && typeof renderCollection === 'function') {
+          renderCollection();
+        }
       };
       img.src = url;
+    }
+
+    // Сначала грузим только рубашку карты, а арты карточек — плавно в фоне (быстрый старт на мобильных)
+    loadArtImage('cardback', ART_URLS.cardback);
+    const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 350));
+    scheduleIdle(() => {
+      Object.entries(ART_URLS).forEach(([key, url]) => {
+        if (key !== 'cardback') loadArtImage(key, url);
+      });
     });
 
     // --- UI Элементы ---
@@ -1934,10 +1878,6 @@
     const fxCtx = fxCanvas.getContext('2d');
     const revealFlash = document.getElementById('reveal-flash');
     const revealWatermark = document.getElementById('reveal-watermark');
-    const revealBanner = document.getElementById('reveal-banner');
-    const revealBannerKicker = document.getElementById('reveal-banner-kicker');
-    const revealBannerTitle = document.getElementById('reveal-banner-title');
-    const revealBannerSub = document.getElementById('reveal-banner-sub');
     const mainHint = document.getElementById('main-hint');
     const revealDock = document.getElementById('reveal-dock');
     const dupBadge = document.getElementById('dup-badge');
@@ -2157,31 +2097,14 @@
       else revealFlash.classList.add('burst');
     }
 
-    function showRevealCallouts(card, { isNew = false, isFakeout = false, fromTradeUp = false } = {}) {
+    function showRevealCallouts(card, { isFakeout = false } = {}) {
       revealWatermark.className = `reveal-watermark tier-${card.tier}`;
       revealWatermark.textContent = isFakeout ? 'АПГРЕЙД!' : card.rarity;
       requestAnimationFrame(() => revealWatermark.classList.add('show'));
-
-      revealBanner.className = `reveal-banner tier-${card.tier}`;
-      const kickerParts = [card.rarity];
-      if (isNew) kickerParts.push('• НОВАЯ');
-      if (fromTradeUp) kickerParts.push('• ИЗ ОБМЕНА');
-      revealBannerKicker.textContent = kickerParts.join(' ');
-      revealBannerTitle.textContent = card.name;
-
-      const subMap = {
-        legendary: isFakeout ? 'Невероятно! Апгрейд прямо в полёте' : 'Реликвия серии — редчайший дроп',
-        epic: isFakeout ? 'Повезло! Вспышка подняла редкость' : 'Отличный улов в альбом',
-        rare: isNew ? 'Новая редкая карта в коллекции' : 'Приятное пополнение коллекции',
-        common: isNew ? 'Первая такая карта у тебя в альбоме' : 'Потяни карту, чтобы осмотреть'
-      };
-      revealBannerSub.textContent = subMap[card.tier] || '';
-      requestAnimationFrame(() => revealBanner.classList.add('show'));
     }
 
     function hideRevealCallouts() {
       revealWatermark.classList.remove('show');
-      revealBanner.classList.remove('show');
     }
 
     function popStatPill(el) {
@@ -4244,6 +4167,9 @@
     }
 
     function applyCardTextures(card) {
+      if (card.artKey && ART_URLS[card.artKey] && !ART_IMAGES[card.artKey]) {
+        loadArtImage(card.artKey, ART_URLS[card.artKey]);
+      }
       const tex = getCachedCardTextures(card);
       cardFrontMat.map = tex.front;
       cardFrontMat.emissiveMap = tex.front;
@@ -4692,7 +4618,8 @@
 
     function saveCollection() {
       localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
-      renderCollection();
+      tabCollectionCount.textContent = pulledCards.length;
+      if (collectionView.classList.contains('active')) renderCollection();
       syncProgressToCloud();
     }
 
@@ -4744,7 +4671,7 @@
             saveStats();
             switchTab('open');
             preparePack(true);
-            setTimeout(() => startTapPackOpening(), 220);
+            setTimeout(() => { if (activeTabMode === 'open' && stage === 'pack') startTapPackOpening(); }, 220);
             return;
           }
           packsCount += offer.packs;
@@ -5027,6 +4954,7 @@
       bgStage.classList.toggle('paused', m !== 'open');
 
       if (m === 'open') ensureRenderLoop();
+      if (m === 'collection') renderCollection();
       if (m === 'friends') loadFriends();
     }
 
@@ -5605,8 +5533,8 @@
       .then((d) => { if (d.user) applyLoggedInUser(d.user); })
       .catch(() => {});
 
+    tabCollectionCount.textContent = pulledCards.length;
     saveStats();
-    renderCollection();
     preparePack();
 
     // Как только веб-шрифты (Onest, Unbounded, JetBrains Mono) загрузятся — перерисовываем текстуры карт и альбом
@@ -5615,7 +5543,7 @@
         cardTextureCache.clear();
         cardPreviewCache.clear();
         if (stage === 'card_front' && pendingCard) applyCardTextures(pendingCard);
-        renderCollection();
+        if (collectionView.classList.contains('active')) renderCollection();
       });
     }
   </script>
