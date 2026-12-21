@@ -59,10 +59,12 @@ export default async function handler(req, res) {
       const initCoins = Math.max(0, Math.min(999999, Number(body.coins) || 0));
       const initPacks = Math.max(0, Math.min(999, Number(body.packsCount ?? 3)));
       const initCards = Array.isArray(body.cards) ? body.cards.slice(0, 300) : [];
+      const DEFAULT_AVATARS = ['🦝', '🐸', '🐱', '🐉', '👾', '💀', '⚡', '👑', '🎧', '🔥', '🦈', '🐙', '🤖', '👻', '🦖', '🍕', '🦊', '🐼'];
+      const randAvatar = DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
 
       const inserted = await sql`
         INSERT INTO users (username, nickname, avatar, password_hash, recovery_code_hash, coins, packs_count, cards_json)
-        VALUES (${rawUsername}, ${nickname}, '🦊', ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initCards)}::jsonb)
+        VALUES (${rawUsername}, ${nickname}, ${randAvatar}, ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initCards)}::jsonb)
         RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
       `;
       const user = inserted[0];
