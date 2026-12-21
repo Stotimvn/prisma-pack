@@ -104,6 +104,102 @@ export default async function handler(req, res) {
       const mode = req.query?.mode ? String(req.query.mode) : '';
       const duelId = req.query?.id ? Number(req.query.id) : 0;
 
+      if (mode === 'stats') {
+        const [duelRows, userRows] = await Promise.all([
+          sql`
+            SELECT p1_id, p2_id, p1_score, p2_score, winner_id, status, updated_at
+            FROM duels
+            WHERE (p1_score > 0 OR p2_score > 0)
+            ORDER BY updated_at DESC
+            LIMIT 500
+          `,
+          sql`
+            SELECT id, username, nickname, avatar
+            FROM users
+          `
+        ]);
+
+        const userMap = new Map(userRows.map((u) => [Number(u.id), u]));
+        const statsByUser = new Map();
+        const getStat = (uid) => {
+          const id = Number(uid);
+          if (!statsByUser.has(id)) {
+            statsByUser.set(id, { wins: 0, losses: 0, streak: 0, streakBroken: false });
+          }
+          return statsByUser.get(id);
+        };
+
+        const h2h = {};
+        const meId = Number(user.id);
+
+        for (const d of duelRows) {
+          const p1 = Number(d.p1_id);
+          const p2 = Number(d.p2_id);
+          const s1 = Number(d.p1_score || 0);
+          const s2 = Number(d.p2_score || 0);
+          const st1 = getStat(p1);
+          const st2 = getStat(p2);
+          st1.wins += s1;
+          st1.losses += s2;
+          st2.wins += s2;
+          st2.losses += s1;
+
+          const wId = d.winner_id ? Number(d.winner_id) : (s1 > s2 ? p1 : (s2 > s1 ? p2 : 0));
+          if (wId) {
+            if (!st1.streakBroken) {
+              if (wId === p1) st1.streak += 1;
+              else st1.streakBroken = true;
+            }
+            if (!st2.streakBroken) {
+              if (wId === p2) st2.streak += 1;
+              else st2.streakBroken = true;
+            }
+          }
+
+          if (p1 === meId || p2 === meId) {
+            const oppId = p1 === meId ? p2 : p1;
+            const myS = p1 === meId ? s1 : s2;
+            const oppS = p1 === meId ? s2 : s1;
+            if (!h2h[oppId]) h2h[oppId] = { myWins: 0, oppWins: 0 };
+            h2h[oppId].myWins += myS;
+            h2h[oppId].oppWins += oppS;
+          }
+        }
+
+        const myStat = statsByUser.get(meId) || { wins: 0, losses: 0, streak: 0 };
+        const myTotal = myStat.wins + myStat.losses;
+        const myStats = {
+          wins: myStat.wins,
+          losses: myStat.losses,
+          winrate: myTotal > 0 ? Math.round((myStat.wins / myTotal) * 100) : 0,
+          streak: myStat.streak,
+          cardsWon: myStat.wins
+        };
+
+        const topDuelists = Array.from(statsByUser.entries())
+          .map(([uid, st]) => {
+            const u = userMap.get(uid);
+            if (!u || st.wins <= 0) return null;
+            const total = st.wins + st.losses;
+            return {
+              id: u.id,
+              username: u.username,
+              nickname: u.nickname,
+              avatar: u.avatar,
+              wins: st.wins,
+              losses: st.losses,
+              winrate: total > 0 ? Math.round((st.wins / total) * 100) : 0,
+              streak: st.streak
+            };
+          })
+          .filter(Boolean)
+          .sort((a, b) => (b.wins - a.wins) || (b.winrate - a.winrate) || (b.streak - a.streak))
+          .slice(0, 10)
+          .map((item, idx) => ({ ...item, rank: idx + 1 }));
+
+        return res.status(200).json({ myStats, h2h, topDuelists });
+      }
+
       if (mode === 'invites') {
         const incomingRows = await sql`
           SELECT d.id, d.modifier, d.created_at,

@@ -3371,6 +3371,121 @@
       }
     }
 
+    .duel-hub-wrap {
+      width: 100%;
+      max-width: 820px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .duel-stats-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding: 13px 18px;
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    [data-theme="dark"] .duel-stats-bar {
+      background: rgba(18, 25, 42, 0.86);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .duel-stat-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-2);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .duel-stat-val {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .duel-stat-val.gold { color: #f59e0b; }
+    .duel-stat-val.purple { color: #818cf8; }
+    .duel-opp-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.035);
+      border: 1px solid var(--border);
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    [data-theme="dark"] .duel-opp-card {
+      background: rgba(255, 255, 255, 0.035);
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+    .duel-opp-card:hover {
+      border-color: rgba(129, 140, 248, 0.45);
+    }
+    .duel-opp-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .duel-h2h {
+      font-family: 'Unbounded', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.06);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .duel-h2h {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .duel-cta-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(139, 92, 246, 0.55);
+      background: linear-gradient(135deg, #6366f1, #7c3aed);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    .duel-cta-btn:hover { filter: brightness(1.1); }
+    .duel-cta-btn:active { transform: scale(0.98); }
+    .duel-streak-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #f59e0b;
+      font-size: 11.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+
     .rating-score {
       text-align: right;
       flex-shrink: 0;
@@ -4676,19 +4791,42 @@
     </div>
   </section>
 
-  <!-- ОТДЕЛЬНАЯ ВКЛАДКА ДУЭЛЕЙ -->
+  <!-- ОТДЕЛЬНАЯ ВКЛАДКА ДУЭЛЕЙ (БОЕВОЙ ХАБ) -->
   <section class="panel-view" id="duels-view">
-    <div class="settings-stack">
-      <div class="glass-box">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div>
-            <div class="settings-section-title" style="margin:0;">Дуэли 1v1</div>
-            <div style="font-size:12.5px;color:var(--ink-2);margin-top:4px;">Выбери друга для схватки на ставку: победитель забирает карту раунда.</div>
+    <div class="glass-box" id="duels-auth-notice" style="display:none; text-align:center; align-items:center;">
+      <div class="glass-title">Войдите в профиль</div>
+      <div style="font-size:13px; color:var(--ink-2);">Чтобы вызывать друзей на дуэль и попасть в топ дуэлянтов.</div>
+      <button type="button" class="primary-btn" style="max-width:200px;" onclick="document.getElementById('tab-account').click()">Войти</button>
+    </div>
+
+    <div class="duel-hub-wrap" id="duels-hub-wrap" style="display:none;">
+      <div class="duel-stats-bar" id="duel-stats-bar">
+        <div class="duel-stat-item">Побед: <span class="duel-stat-val gold" id="duel-stat-wins">0</span></div>
+        <div class="duel-stat-item">Винрейт: <span class="duel-stat-val gold" id="duel-stat-wr">0%</span></div>
+        <div class="duel-stat-item">Серия: <span class="duel-stat-val gold" id="duel-stat-streak">🔥0</span></div>
+        <div class="duel-stat-item">Забрано карт: <span class="duel-stat-val purple" id="duel-stat-cards">0</span></div>
+      </div>
+
+      <div class="friends-hub-grid">
+        <div class="friends-hub-col">
+          <div class="glass-box">
+            <div class="hub-card-head">
+              <div class="settings-section-title" style="margin:0;">Вызвать на дуэль</div>
+              <button type="button" class="secondary-btn" id="duels-go-friends-btn" style="height:30px;padding:0 10px;font-size:11.5px;">+ Друг</button>
+            </div>
+            <div id="duels-friends-list" style="width:100%; display:flex; flex-direction:column; gap:10px;"></div>
           </div>
-          <button type="button" class="secondary-btn" id="duels-go-friends-btn" style="height:34px;padding:0 12px;font-size:12px;">Добавить друга</button>
+        </div>
+
+        <div class="friends-hub-col">
+          <div class="glass-box">
+            <div class="hub-card-head">
+              <div class="settings-section-title" style="margin:0;">Топ дуэлянтов</div>
+            </div>
+            <div id="duels-top-list" class="hub-list"></div>
+          </div>
         </div>
       </div>
-      <div id="duels-friends-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
     </div>
   </section>
 
@@ -10427,45 +10565,160 @@
     if (themeLightBtn) themeLightBtn.addEventListener('click', () => { playSFX('click', { volume: 0.34, reverb: 0.08 }); applyThemeMode('light'); });
     if (themeDarkBtn) themeDarkBtn.addEventListener('click', () => { playSFX('click', { volume: 0.34, reverb: 0.08 }); applyThemeMode('dark'); });
 
+    function pluralWins(n) {
+      const mod10 = n % 10;
+      const mod100 = n % 100;
+      if (mod10 === 1 && mod100 !== 11) return `${n} победа`;
+      if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} победы`;
+      return `${n} побед`;
+    }
+
     async function loadDuelsView() {
+      const authNotice = document.getElementById('duels-auth-notice');
+      const hubWrap = document.getElementById('duels-hub-wrap');
       const listEl = document.getElementById('duels-friends-list');
-      if (!listEl) return;
+      const topEl = document.getElementById('duels-top-list');
+      if (!listEl || !topEl) return;
+
       if (!currentUser) {
-        listEl.innerHTML = '<div class="glass-box" style="text-align:center;gap:10px;"><div style="font-size:13px;color:var(--ink-2);">Войди в профиль, чтобы вызывать друзей на дуэль</div><button type="button" class="primary-btn" style="width:auto;margin:0 auto;" onclick="document.getElementById(\'tab-account\').click()">Войти</button></div>';
+        if (authNotice) authNotice.style.display = 'flex';
+        if (hubWrap) hubWrap.style.display = 'none';
         return;
       }
-      listEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:16px;">Загрузка друзей...</div>';
+      if (authNotice) authNotice.style.display = 'none';
+      if (hubWrap) hubWrap.style.display = 'flex';
+
+      listEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
+      topEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
+
       try {
-        const res = await fetch('/api/friends', { cache: 'no-store' });
-        const data = await res.json();
-        const friends = Array.isArray(data.friends) ? data.friends : [];
-        if (!friends.length) {
-          listEl.innerHTML = '<div class="glass-box" style="text-align:center;font-size:13px;color:var(--ink-2);">Пока нет друзей. Добавь друга во вкладке «Друзья» или отправь реферальную ссылку.</div>';
-          return;
-        }
+        const [friendsRes, statsRes] = await Promise.all([
+          fetch('/api/friends', { cache: 'no-store' }),
+          fetch('/api/duel?mode=stats', { cache: 'no-store' })
+        ]);
+        const friendsData = await friendsRes.json();
+        const statsData = statsRes.ok ? await statsRes.json() : {};
+
+        const myStats = statsData.myStats || { wins: 0, winrate: 0, streak: 0, cardsWon: 0 };
+        const h2h = statsData.h2h || {};
+        const topDuelists = Array.isArray(statsData.topDuelists) ? statsData.topDuelists : [];
+
+        const winsEl = document.getElementById('duel-stat-wins');
+        const wrEl = document.getElementById('duel-stat-wr');
+        const stEl = document.getElementById('duel-stat-streak');
+        const cardsEl = document.getElementById('duel-stat-cards');
+        if (winsEl) winsEl.textContent = String(myStats.wins || 0);
+        if (wrEl) wrEl.textContent = `${myStats.winrate || 0}%`;
+        if (stEl) stEl.textContent = `🔥${myStats.streak || 0}`;
+        if (cardsEl) cardsEl.textContent = String(myStats.cardsWon || 0);
+
+        const friends = Array.isArray(friendsData.friends) ? friendsData.friends : [];
         listEl.innerHTML = '';
-        friends.forEach((f) => {
-          const duelBtn = document.createElement('button');
-          duelBtn.type = 'button';
-          duelBtn.className = 'primary-btn';
-          duelBtn.style.cssText = 'width:auto;height:34px;padding:0 14px;font-size:12.5px;';
-          duelBtn.textContent = '⚔ Дуэль';
-          duelBtn.addEventListener('click', () => startDuelInvite(f));
+        if (!friends.length) {
+          listEl.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--ink-3);padding:14px;">Пока нет друзей. Добавь друга во вкладке «Друзья».</div>';
+        } else {
+          friends.forEach((f) => {
+            const card = document.createElement('div');
+            card.className = 'duel-opp-card';
 
-          const profBtn = document.createElement('button');
-          profBtn.type = 'button';
-          profBtn.className = 'secondary-btn';
-          profBtn.style.cssText = 'height:34px;padding:0 12px;font-size:12px;';
-          profBtn.textContent = 'Профиль';
-          profBtn.addEventListener('click', () => {
-            switchTab('friends');
-            openFriendCards(f.username);
+            const top = document.createElement('div');
+            top.className = 'duel-opp-top';
+
+            const info = document.createElement('div');
+            info.className = 'friend-info';
+            info.style.cursor = 'pointer';
+            info.title = 'Открыть профиль';
+            info.addEventListener('click', () => {
+              playSFX('click', { volume: 0.34, reverb: 0.08 });
+              switchTab('friends');
+              openFriendCards(f.username);
+            });
+
+            const av = document.createElement('div');
+            av.className = 'avatar-circle';
+            av.style.width = '38px'; av.style.height = '38px'; av.style.fontSize = '19px';
+            renderAvatarContent(av, f.avatar);
+
+            const meta = document.createElement('div');
+            meta.className = 'friend-meta';
+            meta.innerHTML = `<div class="friend-name">@${f.username}</div><div class="friend-sub"><span>${f.cardsCount || 0} карт</span></div>`;
+
+            info.appendChild(av);
+            info.appendChild(meta);
+
+            const rec = h2h[f.id] || { myWins: 0, oppWins: 0 };
+            const scoreBadge = document.createElement('div');
+            scoreBadge.className = 'duel-h2h';
+            scoreBadge.title = 'Личный счёт раундов';
+            scoreBadge.textContent = `${rec.myWins}:${rec.oppWins}`;
+
+            top.appendChild(info);
+            top.appendChild(scoreBadge);
+
+            const duelBtn = document.createElement('button');
+            duelBtn.type = 'button';
+            duelBtn.className = 'duel-cta-btn';
+            duelBtn.textContent = '⚔ Дуэль';
+            duelBtn.addEventListener('click', () => startDuelInvite(f));
+
+            card.appendChild(top);
+            card.appendChild(duelBtn);
+            listEl.appendChild(card);
           });
+        }
 
-          listEl.appendChild(createFriendRow(f, [profBtn, duelBtn]));
-        });
+        topEl.innerHTML = '';
+        if (!topDuelists.length) {
+          topEl.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--ink-3);padding:14px;">Пока нет завершённых дуэлей</div>';
+        } else {
+          topDuelists.forEach((p) => {
+            const isMe = currentUser && currentUser.username === p.username;
+            const row = document.createElement('div');
+            row.className = `hub-row${isMe ? ' rating-me' : ''}`;
+            row.style.cursor = 'pointer';
+            row.title = 'Открыть профиль игрока';
+            row.addEventListener('click', () => {
+              playSFX('click', { volume: 0.34, reverb: 0.08 });
+              switchTab('friends');
+              openFriendCards(p.username);
+            });
+
+            const info = document.createElement('div');
+            info.className = 'friend-info';
+
+            const rank = document.createElement('div');
+            rank.className = `rank-badge${p.rank <= 3 ? ` r${p.rank}` : ''}`;
+            rank.textContent = `${p.rank}`;
+
+            const av = document.createElement('div');
+            av.className = 'avatar-circle';
+            av.style.width = '36px'; av.style.height = '36px'; av.style.fontSize = '18px';
+            renderAvatarContent(av, p.avatar);
+
+            const meta = document.createElement('div');
+            meta.className = 'friend-meta';
+            const meBadge = isMe ? '<span style="font-size:10px;font-weight:700;color:#6366f1;margin-left:5px;">Вы</span>' : '';
+            meta.innerHTML = `<div class="friend-name">@${p.username}${meBadge}</div><div class="friend-sub"><span>${pluralWins(p.wins)}</span></div>`;
+
+            info.appendChild(rank);
+            info.appendChild(av);
+            info.appendChild(meta);
+            row.appendChild(info);
+
+            if (p.streak > 0) {
+              const streakPill = document.createElement('span');
+              streakPill.className = 'duel-streak-pill';
+              streakPill.title = 'Текущая серия побед';
+              streakPill.textContent = `🔥${p.streak}`;
+              row.appendChild(streakPill);
+            }
+
+            topEl.appendChild(row);
+          });
+        }
       } catch {
-        listEl.innerHTML = '<div style="color:var(--ink-3);font-size:13px;text-align:center;padding:16px;">Не удалось загрузить друзей</div>';
+        listEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Не удалось загрузить дуэли</div>';
+        topEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Рейтинг недоступен</div>';
       }
     }
     document.getElementById('go-shop-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
