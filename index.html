@@ -10,7 +10,8 @@
   <link rel="preload" as="image" href="./art/pack-back.jpg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" /></noscript>
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     button, a, [role="button"] { touch-action: manipulation; }
@@ -5264,8 +5265,8 @@
       <img class="charge-peek-card left" src="./art/card-back.jpg" alt="" />
       <img class="charge-peek-card right" src="./art/card-back.jpg" alt="" />
       <div class="charge-pack-shell">
-        <img class="charge-pack-dim" src="./art/pack-front.jpg" alt="" />
-        <img class="charge-pack-lit" id="charge-pack-lit" src="./art/pack-front.jpg" alt="Зарядка пака" />
+        <img class="charge-pack-dim" src="./art/pack-front.jpg?v=2" alt="" />
+        <img class="charge-pack-lit" id="charge-pack-lit" src="./art/pack-front.jpg?v=2" alt="Зарядка пака" />
         <div class="charge-scan-line" id="charge-scan-line"></div>
       </div>
       <div class="charge-timer-tag">
@@ -5898,14 +5899,26 @@
       img.src = url;
     }
 
-    // Сначала грузим только рубашку карты, а арты карточек — плавно в фоне (быстрый старт на мобильных)
+    // Сначала грузим только рубашку карты, а арты карточек — только ПОСЛЕ полной загрузки страницы (быстрый старт)
     loadArtImage('cardback', ART_URLS.cardback);
-    const scheduleIdle = window.requestIdleCallback || ((fn) => setTimeout(fn, 350));
-    scheduleIdle(() => {
-      Object.entries(ART_URLS).forEach(([key, url]) => {
-        if (key !== 'cardback') loadArtImage(key, url);
-      });
-    });
+    let artBgPreloaded = false;
+    function preloadAllCardArt() {
+      if (artBgPreloaded) return;
+      artBgPreloaded = true;
+      const entries = Object.entries(ART_URLS).filter(([key]) => key !== 'cardback');
+      let idx = 0;
+      const step = () => {
+        if (idx >= entries.length) return;
+        const [k, u] = entries[idx++];
+        loadArtImage(k, u);
+        setTimeout(step, 90);
+      };
+      step();
+    }
+    window.addEventListener('load', () => {
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1400));
+      setTimeout(() => idle(preloadAllCardArt), 1200);
+    }, { once: true });
 
     // --- UI Элементы ---
     const canvas = document.getElementById('webgl-canvas');
@@ -9946,7 +9959,7 @@
       }
       animateStatNumber(coinsCountEl, coins);
       animateStatNumber(packsCountEl, packsCount);
-      renderShop();
+      if (shopView.classList.contains('active')) renderShop();
       syncProgressToCloud();
     }
 
@@ -9961,7 +9974,7 @@
     let shopQty = 1;
     let shopSlideIdx = 0;
     const SHOP_SERIES = [
-      { id: 's1', img: './art/pack-front.jpg', alt: 'Серия 01', locked: false },
+      { id: 's1', img: './art/pack-front.jpg?v=2', alt: 'Серия 01', locked: false },
       { id: 's2', img: './art/pack-front-s2.jpg?v=2', alt: 'Серия 02', locked: true },
       { id: 's3', img: './art/pack-front-s3.jpg?v=1', alt: 'Серия 03', locked: true },
       { id: 's4', img: './art/pack-front-s4.jpg?v=1', alt: 'Серия 04', locked: true }
@@ -10856,7 +10869,8 @@
       bgStage.classList.toggle('paused', m !== 'open');
 
       if (m === 'open') ensureRenderLoop();
-      if (m === 'collection') renderCollection();
+      if (m === 'collection') { preloadAllCardArt(); renderCollection(); }
+      if (m === 'shop') renderShop();
       if (m === 'friends') loadFriends();
       if (m === 'duels') loadDuelsView();
       if (m === 'collection' || m === 'open' || m === 'shop' || m === 'duels') refreshSessionFromServer();
@@ -11640,8 +11654,8 @@
         coinsCountEl.textContent = coins;
         packsCountEl.textContent = packsCount;
         updateDailyUI();
-        renderShop();
-        renderCollection();
+        if (shopView.classList.contains('active')) renderShop();
+        if (collectionView.classList.contains('active')) renderCollection();
         renderProfileShowcase();
         if (stage === 'empty' && packsCount > 0) preparePack();
 
