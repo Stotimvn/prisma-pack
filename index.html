@@ -4982,6 +4982,28 @@
       #profile-box .profile-showcase-grid { gap: 8px; }
     }
     .profile-logout-mobile { display: none; }
+
+    /* === ЖИВЫЕ ЗИМНИЕ ФОНЫ (СВЕТЛАЯ: СЕВЕРНОЕ СИЯНИЕ · ТЁМНАЯ: ЁЛКА И КАМИН) === */
+    @keyframes bgStageBreathe {
+      0%   { transform: scale(1.01) translate3d(0, 0, 0); }
+      50%  { transform: scale(1.055) translate3d(-0.6%, -0.4%, 0); }
+      100% { transform: scale(1.01) translate3d(0, 0, 0); }
+    }
+    .bg-stage {
+      background:
+        radial-gradient(ellipse 75% 70% at 50% 48%, rgba(255, 255, 255, 0.14) 0%, rgba(226, 236, 248, 0.24) 72%, rgba(203, 218, 236, 0.42) 100%),
+        url('./art/bg-light-aurora.jpg') center center / cover no-repeat !important;
+      animation: bgStageBreathe 30s ease-in-out infinite;
+      will-change: transform;
+    }
+    [data-theme="dark"] .bg-stage {
+      background:
+        radial-gradient(ellipse 68% 68% at 50% 48%, rgba(10, 12, 18, 0.22) 0%, rgba(8, 10, 16, 0.44) 68%, rgba(5, 7, 12, 0.68) 100%),
+        url('./art/bg-dark-cozy.jpg') center center / cover no-repeat !important;
+    }
+    .bg-stage::after {
+      opacity: 0.25;
+    }
   </style>
 </head>
 <body>
