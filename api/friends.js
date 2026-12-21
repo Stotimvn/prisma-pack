@@ -224,6 +224,13 @@ export default async function handler(req, res) {
       }
 
       if (action === 'gift-card') {
+        const GIFT_MIN_ACCOUNT_AGE_MS = 30 * 60 * 1000;
+        const createdMs = user.created_at ? new Date(user.created_at).getTime() : 0;
+        if (createdMs && Date.now() - createdMs < GIFT_MIN_ACCOUNT_AGE_MS) {
+          const leftMin = Math.max(1, Math.ceil((GIFT_MIN_ACCOUNT_AGE_MS - (Date.now() - createdMs)) / 60000));
+          return res.status(403).json({ error: `Подарки доступны через 30 мин после регистрации (осталось ${leftMin} мин)` });
+        }
+
         const today = getUtcDayString(0);
         const recentGifts = getActiveGiftTimestamps(user.gift_history_json);
         if (recentGifts.length >= GIFT_LIMIT_COUNT) {

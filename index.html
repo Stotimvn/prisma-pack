@@ -12027,6 +12027,15 @@
       giftModalMsg.className = 'form-msg';
       giftCardGrid.innerHTML = '';
 
+      const createdMs = currentUser?.createdAt ? new Date(currentUser.createdAt).getTime() : 0;
+      const giftAgeWaitMs = createdMs ? (30 * 60 * 1000) - (Date.now() - createdMs) : 0;
+      if (giftAgeWaitMs > 0) {
+        const leftMin = Math.max(1, Math.ceil(giftAgeWaitMs / 60000));
+        giftCardGrid.innerHTML = `<div style="grid-column:span 2;color:var(--ink-3);font-size:12.5px;text-align:center;padding:16px;">Подарки доступны через 30 мин после регистрации (осталось ${leftMin} мин)</div>`;
+        giftModal.classList.add('open');
+        return;
+      }
+
       const byId = new Map();
       pulledCards.forEach((c) => {
         if (!byId.has(c.id)) byId.set(c.id, []);
