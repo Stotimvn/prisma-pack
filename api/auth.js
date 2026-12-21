@@ -10,7 +10,8 @@ import {
   parseCookies,
   hashToken,
   clearSessionCookie,
-  readJsonBody
+  readJsonBody,
+  createNotification
 } from './_lib/db.js';
 
 export default async function handler(req, res) {
@@ -56,18 +57,56 @@ export default async function handler(req, res) {
       const recoveryHash = hashSecret(recoveryCode);
 
       // Переносим локальный прогресс гостя при регистрации (если передан)
-      const initCoins = Math.max(0, Math.min(999999, Number(body.coins) || 0));
-      const initPacks = Math.max(0, Math.min(999, Number(body.packsCount ?? 3)));
+      let initCoins = Math.max(0, Math.min(999999, Number(body.coins) || 0));
+      let initPacks = Math.max(0, Math.min(999, Number(body.packsCount ?? 3)));
       const initCards = Array.isArray(body.cards) ? body.cards.slice(0, 300) : [];
       const DEFAULT_AVATARS = ['🦝', '🐸', '🐱', '🐉', '👾', '💀', '⚡', '👑', '🎧', '🔥', '🦈', '🐙', '🤖', '👻', '🦖', '🍕', '🦊', '🐼'];
       const randAvatar = DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
 
+      // Проверяем реферальный код пригласившего игрока
+      const rawRef = String(body.ref || '').trim().toLowerCase().replace(/^@/, '');
+      let referrer = null;
+      if (rawRef && rawRef !== rawUsername && /^[a-z0-9_]{3,20}$/.test(rawRef)) {
+        const refRows = await sql`
+          SELECT id, username, nickname FROM users WHERE username = ${rawRef} LIMIT 1
+        `;
+        if (refRows[0]) {
+          referrer = refRows[0];
+          initPacks += 2;
+          initCoins += 50;
+        }
+      }
+
       const inserted = await sql`
-        INSERT INTO users (username, nickname, avatar, password_hash, recovery_code_hash, coins, packs_count, cards_json)
-        VALUES (${rawUsername}, ${nickname}, ${randAvatar}, ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initCards)}::jsonb)
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+        INSERT INTO users (username, nickname, avatar, password_hash, recovery_code_hash, coins, packs_count, cards_json, referred_by)
+        VALUES (${rawUsername}, ${nickname}, ${randAvatar}, ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initCards)}::jsonb, ${referrer ? referrer.id : null})
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
       const user = inserted[0];
+
+      if (referrer) {
+        await sql`
+          UPDATE users
+          SET packs_count = packs_count + 2,
+              coins = coins + 60,
+              referral_count = referral_count + 1
+          WHERE id = ${referrer.id}
+        `;
+        await sql`
+          INSERT INTO friendships (user_id, friend_id, status)
+          VALUES (${referrer.id}, ${user.id}, 'accepted'), (${user.id}, ${referrer.id}, 'accepted')
+          ON CONFLICT (user_id, friend_id) DO UPDATE SET status = 'accepted'
+        `;
+        await createNotification(sql, {
+          userId: referrer.id,
+          actorId: user.id,
+          type: 'friend_accept',
+          title: `${nickname} зашёл(ла) по твоей ссылке!`,
+          body: 'Награда: +2 пака и +60 жетонов',
+          meta: { username: rawUsername }
+        });
+      }
+
       await createSession(user.id, res, req);
       return res.status(201).json({ user: sanitizeUser(user), recoveryCode });
     }
@@ -80,7 +119,7 @@ export default async function handler(req, res) {
       }
 
       const rows = await sql`
-        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
         FROM users WHERE username = ${rawUsername} LIMIT 1
       `;
       const user = rows[0];
@@ -135,7 +174,7 @@ export default async function handler(req, res) {
       await createSession(user.id, res, req);
 
       const updated = await sql`
-        SELECT id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, created_at
+        SELECT id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
         FROM users WHERE id = ${user.id} LIMIT 1
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]), recoveryCode: nextRecoveryCode });

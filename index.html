@@ -878,6 +878,34 @@
       border-color: rgba(11, 15, 26, 0.9);
       box-shadow: 0 4px 14px rgba(11, 15, 26, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.2);
     }
+    .account-pill-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .site-version-tag {
+      position: absolute;
+      top: calc(100% + 3px);
+      right: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-3);
+      opacity: 0.78;
+      letter-spacing: 0.03em;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .ref-banner {
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #065f46;
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
 
     .mini-avatar {
       width: 28px;
@@ -3771,10 +3799,13 @@
       <svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M12 1.8l8.6 4.9v10.6L12 22.2l-8.6-4.9V6.7L12 1.8z" fill="url(#mcRim)" stroke="#92400e" stroke-width="1.2"/><path d="M12 4.2l6.5 3.7v8.2L12 19.8l-6.5-3.7V7.9L12 4.2z" fill="url(#mcFace)" stroke="#fef08a" stroke-width="0.9" stroke-opacity="0.8"/><path d="M13 7.2l-4.2 5.3h3l-.8 4.3 4.3-5.5h-3l.7-4.1z" fill="#78350f"/><path d="M12.6 7.2l-3.8 4.8h2.6l-.6 3.6 3.7-4.7h-2.6l.7-3.7z" fill="#fffbeb"/></svg>
       <span id="coins-count">0</span>
     </div>
-    <button class="profile-pill" id="tab-account">
-      <span class="mini-avatar" id="hud-avatar">🦝</span>
-      <span id="hud-account-label">Войти</span>
-    </button>
+    <div class="account-pill-wrap">
+      <button class="profile-pill" id="tab-account">
+        <span class="mini-avatar" id="hud-avatar">🦝</span>
+        <span id="hud-account-label">Войти</span>
+      </button>
+      <span class="site-version-tag" id="site-version-tag">v2.6</span>
+    </div>
   </div>
 
   <div class="no-packs-box" id="no-packs-box">
@@ -3938,6 +3969,18 @@
         <div class="form-msg" id="friend-msg"></div>
       </div>
 
+      <div class="glass-box" id="referral-box">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="settings-section-title" style="margin:0;">Пригласить друга</div>
+          <span class="rating-chip" id="referral-count-badge">Приглашено: 0</span>
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-2);line-height:1.4;">Друг получит <strong>+2 пака и +50 жетонов</strong> при регистрации, а ты <strong>+2 пака и +60 жетонов</strong>.</div>
+        <div style="display:flex;gap:8px;">
+          <input class="field-input" id="referral-link-input" readonly value="" style="font-family:'JetBrains Mono',monospace;font-size:12px;" />
+          <button type="button" class="secondary-btn" id="copy-ref-btn" style="width:auto;white-space:nowrap;padding:0 14px;">Скопировать</button>
+        </div>
+      </div>
+
       <div id="friends-incoming-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
       <div id="friends-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
       <div id="friends-outgoing-list" style="width:100%; display:flex; flex-direction:column; gap:8px;"></div>
@@ -3969,6 +4012,8 @@
         <button class="sub-tab" id="auth-mode-register">Регистрация</button>
         <button class="sub-tab" id="auth-mode-reset">Сброс</button>
       </div>
+
+      <div class="ref-banner" id="auth-ref-banner" style="display:none;"></div>
 
       <div class="field-group">
         <label class="field-label" for="auth-username">Логин</label>
@@ -9817,11 +9862,13 @@
           recoveryCodeBox.classList.add('show');
         }
         refreshFriendBadge();
+        if (typeof updateReferralBox === 'function') updateReferralBox(user);
         if (typeof fetchNotifications === 'function') fetchNotifications({ showToasts: false });
       } else {
         hudAccountLabel.textContent = 'Войти';
         renderAvatarContent(hudAvatar, guestAvatar);
         tabFriendsCount.style.display = 'none';
+        if (typeof updateReferralBox === 'function') updateReferralBox(null);
         if (typeof notifBadge !== 'undefined' && notifBadge) notifBadge.style.display = 'none';
         if (typeof seenNotifIds !== 'undefined') seenNotifIds.clear();
         if (typeof notifInitialized !== 'undefined') notifInitialized = false;
@@ -9829,6 +9876,66 @@
         profileBox.style.display = 'none';
         recoveryCodeBox.classList.remove('show');
       }
+    }
+
+    // Реферальная система: чтение ?ref=... и копирование ссылки
+    const referralLinkInput = document.getElementById('referral-link-input');
+    const referralCountBadge = document.getElementById('referral-count-badge');
+    const copyRefBtn = document.getElementById('copy-ref-btn');
+    const authRefBanner = document.getElementById('auth-ref-banner');
+
+    function syncRefBannerUI() {
+      const refBy = localStorage.getItem('prisma_ref_by') || '';
+      if (authRefBanner) {
+        if (refBy && !currentUser) {
+          authRefBanner.style.display = 'block';
+          authRefBanner.textContent = `Приглашение от @${refBy}: +2 пака и +50 жетонов при регистрации`;
+        } else {
+          authRefBanner.style.display = 'none';
+        }
+      }
+    }
+
+    (function initReferralFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const refParam = (params.get('ref') || '').trim().toLowerCase().replace(/^@/, '');
+        if (/^[a-z0-9_]{3,20}$/.test(refParam)) {
+          localStorage.setItem('prisma_ref_by', refParam);
+          params.delete('ref');
+          const nextSearch = params.toString();
+          const cleanUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+          setAuthMode('register');
+        }
+      } catch {}
+      syncRefBannerUI();
+    })();
+
+    function updateReferralBox(user) {
+      if (referralLinkInput) {
+        referralLinkInput.value = user ? `${window.location.origin}/?ref=${encodeURIComponent(user.username)}` : '';
+      }
+      if (referralCountBadge) {
+        referralCountBadge.textContent = `Приглашено: ${user?.referralCount || 0}`;
+      }
+      syncRefBannerUI();
+    }
+
+    if (copyRefBtn) {
+      copyRefBtn.addEventListener('click', async () => {
+        if (!referralLinkInput?.value) return;
+        playSFX('click', { volume: 0.36, reverb: 0.1 });
+        try {
+          await navigator.clipboard.writeText(referralLinkInput.value);
+        } catch {
+          referralLinkInput.select();
+          document.execCommand('copy');
+        }
+        const prev = copyRefBtn.textContent;
+        copyRefBtn.textContent = 'Скопировано ✓';
+        setTimeout(() => { copyRefBtn.textContent = prev || 'Скопировать'; }, 1800);
+      });
     }
 
     authSubmitBtn.addEventListener('click', async () => {
@@ -9844,6 +9951,8 @@
         payload.coins = coins;
         payload.packsCount = packsCount;
         payload.cards = pulledCards.map(serializeCardForCloud);
+        const refBy = localStorage.getItem('prisma_ref_by');
+        if (refBy) payload.ref = refBy;
       }
       if (authMode === 'reset') {
         payload.recoveryCode = authRecovery.value;
@@ -9863,6 +9972,7 @@
           return;
         }
         playSFX('shop', { volume: 0.45, reverb: 0.35 });
+        if (authMode === 'register') localStorage.removeItem('prisma_ref_by');
         authPassword.value = '';
         authRecovery.value = '';
         applyLoggedInUser(data.user, data.recoveryCode || null);

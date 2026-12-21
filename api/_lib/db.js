@@ -65,6 +65,12 @@ export async function ensureSchema() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS gift_history_json JSONB NOT NULL DEFAULT '[]'::jsonb
   `;
   await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by INTEGER REFERENCES users(id) ON DELETE SET NULL
+  `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_count INTEGER NOT NULL DEFAULT 0
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS drop_events (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -386,7 +392,8 @@ export async function getAuthUser(req) {
   const tokenHash = hashToken(token);
   const rows = await sql`
     SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json,
-           u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json, u.created_at
+           u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
+           u.referral_count, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -427,6 +434,7 @@ export function sanitizeUser(u) {
     giftsLimit: GIFT_LIMIT_COUNT,
     giftsRemaining,
     nextGiftAt,
+    referralCount: Number(u.referral_count) || 0,
     createdAt: u.created_at
   };
 }
