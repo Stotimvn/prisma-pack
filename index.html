@@ -5032,6 +5032,80 @@
     .bg-stage::after {
       opacity: 0.25;
     }
+
+    /* === SKELETON / GHOST-ЗАГЛУШКИ ПРИ ЗАГРУЗКЕ === */
+    @keyframes skelShimmer {
+      0%   { background-position: -220% 0; }
+      100% { background-position: 220% 0; }
+    }
+    .skel {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.07) 20%, rgba(15, 23, 42, 0.14) 50%, rgba(15, 23, 42, 0.07) 80%);
+      background-size: 220% 100%;
+      animation: skelShimmer 1.35s ease-in-out infinite;
+      border-radius: 8px;
+    }
+    [data-theme="dark"] .skel {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.05) 20%, rgba(255, 255, 255, 0.13) 50%, rgba(255, 255, 255, 0.05) 80%);
+      background-size: 220% 100%;
+    }
+    .skel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 6px;
+    }
+    .skel-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .skel-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .skel-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    .skel-line { height: 11px; border-radius: 6px; }
+    .skel-line.sm { height: 9px; opacity: 0.72; }
+    .skel-pill { width: 32px; height: 32px; border-radius: 9px; flex-shrink: 0; }
+    .skel-opp-card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.025);
+    }
+    [data-theme="dark"] .skel-opp-card {
+      background: rgba(255, 255, 255, 0.025);
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+    .skel-btn-bar { width: 100%; height: 36px; border-radius: 10px; }
+    .skel-card-slot {
+      aspect-ratio: 63 / 88;
+      width: 100%;
+      border-radius: 10px;
+    }
+    .binder-slot:not(.locked) {
+      background: linear-gradient(90deg, rgba(15, 23, 42, 0.06) 20%, rgba(15, 23, 42, 0.12) 50%, rgba(15, 23, 42, 0.06) 80%);
+      background-size: 220% 100%;
+      animation: skelShimmer 1.5s ease-in-out infinite;
+    }
+    [data-theme="dark"] .binder-slot:not(.locked) {
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 20%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 80%);
+      background-size: 220% 100%;
+    }
   </style>
 </head>
 <body>
@@ -11206,6 +11280,33 @@
       return `${n} побед`;
     }
 
+    function skelRowsHtml(count = 4, actions = 0) {
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const w1 = 44 + ((i * 19) % 30);
+        const w2 = 26 + ((i * 13) % 20);
+        let acts = '';
+        for (let a = 0; a < actions; a++) acts += '<div class="skel skel-pill"></div>';
+        html += `<div class="skel-row"><div class="skel-row-left"><div class="skel skel-circle"></div><div class="skel-lines"><div class="skel skel-line" style="width:${w1}%"></div><div class="skel skel-line sm" style="width:${w2}%"></div></div></div>${acts ? `<div style="display:flex;gap:6px;">${acts}</div>` : ''}</div>`;
+      }
+      return html;
+    }
+
+    function skelOppCardsHtml(count = 3) {
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const w1 = 45 + ((i * 17) % 25);
+        html += `<div class="skel-opp-card"><div class="skel-row" style="padding:0;"><div class="skel-row-left"><div class="skel skel-circle"></div><div class="skel-lines"><div class="skel skel-line" style="width:${w1}%"></div><div class="skel skel-line sm" style="width:30%"></div></div></div><div class="skel" style="width:42px;height:24px;border-radius:999px;"></div></div><div class="skel skel-btn-bar"></div></div>`;
+      }
+      return html;
+    }
+
+    function skelCardsGridHtml(count = 6) {
+      let html = '';
+      for (let i = 0; i < count; i++) html += '<div class="skel skel-card-slot"></div>';
+      return html;
+    }
+
     async function loadDuelsView() {
       const authNotice = document.getElementById('duels-auth-notice');
       const hubWrap = document.getElementById('duels-hub-wrap');
@@ -11221,8 +11322,8 @@
       if (authNotice) authNotice.style.display = 'none';
       if (hubWrap) hubWrap.style.display = 'flex';
 
-      listEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
-      topEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
+      listEl.innerHTML = skelOppCardsHtml(2);
+      topEl.innerHTML = skelRowsHtml(4, 0);
 
       try {
         const [friendsRes, statsRes] = await Promise.all([
@@ -11837,7 +11938,7 @@
     }
 
     async function loadLeaderboard() {
-      leaderboardListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
+      leaderboardListEl.innerHTML = skelRowsHtml(5, 0);
 
       try {
         const res = await fetch('/api/leaderboard');
@@ -11985,7 +12086,7 @@
       friendsMain.style.display = 'grid';
       friendsIncomingEl.innerHTML = '';
       friendsIncomingEl.style.display = 'none';
-      friendsListEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Загрузка...</div>';
+      friendsListEl.innerHTML = skelRowsHtml(3, 2);
       friendsOutgoingEl.innerHTML = '';
       friendsOutgoingEl.style.display = 'none';
 
@@ -12123,10 +12224,13 @@
       friendsMain.style.display = 'none';
       friendCardsPanel.style.display = 'flex';
       const profileBox = document.getElementById('friend-profile-box');
-      if (profileBox) { profileBox.style.display = 'none'; profileBox.innerHTML = ''; }
-      friendCardsGrid.innerHTML = '';
+      if (profileBox) {
+        profileBox.style.display = 'flex';
+        profileBox.innerHTML = skelRowsHtml(1, 2);
+      }
+      friendCardsGrid.innerHTML = skelCardsGridHtml(6);
       friendCardsEmpty.style.display = 'none';
-      friendCardsTitle.textContent = `Загрузка @${username}...`;
+      friendCardsTitle.textContent = `@${username}`;
 
       const res = await fetch(`/api/friends?username=${encodeURIComponent(username)}`, { cache: 'no-store' });
       const data = await res.json();
