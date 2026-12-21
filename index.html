@@ -409,6 +409,7 @@
     }
 
     [data-theme="dark"] {
+      color-scheme: dark;
       --ink: #f8fafc;
       --ink-2: #cbd5e1;
       --ink-3: #94a3b8;
@@ -420,6 +421,37 @@
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28), 0 8px 22px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.36), 0 18px 40px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12);
       --accent: #f8fafc;
+    }
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(100, 116, 139, 0.4) transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.38); border-radius: 999px; }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); }
+    .avatar-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
+      background: rgba(15, 23, 42, 0.08);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .avatar-chip img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 50%;
+    }
+    [data-theme="dark"] .avatar-chip {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.14);
     }
     [data-theme="dark"] body {
       background: #0b1020;
@@ -454,10 +486,55 @@
     [data-theme="dark"] .secondary-btn,
     [data-theme="dark"] .field-input,
     [data-theme="dark"] .album-pill-btn,
-    [data-theme="dark"] .sub-tab.active {
+    [data-theme="dark"] .sub-tab.active,
+    [data-theme="dark"] .sound-mute-chip,
+    [data-theme="dark"] .shop-qty-btn {
       background: rgba(255, 255, 255, 0.08);
       color: #f8fafc;
       border-color: rgba(255, 255, 255, 0.14);
+    }
+    [data-theme="dark"] .glass-box,
+    [data-theme="dark"] .friend-row,
+    [data-theme="dark"] .feed-box,
+    [data-theme="dark"] .album-header,
+    [data-theme="dark"] .album-dup-summary,
+    [data-theme="dark"] .pity-pill,
+    [data-theme="dark"] .no-packs-box,
+    [data-theme="dark"] .player-profile-card,
+    [data-theme="dark"] .shop-soon-pill,
+    [data-theme="dark"] .shop-dock,
+    [data-theme="dark"] .shop-nav-btn,
+    [data-theme="dark"] .batch-selector,
+    [data-theme="dark"] .hint-pill,
+    [data-theme="dark"] .duel-invite-banner,
+    [data-theme="dark"] .daily-day,
+    [data-theme="dark"] .craft-slot,
+    [data-theme="dark"] .craft-picker-item,
+    [data-theme="dark"] .gift-card-btn {
+      background: rgba(20, 28, 46, 0.9);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .player-stat-box,
+    [data-theme="dark"] .sub-tabs,
+    [data-theme="dark"] .showcase-slot,
+    [data-theme="dark"] .binder-slot.locked,
+    [data-theme="dark"] .notif-item {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
+    [data-theme="dark"] .feed-row {
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+    [data-theme="dark"] .action-btn-ghost {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    [data-theme="dark"] .nav-badge {
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
     }
     [data-theme="dark"] .modal-card,
     [data-theme="dark"] .notif-popover,
@@ -1021,45 +1098,57 @@
 
     .empty-actions > button { white-space: nowrap; }
 
-    @media (max-width: 720px) {
+    @media (max-width: 1060px) {
       .nav-tabs {
         top: calc(8px + env(safe-area-inset-top, 0px));
         left: 50%;
         transform: translateX(-50%);
         width: calc(100vw - 16px);
-        max-width: 420px;
+        max-width: 540px;
         padding: 4px;
         gap: 2px;
         justify-content: space-between;
       }
       .nav-tab {
         flex: 1 1 0;
+        min-width: 0;
         justify-content: center;
         height: 38px;
         padding: 0 6px;
         font-size: 12px;
-        gap: 5px;
+        gap: 4px;
         white-space: nowrap;
       }
-      .nav-tab .ic { width: 14px; height: 14px; }
+      .nav-tab .ic { width: 13px; height: 13px; flex-shrink: 0; }
       .hud-stats {
         top: calc(58px + env(safe-area-inset-top, 0px));
         right: 50%;
         transform: translateX(50%);
         gap: 8px;
         width: calc(100vw - 16px);
-        max-width: 420px;
+        max-width: 540px;
         justify-content: center;
       }
-      .stat-pill { height: 38px; padding: 0 11px; font-size: 12.5px; gap: 6px; }
-      .icon-pill { width: 38px; height: 38px; padding: 0; }
-      .profile-pill { height: 38px; padding: 3px 11px 3px 5px; font-size: 12.5px; gap: 6px; }
-      .mini-avatar { width: 28px; height: 28px; font-size: 13px; }
       .panel-view {
         inset: calc(106px + env(safe-area-inset-top, 0px)) 10px calc(12px + env(safe-area-inset-bottom, 0px)) 10px;
         padding: 8px 4px 24px 4px;
         gap: 12px;
       }
+    }
+    @media (max-width: 480px) {
+      .nav-tab {
+        padding: 0 4px;
+        font-size: 10.5px;
+        gap: 3px;
+      }
+      .nav-tab .ic { width: 12px; height: 12px; }
+      .nav-badge { font-size: 9px; padding: 1px 4px; }
+    }
+    @media (max-width: 720px) {
+      .stat-pill { height: 38px; padding: 0 11px; font-size: 12.5px; gap: 6px; }
+      .icon-pill { width: 38px; height: 38px; padding: 0; }
+      .profile-pill { height: 38px; padding: 3px 11px 3px 5px; font-size: 12.5px; gap: 6px; }
+      .mini-avatar { width: 28px; height: 28px; font-size: 13px; }
       .collection-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
       .shop-grid { grid-template-columns: 1fr; gap: 12px; }
       .overlay-ui { padding-bottom: max(18px, env(safe-area-inset-bottom, 0px)); }
@@ -2596,19 +2685,24 @@
       margin-top: 2px;
     }
     .player-profile-showcase {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 120px));
+      gap: 10px;
+      align-items: stretch;
     }
     .player-showcase-thumb {
-      width: 52px;
-      aspect-ratio: 2.5 / 3.5;
-      border-radius: 7px;
+      width: 100%;
+      aspect-ratio: 63 / 88;
+      border-radius: 10px;
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: #0f172a;
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .player-showcase-thumb:hover {
+      transform: translateY(-2px);
     }
     .player-showcase-thumb img {
       width: 100%;
@@ -2619,6 +2713,10 @@
     @media (max-width: 520px) {
       .player-profile-stats {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .player-profile-showcase {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
       }
     }
 
@@ -3153,7 +3251,7 @@
       .binder-card-img { border-radius: 7px; }
       .binder-qty { top: 6px; right: 6px; height: 18px; padding: 0 5px; font-size: 9.5px; }
       .binder-pin-btn { top: 6px; left: 6px; width: 22px; height: 22px; font-size: 11px; }
-      .binder-new-dot { top: 6px; left: 32px; font-size: 8.5px; padding: 2px 5px; }
+      .binder-new-dot { top: auto; bottom: 5px; right: 5px; left: auto; font-size: 7.5px; padding: 1px 4px; }
       .binder-variant-tag { bottom: 5px; left: 5px; height: 17px; padding: 0 5px; font-size: 8.5px; }
       .album-header { padding: 10px; gap: 8px; }
       .album-pill-btn { height: 34px; padding: 0 11px; font-size: 12px; }
@@ -3733,6 +3831,18 @@
       scrollbar-width: none;
     }
     .duel-hand::-webkit-scrollbar { display: none; }
+    .duel-hand-slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 38px 0;
+    }
+    .duel-hand-slider {
+      width: 100%;
+      height: 5px;
+      accent-color: #f59e0b;
+      cursor: pointer;
+    }
     .duel-hand-card {
       position: relative;
       flex: 0 0 80px;
@@ -4111,11 +4221,18 @@
       <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <span id="sound-icon-slot" style="display:inline-flex;align-items:center;justify-content:center;"></span>
     </button>
-    <div class="sound-popover" id="sound-popover" role="dialog" aria-label="Громкость">
-      <button type="button" class="sound-mute-chip" id="sound-mute-chip" title="Выключить / включить звук"></button>
-      <input type="range" class="sound-slider" id="sound-volume-slider" min="0" max="100" value="85" aria-label="Уровень громкости" />
-      <span class="sound-pct" id="sound-pct">85%</span>
+    <div class="sound-popover" id="sound-popover" role="dialog" aria-label="Громкость" style="flex-direction:column;align-items:stretch;gap:8px;width:236px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button type="button" class="sound-mute-chip" id="sound-mute-chip" title="Выключить / включить звук"></button>
+        <input type="range" class="sound-slider" id="sound-volume-slider" min="0" max="100" value="85" aria-label="Уровень громкости" />
+        <span class="sound-pct" id="sound-pct">85%</span>
+      </div>
+      <button type="button" class="secondary-btn" id="music-toggle-btn" style="height:32px;font-size:12px;justify-content:space-between;padding:0 10px;width:100%;">
+        <span>Новогодняя музыка</span>
+        <span id="music-toggle-state" style="font-family:'JetBrains Mono',monospace;font-weight:700;">ВКЛ</span>
+      </button>
     </div>
+    <audio id="bg-music-audio" loop preload="none" crossorigin="anonymous" src="https://archive.org/download/TwiceUpon/upon-a-bright-day.mp3"></audio>
     <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления">
       <svg class="snow-cap-svg hud-snow-cap" viewBox="0 0 40 11" fill="none" aria-hidden="true"><path d="M2 7C7 2 15 1 20 3C26 1 34 2 38 7C33 9 27 8 20 9C13 8 7 9 2 7Z" fill="#ffffff"/><path d="M3 7C10 9 16 7 20 8C25 7 31 9 37 7" stroke="#dbeafe" stroke-width="1.1" stroke-linecap="round"/></svg>
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4575,6 +4692,9 @@
         <button type="button" class="duel-hand-nav" id="duel-hand-prev" aria-label="Влево">‹</button>
         <div class="duel-hand" id="duel-hand"></div>
         <button type="button" class="duel-hand-nav" id="duel-hand-next" aria-label="Вправо">›</button>
+      </div>
+      <div class="duel-hand-slider-row" id="duel-hand-slider-row" style="display:none;">
+        <input type="range" class="duel-hand-slider" id="duel-hand-slider" min="0" max="0" value="0" aria-label="Выбор карты" />
       </div>
     </div>
 
@@ -11317,7 +11437,10 @@
         return getClientCardPower(b, mod) - getClientCardPower(a, mod);
       });
 
+      const duelHandSliderRow = document.getElementById('duel-hand-slider-row');
+      const duelHandSlider = document.getElementById('duel-hand-slider');
       const cdUid = pulledCards.length > 1 && duel.myCooldownUid ? String(duel.myCooldownUid) : null;
+      const selectableCards = [];
 
       sorted.forEach((card) => {
         const pwr = getClientCardPower(card, mod) + (duel.myComebackBonus || 0);
@@ -11326,7 +11449,9 @@
         const isCooling = cdUid && String(card.uid) === cdUid;
         const isSel = !isCooling && String(card.uid) === String(duelSelectedUid);
         btn.className = `duel-hand-card${isSel ? ' selected' : ''}`;
+        btn.dataset.uid = String(card.uid);
         if (isCooling) btn.disabled = true;
+        else selectableCards.push({ card, btn });
         btn.innerHTML = `
           <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
           ${isCooling ? '<span class="duel-hand-cooldown">Отдых</span>' : `<span class="duel-hand-pwr">⚡${pwr}</span>`}
@@ -11340,6 +11465,33 @@
         }
         duelHand.appendChild(btn);
       });
+
+      if (duelHandSliderRow && duelHandSlider) {
+        if (selectableCards.length > 1) {
+          duelHandSliderRow.style.display = 'flex';
+          duelHandSlider.min = '0';
+          duelHandSlider.max = String(selectableCards.length - 1);
+          const curIdx = selectableCards.findIndex((x) => String(x.card.uid) === String(duelSelectedUid));
+          duelHandSlider.value = String(curIdx >= 0 ? curIdx : 0);
+          duelHandSlider.oninput = () => {
+            const idx = Math.max(0, Math.min(selectableCards.length - 1, Number(duelHandSlider.value) || 0));
+            const picked = selectableCards[idx];
+            if (!picked) return;
+            duelSelectedUid = String(picked.card.uid);
+            duelHand.querySelectorAll('.duel-hand-card.selected').forEach((el) => el.classList.remove('selected'));
+            picked.btn.classList.add('selected');
+            picked.btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+            const pwr = getClientCardPower(picked.card, mod) + (duel.myComebackBonus || 0);
+            duelMySlot.innerHTML = `<div class="duel-flip-inner"><div class="duel-flip-face front"><img src="${getCardPreviewUrl(picked.card)}" alt="${picked.card.name}" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`;
+            duelMyPower.textContent = `⚡ ${pwr}`;
+            duelMyPower.classList.add('active-pwr');
+            duelActionBtn.disabled = false;
+            duelActionBtn.textContent = 'Поставить карту (ставка)';
+          };
+        } else {
+          duelHandSliderRow.style.display = 'none';
+        }
+      }
     }
 
     const duelFxFlash = document.getElementById('duel-fx-flash');
@@ -11436,8 +11588,8 @@
         duelMyPower.textContent = 'Твоя карта';
         duelOppPower.textContent = 'Соперник';
         duelResultBox.innerHTML = '<div class="duel-result-note">Друг увидит приглашение вверху экрана</div>';
-        duelActionBtn.disabled = true;
-        duelActionBtn.textContent = 'Ждём принятия…';
+        duelActionBtn.disabled = false;
+        duelActionBtn.textContent = 'Свернуть и ждать в фоне';
         duelHandWrap.style.display = 'none';
         return;
       }
@@ -11677,16 +11829,14 @@
           return;
         }
         duelSurrenderArmedUntil = 0;
-        const res = await fetch('/api/duel', {
+        const idToSurrender = activeDuelData.id;
+        closeDuelArena(false);
+        fetch('/api/duel', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'surrender', duelId: activeDuelData.id })
-        }).catch(() => null);
-        if (res && res.ok) {
-          const data = await res.json();
-          if (data.duel) { renderDuelArena(data.duel); return; }
-        }
-        closeDuelArena(false);
+          keepalive: true,
+          body: JSON.stringify({ action: 'surrender', duelId: idToSurrender })
+        }).catch(() => {});
         return;
       }
       const shouldCancel = activeDuelData && activeDuelData.status === 'pending';
@@ -11695,6 +11845,10 @@
 
     duelActionBtn.addEventListener('click', async () => {
       if (!activeDuelData) return;
+      if (activeDuelData.status === 'pending') {
+        closeDuelArena(false);
+        return;
+      }
       if (activeDuelData.status === 'declined' || activeDuelData.status === 'cancelled') {
         closeDuelArena(false);
         return;
@@ -11748,8 +11902,17 @@
     duelInvAccept.addEventListener('click', async () => {
       if (!currentPendingInvite) return;
       const invId = currentPendingInvite.id;
+      const isResume = Boolean(currentPendingInvite.isResume);
       duelInviteBanner.classList.remove('show');
       playSFX('click', { volume: 0.42, reverb: 0.12 });
+      if (isResume) {
+        try {
+          const r = await fetch(`/api/duel?id=${invId}`);
+          const d = await r.json();
+          if (r.ok && d.duel) openDuelArena(d.duel);
+        } catch {}
+        return;
+      }
       await flushCardsToCloudNow();
       try {
         const res = await fetch('/api/duel', {
@@ -11767,12 +11930,13 @@
     duelInvDecline.addEventListener('click', async () => {
       if (!currentPendingInvite) return;
       const invId = currentPendingInvite.id;
+      const isResume = Boolean(currentPendingInvite.isResume);
       currentPendingInvite = null;
       duelInviteBanner.classList.remove('show');
       fetch('/api/duel', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'decline', duelId: invId })
+        body: JSON.stringify({ action: isResume ? 'cancel' : 'decline', duelId: invId })
       }).catch(() => {});
     });
 
@@ -11787,11 +11951,23 @@
           currentPendingInvite = inv;
           renderAvatarContent(duelInvAvatar, inv.from?.avatar || '⚔');
           duelInvTitle.textContent = `${inv.from?.nickname || inv.from?.username} зовёт на дуэль`;
+          duelInvAccept.textContent = 'Принять';
+          duelInvDecline.textContent = 'Отклонить';
           duelInviteBanner.classList.add('show');
           if (lastNotifiedInviteId !== inv.id) {
             lastNotifiedInviteId = inv.id;
             playSFX('shop', { volume: 0.45, reverb: 0.35 });
           }
+        } else if (data.activeDuelId && (data.activeDuelStatus === 'active' || (data.activeDuelStatus === 'pending' && data.activeDuelIsChallenger))) {
+          const opp = data.activeDuelOpponent || {};
+          currentPendingInvite = { id: data.activeDuelId, isResume: true };
+          renderAvatarContent(duelInvAvatar, opp.avatar || '⚔');
+          duelInvTitle.textContent = data.activeDuelStatus === 'active'
+            ? `Дуэль с ${opp.nickname || opp.username} идёт!`
+            : `Ожидаем ${opp.nickname || opp.username}…`;
+          duelInvAccept.textContent = 'Вернуться';
+          duelInvDecline.textContent = 'Отменить';
+          duelInviteBanner.classList.add('show');
         } else {
           currentPendingInvite = null;
           duelInviteBanner.classList.remove('show');
@@ -12060,6 +12236,115 @@
         requestAnimationFrame(tickSnow);
       }
       requestAnimationFrame(tickSnow);
+    })();
+
+    // --- СПОКОЙНАЯ НОВОГОДНЯЯ AMBIENT-МУЗЫКА + КНОПКА ВКЛ/ВЫКЛ ---
+    (function initHolidayMusic() {
+      const bgAudio = document.getElementById('bg-music-audio');
+      const musicBtn = document.getElementById('music-toggle-btn');
+      const musicStateEl = document.getElementById('music-toggle-state');
+      let musicEnabled = localStorage.getItem('prisma_music_on') !== '0';
+      let musicStarted = false;
+      let fallbackTimer = null;
+
+      function updateMusicUI() {
+        if (musicStateEl) musicStateEl.textContent = musicEnabled ? 'ВКЛ' : 'ВЫКЛ';
+      }
+      updateMusicUI();
+
+      function syncMusicVolume() {
+        const vol = (soundMuted || soundVolume === 0 || !musicEnabled) ? 0 : (soundVolume / 100) * 0.16;
+        if (bgAudio) bgAudio.volume = vol;
+      }
+
+      function startFallbackAmbient() {
+        if (fallbackTimer) return;
+        const chords = [
+          [220, 261.63, 329.63, 392],   // Am7
+          [174.61, 220, 261.63, 329.63], // Fmaj7
+          [146.83, 174.61, 220, 261.63], // Dm7
+          [164.81, 207.65, 246.94, 329.63] // E7
+        ];
+        const bellNotes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+        let step = 0;
+
+        const playAmbientStep = () => {
+          if (!musicEnabled || soundMuted || soundVolume === 0 || document.hidden) return;
+          try {
+            const ctx = ensureAudio();
+            if (!ctx) return;
+            const now = ctx.currentTime;
+            const chord = chords[step % chords.length];
+            step++;
+            chord.forEach((freq) => {
+              const osc = ctx.createOscillator();
+              const g = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(freq, now);
+              g.gain.setValueAtTime(0.0001, now);
+              g.gain.linearRampToValueAtTime(0.014, now + 1.4);
+              g.gain.exponentialRampToValueAtTime(0.0001, now + 5.8);
+              osc.connect(g);
+              g.connect(reverbNode || masterBus);
+              osc.start(now);
+              osc.stop(now + 6.0);
+            });
+            const bFreq = bellNotes[Math.floor(Math.random() * bellNotes.length)];
+            const bOsc = ctx.createOscillator();
+            const bGain = ctx.createGain();
+            bOsc.type = 'sine';
+            bOsc.frequency.setValueAtTime(bFreq, now + 0.6);
+            bGain.gain.setValueAtTime(0.0001, now + 0.6);
+            bGain.gain.linearRampToValueAtTime(0.016, now + 0.64);
+            bGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.6);
+            bOsc.connect(bGain);
+            bGain.connect(reverbNode || masterBus);
+            bOsc.start(now + 0.6);
+            bOsc.stop(now + 3.8);
+          } catch {}
+        };
+        playAmbientStep();
+        fallbackTimer = setInterval(playAmbientStep, 5500);
+      }
+
+      function tryStartMusic() {
+        if (!musicEnabled || musicStarted) return;
+        musicStarted = true;
+        syncMusicVolume();
+        if (bgAudio) {
+          bgAudio.play().catch(() => {
+            startFallbackAmbient();
+          });
+        } else {
+          startFallbackAmbient();
+        }
+      }
+
+      if (bgAudio) {
+        bgAudio.addEventListener('error', () => {
+          if (musicEnabled && musicStarted) startFallbackAmbient();
+        });
+      }
+
+      if (musicBtn) {
+        musicBtn.addEventListener('click', () => {
+          musicEnabled = !musicEnabled;
+          localStorage.setItem('prisma_music_on', musicEnabled ? '1' : '0');
+          updateMusicUI();
+          syncMusicVolume();
+          if (musicEnabled) {
+            musicStarted = false;
+            tryStartMusic();
+          } else {
+            if (bgAudio) bgAudio.pause();
+          }
+          playSFX('click', { volume: 0.32, reverb: 0.08 });
+        });
+      }
+
+      window.addEventListener('pointerdown', tryStartMusic, { once: true, passive: true });
+      if (soundVolumeSlider) soundVolumeSlider.addEventListener('input', syncMusicVolume);
+      if (soundMuteChip) soundMuteChip.addEventListener('click', () => setTimeout(syncMusicVolume, 10));
     })();
   </script>
 </body>

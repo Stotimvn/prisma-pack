@@ -114,14 +114,27 @@ export default async function handler(req, res) {
         `;
 
         const activeRows = await sql`
-          SELECT id, status, updated_at
-          FROM duels
-          WHERE (p1_id = ${user.id} OR p2_id = ${user.id})
-            AND status IN ('active', 'pending')
-            AND updated_at > NOW() - INTERVAL '15 minutes'
-          ORDER BY updated_at DESC
+          SELECT d.id, d.status, d.p1_id, d.p2_id, d.updated_at,
+                 u1.username AS p1_username, u1.nickname AS p1_nickname, u1.avatar AS p1_avatar,
+                 u2.username AS p2_username, u2.nickname AS p2_nickname, u2.avatar AS p2_avatar
+          FROM duels d
+          JOIN users u1 ON u1.id = d.p1_id
+          JOIN users u2 ON u2.id = d.p2_id
+          WHERE (d.p1_id = ${user.id} OR d.p2_id = ${user.id})
+            AND d.status IN ('active', 'pending')
+            AND d.updated_at > NOW() - INTERVAL '15 minutes'
+          ORDER BY d.updated_at DESC
           LIMIT 1
         `;
+
+        const act = activeRows[0] || null;
+        let activeDuelOpp = null;
+        if (act) {
+          const amP1 = Number(act.p1_id) === Number(user.id);
+          activeDuelOpp = amP1
+            ? { username: act.p2_username, nickname: act.p2_nickname, avatar: act.p2_avatar }
+            : { username: act.p1_username, nickname: act.p1_nickname, avatar: act.p1_avatar };
+        }
 
         return res.status(200).json({
           invites: incomingRows.map((r) => ({
@@ -136,8 +149,10 @@ export default async function handler(req, res) {
               cardsCount: Number(r.from_cards_count) || 0
             }
           })),
-          activeDuelId: activeRows[0] ? activeRows[0].id : null,
-          activeDuelStatus: activeRows[0] ? activeRows[0].status : null
+          activeDuelId: act ? act.id : null,
+          activeDuelStatus: act ? act.status : null,
+          activeDuelIsChallenger: act ? Number(act.p1_id) === Number(user.id) : false,
+          activeDuelOpponent: activeDuelOpp
         });
       }
 
