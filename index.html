@@ -5711,12 +5711,25 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
 
-    // Текущая активная серия паков (при выходе новой серии достаточно поменять здесь)
-    const CURRENT_SERIES = { code: 'СЕРИЯ 01', name: 'МУСОР ДРОП' };
+    // Текущая активная серия паков (переключается при покупке серии в магазине)
+    const SERIES_CONFIG = {
+      s1: { code: 'СЕРИЯ 01', name: 'МУСОР ДРОП', front: './art/pack-front.jpg?v=2', isSeries2: false },
+      s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', isSeries2: true }
+    };
+    const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
+    let activePackSeries = localStorage.getItem('prisma_pack_series') === 's2' ? 's2' : 's1';
     const seriesKickerEl = document.getElementById('active-series-kicker');
     const seriesNameEl = document.getElementById('active-series-name');
-    if (seriesKickerEl) seriesKickerEl.textContent = CURRENT_SERIES.code;
-    if (seriesNameEl) seriesNameEl.textContent = CURRENT_SERIES.name;
+    function syncSeriesHeaderUI() {
+      const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s1;
+      if (seriesKickerEl) seriesKickerEl.textContent = cfg.code;
+      if (seriesNameEl) seriesNameEl.textContent = cfg.name;
+      const cDim = document.querySelector('.charge-pack-dim');
+      const cLit = document.getElementById('charge-pack-lit');
+      if (cDim) cDim.src = cfg.front;
+      if (cLit) cLit.src = cfg.front;
+    }
+    syncSeriesHeaderUI();
 
     // --- Расширенная колода: 8 уникальных TCG-карточек (4 тира редкости) ---
     const CARDS_DECK = [
@@ -8507,10 +8520,30 @@
       };
       fImg.onload = onBothLoaded;
       bImg.onload = onBothLoaded;
-      fImg.src = './art/pack-front.jpg?v=2';
+      const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s1;
+      fImg.src = cfg.front;
       bImg.src = './art/pack-back.jpg?v=2';
     }
     loadCustomPackSkin();
+
+    function setActivePackSeries(seriesId) {
+      const next = SERIES_CONFIG[seriesId] ? seriesId : 's1';
+      if (activePackSeries !== next) {
+        activePackSeries = next;
+        localStorage.setItem('prisma_pack_series', activePackSeries);
+        syncSeriesHeaderUI();
+        loadCustomPackSkin();
+      }
+    }
+    const focusBrandEl = document.getElementById('focus-brand');
+    if (focusBrandEl) {
+      focusBrandEl.style.cursor = 'pointer';
+      focusBrandEl.title = 'Нажми, чтобы переключить серию паков (01 / 02)';
+      focusBrandEl.addEventListener('click', () => {
+        playSFX('click', { volume: 0.34, reverb: 0.08 });
+        setActivePackSeries(activePackSeries === 's1' ? 's2' : 's1');
+      });
+    }
 
     // Сохраняем базовые вершины для деформации фольги
     const capMeshRecords = [];
@@ -9184,7 +9217,11 @@
         tier = Math.random() < 0.22 ? 'legendary' : 'epic';
       }
 
-      const pool = CARDS_DECK.filter((c) => c.tier === tier);
+      const seriesDeck = activePackSeries === 's2'
+        ? CARDS_DECK.filter((c) => SERIES_02_IDS.has(c.id))
+        : CARDS_DECK.filter((c) => !SERIES_02_IDS.has(c.id));
+      let pool = seriesDeck.filter((c) => c.tier === tier);
+      if (!pool.length) pool = seriesDeck;
       return rollCardModifiers(pickCardFromPool(pool, tier));
     }
 
@@ -10038,7 +10075,7 @@
     let shopSlideIdx = 0;
     const SHOP_SERIES = [
       { id: 's1', img: './art/pack-front.jpg?v=2', alt: 'Серия 01', locked: false },
-      { id: 's2', img: './art/pack-front-s2.jpg?v=3', alt: 'Свалка помойных игрушек · Серия 02', locked: true },
+      { id: 's2', img: './art/pack-front-s2.jpg?v=3', alt: 'Свалка помойных игрушек · Серия 02', locked: false },
       { id: 's3', img: './art/pack-front-s3.jpg?v=1', alt: 'Серия 03', locked: true },
       { id: 's4', img: './art/pack-front-s4.jpg?v=1', alt: 'Серия 04', locked: true }
     ];
@@ -10092,6 +10129,7 @@
           coins -= cost;
           packsCount += bought;
           shopQty = 1;
+          setActivePackSeries(activeSeries.id);
           playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
           saveStats();
           popStatPill(packsPill);
