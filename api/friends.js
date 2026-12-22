@@ -224,6 +224,18 @@ export default async function handler(req, res) {
       }
 
       if (action === 'gift-card') {
+        const progressVersion = body.progressVersion !== undefined && body.progressVersion !== null
+          && Number.isFinite(Number(body.progressVersion))
+          ? Math.max(0, Math.floor(Number(body.progressVersion)))
+          : -1;
+        const expectedUserId = body.userId !== undefined ? Number(body.userId) : null;
+        if (Number.isFinite(expectedUserId) && expectedUserId !== Number(user.id)) {
+          return res.status(409).json({
+            conflict: true,
+            error: 'Сессия изменилась',
+            user: sanitizeUser(user)
+          });
+        }
         const GIFT_MIN_ACCOUNT_AGE_MS = 30 * 60 * 1000;
         const createdMs = user.created_at ? new Date(user.created_at).getTime() : 0;
         if (createdMs && Date.now() - createdMs < GIFT_MIN_ACCOUNT_AGE_MS) {
@@ -273,13 +285,24 @@ export default async function handler(req, res) {
           UPDATE users
           SET cards_json = ${JSON.stringify(senderCards)}::jsonb,
               last_gift_date = ${today},
-              gift_history_json = ${JSON.stringify(nextGiftHistory)}::jsonb
+              gift_history_json = ${JSON.stringify(nextGiftHistory)}::jsonb,
+              progress_version = progress_version + 1
           WHERE id = ${user.id}
-          RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, created_at
+            AND progress_version = ${progressVersion}
+          RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, progress_version, created_at
         `;
+        if (!updatedSender[0]) {
+          const fresh = await getAuthUser(req);
+          return res.status(409).json({
+            conflict: true,
+            error: 'Прогресс изменился — попробуй ещё раз',
+            user: fresh ? sanitizeUser(fresh) : null
+          });
+        }
         await sql`
           UPDATE users
-          SET cards_json = ${JSON.stringify(targetCards.slice(0, 300))}::jsonb
+          SET cards_json = ${JSON.stringify(targetCards.slice(0, 300))}::jsonb,
+              progress_version = progress_version + 1
           WHERE id = ${target.id}
         `;
         await createNotification(sql, {

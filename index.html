@@ -3165,6 +3165,21 @@
     }
 
     /* --- ВХОД / РЕГИСТРАЦИЯ: ЕДИНОЕ ОКНО --- */
+    body.auth-booting #hud-account-label { visibility: hidden; }
+    body.auth-booting #auth-box,
+    body.auth-booting #profile-box { display: none !important; }
+    body.auth-booting #auth-boot-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 140px;
+      color: var(--ink-3);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .auth-boot-loading { display: none; }
+
     #auth-box {
       max-width: 480px;
       padding: 28px;
@@ -6228,7 +6243,7 @@
     }
   </style>
 </head>
-<body>
+<body class="auth-booting">
   <div class="bg-stage" id="bg-stage">
     <div class="bg-aurora bg-aurora-1"></div>
     <div class="bg-aurora bg-aurora-2"></div>
@@ -6371,7 +6386,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.6.1</span>
+      <span class="site-version-tag" id="site-version-tag">v4.7</span>
     </div>
   </div>
   </header>
@@ -6869,6 +6884,7 @@
   </section>
 
   <section class="panel-view" id="account-view">
+    <div class="glass-box auth-boot-loading" id="auth-boot-loading">Проверяем сессию…</div>
     <div class="glass-box auth-box" id="auth-box">
       <div class="ref-banner" id="auth-ref-banner" style="display:none;">
         <span class="ref-banner-icon" aria-hidden="true">
@@ -11589,12 +11605,17 @@
     }
 
     let isSyncInFlight = false;
+    let syncQueued = false;
     let isSessionRefreshing = false;
 
     function syncProgressToCloud(dropEvent = null) {
       if (devModeActive) return;
       if (dropEvent) pendingDropEvent = dropEvent;
       if (!currentUser || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
+      if (isSyncInFlight) {
+        syncQueued = true;
+        return;
+      }
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
         syncTimer = null;
@@ -11606,6 +11627,8 @@
           headers: { 'Content-Type': 'application/json' },
           keepalive: true,
           body: JSON.stringify({
+            userId: currentUser?.id,
+            progressVersion: Math.max(0, Number(currentUser?.progressVersion) || 0),
             coins,
             packsCount,
             packInventory,
@@ -11616,10 +11639,29 @@
             dropEvent: ev
           })
         })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((d) => { if (d && typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks); })
+          .then(async (r) => {
+            let d = null;
+            try { d = await r.json(); } catch {}
+            if (r.status === 409 && d?.user) {
+              applyLoggedInUser(d.user);
+              return null;
+            }
+            if (r.ok && d) {
+              if (typeof d.progressVersion === 'number' && currentUser) {
+                currentUser = { ...currentUser, progressVersion: d.progressVersion };
+              }
+              if (typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks);
+            }
+            return d;
+          })
           .catch(() => {})
-          .finally(() => { isSyncInFlight = false; });
+          .finally(() => {
+            isSyncInFlight = false;
+            if (syncQueued) {
+              syncQueued = false;
+              syncProgressToCloud();
+            }
+          });
       }, 350);
     }
 
@@ -11632,6 +11674,15 @@
         if (!res.ok) return;
         const data = await res.json();
         if (!data.user || syncTimer || isSyncInFlight || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
+        if (Number(data.user.id) !== Number(currentUser.id)) {
+          applyLoggedInUser(data.user);
+          return;
+        }
+        // Старый ответ /api/auth не должен откатывать более новый локальный прогресс.
+        if (Number(data.user.id) === Number(currentUser.id)
+            && Number(data.user.progressVersion || 0) < Number(currentUser.progressVersion || 0)) {
+          return;
+        }
 
         const serverCards = Array.isArray(data.user.cards) ? data.user.cards : [];
         const localSerialized = JSON.stringify(pulledCards.map(serializeCardForCloud));
@@ -12188,8 +12239,25 @@
         fetch('/api/profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'update-showcase', showcase: showcaseIds })
-        }).catch(() => {});
+          body: JSON.stringify({
+            action: 'update-showcase',
+            showcase: showcaseIds,
+            userId: currentUser.id,
+            progressVersion: Math.max(0, Number(currentUser.progressVersion) || 0)
+          })
+        })
+          .then(async (r) => {
+            let d = null;
+            try { d = await r.json(); } catch {}
+            if (r.status === 409 && d?.user) {
+              applyLoggedInUser(d.user);
+              return;
+            }
+            if (r.ok && d?.user && currentUser) {
+              currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
+            }
+          })
+          .catch(() => {});
       }
     }
 
@@ -12318,8 +12386,25 @@
         fetch('/api/profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'update-duel-locks', duelLockedIds })
-        }).catch(() => {});
+          body: JSON.stringify({
+            action: 'update-duel-locks',
+            duelLockedIds,
+            userId: currentUser.id,
+            progressVersion: Math.max(0, Number(currentUser.progressVersion) || 0)
+          })
+        })
+          .then(async (r) => {
+            let d = null;
+            try { d = await r.json(); } catch {}
+            if (r.status === 409 && d?.user) {
+              applyLoggedInUser(d.user);
+              return;
+            }
+            if (r.ok && d?.user && currentUser) {
+              currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
+            }
+          })
+          .catch(() => {});
       }
     }
 
@@ -12997,12 +13082,25 @@
           const res = await fetch('/api/profile', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'claim-daily', tzOffsetMin: new Date().getTimezoneOffset() })
+            body: JSON.stringify({
+              action: 'claim-daily',
+              userId: currentUser.id,
+              progressVersion: Math.max(0, Number(currentUser.progressVersion) || 0)
+            })
           });
           const data = await res.json();
+          if (res.status === 409 && data.user) {
+            applyLoggedInUser(data.user);
+            dailyModalMsg.textContent = data.error || 'Прогресс обновился, попробуй ещё раз';
+            dailyModalMsg.className = 'form-msg err';
+            dailyClaimBtn.disabled = false;
+            return;
+          }
           if (!res.ok) {
+            if (data.user) applyLoggedInUser(data.user);
             dailyModalMsg.textContent = data.error || 'Уже получено сегодня';
             dailyModalMsg.className = 'form-msg err';
+            dailyClaimBtn.disabled = false;
             return;
           }
           currentUser = data.user;
@@ -14569,9 +14667,21 @@
               const res = await fetch('/api/friends', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'gift-card', username: friend.username, cardId: deckItem.id })
+                body: JSON.stringify({
+                  action: 'gift-card',
+                  username: friend.username,
+                  cardId: deckItem.id,
+                  userId: currentUser?.id,
+                  progressVersion: Math.max(0, Number(currentUser?.progressVersion) || 0)
+                })
               });
               const data = await res.json();
+              if (res.status === 409 && data.user) {
+                applyLoggedInUser(data.user);
+                giftModalMsg.textContent = data.error || 'Профиль обновился, попробуй ещё раз';
+                giftModalMsg.className = 'form-msg err';
+                return;
+              }
               if (!res.ok) {
                 giftModalMsg.textContent = data.error || 'Не удалось отправить подарок';
                 giftModalMsg.className = 'form-msg err';
@@ -15338,30 +15448,48 @@
     document.getElementById('dev-theme-light-btn')?.addEventListener('click', () => applyThemeMode('light'));
     document.getElementById('dev-theme-dark-btn')?.addEventListener('click', () => applyThemeMode('dark'));
 
-    // Авто-проверка сессии при открытии сайта
-    fetch('/api/auth', { cache: 'no-store' })
-      .then((r) => (r.ok ? r.json() : { user: null }))
-      .then((d) => {
+    // Авто-проверка сессии при открытии сайта.
+    // Прячем форму входа до ответа сервера, чтобы аккаунт не «мигал» на перезагрузке.
+    async function loadInitialSession() {
+      let data = { user: null };
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const r = await fetch('/api/auth', { cache: 'no-store' });
+          if (r.status >= 500 && r.status < 600 && attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 450));
+            continue;
+          }
+          if (r.ok) data = await r.json();
+          break;
+        } catch {
+          if (attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 450));
+            continue;
+          }
+        }
+      }
+
+      try {
         if (devModeActive) {
-          if (d.user && d.user.username === DEV_OWNER_USERNAME) {
+          if (data.user && data.user.username === DEV_OWNER_USERNAME) {
             devOwnerVerified = true;
             currentUser = null;
             updateDevAccessUI();
           } else {
             exitDeveloperMode();
-            return;
           }
         } else {
-          if (typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks);
-          if (d.user) applyLoggedInUser(d.user);
+          if (typeof data.globalOpenedPacks === 'number') applyGlobalOpenedPacks(data.globalOpenedPacks);
+          if (data.user) applyLoggedInUser(data.user);
         }
-      })
-      .catch(() => {
-        if (devModeActive) exitDeveloperMode();
-      })
-      .finally(() => {
+      } catch (err) {
+        console.error('session check failed:', err);
+      } finally {
+        document.body.classList.remove('auth-booting');
         if (!devModeActive) setTimeout(() => { maybeAutoOpenDailyModal(); }, 450);
-      });
+      }
+    }
+    loadInitialSession();
 
     tabCollectionCount.textContent = pulledCards.length;
     saveStats();

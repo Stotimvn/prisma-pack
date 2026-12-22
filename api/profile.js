@@ -30,6 +30,22 @@ export default async function handler(req, res) {
     const sql = getSql();
     const body = await readJsonBody(req);
     const action = body.action;
+    const progressVersion = body.progressVersion !== undefined && body.progressVersion !== null
+      && Number.isFinite(Number(body.progressVersion))
+      ? Math.max(0, Math.floor(Number(body.progressVersion)))
+      : -1;
+    const expectedUserId = body.userId !== undefined ? Number(body.userId) : null;
+    if (Number.isFinite(expectedUserId) && expectedUserId !== Number(user.id)) {
+      return res.status(409).json({
+        conflict: true,
+        error: 'Сессия изменилась',
+        user: sanitizeUser(user)
+      });
+    }
+    const freshConflictUser = async () => {
+      const fresh = await getAuthUser(req);
+      return fresh ? sanitizeUser(fresh) : null;
+    };
 
     if (action === 'update-profile') {
       const nickname = body.nickname !== undefined ? String(body.nickname).trim() : user.nickname;
@@ -50,7 +66,7 @@ export default async function handler(req, res) {
         UPDATE users
         SET nickname = ${nickname}, avatar = ${avatar}
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, progress_version, created_at
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
@@ -86,10 +102,19 @@ export default async function handler(req, res) {
 
       const updated = await sql`
         UPDATE users
-        SET showcase_json = ${JSON.stringify(cleaned)}::jsonb
+        SET showcase_json = ${JSON.stringify(cleaned)}::jsonb,
+            progress_version = progress_version + 1
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+          AND progress_version = ${progressVersion}
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, progress_version, created_at
       `;
+      if (!updated[0]) {
+        return res.status(409).json({
+          conflict: true,
+          error: 'Прогресс изменился',
+          user: await freshConflictUser()
+        });
+      }
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
 
@@ -99,10 +124,19 @@ export default async function handler(req, res) {
         : [];
       const updated = await sql`
         UPDATE users
-        SET duel_locked_ids_json = ${JSON.stringify(rawLocks)}::jsonb
+        SET duel_locked_ids_json = ${JSON.stringify(rawLocks)}::jsonb,
+            progress_version = progress_version + 1
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, created_at
+          AND progress_version = ${progressVersion}
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, progress_version, created_at
       `;
+      if (!updated[0]) {
+        return res.status(409).json({
+          conflict: true,
+          error: 'Прогресс изменился',
+          user: await freshConflictUser()
+        });
+      }
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
 
@@ -111,7 +145,7 @@ export default async function handler(req, res) {
       const yesterday = getRequestGameDayString(req, -1);
 
       if (user.last_daily_claim && today <= user.last_daily_claim) {
-        return res.status(400).json({ error: 'Уже получено' });
+        return res.status(400).json({ error: 'Уже получено', user: sanitizeUser(user) });
       }
 
       const prevStreak = Number(user.daily_streak) || 0;
@@ -132,13 +166,23 @@ export default async function handler(req, res) {
             pack_inventory_json = ${JSON.stringify(nextInventory)}::jsonb,
             coins = ${nextCoins},
             daily_streak = ${nextStreak},
-            last_daily_claim = ${today}
+            last_daily_claim = ${today},
+            progress_version = progress_version + 1
         WHERE id = ${user.id}
+          AND progress_version = ${progressVersion}
           AND (last_daily_claim IS NULL OR last_daily_claim < ${today})
-        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, progress_version, created_at
       `;
       if (!updated[0]) {
-        return res.status(400).json({ error: 'Уже получено' });
+        const fresh = await freshConflictUser();
+        if (fresh && fresh.lastDailyClaim === today) {
+          return res.status(400).json({ error: 'Уже получено', user: fresh });
+        }
+        return res.status(409).json({
+          conflict: true,
+          error: 'Прогресс изменился',
+          user: fresh
+        });
       }
       return res.status(200).json({
         user: sanitizeUser(updated[0]),

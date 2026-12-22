@@ -128,8 +128,8 @@ function buildStakeTransferQueries(sql, duel, winnerId, loserId, p1User, p2User)
   return {
     transferred: true,
     queries: [
-      sql`UPDATE users SET cards_json = ${JSON.stringify(loserCards)}::jsonb WHERE id = ${loserId}`,
-      sql`UPDATE users SET cards_json = ${JSON.stringify(winnerCards)}::jsonb WHERE id = ${winnerId}`
+      sql`UPDATE users SET cards_json = ${JSON.stringify(loserCards)}::jsonb, progress_version = progress_version + 1 WHERE id = ${loserId}`,
+      sql`UPDATE users SET cards_json = ${JSON.stringify(winnerCards)}::jsonb, progress_version = progress_version + 1 WHERE id = ${winnerId}`
     ]
   };
 }
@@ -156,11 +156,13 @@ export default async function handler(req, res) {
       if (mode === 'stats') {
         const [duelRows, userRows] = await Promise.all([
           sql`
-            SELECT p1_id, p2_id, p1_score, p2_score, match_winner_id, stake_transferred, updated_at
+            SELECT p1_id, p2_id, p1_score, p2_score, winner_id, match_winner_id,
+                   stake_transferred, format, updated_at
             FROM duels
-            WHERE format = 'three_cards' AND is_match_over = TRUE AND match_winner_id IS NOT NULL
+            WHERE (format = 'three_cards' AND status = 'resolved' AND is_match_over = TRUE AND match_winner_id IS NOT NULL)
+               OR (format <> 'three_cards' AND (p1_score > 0 OR p2_score > 0))
             ORDER BY updated_at DESC
-            LIMIT 500
+            LIMIT 5000
           `,
           sql`
             SELECT id, username, nickname, avatar
@@ -184,34 +186,57 @@ export default async function handler(req, res) {
         for (const d of duelRows) {
           const p1 = Number(d.p1_id);
           const p2 = Number(d.p2_id);
-          const wId = Number(d.match_winner_id);
           const st1 = getStat(p1);
           const st2 = getStat(p2);
+          const isThreeCards = d.format === 'three_cards';
+          let wId = 0;
 
-          if (wId === p1) {
-            st1.wins += 1;
-            st2.losses += 1;
-            if (d.stake_transferred) st1.cardsWon += 1;
-          } else if (wId === p2) {
-            st2.wins += 1;
-            st1.losses += 1;
-            if (d.stake_transferred) st2.cardsWon += 1;
+          if (isThreeCards) {
+            wId = Number(d.match_winner_id);
+            if (wId === p1) {
+              st1.wins += 1;
+              st2.losses += 1;
+              if (d.stake_transferred) st1.cardsWon += 1;
+            } else if (wId === p2) {
+              st2.wins += 1;
+              st1.losses += 1;
+              if (d.stake_transferred) st2.cardsWon += 1;
+            }
+          } else {
+            // Старые дуэли «Классика» считали победы по раундам.
+            // Восстанавливаем эту статистику и суммируем с текущими победами «Трёх карт».
+            const s1 = Number(d.p1_score) || 0;
+            const s2 = Number(d.p2_score) || 0;
+            st1.wins += s1;
+            st1.losses += s2;
+            st2.wins += s2;
+            st2.losses += s1;
+            wId = d.winner_id
+              ? Number(d.winner_id)
+              : (s1 > s2 ? p1 : (s2 > s1 ? p2 : 0));
           }
 
-          if (!st1.streakBroken) {
-            if (wId === p1) st1.streak += 1;
-            else st1.streakBroken = true;
-          }
-          if (!st2.streakBroken) {
-            if (wId === p2) st2.streak += 1;
-            else st2.streakBroken = true;
+          if (wId) {
+            if (!st1.streakBroken) {
+              if (wId === p1) st1.streak += 1;
+              else st1.streakBroken = true;
+            }
+            if (!st2.streakBroken) {
+              if (wId === p2) st2.streak += 1;
+              else st2.streakBroken = true;
+            }
           }
 
           if (p1 === meId || p2 === meId) {
             const oppId = p1 === meId ? p2 : p1;
             if (!h2h[oppId]) h2h[oppId] = { myWins: 0, oppWins: 0 };
-            if (wId === meId) h2h[oppId].myWins += 1;
-            else if (wId === oppId) h2h[oppId].oppWins += 1;
+            if (isThreeCards) {
+              if (wId === meId) h2h[oppId].myWins += 1;
+              else if (wId === oppId) h2h[oppId].oppWins += 1;
+            } else {
+              h2h[oppId].myWins += p1 === meId ? Number(d.p1_score) || 0 : Number(d.p2_score) || 0;
+              h2h[oppId].oppWins += p1 === meId ? Number(d.p2_score) || 0 : Number(d.p1_score) || 0;
+            }
           }
         }
 
