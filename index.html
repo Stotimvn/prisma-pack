@@ -5,8 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>МУСОР ДРОП</title>
   <link rel="modulepreload" href="./vendor/three.module.js?v=1" />
-  <link rel="preload" as="image" href="./art/pack-front.jpg?v=2" fetchpriority="high" />
-  <link rel="preload" as="image" href="./art/pack-back.jpg?v=2" />
+  <script>
+    (function () {
+      try {
+        var series = localStorage.getItem('prisma_pack_series') === 's1' ? 's1' : 's2';
+        var urls = series === 's1'
+          ? ['./art/pack-front.jpg?v=2', './art/pack-back.jpg?v=2']
+          : ['./art/pack-front-s2.jpg?v=3', './art/pack-back-s2.jpg?v=1'];
+        urls.forEach(function (url, index) {
+          var link = document.createElement('link');
+          link.rel = 'preload';
+          link.as = 'image';
+          link.href = url;
+          if (index === 0) link.setAttribute('fetchpriority', 'high');
+          document.head.appendChild(link);
+        });
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
@@ -6387,7 +6403,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.8</span>
+      <span class="site-version-tag" id="site-version-tag">v4.8.1</span>
     </div>
   </div>
   </header>
@@ -6396,11 +6412,11 @@
 
   <div class="no-packs-box" id="no-packs-box">
     <div class="charge-pack-stage" id="charge-pack-stage">
-      <img class="charge-peek-card left" src="./art/card-back.jpg" alt="" />
-      <img class="charge-peek-card right" src="./art/card-back.jpg" alt="" />
+      <img class="charge-peek-card left" src="./art/card-back.jpg" alt="" loading="lazy" />
+      <img class="charge-peek-card right" src="./art/card-back.jpg" alt="" loading="lazy" />
       <div class="charge-pack-shell">
-        <img class="charge-pack-dim" src="./art/pack-front.jpg?v=2" alt="" />
-        <img class="charge-pack-lit" id="charge-pack-lit" src="./art/pack-front.jpg?v=2" alt="Зарядка пака" />
+        <img class="charge-pack-dim" alt="" loading="lazy" />
+        <img class="charge-pack-lit" id="charge-pack-lit" alt="Зарядка пака" loading="lazy" />
         <div class="charge-scan-line" id="charge-scan-line"></div>
       </div>
       <div class="charge-timer-tag">
@@ -13068,6 +13084,7 @@
       const claimable = canClaimDailyToday();
       const disp = getEffectiveDisplayStreak();
       const nextDay = claimable ? ((disp % 7) + 1) : disp;
+      const dailyPackImg = (SERIES_CONFIG[FREE_TIMER_SERIES] || SERIES_CONFIG.s2).front;
       dailyStreakGrid.innerHTML = '';
       DAILY_REWARDS.forEach((r) => {
         const cell = document.createElement('div');
@@ -13078,13 +13095,13 @@
         let visualHtml = '';
         let valText = '';
         if (r.day === 7) {
-          visualHtml = `<div class="streak-visual"><img class="streak-mini-pack gold-glow" src="./art/pack-front.jpg" alt="Пак" /></div>`;
+          visualHtml = `<div class="streak-visual"><img class="streak-mini-pack gold-glow" src="${dailyPackImg}" alt="Пак" /></div>`;
           valText = 'Эпик+';
         } else if (r.packs >= 2) {
-          visualHtml = `<div class="streak-visual"><div class="streak-pack-fan"><img src="./art/pack-front.jpg" alt="" /><img src="./art/pack-front.jpg" alt="" /></div></div>`;
+          visualHtml = `<div class="streak-visual"><div class="streak-pack-fan"><img src="${dailyPackImg}" alt="" /><img src="${dailyPackImg}" alt="" /></div></div>`;
           valText = `${r.packs} пака`;
         } else if (r.packs === 1) {
-          visualHtml = `<div class="streak-visual"><img class="streak-mini-pack" src="./art/pack-front.jpg" alt="Пак" /></div>`;
+          visualHtml = `<div class="streak-visual"><img class="streak-mini-pack" src="${dailyPackImg}" alt="Пак" /></div>`;
           valText = '1 пак';
         } else {
           visualHtml = `<div class="streak-visual streak-coin-icon">${SVG_COIN}</div>`;
