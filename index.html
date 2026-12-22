@@ -1599,22 +1599,29 @@
     }
     .gift-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
-      max-height: 280px;
+      max-height: 300px;
       overflow-y: auto;
+      padding-right: 2px;
     }
     .gift-card-btn {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px;
+      gap: 9px;
+      padding: 8px 10px;
       border-radius: 12px;
       border: 1px solid rgba(15, 23, 42, 0.1);
       background: rgba(255, 255, 255, 0.9);
       text-align: left;
       cursor: pointer;
+      min-width: 0;
+      width: 100%;
+      overflow: hidden;
       transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    @media (max-width: 460px) {
+      .gift-grid { grid-template-columns: 1fr; }
     }
     .gift-card-btn:hover { border-color: var(--accent-2); }
     .gift-card-btn:active { transform: scale(0.97); }
@@ -5357,8 +5364,9 @@
       </div>
     </div>
     <div class="series-selector" id="series-selector" role="group" aria-label="Выбор серии пака">
-      <button type="button" class="series-pill active" data-series="s1">01 · Мусор Дроп</button>
-      <button type="button" class="series-pill" data-series="s2">02 · Свалка Игрушек</button>
+      <button type="button" class="series-pill" id="series-prev-btn" aria-label="Предыдущая серия">‹</button>
+      <span class="series-pill active" id="series-current-label" style="cursor:default;">СЕРИЯ 02 · СВАЛКА ИГРУШЕК</span>
+      <button type="button" class="series-pill" id="series-next-btn" aria-label="Следующая серия">›</button>
     </div>
     <div class="batch-selector" id="batch-selector" style="display:none;">
       <button type="button" class="batch-btn active" data-count="1">×1</button>
@@ -5431,6 +5439,11 @@
         <button type="button" class="album-pill-btn" data-sort="rarity">Редкие</button>
         <button type="button" class="album-pill-btn" data-sort="dups">Дубликаты</button>
         <button type="button" class="album-pill-btn" data-sort="all">Все</button>
+      </div>
+      <div class="album-sort-group" id="album-series-group">
+        <button type="button" class="album-pill-btn active" data-aseries="all">Все серии</button>
+        <button type="button" class="album-pill-btn" data-aseries="s1">Серия 01</button>
+        <button type="button" class="album-pill-btn" data-aseries="s2">Серия 02</button>
       </div>
       <div class="album-right-group">
         <span class="album-dup-summary" id="album-dup-summary">Дубликаты: 0</span>
@@ -5766,24 +5779,27 @@
       s1: { code: 'СЕРИЯ 01', name: 'МУСОР ДРОП', front: './art/pack-front.jpg?v=2', back: './art/pack-back.jpg?v=2', isSeries2: false },
       s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', back: './art/pack-back-s2.jpg?v=1', isSeries2: true }
     };
+    const SERIES_ORDER = ['s1', 's2'];
+    const FREE_TIMER_SERIES = 's2';
     const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
-    let activePackSeries = localStorage.getItem('prisma_pack_series') === 's2' ? 's2' : 's1';
+    function getCardSeries(card) {
+      return card && SERIES_02_IDS.has(card.id) ? 's2' : 's1';
+    }
+    let activePackSeries = localStorage.getItem('prisma_pack_series') === 's1' ? 's1' : 's2';
     const seriesKickerEl = document.getElementById('active-series-kicker');
     const seriesNameEl = document.getElementById('active-series-name');
     function syncSeriesHeaderUI() {
-      const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s1;
+      const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s2;
       if (seriesKickerEl) seriesKickerEl.textContent = cfg.code;
       if (seriesNameEl) seriesNameEl.textContent = cfg.name;
+      // Таймер бесплатных паков всегда заряжает только новую серию (Серия 02)
+      const timerCfg = SERIES_CONFIG[FREE_TIMER_SERIES];
       const cDim = document.querySelector('.charge-pack-dim');
       const cLit = document.getElementById('charge-pack-lit');
-      if (cDim) cDim.src = cfg.front;
-      if (cLit) cLit.src = cfg.front;
-      const selEl = document.getElementById('series-selector');
-      if (selEl) {
-        selEl.querySelectorAll('.series-pill').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.series === activePackSeries);
-        });
-      }
+      if (cDim) cDim.src = timerCfg.front;
+      if (cLit) cLit.src = timerCfg.front;
+      const curLbl = document.getElementById('series-current-label');
+      if (curLbl) curLbl.textContent = `${cfg.code} · ${cfg.name}`;
     }
     syncSeriesHeaderUI();
 
@@ -8375,24 +8391,6 @@
       norm.needsUpdate = true;
       partGroup.add(new THREE.Mesh(geo, wrapMat));
 
-      // Сложенный вертикальный шов сзади (ровно по центру, не перекрывает текст)
-      const finGeo = new THREE.PlaneGeometry(0.08, height, 4, segY);
-      const fPos = finGeo.attributes.position;
-      for (let k = 0; k < fPos.count; k++) {
-        const fx = fPos.getX(k), fy = fPos.getY(k);
-        const vLocal = (fy / height) + 0.5;
-        const backPt = evalPoint(segAround * 0.75, vLocal * segY);
-        const lift = ((fx + 0.04) / 0.08) * 0.012;
-        fPos.setXYZ(k, fx + 0.015, backPt.y, backPt.z - 0.004 - lift);
-      }
-      const fIdx = finGeo.index;
-      for (let k = 0; k < fIdx.count; k += 3) {
-        const t1 = fIdx.getX(k + 1), t2 = fIdx.getX(k + 2);
-        fIdx.setX(k + 1, t2); fIdx.setX(k + 2, t1);
-      }
-      finGeo.computeVertexNormals();
-      partGroup.add(new THREE.Mesh(finGeo, chromeSideMat));
-
       partGroup.position.y = yCenter;
       return partGroup;
     }
@@ -8600,17 +8598,16 @@
         setActivePackSeries(activePackSeries === 's1' ? 's2' : 's1');
       });
     }
-    const seriesSelectorEl = document.getElementById('series-selector');
-    if (seriesSelectorEl) {
-      seriesSelectorEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('.series-pill');
-        if (!btn) return;
-        const sid = btn.dataset.series;
-        if (!sid || sid === activePackSeries) return;
-        playSFX('click', { volume: 0.34, reverb: 0.08 });
-        setActivePackSeries(sid);
-      });
+    const seriesPrevBtn = document.getElementById('series-prev-btn');
+    const seriesNextBtn = document.getElementById('series-next-btn');
+    function stepPackSeries(delta) {
+      const idx = SERIES_ORDER.indexOf(activePackSeries);
+      const nextIdx = (idx + delta + SERIES_ORDER.length) % SERIES_ORDER.length;
+      playSFX('click', { volume: 0.34, reverb: 0.08 });
+      setActivePackSeries(SERIES_ORDER[nextIdx]);
     }
+    if (seriesPrevBtn) seriesPrevBtn.addEventListener('click', () => stepPackSeries(-1));
+    if (seriesNextBtn) seriesNextBtn.addEventListener('click', () => stepPackSeries(1));
 
     // Сохраняем базовые вершины для деформации фольги
     const capMeshRecords = [];
@@ -10396,6 +10393,7 @@
     function renderCraftModal() {
       const { byId } = getSpareDupMap();
       const lockedTier = craftSlots.length > 0 ? craftSlots[0].tier : null;
+      const lockedSeries = craftSlots.length > 0 ? craftSlots[0].series : null;
       const targetTier = lockedTier ? NEXT_TIER[lockedTier] : null;
       const craftCost = lockedTier ? (CRAFT_COST[lockedTier] || 0) : 0;
       const craftsLeft = Math.max(0, MAX_DAILY_CRAFTS - getCraftsUsedToday());
@@ -10466,10 +10464,14 @@
       const usedCount = new Map();
       craftSlots.forEach((s) => usedCount.set(s.cardId, (usedCount.get(s.cardId) || 0) + 1));
 
-      // Сетка всех доступных дубликатов (только Обычные и Редкие, у которых >1 копии)
+      // Сетка всех доступных дубликатов (только в рамках одной серии и если в этой серии есть карты выше тиром)
       craftPickerGrid.innerHTML = '';
       const eligible = CARDS_DECK.filter((d) => {
-        if (!NEXT_TIER[d.tier]) return false;
+        const nt = NEXT_TIER[d.tier];
+        if (!nt) return false;
+        const dSeries = getCardSeries(d);
+        const hasHigherInSeries = CARDS_DECK.some((c) => c.tier === nt && getCardSeries(c) === dSeries);
+        if (!hasHigherInSeries) return false;
         const spares = Math.max(0, (byId.get(d.id)?.length || 0) - 1);
         return spares > 0;
       });
@@ -10494,8 +10496,10 @@
           const totalSpares = Math.max(0, ownedList.length - 1);
           const alreadyUsed = usedCount.get(deckItem.id) || 0;
           const remaining = totalSpares - alreadyUsed;
+          const itemSeries = getCardSeries(deckItem);
           const tierMatch = !lockedTier || lockedTier === deckItem.tier;
-          const canAdd = tierMatch && remaining > 0 && craftSlots.length < 3;
+          const seriesMatch = !lockedSeries || lockedSeries === itemSeries;
+          const canAdd = tierMatch && seriesMatch && remaining > 0 && craftSlots.length < 3;
 
           const bestCopy = getBestCopy(ownedList) || deckItem;
           const previewUrl = getCardPreviewUrl(bestCopy);
@@ -10509,7 +10513,7 @@
           `;
           itemEl.addEventListener('click', () => {
             if (!canAdd || craftFusing) return;
-            craftSlots.push({ cardId: deckItem.id, tier: deckItem.tier, name: deckItem.name, previewUrl });
+            craftSlots.push({ cardId: deckItem.id, tier: deckItem.tier, series: itemSeries, name: deckItem.name, previewUrl });
             playSFX('click', { volume: 0.34, reverb: 0.1, pitchShift: craftSlots.length * 0.05 });
             renderCraftModal();
           });
@@ -10521,7 +10525,10 @@
     function executeCustomCraft() {
       if (craftSlots.length !== 3 || craftFusing) return;
       const fromTier = craftSlots[0].tier;
+      const fromSeries = craftSlots[0].series || 's1';
       const toTier = NEXT_TIER[fromTier];
+      const sameSeriesPool = CARDS_DECK.filter((c) => c.tier === toTier && getCardSeries(c) === fromSeries);
+      if (!sameSeriesPool.length) return;
       const craftCost = CRAFT_COST[fromTier] || 0;
       if (!toTier) return;
       if (getCraftsUsedToday() >= MAX_DAILY_CRAFTS) return;
@@ -10567,7 +10574,7 @@
         craftModal.classList.remove('open');
         saveCollection();
 
-        const nextPool = CARDS_DECK.filter((c) => c.tier === toTier);
+        const nextPool = CARDS_DECK.filter((c) => c.tier === toTier && getCardSeries(c) === fromSeries);
         pendingCard = rollCardModifiers(nextPool[Math.floor(Math.random() * nextPool.length)]);
         pendingFakeout = false;
 
@@ -10728,6 +10735,18 @@
     }
 
     let deleteMode = false;
+    let albumSeriesFilter = 'all';
+    const albumSeriesGroup = document.getElementById('album-series-group');
+    if (albumSeriesGroup) {
+      albumSeriesGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-aseries]');
+        if (!btn) return;
+        albumSeriesFilter = btn.dataset.aseries || 'all';
+        albumSeriesGroup.querySelectorAll('[data-aseries]').forEach((b) => b.classList.toggle('active', b === btn));
+        playSFX('click', { volume: 0.32, reverb: 0.08 });
+        renderCollection();
+      });
+    }
     const deleteSelected = new Map(); // cardId -> количество копий к удалению
 
     function getTotalDeleteSelected() {
@@ -10842,7 +10861,7 @@
         tradeupControls.appendChild(cancelDelBtn);
       }
 
-      // Показываем открытые карты игрока или весь каталог во вкладке «Все»
+      // Показываем открытые карты игрока или весь каталог во вкладке «Все», с фильтром по серии
       let list = CARDS_DECK.map((deckItem, catalogIdx) => {
         const ownedList = byId.get(deckItem.id) || [];
         return {
@@ -10853,6 +10872,9 @@
           newestIdx: newestIdxById.has(deckItem.id) ? newestIdxById.get(deckItem.id) : 999999
         };
       });
+      if (albumSeriesFilter !== 'all') {
+        list = list.filter((x) => getCardSeries(x.deckItem) === albumSeriesFilter);
+      }
       if (albumSort !== 'all') {
         list = list.filter((x) => x.count > 0);
       }
@@ -11091,6 +11113,7 @@
       if (earned > 0) {
         const canAdd = Math.min(earned, MAX_FREE_STACK - packsCount);
         packsCount += canAdd;
+        if (canAdd > 0) setActivePackSeries(FREE_TIMER_SERIES);
         if (packsCount >= MAX_FREE_STACK) {
           refillAnchorMs = 0;
           localStorage.removeItem('prisma_refill_anchor');
@@ -11201,6 +11224,7 @@
     claimFreePackBtn.addEventListener('click', () => {
       if (getRefillRemainingSec() > 0) return;
       packsCount += 1;
+      setActivePackSeries(FREE_TIMER_SERIES);
       refillAnchorMs = packsCount >= MAX_FREE_STACK ? 0 : Date.now();
       if (refillAnchorMs) localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
       else localStorage.removeItem('prisma_refill_anchor');

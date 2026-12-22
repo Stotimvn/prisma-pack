@@ -112,14 +112,14 @@ export default async function handler(req, res) {
     }
 
     if (action === 'login') {
-      const rawUsername = String(body.username || '').trim().toLowerCase();
+      const rawUsername = String(body.username || '').trim().toLowerCase().replace(/^@/, '');
       const password = String(body.password || '');
       if (!rawUsername || !password) {
         return res.status(400).json({ error: 'Введите логин и пароль' });
       }
 
       const rows = await sql`
-        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, packs_refill_at, created_at
         FROM users WHERE username = ${rawUsername} LIMIT 1
       `;
       const user = rows[0];

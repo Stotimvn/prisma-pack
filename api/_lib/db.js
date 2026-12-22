@@ -258,11 +258,13 @@ export function resolveDuelRound(p1Card, p2Card, modifier = 'classic', { p1Extra
   return { p1Power, p2Power, outcome, note };
 }
 
+export const computeCardDuelPower = computeCardBasePower;
+
 export function dealBalancedDuelHand(cards, targetPower = 1000, handSize = 5) {
   const valid = (Array.isArray(cards) ? cards : []).filter((c) => c && c.uid != null);
   if (valid.length <= handSize) {
     const copy = [...valid].sort(() => Math.random() - 0.5);
-    const total = copy.reduce((acc, c) => acc + computeCardDuelPower(c, 'classic'), 0);
+    const total = copy.reduce((acc, c) => acc + computeCardBasePower(c, 'classic'), 0);
     return { hand: copy, totalPower: total };
   }
 
@@ -278,7 +280,7 @@ export function dealBalancedDuelHand(cards, targetPower = 1000, handSize = 5) {
       const idx = Math.floor(Math.random() * pool.length);
       const [c] = pool.splice(idx, 1);
       picked.push(c);
-      sum += computeCardDuelPower(c, 'classic');
+      sum += computeCardBasePower(c, 'classic');
     }
     const diff = Math.abs(sum - targetPower);
     if (diff < bestDiff) {

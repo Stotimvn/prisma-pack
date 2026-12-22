@@ -6,7 +6,7 @@ import {
   pickRandomDuelModifier,
   resolveDuelRound,
   dealBalancedDuelHand,
-  computeCardDuelPower,
+  computeCardBasePower,
   DUEL_MODIFIERS,
   DUEL_CARD_COOLDOWN_MS,
   getActiveDuelCooldowns,
@@ -28,7 +28,7 @@ function formatDuelForUser(duel, viewerId, p1User, p2User, extra = {}) {
   const myCooldownUid = isP1 ? (duel.p1_cooldown_uid || null) : (duel.p2_cooldown_uid || null);
   const rawHand = isP1 ? duel.p1_hand_json : duel.p2_hand_json;
   const myHand = Array.isArray(rawHand) ? rawHand : null;
-  const myHandPower = myHand ? myHand.reduce((acc, c) => acc + computeCardDuelPower(c, 'classic'), 0) : null;
+  const myHandPower = myHand ? myHand.reduce((acc, c) => acc + computeCardBasePower(c, 'classic'), 0) : null;
   const isResolved = duel.status === 'resolved';
   const roundNum = Number(duel.round_number) || 1;
   const maxRounds = 5;
