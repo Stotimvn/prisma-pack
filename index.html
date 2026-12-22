@@ -6386,7 +6386,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.7</span>
+      <span class="site-version-tag" id="site-version-tag">v4.7.1</span>
     </div>
   </div>
   </header>
@@ -14008,6 +14008,24 @@
       });
     }
 
+    function applyProfileIdentity(user) {
+      if (!currentUser || !user) return;
+      currentUser = {
+        ...currentUser,
+        username: user.username ?? currentUser.username,
+        nickname: user.nickname ?? currentUser.nickname,
+        avatar: user.avatar ?? currentUser.avatar
+      };
+      hudAccountLabel.textContent = currentUser.nickname.slice(0, 12);
+      renderAvatarContent(hudAvatar, currentUser.avatar || '🦊');
+      profileDisplayName.textContent = currentUser.nickname;
+      profileUsernameTag.textContent = `@${currentUser.username}`;
+      profileNicknameInput.value = currentUser.nickname;
+      selectedAvatar = currentUser.avatar || '🦊';
+      renderAvatarContent(profileAvatarPreview, selectedAvatar);
+      updateAvatarPresetSelection();
+    }
+
     async function saveAvatarImmediately(nextAvatar) {
       selectedAvatar = nextAvatar;
       renderAvatarContent(profileAvatarPreview, nextAvatar);
@@ -14027,7 +14045,7 @@
         });
         const data = await res.json();
         if (res.ok && data.user) {
-          currentUser = { ...currentUser, ...data.user };
+          applyProfileIdentity(data.user);
           if (profileMsg) {
             profileMsg.textContent = 'Аватар обновлён';
             profileMsg.classList.remove('error');
@@ -14123,6 +14141,12 @@
           currentUser = null;
           updateDevAccessUI();
         }
+        return;
+      }
+      // Запоздавший ответ не должен откатывать прогресс к более старой версии.
+      if (currentUser && user
+          && Number(currentUser.id) === Number(user.id)
+          && Number(user.progressVersion || 0) < Number(currentUser.progressVersion || 0)) {
         return;
       }
       currentUser = user;
@@ -14441,7 +14465,7 @@
         profileMsg.classList.add('error');
         return;
       }
-      applyLoggedInUser(data.user);
+      applyProfileIdentity(data.user);
       profileMsg.textContent = 'Профиль обновлён!';
       playSFX('click', { volume: 0.45, reverb: 0.15 });
     });
