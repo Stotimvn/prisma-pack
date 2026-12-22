@@ -1129,7 +1129,10 @@
       pointer-events: none;
     }
     .ref-banner {
-      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
       border-radius: 12px;
       background: rgba(16, 185, 129, 0.1);
       border: 1px solid rgba(16, 185, 129, 0.28);
@@ -3159,6 +3162,105 @@
       color: var(--ink-3);
       margin-bottom: -8px;
       padding-left: 4px;
+    }
+
+    /* --- ВХОД / РЕГИСТРАЦИЯ: ЕДИНОЕ ОКНО --- */
+    #auth-box {
+      max-width: 480px;
+      padding: 28px;
+      gap: 18px;
+    }
+
+    .auth-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .auth-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: clamp(24px, 3.2vw, 30px);
+      font-weight: 800;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+
+    .auth-subtitle {
+      margin: 0;
+      color: var(--ink-3);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    #auth-box .field-label {
+      font-size: 13px;
+    }
+
+    #auth-box .field-input {
+      height: 44px;
+      font-size: 14px;
+    }
+
+    #auth-box .auth-submit {
+      height: 44px;
+      margin-top: 2px;
+      font-size: 14px;
+    }
+
+    .auth-forgot-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      padding: 2px 0;
+      cursor: pointer;
+      align-self: center;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-color: rgba(100, 116, 139, 0.45);
+      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+    }
+
+    .auth-forgot-btn:hover {
+      color: var(--ink);
+      text-decoration-color: currentColor;
+    }
+
+    #auth-box .form-msg {
+      text-align: center;
+    }
+
+    .ref-banner-icon {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
+    }
+
+    .ref-banner-icon svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    [data-theme="dark"] .ref-banner {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(52, 211, 153, 0.3);
+      color: #86efac;
+    }
+
+    @media (max-width: 720px) {
+      #auth-box {
+        padding: 22px;
+        gap: 16px;
+      }
+
+      .auth-title {
+        font-size: 24px;
+      }
     }
 
     .settings-section {
@@ -6269,7 +6371,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.5.1</span>
+      <span class="site-version-tag" id="site-version-tag">v4.6</span>
     </div>
   </div>
   </header>
@@ -6767,23 +6869,22 @@
   </section>
 
   <section class="panel-view" id="account-view">
-    <div class="glass-box" id="auth-box">
-      <div class="sub-tabs">
-        <button class="sub-tab active" id="auth-mode-login">Вход</button>
-        <button class="sub-tab" id="auth-mode-register">Регистрация</button>
-        <button class="sub-tab" id="auth-mode-reset">Сброс</button>
+    <div class="glass-box auth-box" id="auth-box">
+      <div class="ref-banner" id="auth-ref-banner" style="display:none;">
+        <span class="ref-banner-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        </span>
+        <span id="auth-ref-text"></span>
       </div>
 
-      <div class="ref-banner" id="auth-ref-banner" style="display:none;"></div>
+      <div class="auth-heading">
+        <h2 class="auth-title" id="auth-title">Вход и Регистрация</h2>
+        <p class="auth-subtitle" id="auth-subtitle">Если нет аккаунта, он создастся автоматически</p>
+      </div>
 
       <div class="field-group">
         <label class="field-label" for="auth-username">Логин</label>
-        <input class="field-input" id="auth-username" placeholder="alex_99" autocomplete="username" />
-      </div>
-
-      <div class="field-group" id="auth-nickname-group" style="display:none;">
-        <label class="field-label" for="auth-nickname">Никнейм</label>
-        <input class="field-input" id="auth-nickname" placeholder="Как тебя называть" />
+        <input class="field-input" id="auth-username" placeholder="alex_99" autocomplete="username" autocapitalize="none" spellcheck="false" />
       </div>
 
       <div class="field-group" id="auth-recovery-group" style="display:none;">
@@ -6796,8 +6897,9 @@
         <input class="field-input" id="auth-password" type="password" placeholder="Минимум 6 символов" autocomplete="current-password" />
       </div>
 
-      <button class="primary-btn" id="auth-submit-btn">Войти</button>
+      <button class="primary-btn auth-submit" id="auth-submit-btn">Продолжить</button>
       <div class="form-msg" id="auth-msg"></div>
+      <button class="auth-forgot-btn" type="button" id="auth-forgot-btn">Сбросить пароль</button>
     </div>
 
     <!-- Личный кабинет / Настройки (Концепт 3: Боковое меню настроек) -->
@@ -13764,15 +13866,14 @@
     // --- ЛОГИКА АККАУНТА, ПРОФИЛЯ И ДРУЗЕЙ ---
     const authBox = document.getElementById('auth-box');
     const profileBox = document.getElementById('profile-box');
-    const authModeLogin = document.getElementById('auth-mode-login');
-    const authModeRegister = document.getElementById('auth-mode-register');
-    const authModeReset = document.getElementById('auth-mode-reset');
     const authUsername = document.getElementById('auth-username');
-    const authNickname = document.getElementById('auth-nickname');
     const authRecovery = document.getElementById('auth-recovery');
     const authPassword = document.getElementById('auth-password');
     const authSubmitBtn = document.getElementById('auth-submit-btn');
     const authMsg = document.getElementById('auth-msg');
+    const authTitle = document.getElementById('auth-title');
+    const authSubtitle = document.getElementById('auth-subtitle');
+    const authForgotBtn = document.getElementById('auth-forgot-btn');
     const profileMsg = document.getElementById('profile-msg');
     const recoveryCodeBox = document.getElementById('recovery-code-box');
     const recoveryCodeValue = document.getElementById('recovery-code-value');
@@ -13882,27 +13983,28 @@
       reader.readAsDataURL(file);
     });
 
-    const authNicknameGroup = document.getElementById('auth-nickname-group');
     const authRecoveryGroup = document.getElementById('auth-recovery-group');
     const authPasswordLabel = document.getElementById('auth-password-label');
 
     function setAuthMode(m) {
-      authMode = m;
-      authModeLogin.classList.toggle('active', m === 'login');
-      authModeRegister.classList.toggle('active', m === 'register');
-      authModeReset.classList.toggle('active', m === 'reset');
-      authNicknameGroup.style.display = m === 'register' ? 'flex' : 'none';
-      authRecoveryGroup.style.display = m === 'reset' ? 'flex' : 'none';
-      authPasswordLabel.textContent = m === 'reset' ? 'Новый пароль' : 'Пароль';
+      authMode = m === 'reset' ? 'reset' : 'login';
+      const isReset = authMode === 'reset';
+      authTitle.textContent = isReset ? 'Сброс пароля' : 'Вход и Регистрация';
+      authSubtitle.textContent = isReset
+        ? 'Введи логин, код восстановления и новый пароль'
+        : 'Если нет аккаунта, он создастся автоматически';
+      authRecoveryGroup.style.display = isReset ? 'flex' : 'none';
+      authPasswordLabel.textContent = isReset ? 'Новый пароль' : 'Пароль';
       authPassword.placeholder = 'Минимум 6 символов';
-      authSubmitBtn.textContent = m === 'login' ? 'Войти' : (m === 'register' ? 'Создать аккаунт' : 'Сбросить пароль');
+      authPassword.setAttribute('autocomplete', isReset ? 'new-password' : 'current-password');
+      authSubmitBtn.textContent = isReset ? 'Сбросить пароль' : 'Продолжить';
+      authForgotBtn.textContent = isReset ? 'Назад ко входу' : 'Сбросить пароль';
       authMsg.textContent = '';
       authMsg.classList.remove('error');
+      if (typeof syncRefBannerUI === 'function') syncRefBannerUI();
     }
 
-    authModeLogin.addEventListener('click', () => setAuthMode('login'));
-    authModeRegister.addEventListener('click', () => setAuthMode('register'));
-    authModeReset.addEventListener('click', () => setAuthMode('reset'));
+    authForgotBtn.addEventListener('click', () => setAuthMode(authMode === 'reset' ? 'login' : 'reset'));
 
     const hudAvatar = document.getElementById('hud-avatar');
     const hudAccountLabel = document.getElementById('hud-account-label');
@@ -14013,13 +14115,14 @@
     const referralCountBadge = document.getElementById('referral-count-badge');
     const copyRefBtn = document.getElementById('copy-ref-btn');
     const authRefBanner = document.getElementById('auth-ref-banner');
+    const authRefText = document.getElementById('auth-ref-text');
 
     function syncRefBannerUI() {
       const refBy = localStorage.getItem('prisma_ref_by') || '';
       if (authRefBanner) {
-        if (refBy && !currentUser) {
-          authRefBanner.style.display = 'block';
-          authRefBanner.textContent = `Приглашение от @${refBy}: +2 пака и +50 жетонов при регистрации`;
+        if (refBy && !currentUser && authMode !== 'reset') {
+          authRefBanner.style.display = 'flex';
+          if (authRefText) authRefText.textContent = `Бонус от @${refBy}: +2 пака и +50 жетонов`;
         } else {
           authRefBanner.style.display = 'none';
         }
@@ -14036,7 +14139,6 @@
           const nextSearch = params.toString();
           const cleanUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash;
           window.history.replaceState({}, '', cleanUrl);
-          setAuthMode('register');
         }
       } catch {}
       syncRefBannerUI();
@@ -14080,59 +14182,83 @@
       });
     }
 
-    authSubmitBtn.addEventListener('click', async () => {
-      authMsg.textContent = '';
-      authMsg.classList.remove('error');
-      const payload = {
-        action: authMode === 'reset' ? 'reset-password' : authMode,
-        username: authUsername.value.trim(),
-        password: authPassword.value
-      };
-      if (authMode === 'register') {
-        payload.nickname = authNickname.value.trim();
-        payload.coins = coins;
-        payload.packsCount = packsCount;
-        payload.packInventory = packInventory;
-        payload.cards = pulledCards.map(serializeCardForCloud);
-        const refBy = localStorage.getItem('prisma_ref_by');
-        if (refBy) payload.ref = refBy;
-      }
-      if (authMode === 'reset') {
-        payload.recoveryCode = authRecovery.value.trim();
-        payload.newPassword = authPassword.value;
-      }
-
-      const prevBtnText = authSubmitBtn.textContent;
-      authSubmitBtn.disabled = true;
-      authSubmitBtn.textContent = authMode === 'login' ? 'Вход...' : (authMode === 'register' ? 'Создание...' : 'Сброс...');
-
-      let res = null;
-      let rawText = '';
+    async function sendAuthRequest(payload) {
       let lastErr = null;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          res = await fetch('/api/auth', {
+          const res = await fetch('/api/auth', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
-          rawText = await res.text();
+          const rawText = await res.text();
           if (res.status >= 502 && res.status <= 504 && attempt === 0) {
             await new Promise((r) => setTimeout(r, 450));
             continue;
           }
-          lastErr = null;
-          break;
+          return { res, rawText, lastErr: null };
         } catch (err) {
           lastErr = err;
           if (attempt === 0) await new Promise((r) => setTimeout(r, 450));
+        }
+      }
+      return { res: null, rawText: '', lastErr };
+    }
+
+    authSubmitBtn.addEventListener('click', async () => {
+      authMsg.textContent = '';
+      authMsg.classList.remove('error');
+      const isReset = authMode === 'reset';
+      const username = authUsername.value.trim().toLowerCase().replace(/^@/, '');
+      const password = authPassword.value;
+      const payload = {
+        action: isReset ? 'reset-password' : 'login',
+        username,
+        password
+      };
+      if (isReset) {
+        payload.recoveryCode = authRecovery.value.trim();
+        payload.newPassword = password;
+      }
+
+      const prevBtnText = authSubmitBtn.textContent;
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = isReset ? 'Сброс...' : 'Проверяю...';
+
+      let result = await sendAuthRequest(payload);
+      let registered = false;
+
+      // Единое окно: если такого логина ещё нет, создаём аккаунт с этим же паролем.
+      // Если логин уже существует, регистрация вернёт 409 — это обычная ошибка входа.
+      if (!isReset && result.res && result.res.status === 401) {
+        authSubmitBtn.textContent = 'Создаю...';
+        const registerPayload = {
+          action: 'register',
+          username,
+          password,
+          nickname: username,
+          coins,
+          packsCount,
+          packInventory,
+          cards: pulledCards.map(serializeCardForCloud)
+        };
+        const refBy = localStorage.getItem('prisma_ref_by');
+        if (refBy) registerPayload.ref = refBy;
+        result = await sendAuthRequest(registerPayload);
+        registered = Boolean(result.res && result.res.ok);
+        if (result.res && result.res.status === 409) {
+          authSubmitBtn.disabled = false;
+          authSubmitBtn.textContent = prevBtnText;
+          authMsg.textContent = 'Неверный логин или пароль';
+          authMsg.classList.add('error');
+          return;
         }
       }
 
       authSubmitBtn.disabled = false;
       authSubmitBtn.textContent = prevBtnText;
 
-      if (lastErr || !res) {
+      if (result.lastErr || !result.res) {
         authMsg.textContent = 'Нет связи с сервером. Проверь интернет и попробуй ещё раз.';
         authMsg.classList.add('error');
         return;
@@ -14140,24 +14266,25 @@
 
       let data = {};
       try {
-        data = rawText ? JSON.parse(rawText) : {};
+        data = result.rawText ? JSON.parse(result.rawText) : {};
       } catch {
-        authMsg.textContent = `Ошибка сервера (${res.status}). Попробуй ещё раз.`;
+        authMsg.textContent = `Ошибка сервера (${result.res.status}). Попробуй ещё раз.`;
         authMsg.classList.add('error');
         return;
       }
 
-      if (!res.ok) {
-        authMsg.textContent = data.error || `Ошибка входа (${res.status})`;
+      if (!result.res.ok) {
+        authMsg.textContent = data.error || `Ошибка входа (${result.res.status})`;
         authMsg.classList.add('error');
         return;
       }
 
       try {
         playSFX('shop', { volume: 0.45, reverb: 0.35 });
-        if (authMode === 'register') localStorage.removeItem('prisma_ref_by');
+        if (registered) localStorage.removeItem('prisma_ref_by');
         authPassword.value = '';
         authRecovery.value = '';
+        setAuthMode('login');
         if (typeof data.globalOpenedPacks === 'number') applyGlobalOpenedPacks(data.globalOpenedPacks);
         applyLoggedInUser(data.user, data.recoveryCode || null);
         maybeAutoOpenDailyModal();
