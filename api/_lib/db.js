@@ -74,6 +74,9 @@ export async function ensureSchema() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS duel_cooldowns_json JSONB NOT NULL DEFAULT '{}'::jsonb
   `;
   await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS packs_refill_at TIMESTAMPTZ DEFAULT NULL
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS drop_events (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -427,6 +430,9 @@ export async function createSession(userId, res, req) {
   return token;
 }
 
+export const FREE_PACK_STACK_MAX = 3;
+export const FREE_PACK_INTERVAL_MS = 10 * 60 * 1000;
+
 export async function getAuthUser(req) {
   await ensureSchema();
   const cookies = parseCookies(req);
@@ -437,13 +443,47 @@ export async function getAuthUser(req) {
   const rows = await sql`
     SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json,
            u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
-           u.referral_count, u.duel_cooldowns_json, u.created_at
+           u.referral_count, u.duel_cooldowns_json, u.packs_refill_at, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
     LIMIT 1
   `;
-  return rows[0] || null;
+  const u = rows[0] || null;
+  if (!u) return null;
+
+  // Серверное накопление бесплатных паков в оффлайне (до 3 штук, +1 каждые 10 мин)
+  const curPacks = Number(u.packs_count) || 0;
+  if (curPacks < FREE_PACK_STACK_MAX) {
+    const now = Date.now();
+    const anchorMs = u.packs_refill_at ? new Date(u.packs_refill_at).getTime() : 0;
+    if (!anchorMs || anchorMs > now) {
+      const iso = new Date(now).toISOString();
+      await sql`UPDATE users SET packs_refill_at = ${iso} WHERE id = ${u.id}`;
+      u.packs_refill_at = iso;
+    } else {
+      const elapsed = now - anchorMs;
+      if (elapsed >= FREE_PACK_INTERVAL_MS) {
+        const earned = Math.min(FREE_PACK_STACK_MAX - curPacks, Math.floor(elapsed / FREE_PACK_INTERVAL_MS));
+        const nextPacks = curPacks + earned;
+        const nextRefillIso = nextPacks >= FREE_PACK_STACK_MAX
+          ? null
+          : new Date(anchorMs + earned * FREE_PACK_INTERVAL_MS).toISOString();
+        await sql`
+          UPDATE users
+          SET packs_count = ${nextPacks}, packs_refill_at = ${nextRefillIso}
+          WHERE id = ${u.id}
+        `;
+        u.packs_count = nextPacks;
+        u.packs_refill_at = nextRefillIso;
+      }
+    }
+  } else if (u.packs_refill_at) {
+    await sql`UPDATE users SET packs_refill_at = NULL WHERE id = ${u.id}`;
+    u.packs_refill_at = null;
+  }
+
+  return u;
 }
 
 export const GIFT_LIMIT_COUNT = 5;
@@ -492,6 +532,7 @@ export function sanitizeUser(u) {
     nextGiftAt,
     referralCount: Number(u.referral_count) || 0,
     duelCooldowns: getActiveDuelCooldowns(u.duel_cooldowns_json),
+    packsRefillAt: u.packs_refill_at ? new Date(u.packs_refill_at).getTime() : null,
     createdAt: u.created_at
   };
 }

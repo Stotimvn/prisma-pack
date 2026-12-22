@@ -17,10 +17,14 @@ export default async function handler(req, res) {
     const showcase = Array.isArray(body.showcase) ? body.showcase.slice(0, 3) : null;
 
     const sql = getSql();
+    const nextRefillIso = packsCount >= 3
+      ? null
+      : (user.packs_refill_at ? new Date(user.packs_refill_at).toISOString() : new Date().toISOString());
     if (showcase !== null) {
       await sql`
         UPDATE users
         SET coins = ${coins}, packs_count = ${packsCount},
+            packs_refill_at = ${nextRefillIso},
             cards_json = ${JSON.stringify(cards)}::jsonb,
             showcase_json = ${JSON.stringify(showcase)}::jsonb
         WHERE id = ${user.id}
@@ -28,7 +32,9 @@ export default async function handler(req, res) {
     } else {
       await sql`
         UPDATE users
-        SET coins = ${coins}, packs_count = ${packsCount}, cards_json = ${JSON.stringify(cards)}::jsonb
+        SET coins = ${coins}, packs_count = ${packsCount},
+            packs_refill_at = ${nextRefillIso},
+            cards_json = ${JSON.stringify(cards)}::jsonb
         WHERE id = ${user.id}
       `;
     }

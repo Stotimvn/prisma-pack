@@ -10101,6 +10101,14 @@
         }
         if (typeof data.user.coins === 'number') coins = data.user.coins;
         if (typeof data.user.packsCount === 'number') packsCount = data.user.packsCount;
+        if (typeof data.user.packsRefillAt === 'number' && data.user.packsRefillAt > 0) {
+          refillAnchorMs = data.user.packsRefillAt;
+          localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
+        } else if (packsCount >= MAX_FREE_STACK) {
+          refillAnchorMs = 0;
+          localStorage.removeItem('prisma_refill_anchor');
+        }
+        if (stage === 'empty' && packsCount > 0) preparePack();
         if (Array.isArray(data.user.showcase)) showcaseIds = data.user.showcase.slice(0, 3);
         currentUser = { ...currentUser, ...data.user };
 
@@ -10319,7 +10327,7 @@
     // Крафт только до Эпической, стоит монеты и ограничен 2 попытками в день (защита от абуза)
     const NEXT_TIER = { common: 'rare', rare: 'epic' };
     const CRAFT_COST = { common: 40, rare: 100 };
-    const MAX_DAILY_CRAFTS = 5;
+    const MAX_DAILY_CRAFTS = 10;
     const TIER_RU_SHORT = { rare: 'Редкая', epic: 'Эпик' };
 
     function getCraftsUsedToday() {
@@ -11823,11 +11831,19 @@
         localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
         coinsCountEl.textContent = coins;
         packsCountEl.textContent = packsCount;
+        if (typeof user.packsRefillAt === 'number' && user.packsRefillAt > 0) {
+          refillAnchorMs = user.packsRefillAt;
+          localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
+        } else if (packsCount >= MAX_FREE_STACK) {
+          refillAnchorMs = 0;
+          localStorage.removeItem('prisma_refill_anchor');
+        }
         updateDailyUI();
         if (shopView.classList.contains('active')) renderShop();
         if (collectionView.classList.contains('active')) renderCollection();
         renderProfileShowcase();
         if (stage === 'empty' && packsCount > 0) preparePack();
+        else if (stage === 'empty') updateEmptyPackTimerUI();
 
         hudAccountLabel.textContent = user.nickname.slice(0, 12);
         renderAvatarContent(hudAvatar, user.avatar || '🦊');
