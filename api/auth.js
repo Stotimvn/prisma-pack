@@ -11,7 +11,8 @@ import {
   hashToken,
   clearSessionCookie,
   readJsonBody,
-  createNotification
+  createNotification,
+  getGlobalOpenedPacks
 } from './_lib/db.js';
 
 export default async function handler(req, res) {
@@ -20,9 +21,12 @@ export default async function handler(req, res) {
     const sql = getSql();
 
     if (req.method === 'GET') {
-      const user = await getAuthUser(req);
-      if (!user) return res.status(200).json({ user: null });
-      return res.status(200).json({ user: sanitizeUser(user) });
+      const [user, globalOpenedPacks] = await Promise.all([
+        getAuthUser(req),
+        getGlobalOpenedPacks(sql)
+      ]);
+      if (!user) return res.status(200).json({ user: null, globalOpenedPacks });
+      return res.status(200).json({ user: sanitizeUser(user), globalOpenedPacks });
     }
 
     if (req.method !== 'POST') {
@@ -80,7 +84,7 @@ export default async function handler(req, res) {
       const inserted = await sql`
         INSERT INTO users (username, nickname, avatar, password_hash, recovery_code_hash, coins, packs_count, cards_json, referred_by)
         VALUES (${rawUsername}, ${nickname}, ${randAvatar}, ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initCards)}::jsonb, ${referrer ? referrer.id : null})
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
       `;
       const user = inserted[0];
 
@@ -108,7 +112,8 @@ export default async function handler(req, res) {
       }
 
       await createSession(user.id, res, req);
-      return res.status(201).json({ user: sanitizeUser(user), recoveryCode });
+      const globalOpenedPacks = await getGlobalOpenedPacks(sql);
+      return res.status(201).json({ user: sanitizeUser(user), recoveryCode, globalOpenedPacks });
     }
 
     if (action === 'login') {
@@ -119,7 +124,7 @@ export default async function handler(req, res) {
       }
 
       const rows = await sql`
-        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, packs_refill_at, created_at
+        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
         FROM users WHERE username = ${rawUsername} LIMIT 1
       `;
       const user = rows[0];
@@ -128,7 +133,8 @@ export default async function handler(req, res) {
       }
 
       await createSession(user.id, res, req);
-      return res.status(200).json({ user: sanitizeUser(user) });
+      const globalOpenedPacks = await getGlobalOpenedPacks(sql);
+      return res.status(200).json({ user: sanitizeUser(user), globalOpenedPacks });
     }
 
     if (action === 'logout') {
@@ -174,10 +180,11 @@ export default async function handler(req, res) {
       await createSession(user.id, res, req);
 
       const updated = await sql`
-        SELECT id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        SELECT id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
         FROM users WHERE id = ${user.id} LIMIT 1
       `;
-      return res.status(200).json({ user: sanitizeUser(updated[0]), recoveryCode: nextRecoveryCode });
+      const globalOpenedPacks = await getGlobalOpenedPacks(sql);
+      return res.status(200).json({ user: sanitizeUser(updated[0]), recoveryCode: nextRecoveryCode, globalOpenedPacks });
     }
 
     return res.status(400).json({ error: 'Неизвестное действие' });

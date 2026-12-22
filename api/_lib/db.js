@@ -444,6 +444,18 @@ export async function createSession(userId, res, req) {
 export const FREE_PACK_STACK_MAX = 3;
 export const FREE_PACK_INTERVAL_MS = 10 * 60 * 1000;
 
+export async function getGlobalOpenedPacks(sql) {
+  try {
+    const rows = await sql`
+      SELECT COALESCE(SUM(GREATEST(total_opened, jsonb_array_length(cards_json))), 0)::int AS total
+      FROM users
+    `;
+    return Number(rows[0]?.total) || 0;
+  } catch {
+    return 0;
+  }
+}
+
 export async function getAuthUser(req) {
   await ensureSchema();
   const cookies = parseCookies(req);

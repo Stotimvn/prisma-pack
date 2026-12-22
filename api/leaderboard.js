@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, computeCollectionScore } from './_lib/db.js';
+import { ensureSchema, getSql, computeCollectionScore, getGlobalOpenedPacks } from './_lib/db.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -79,7 +79,8 @@ export default async function handler(req, res) {
       createdAt: f.created_at
     }));
 
-    return res.status(200).json({ leaderboard: ranked, feed });
+    const globalOpenedPacks = await getGlobalOpenedPacks(sql);
+    return res.status(200).json({ leaderboard: ranked, feed, globalOpenedPacks });
   } catch (err) {
     console.error('Leaderboard API error:', err);
     return res.status(500).json({ error: 'Не удалось загрузить рейтинг' });

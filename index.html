@@ -5294,8 +5294,8 @@
   <header class="focus-topbar" id="focus-topbar">
     <img class="ny-holly-left" src="./art/ny-holly-left.png?v=2" alt="" aria-hidden="true" />
     <img class="ny-frost-right" src="./art/ny-frost-right.png?v=2" alt="" aria-hidden="true" />
-    <div class="focus-brand" id="focus-brand" title="Всего открыто карт за всё время">
-      <span class="focus-series-kicker">ОТКРЫТО КАРТ</span>
+    <div class="focus-brand" id="focus-brand" title="Всего открыто паков всеми игроками на сервере">
+      <span class="focus-series-kicker">ОТКРЫТО ПАКОВ</span>
       <span class="focus-series-name" id="total-opened-count">0</span>
     </div>
 
@@ -9829,7 +9829,9 @@
       const newEntry = { uid: Date.now() + Math.random(), ...pendingCard };
       pulledCards.unshift(newEntry);
       totalOpenedCount = Math.max(totalOpenedCount + 1, pulledCards.length);
+      globalOpenedPacksCount = Math.max(globalOpenedPacksCount + 1, totalOpenedCount);
       localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+      localStorage.setItem('prisma_global_opened_packs', String(globalOpenedPacksCount));
       updateTotalOpenedUI();
 
       const isNotable = tier === 'epic' || tier === 'legendary' || pendingCard.variant === 'chrome' || pendingCard.variant === 'gold';
@@ -10149,11 +10151,20 @@
       if (Array.isArray(savedLocks)) duelLockedIds = savedLocks.filter((x) => typeof x === 'string');
     } catch {}
     let totalOpenedCount = Math.max(Number(localStorage.getItem('prisma_total_opened') || 0) || 0, pulledCards.length);
+    let globalOpenedPacksCount = Math.max(Number(localStorage.getItem('prisma_global_opened_packs') || 0) || 0, totalOpenedCount);
     const totalOpenedCountEl = document.getElementById('total-opened-count');
     function updateTotalOpenedUI() {
-      const val = Math.max(totalOpenedCount, pulledCards.length);
-      totalOpenedCount = val;
-      if (totalOpenedCountEl) totalOpenedCountEl.textContent = String(val);
+      totalOpenedCount = Math.max(totalOpenedCount, pulledCards.length);
+      const val = Math.max(globalOpenedPacksCount, totalOpenedCount);
+      globalOpenedPacksCount = val;
+      if (totalOpenedCountEl) totalOpenedCountEl.textContent = val.toLocaleString('ru-RU');
+    }
+    function applyGlobalOpenedPacks(rawVal) {
+      if (typeof rawVal === 'number' && Number.isFinite(rawVal) && rawVal > 0) {
+        globalOpenedPacksCount = Math.max(rawVal, totalOpenedCount);
+        localStorage.setItem('prisma_global_opened_packs', String(globalOpenedPacksCount));
+        updateTotalOpenedUI();
+      }
     }
     updateTotalOpenedUI();
 
@@ -10208,6 +10219,8 @@
             dropEvent: ev
           })
         })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => { if (d && typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks); })
           .catch(() => {})
           .finally(() => { isSyncInFlight = false; });
       }, 350);
@@ -10258,6 +10271,9 @@
         if (typeof data.user.totalOpened === 'number') {
           totalOpenedCount = Math.max(totalOpenedCount, data.user.totalOpened, pulledCards.length);
           localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+        }
+        if (typeof data.globalOpenedPacks === 'number') {
+          applyGlobalOpenedPacks(data.globalOpenedPacks);
         }
         currentUser = { ...currentUser, ...data.user };
 
@@ -11627,6 +11643,24 @@
     updateDailyUI();
     syncPassiveRefill(true);
 
+    function maybeAutoOpenDailyModal() {
+      if (!canClaimDailyToday()) return;
+      if (dailyModal.classList.contains('open')) return;
+      if (typeof activeDuelId !== 'undefined' && activeDuelId) return;
+      if (document.querySelector('.modal-backdrop.open, .duel-overlay.open')) return;
+      const todayKey = getTodayUtcStr(0);
+      try {
+        if (sessionStorage.getItem('prisma_daily_prompted') === todayKey) return;
+        sessionStorage.setItem('prisma_daily_prompted', todayKey);
+      } catch {}
+      renderDailyModal();
+      dailyModal.classList.add('open');
+    }
+    setInterval(() => {
+      updateDailyUI();
+      if (canClaimDailyToday()) maybeAutoOpenDailyModal();
+    }, 15000);
+
     tabOpen.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: -0.05 }); switchTab('open'); });
     tabCollection.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.0 }); switchTab('collection'); });
     tabShop.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.05 }); switchTab('shop'); });
@@ -12167,11 +12201,11 @@
       authMsg.classList.remove('error');
       const payload = {
         action: authMode === 'reset' ? 'reset-password' : authMode,
-        username: authUsername.value,
+        username: authUsername.value.trim(),
         password: authPassword.value
       };
       if (authMode === 'register') {
-        payload.nickname = authNickname.value;
+        payload.nickname = authNickname.value.trim();
         payload.coins = coins;
         payload.packsCount = packsCount;
         payload.cards = pulledCards.map(serializeCardForCloud);
@@ -12179,30 +12213,71 @@
         if (refBy) payload.ref = refBy;
       }
       if (authMode === 'reset') {
-        payload.recoveryCode = authRecovery.value;
+        payload.recoveryCode = authRecovery.value.trim();
         payload.newPassword = authPassword.value;
       }
 
-      try {
-        const res = await fetch('/api/auth', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          authMsg.textContent = data.error || 'Ошибка входа';
-          authMsg.classList.add('error');
-          return;
+      const prevBtnText = authSubmitBtn.textContent;
+      authSubmitBtn.disabled = true;
+      authSubmitBtn.textContent = authMode === 'login' ? 'Вход...' : (authMode === 'register' ? 'Создание...' : 'Сброс...');
+
+      let res = null;
+      let rawText = '';
+      let lastErr = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          res = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          rawText = await res.text();
+          if (res.status >= 502 && res.status <= 504 && attempt === 0) {
+            await new Promise((r) => setTimeout(r, 450));
+            continue;
+          }
+          lastErr = null;
+          break;
+        } catch (err) {
+          lastErr = err;
+          if (attempt === 0) await new Promise((r) => setTimeout(r, 450));
         }
+      }
+
+      authSubmitBtn.disabled = false;
+      authSubmitBtn.textContent = prevBtnText;
+
+      if (lastErr || !res) {
+        authMsg.textContent = 'Нет связи с сервером. Проверь интернет и попробуй ещё раз.';
+        authMsg.classList.add('error');
+        return;
+      }
+
+      let data = {};
+      try {
+        data = rawText ? JSON.parse(rawText) : {};
+      } catch {
+        authMsg.textContent = `Ошибка сервера (${res.status}). Попробуй ещё раз.`;
+        authMsg.classList.add('error');
+        return;
+      }
+
+      if (!res.ok) {
+        authMsg.textContent = data.error || `Ошибка входа (${res.status})`;
+        authMsg.classList.add('error');
+        return;
+      }
+
+      try {
         playSFX('shop', { volume: 0.45, reverb: 0.35 });
         if (authMode === 'register') localStorage.removeItem('prisma_ref_by');
         authPassword.value = '';
         authRecovery.value = '';
+        if (typeof data.globalOpenedPacks === 'number') applyGlobalOpenedPacks(data.globalOpenedPacks);
         applyLoggedInUser(data.user, data.recoveryCode || null);
-      } catch {
-        authMsg.textContent = 'Нет связи с сервером';
-        authMsg.classList.add('error');
+        maybeAutoOpenDailyModal();
+      } catch (uiErr) {
+        console.error('applyLoggedInUser error:', uiErr);
       }
     });
 
@@ -12352,6 +12427,7 @@
       try {
         const res = await fetch('/api/leaderboard');
         const data = await res.json();
+        if (typeof data.globalOpenedPacks === 'number') applyGlobalOpenedPacks(data.globalOpenedPacks);
         const list = data.leaderboard || [];
         leaderboardListEl.innerHTML = '';
 
@@ -12853,10 +12929,16 @@
     });
 
     // Авто-проверка сессии при открытии сайта
-    fetch('/api/auth')
+    fetch('/api/auth', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { user: null }))
-      .then((d) => { if (d.user) applyLoggedInUser(d.user); })
-      .catch(() => {});
+      .then((d) => {
+        if (typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks);
+        if (d.user) applyLoggedInUser(d.user);
+      })
+      .catch(() => {})
+      .finally(() => {
+        setTimeout(() => { maybeAutoOpenDailyModal(); }, 450);
+      });
 
     tabCollectionCount.textContent = pulledCards.length;
     saveStats();

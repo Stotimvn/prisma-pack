@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, readJsonBody, getGlobalOpenedPacks } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
@@ -59,7 +59,8 @@ export default async function handler(req, res) {
       }
     }
 
-    return res.status(200).json({ ok: true });
+    const globalOpenedPacks = await getGlobalOpenedPacks(sql);
+    return res.status(200).json({ ok: true, globalOpenedPacks });
   } catch (err) {
     console.error('progress error:', err);
     return res.status(500).json({ error: 'Ошибка сохранения прогресса' });
