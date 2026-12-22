@@ -5713,8 +5713,8 @@
 
     // Текущая активная серия паков (переключается при покупке серии в магазине)
     const SERIES_CONFIG = {
-      s1: { code: 'СЕРИЯ 01', name: 'МУСОР ДРОП', front: './art/pack-front.jpg?v=2', isSeries2: false },
-      s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', isSeries2: true }
+      s1: { code: 'СЕРИЯ 01', name: 'МУСОР ДРОП', front: './art/pack-front.jpg?v=2', back: './art/pack-back.jpg?v=2', isSeries2: false },
+      s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', back: './art/pack-back-s2.jpg?v=1', isSeries2: true }
     };
     const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
     let activePackSeries = localStorage.getItem('prisma_pack_series') === 's2' ? 's2' : 's1';
@@ -8522,7 +8522,7 @@
       bImg.onload = onBothLoaded;
       const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s1;
       fImg.src = cfg.front;
-      bImg.src = './art/pack-back.jpg?v=2';
+      bImg.src = cfg.back || './art/pack-back.jpg?v=2';
     }
     loadCustomPackSkin();
 
