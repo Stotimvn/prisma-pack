@@ -6371,7 +6371,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.6</span>
+      <span class="site-version-tag" id="site-version-tag">v4.6.1</span>
     </div>
   </div>
   </header>
@@ -13890,6 +13890,7 @@
       localStorage.setItem('prisma_guest_avatar', guestAvatar);
     }
     let authMode = 'login';
+    let referralLinkActive = false;
     let selectedAvatar = guestAvatar;
 
     function renderAvatarContent(el, avatar) {
@@ -14120,7 +14121,7 @@
     function syncRefBannerUI() {
       const refBy = localStorage.getItem('prisma_ref_by') || '';
       if (authRefBanner) {
-        if (refBy && !currentUser && authMode !== 'reset') {
+        if (refBy && referralLinkActive && !currentUser && authMode !== 'reset') {
           authRefBanner.style.display = 'flex';
           if (authRefText) authRefText.textContent = `Бонус от @${refBy}: +2 пака и +50 жетонов`;
         } else {
@@ -14135,6 +14136,7 @@
         const refParam = (params.get('ref') || '').trim().toLowerCase().replace(/^@/, '');
         if (/^[a-z0-9_]{3,20}$/.test(refParam)) {
           localStorage.setItem('prisma_ref_by', refParam);
+          referralLinkActive = true;
           params.delete('ref');
           const nextSearch = params.toString();
           const cleanUrl = window.location.pathname + (nextSearch ? `?${nextSearch}` : '') + window.location.hash;
@@ -14226,7 +14228,6 @@
       authSubmitBtn.textContent = isReset ? 'Сброс...' : 'Проверяю...';
 
       let result = await sendAuthRequest(payload);
-      let registered = false;
 
       // Единое окно: если такого логина ещё нет, создаём аккаунт с этим же паролем.
       // Если логин уже существует, регистрация вернёт 409 — это обычная ошибка входа.
@@ -14245,7 +14246,6 @@
         const refBy = localStorage.getItem('prisma_ref_by');
         if (refBy) registerPayload.ref = refBy;
         result = await sendAuthRequest(registerPayload);
-        registered = Boolean(result.res && result.res.ok);
         if (result.res && result.res.status === 409) {
           authSubmitBtn.disabled = false;
           authSubmitBtn.textContent = prevBtnText;
@@ -14281,7 +14281,8 @@
 
       try {
         playSFX('shop', { volume: 0.45, reverb: 0.35 });
-        if (registered) localStorage.removeItem('prisma_ref_by');
+        localStorage.removeItem('prisma_ref_by');
+        referralLinkActive = false;
         authPassword.value = '';
         authRecovery.value = '';
         setAuthMode('login');
