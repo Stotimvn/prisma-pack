@@ -12,7 +12,10 @@ import {
   clearSessionCookie,
   readJsonBody,
   createNotification,
-  getGlobalOpenedPacks
+  getGlobalOpenedPacks,
+  normalizePackInventory,
+  addPacksToInventory,
+  packInventoryTotal
 } from './_lib/db.js';
 
 export default async function handler(req, res) {
@@ -63,6 +66,8 @@ export default async function handler(req, res) {
       // Переносим локальный прогресс гостя при регистрации (если передан)
       let initCoins = Math.max(0, Math.min(999999, Number(body.coins) || 0));
       let initPacks = Math.max(0, Math.min(999, Number(body.packsCount ?? 3)));
+      let initInventory = normalizePackInventory(body.packInventory, initPacks);
+      initPacks = packInventoryTotal(initInventory);
       const initCards = Array.isArray(body.cards) ? body.cards.slice(0, 300) : [];
       const DEFAULT_AVATARS = ['🦝', '🐸', '🐱', '🐉', '👾', '💀', '⚡', '👑', '🎧', '🔥', '🦈', '🐙', '🤖', '👻', '🦖', '🍕', '🦊', '🐼'];
       const randAvatar = DEFAULT_AVATARS[Math.floor(Math.random() * DEFAULT_AVATARS.length)];
@@ -72,26 +77,34 @@ export default async function handler(req, res) {
       let referrer = null;
       if (rawRef && rawRef !== rawUsername && /^[a-z0-9_]{3,20}$/.test(rawRef)) {
         const refRows = await sql`
-          SELECT id, username, nickname FROM users WHERE username = ${rawRef} LIMIT 1
+          SELECT id, username, nickname, packs_count, pack_inventory_json FROM users WHERE username = ${rawRef} LIMIT 1
         `;
         if (refRows[0]) {
           referrer = refRows[0];
-          initPacks += 2;
+          initInventory = addPacksToInventory(initInventory, 's2', 2);
+          initPacks = packInventoryTotal(initInventory);
           initCoins += 50;
         }
       }
 
       const inserted = await sql`
-        INSERT INTO users (username, nickname, avatar, password_hash, recovery_code_hash, coins, packs_count, cards_json, referred_by)
-        VALUES (${rawUsername}, ${nickname}, ${randAvatar}, ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initCards)}::jsonb, ${referrer ? referrer.id : null})
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
+        INSERT INTO users (username, nickname, avatar, password_hash, recovery_code_hash, coins, packs_count, pack_inventory_json, cards_json, referred_by)
+        VALUES (${rawUsername}, ${nickname}, ${randAvatar}, ${passwordHash}, ${recoveryHash}, ${initCoins}, ${initPacks}, ${JSON.stringify(initInventory)}::jsonb, ${JSON.stringify(initCards)}::jsonb, ${referrer ? referrer.id : null})
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
       `;
       const user = inserted[0];
 
       if (referrer) {
+        const referrerInventory = addPacksToInventory(
+          normalizePackInventory(referrer.pack_inventory_json, referrer.packs_count),
+          's2',
+          2
+        );
+        const referrerPacks = packInventoryTotal(referrerInventory);
         await sql`
           UPDATE users
-          SET packs_count = packs_count + 2,
+          SET packs_count = ${referrerPacks},
+              pack_inventory_json = ${JSON.stringify(referrerInventory)}::jsonb,
               coins = coins + 60,
               referral_count = referral_count + 1
           WHERE id = ${referrer.id}
@@ -124,7 +137,7 @@ export default async function handler(req, res) {
       }
 
       const rows = await sql`
-        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
+        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
         FROM users WHERE username = ${rawUsername} LIMIT 1
       `;
       const user = rows[0];
@@ -180,7 +193,7 @@ export default async function handler(req, res) {
       await createSession(user.id, res, req);
 
       const updated = await sql`
-        SELECT id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
+        SELECT id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, created_at
         FROM users WHERE id = ${user.id} LIMIT 1
       `;
       const globalOpenedPacks = await getGlobalOpenedPacks(sql);

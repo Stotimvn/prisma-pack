@@ -9,7 +9,11 @@ import {
   validateAvatar,
   readJsonBody,
   getUtcDayString,
-  DAILY_REWARDS
+  DAILY_REWARDS,
+  FREE_TIMER_SERIES,
+  normalizePackInventory,
+  addPacksToInventory,
+  packInventoryTotal
 } from './_lib/db.js';
 
 export default async function handler(req, res) {
@@ -45,7 +49,7 @@ export default async function handler(req, res) {
         UPDATE users
         SET nickname = ${nickname}, avatar = ${avatar}
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
@@ -83,7 +87,7 @@ export default async function handler(req, res) {
         UPDATE users
         SET showcase_json = ${JSON.stringify(cleaned)}::jsonb
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
@@ -96,7 +100,7 @@ export default async function handler(req, res) {
         UPDATE users
         SET duel_locked_ids_json = ${JSON.stringify(rawLocks)}::jsonb
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, created_at
       `;
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
@@ -114,17 +118,23 @@ export default async function handler(req, res) {
       const nextStreak = user.last_daily_claim === yesterday ? ((prevStreak % 7) + 1) : 1;
       const reward = DAILY_REWARDS[nextStreak - 1] || DAILY_REWARDS[0];
 
-      const nextPacks = Math.min(999, (Number(user.packs_count) || 0) + (reward.packs || 0));
+      const nextInventory = addPacksToInventory(
+        normalizePackInventory(user.pack_inventory_json, user.packs_count),
+        FREE_TIMER_SERIES,
+        reward.packs || 0
+      );
+      const nextPacks = packInventoryTotal(nextInventory);
       const nextCoins = Math.min(999999, (Number(user.coins) || 0) + (reward.coins || 0));
 
       const updated = await sql`
         UPDATE users
         SET packs_count = ${nextPacks},
+            pack_inventory_json = ${JSON.stringify(nextInventory)}::jsonb,
             coins = ${nextCoins},
             daily_streak = ${nextStreak},
             last_daily_claim = ${today}
         WHERE id = ${user.id}
-        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
       return res.status(200).json({
         user: sanitizeUser(updated[0]),

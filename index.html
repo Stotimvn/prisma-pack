@@ -1338,6 +1338,23 @@
       text-shadow: 0 2px 14px rgba(255, 255, 255, 0.55);
       white-space: nowrap;
     }
+    .pack-series-count {
+      margin-top: 2px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.07);
+      border: 1px solid rgba(15, 23, 42, 0.1);
+      color: var(--ink-2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    [data-theme="dark"] .pack-series-count {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
     [data-theme="dark"] .pack-series-kicker {
       color: rgba(203, 213, 225, 0.85);
       text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
@@ -3256,6 +3273,10 @@
       background: linear-gradient(180deg, #1b2234 0%, #0b0f1a 100%);
       box-shadow: 0 4px 14px rgba(11, 15, 26, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.2);
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, opacity 0.16s ease;
+    }
+    .primary-btn:disabled, .action-btn:disabled, .shop-buy-btn:disabled, .tradeup-btn:disabled {
+      opacity: 0.5;
+      cursor: default;
     }
 
     .primary-btn::after, .action-btn::after, .shop-buy-btn::after, .tradeup-btn::after {
@@ -5359,12 +5380,6 @@
       border-color: rgba(255, 255, 255, 0.1);
       color: #cbd5e1;
     }
-    .upgrade-pill.luck {
-      background: rgba(245, 158, 11, 0.16);
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #d97706;
-    }
-    [data-theme="dark"] .upgrade-pill.luck { color: #fbbf24; }
     .upgrade-pill.gold-val {
       color: #d97706;
       border-color: rgba(245, 158, 11, 0.3);
@@ -5468,6 +5483,50 @@
       object-fit: cover;
       display: block;
     }
+    .upgrade-slot-box.upg-source-multi {
+      width: 236px;
+      max-width: 100%;
+      height: auto;
+      aspect-ratio: auto;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: stretch;
+      align-content: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px;
+    }
+    .upgrade-slot-box.upg-source-multi img {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 63 / 88;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+    @media (max-width: 860px) {
+      .upgrade-slot-box.upg-source-multi { width: 200px; }
+    }
+    .upg-source-count {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      z-index: 3;
+      min-width: 25px;
+      height: 25px;
+      padding: 0 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.88);
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .upg-source-count.show { display: inline-flex; }
     .upgrade-slot-empty {
       text-align: center;
       padding: 12px;
@@ -5803,6 +5862,15 @@
       font-weight: 800;
       color: var(--ink);
     }
+    .upg-filter-tabs {
+      padding: 2px;
+      gap: 2px;
+    }
+    .upg-filter-tabs .sub-tab {
+      height: 24px;
+      padding: 0 6px;
+      font-size: 10.5px;
+    }
     .upgrade-picker-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -5894,6 +5962,167 @@
     }
     @media (max-width: 680px) {
       .focus-topbar .nav-tab { font-size: 9.5px; padding: 4px 2px; gap: 2px; }
+    }
+
+    /* --- ЛИЧНОЕ МЕНЮ РАЗРАБОТЧИКА (@bigbass) --- */
+    .dev-menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 36px;
+      padding: 0 11px;
+      margin-right: 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+      color: #b45309;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .dev-menu-btn:hover {
+      transform: translateY(-1px);
+      background: rgba(245, 158, 11, 0.24);
+      box-shadow: 0 6px 16px -8px rgba(245, 158, 11, 0.7);
+    }
+    .dev-menu-btn.active {
+      background: #f59e0b;
+      border-color: #f59e0b;
+      color: #111827;
+    }
+    [data-theme="dark"] .dev-menu-btn:not(.active) {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.12);
+    }
+    .dev-mode-banner {
+      position: fixed;
+      top: 92px;
+      left: 16px;
+      z-index: 80;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fde68a;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.7);
+      pointer-events: none;
+    }
+    .dev-mode-banner b { color: #fbbf24; }
+    .dev-enter-panel[hidden],
+    .dev-sandbox-panel[hidden],
+    .dev-mode-banner[hidden] { display: none !important; }
+    #dev-modal .modal-card {
+      max-width: 820px;
+      max-height: 92vh;
+      padding: 18px;
+      gap: 10px;
+    }
+    .dev-modal-sub {
+      color: var(--ink-2);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .dev-modal-sub b { color: var(--ink); }
+    .dev-enter-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 2px 0 4px;
+    }
+    .dev-sandbox-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+    .dev-sandbox-summary {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: var(--ink-2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .dev-sandbox-summary b { color: var(--ink); }
+    .dev-modal-scroll {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 3px;
+      max-height: 59vh;
+    }
+    .dev-section {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.025);
+    }
+    [data-theme="dark"] .dev-section { background: rgba(255, 255, 255, 0.025); }
+    .dev-section-title {
+      margin-bottom: 8px;
+      color: var(--ink);
+      font-family: 'Unbounded', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .dev-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .dev-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .dev-row:first-child { margin-top: 0; }
+    .dev-row > span { color: var(--ink-2); font-size: 11.5px; font-weight: 600; }
+    .dev-modal-card .field-group { gap: 4px; }
+    .dev-modal-card .field-label { font-size: 10.5px; }
+    .dev-modal-card .field-input { height: 34px; font-size: 12px; padding: 0 9px; }
+    .dev-btn {
+      height: 32px;
+      padding: 0 10px;
+      font-size: 11.5px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .dev-hint {
+      margin-top: 7px;
+      color: var(--ink-3);
+      font-size: 10.5px;
+      line-height: 1.4;
+    }
+    .dev-footer {
+      display: flex;
+      justify-content: flex-end;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .dev-footer .danger-btn { height: 36px; font-size: 12px; }
+    @media (max-width: 680px) {
+      .dev-grid { grid-template-columns: 1fr; }
+      .dev-mode-banner { top: 84px; left: 8px; }
+      .dev-menu-btn { height: 32px; padding: 0 7px; font-size: 9px; margin-right: 4px; }
+      #dev-modal .modal-card { padding: 14px; }
+      .dev-modal-scroll { max-height: 55vh; }
     }
   </style>
 </head>
@@ -6030,6 +6259,7 @@
       <span id="coins-count">0</span>
     </div>
     <div class="account-pill-wrap">
+      <button type="button" class="dev-menu-btn" id="dev-menu-btn" style="display:none;" title="Личное меню разработчика">DEV</button>
       <button class="profile-pill" id="tab-account">
         <svg class="santa-hat-svg" viewBox="0 0 28 20" fill="none" aria-hidden="true">
           <path d="M4 14C6 6 13 2 21 5C23 6 24 8 24 9C20 8 18 11 18 14H4Z" fill="#dc2626"/>
@@ -6039,10 +6269,12 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.0</span>
+      <span class="site-version-tag" id="site-version-tag">v4.1</span>
     </div>
   </div>
   </header>
+
+  <div class="dev-mode-banner" id="dev-mode-banner" hidden><b>DEV</b> · Песочница · личные данные не меняются</div>
 
   <div class="no-packs-box" id="no-packs-box">
     <div class="charge-pack-stage" id="charge-pack-stage">
@@ -6084,9 +6316,144 @@
     </div>
   </div>
 
+  <!-- ЛИЧНОЕ МЕНЮ РАЗРАБОТЧИКА (@bigbass) -->
+  <div class="modal-backdrop" id="dev-modal">
+    <div class="modal-card dev-modal-card">
+      <div class="modal-head">
+        <div class="modal-title">Меню разработчика</div>
+        <button type="button" class="modal-close" id="dev-modal-close" aria-label="Закрыть">✕</button>
+      </div>
+      <div class="dev-modal-sub">
+        Доступ только для <b>@bigbass</b>. Песочница использует отдельные монеты, паки и карточки.
+        Личный прогресс и сервер не меняются.
+      </div>
+
+      <div class="dev-enter-panel" id="dev-enter-panel">
+        <div class="dev-hint">
+          При входе текущее личное состояние сохраняется в отдельный backup и вернётся после выхода.
+          В песочнице можно безопасно ломать экономику, тестировать паки, карточки и стили.
+        </div>
+        <button type="button" class="primary-btn" id="dev-enter-btn">Войти в песочницу</button>
+      </div>
+
+      <div class="dev-sandbox-panel" id="dev-sandbox-panel" hidden>
+        <div class="dev-sandbox-summary" id="dev-sandbox-summary"></div>
+        <div class="dev-modal-scroll">
+          <div class="dev-section">
+            <div class="dev-section-title">Экономика</div>
+            <div class="dev-row">
+              <span>Монеты</span>
+              <input type="number" class="field-input" id="dev-coins-input" min="0" max="999999" value="1000" style="width:120px;" />
+              <button type="button" class="secondary-btn dev-btn" id="dev-coins-add-btn">+</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-coins-set-btn">Установить</button>
+            </div>
+            <div class="dev-row">
+              <span>Паки:</span>
+              <button type="button" class="secondary-btn dev-btn" data-dev-pack="s1" data-dev-add="1">+1 Серия 01</button>
+              <button type="button" class="secondary-btn dev-btn" data-dev-pack="s1" data-dev-add="5">+5 Серия 01</button>
+              <button type="button" class="secondary-btn dev-btn" data-dev-pack="s2" data-dev-add="1">+1 Серия 02</button>
+              <button type="button" class="secondary-btn dev-btn" data-dev-pack="s2" data-dev-add="5">+5 Серия 02</button>
+            </div>
+          </div>
+
+          <div class="dev-section">
+            <div class="dev-section-title">Карточки и стили</div>
+            <div class="dev-grid">
+              <div class="field-group">
+                <label class="field-label" for="dev-card-select">Карта</label>
+                <select class="field-input" id="dev-card-select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dev-card-variant">Вариант</label>
+                <select class="field-input" id="dev-card-variant">
+                  <option value="normal">Обычная</option>
+                  <option value="chrome">Хром</option>
+                  <option value="gold">Золото</option>
+                </select>
+              </div>
+            </div>
+            <div class="dev-row">
+              <span>Количество</span>
+              <input type="number" class="field-input" id="dev-card-qty" min="1" max="50" value="1" style="width:78px;" />
+              <button type="button" class="secondary-btn dev-btn" id="dev-add-card-btn">Добавить</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-preview-card-btn">Показать в 3D</button>
+            </div>
+            <div class="dev-row">
+              <button type="button" class="secondary-btn dev-btn" id="dev-add-all-normal-btn">Все 27 обычных</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-add-all-variants-btn">Все карты и варианты</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-clear-cards-btn">Очистить карточки</button>
+            </div>
+            <div class="dev-hint">Добавленные карточки остаются только в песочнице. «Показать в 3D» открывает выбранный вариант без добавления в альбом.</div>
+          </div>
+
+          <div class="dev-section">
+            <div class="dev-section-title">Тест следующего пака</div>
+            <div class="dev-grid">
+              <div class="field-group">
+                <label class="field-label" for="dev-force-card-select">Принудительный дроп</label>
+                <select class="field-input" id="dev-force-card-select"></select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="dev-force-variant-select">Вариант</label>
+                <select class="field-input" id="dev-force-variant-select">
+                  <option value="">Любой</option>
+                  <option value="normal">Обычная</option>
+                  <option value="chrome">Хром</option>
+                  <option value="gold">Золото</option>
+                </select>
+              </div>
+            </div>
+            <div class="dev-row">
+              <button type="button" class="secondary-btn dev-btn" id="dev-force-pack-btn">Подготовить следующий пак</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-force-reset-btn">Сбросить форс</button>
+            </div>
+            <div class="dev-row">
+              <span>Pity</span>
+              <input type="number" class="field-input" id="dev-pity-input" min="0" max="4" value="0" style="width:70px;" />
+              <button type="button" class="secondary-btn dev-btn" id="dev-set-pity-btn">Задать</button>
+            </div>
+            <div class="dev-hint">Если в текущей серии нет паков, тестовый пак добавит один пак. Форс действует на один следующий дроп.</div>
+          </div>
+
+          <div class="dev-section">
+            <div class="dev-section-title">Состояние и таймеры</div>
+            <div class="dev-row">
+              <button type="button" class="secondary-btn dev-btn" id="dev-reset-daily-btn">Сбросить ежедневку</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-reset-timer-btn">Сбросить таймер пака</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-reset-upgrade-btn">Сбросить рейтинг апгрейда</button>
+            </div>
+            <div class="dev-row">
+              <button type="button" class="secondary-btn dev-btn" id="dev-reset-locks-btn">Снять щиты дуэлей</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-reset-showcase-btn">Очистить витрину</button>
+            </div>
+          </div>
+
+          <div class="dev-section">
+            <div class="dev-section-title">Темы и сброс песочницы</div>
+            <div class="dev-row">
+              <button type="button" class="secondary-btn dev-btn" id="dev-theme-light-btn">Светлая тема</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-theme-dark-btn">Тёмная тема</button>
+            </div>
+            <div class="dev-row">
+              <button type="button" class="secondary-btn dev-btn" id="dev-reset-sandbox-btn">Сбросить песочницу</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-copy-personal-btn">Вернуть личную копию</button>
+            </div>
+            <div class="dev-hint">Личная копия — это состояние @bigbass на момент входа в песочницу. Она не содержит изменений, сделанных внутри песочницы.</div>
+          </div>
+        </div>
+        <div class="dev-footer">
+          <button type="button" class="danger-btn" id="dev-exit-btn">Выйти и вернуть личные данные</button>
+        </div>
+      </div>
+
+      <div class="form-msg" id="dev-menu-msg"></div>
+    </div>
+  </div>
+
   <div class="pack-series-header" id="pack-series-header" aria-live="polite">
     <span class="pack-series-kicker" id="pack-series-kicker">СЕРИЯ 02</span>
     <span class="pack-series-title" id="pack-series-title">СВАЛКА ИГРУШЕК</span>
+    <span class="pack-series-count" id="pack-series-count"></span>
   </div>
   <button type="button" class="pack-side-arrow prev" id="series-prev-btn" aria-label="Предыдущая серия">‹</button>
   <button type="button" class="pack-side-arrow next" id="series-next-btn" aria-label="Следующая серия">›</button>
@@ -6292,18 +6659,17 @@
   <section class="panel-view" id="upgrade-view">
     <div class="upgrade-shell">
       <div class="upgrade-top-meta">
-        <span class="upgrade-pill luck" id="upgrade-luck-pill" style="display:none;">Заряд удачи +15%</span>
         <span class="upgrade-pill" id="upgrade-rating-pill" title="Очки за успешные рискованные апгрейды">Рейтинг: 0</span>
       </div>
 
       <div class="upgrade-arena">
         <div class="upg-showcase-card" id="upg-source-card">
-          <button type="button" class="upg-clear-btn" id="upg-source-clear" title="Убрать карту">×</button>
+          <button type="button" class="upg-clear-btn" id="upg-source-clear" title="Убрать все карты">×</button>
           <div class="upgrade-slot-box" id="upgrade-source-slot">
-            <div class="upgrade-slot-empty">Выбери карту<br>снизу</div>
+            <div class="upgrade-slot-empty">Выбери карты<br>снизу</div>
           </div>
           <div class="upgrade-slot-meta">
-            <div class="upgrade-slot-name" id="upgrade-source-name">Твоя карта</div>
+            <div class="upgrade-slot-name" id="upgrade-source-name">Твои карты</div>
             <div class="upgrade-slot-val" id="upgrade-source-val"></div>
           </div>
           <div class="upgrade-coins-box">
@@ -6372,8 +6738,8 @@
       <div class="upgrade-pickers">
         <div class="upgrade-picker-panel">
           <div class="upgrade-picker-head">
-            <div class="upgrade-picker-title">Твои карты</div>
-            <span class="upgrade-pill gold-val" id="upgrade-owned-total"><span class="upg-coin-dot"></span> 0 монет</span>
+            <div class="upgrade-picker-title">Твои карты · до 10</div>
+            <span class="upgrade-pill gold-val" id="upgrade-owned-total"><span class="upg-coin-dot"></span> 0/10</span>
           </div>
           <div class="upgrade-picker-grid" id="upgrade-owned-grid"></div>
         </div>
@@ -6381,11 +6747,18 @@
         <div class="upgrade-picker-panel">
           <div class="upgrade-picker-head">
             <div class="upgrade-picker-title">Выбери цель</div>
-            <div class="sub-tabs" id="upgrade-target-var-tabs" style="padding:2px;gap:2px;">
-              <button type="button" class="sub-tab active" data-uvar="normal" style="height:24px;padding:0 8px;font-size:10.5px;">Обычн.</button>
-              <button type="button" class="sub-tab" data-uvar="chrome" style="height:24px;padding:0 8px;font-size:10.5px;">Хром</button>
-              <button type="button" class="sub-tab" data-uvar="gold" style="height:24px;padding:0 8px;font-size:10.5px;">Золото</button>
+            <div class="sub-tabs upg-filter-tabs" id="upgrade-target-var-tabs">
+              <button type="button" class="sub-tab active" data-uvar="normal">Обычн.</button>
+              <button type="button" class="sub-tab" data-uvar="chrome">Хром</button>
+              <button type="button" class="sub-tab" data-uvar="gold">Золото</button>
             </div>
+          </div>
+          <div class="sub-tabs upg-filter-tabs" id="upgrade-target-rarity-tabs">
+            <button type="button" class="sub-tab active" data-urarity="all">Все</button>
+            <button type="button" class="sub-tab" data-urarity="common">Обычн.</button>
+            <button type="button" class="sub-tab" data-urarity="rare">Редк.</button>
+            <button type="button" class="sub-tab" data-urarity="epic">Эпич.</button>
+            <button type="button" class="sub-tab" data-urarity="legendary">Лег.</button>
           </div>
           <div class="upgrade-picker-grid" id="upgrade-targets-grid"></div>
         </div>
@@ -6617,6 +6990,25 @@
   <script type="module">
     import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
 
+    // --- ЛИЧНЫЙ РЕЖИМ РАЗРАБОТЧИКА (@bigbass) ---
+    // Песочница хранит прогресс в тех же ключах, но перед входом личные данные
+    // складываются в отдельный backup. Пока dev-режим активен, currentUser не
+    // заполняется, поэтому облако и онлайн-действия не могут затереть личный аккаунт.
+    const DEV_OWNER_USERNAME = 'bigbass';
+    const DEV_ACTIVE_KEY = 'prisma_dev_mode';
+    const DEV_BACKUP_KEY = 'prisma_dev_personal_backup';
+    const DEV_STATE_KEY = 'prisma_dev_state';
+    const DEV_PROGRESS_KEYS = [
+      'prisma_coins', 'prisma_packs', 'prisma_pack_inventory', 'prisma_pulled_cards',
+      'prisma_pity', 'prisma_total_opened', 'prisma_global_opened_packs',
+      'prisma_pack_series', 'prisma_refill_anchor', 'prisma_last_daily',
+      'prisma_daily_streak', 'prisma_craft_daily', 'prisma_duel_locked',
+      'prisma_showcase', 'prisma_upgrade_state', 'prisma_recent_pulls'
+    ];
+    let devModeActive = localStorage.getItem(DEV_ACTIVE_KEY) === '1';
+    let devOwnerVerified = false;
+    let devForceNextDrop = null;
+
     // Текущая активная серия паков (переключается при покупке серии в магазине)
     const SERIES_CONFIG = {
       s1: { code: 'СЕРИЯ 01', name: 'МУСОР ДРОП', front: './art/pack-front.jpg?v=2', back: './art/pack-back.jpg?v=2', isSeries2: false },
@@ -6629,12 +7021,102 @@
       return card && SERIES_02_IDS.has(card.id) ? 's2' : 's1';
     }
     let activePackSeries = localStorage.getItem('prisma_pack_series') === 's1' ? 's1' : 's2';
+
+    const PACK_SERIES_IDS = Object.keys(SERIES_CONFIG);
+    function normalizePackInventory(raw, fallbackTotal = 0) {
+      const out = {};
+      PACK_SERIES_IDS.forEach((id) => { out[id] = 0; });
+      let src = raw;
+      if (typeof src === 'string') {
+        try { src = JSON.parse(src); } catch { src = null; }
+      }
+      if (src && typeof src === 'object' && !Array.isArray(src)) {
+        PACK_SERIES_IDS.forEach((id) => {
+          out[id] = Math.max(0, Math.min(999, Math.floor(Number(src[id]) || 0)));
+        });
+      }
+      const total = PACK_SERIES_IDS.reduce((sum, id) => sum + out[id], 0);
+      if (total === 0 && Number(fallbackTotal) > 0) {
+        out[FREE_TIMER_SERIES] = Math.max(0, Math.min(999, Math.floor(Number(fallbackTotal) || 0)));
+      }
+      let left = PACK_SERIES_IDS.reduce((sum, id) => sum + out[id], 0);
+      for (const id of [...PACK_SERIES_IDS].reverse()) {
+        if (left <= 999) break;
+        const cut = Math.min(out[id], left - 999);
+        out[id] -= cut;
+        left -= cut;
+      }
+      return out;
+    }
+
+    function readPackInventory() {
+      try {
+        const raw = localStorage.getItem('prisma_pack_inventory');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+            return normalizePackInventory(parsed, 0);
+          }
+        }
+      } catch {}
+      const legacy = Number(localStorage.getItem('prisma_packs') ?? 3);
+      const inv = normalizePackInventory(null, 0);
+      inv[activePackSeries] = Math.max(0, Math.min(999, Math.floor(legacy) || 0));
+      return inv;
+    }
+
+    let packInventory = readPackInventory();
+    let packsCount = PACK_SERIES_IDS.reduce((sum, id) => sum + (packInventory[id] || 0), 0);
+
+    function getPackInventoryCount(series = activePackSeries) {
+      return Math.max(0, Number(packInventory[series]) || 0);
+    }
+    function getTotalPackInventoryCount() {
+      return PACK_SERIES_IDS.reduce((sum, id) => sum + (packInventory[id] || 0), 0);
+    }
+    function savePackInventoryLocal() {
+      packsCount = getTotalPackInventoryCount();
+      localStorage.setItem('prisma_pack_inventory', JSON.stringify(packInventory));
+      localStorage.setItem('prisma_packs', String(packsCount));
+    }
+    function applyPackInventory(raw, fallbackTotal = 0) {
+      packInventory = normalizePackInventory(raw, fallbackTotal);
+      savePackInventoryLocal();
+      syncSeriesHeaderUI();
+      if (typeof packsCountEl !== 'undefined' && packsCountEl) {
+        animateStatNumber(packsCountEl, packsCount);
+      }
+    }
+    function addPacksToInventory(series, count) {
+      const id = SERIES_CONFIG[series] ? series : activePackSeries;
+      const total = getTotalPackInventoryCount();
+      const amount = Math.max(0, Math.floor(Number(count) || 0));
+      const add = Math.min(amount, Math.max(0, 999 - total));
+      packInventory[id] = (packInventory[id] || 0) + add;
+      packsCount = getTotalPackInventoryCount();
+      return add;
+    }
+    function removePacksFromInventory(series, count) {
+      const id = SERIES_CONFIG[series] ? series : activePackSeries;
+      const amount = Math.max(0, Math.floor(Number(count) || 0));
+      const removed = Math.min(getPackInventoryCount(id), amount);
+      packInventory[id] = getPackInventoryCount(id) - removed;
+      packsCount = getTotalPackInventoryCount();
+      return removed;
+    }
+
     const packSeriesKickerEl = document.getElementById('pack-series-kicker');
     const packSeriesTitleEl = document.getElementById('pack-series-title');
+    const packSeriesCountEl = document.getElementById('pack-series-count');
     function syncSeriesHeaderUI() {
       const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s2;
       if (packSeriesKickerEl) packSeriesKickerEl.textContent = cfg.code;
       if (packSeriesTitleEl) packSeriesTitleEl.textContent = cfg.name;
+      if (packSeriesCountEl) {
+        const count = getPackInventoryCount(activePackSeries);
+        packSeriesCountEl.textContent = `Осталось: ${count} шт.`;
+        packSeriesCountEl.style.display = count > 0 ? '' : 'none';
+      }
       // Таймер бесплатных паков всегда заряжает только новую серию (Серия 02)
       const timerCfg = SERIES_CONFIG[FREE_TIMER_SERIES];
       const cDim = document.querySelector('.charge-pack-dim');
@@ -6643,6 +7125,7 @@
       if (cLit) cLit.src = timerCfg.front;
     }
     syncSeriesHeaderUI();
+    if (!localStorage.getItem('prisma_pack_inventory')) savePackInventoryLocal();
 
     // --- Расширенная колода: 8 уникальных TCG-карточек (4 тира редкости) ---
     const CARDS_DECK = [
@@ -6940,6 +7423,7 @@
     const accountView = document.getElementById('account-view');
     const packsCountEl = document.getElementById('packs-count');
     const coinsCountEl = document.getElementById('coins-count');
+    if (packsCountEl) packsCountEl.textContent = String(packsCount);
     const packsPill = document.getElementById('packs-pill');
     const coinsPill = document.getElementById('coins-pill');
     const fxCanvas = document.getElementById('fx-canvas');
@@ -7525,7 +8009,6 @@
       }
     } catch {}
     let coins = Number(localStorage.getItem('prisma_coins') ?? 0);
-    let packsCount = Number(localStorage.getItem('prisma_packs') ?? 3);
 
     // --- ПРОФЕССИОНАЛЬНЫЙ САУНД-ДВИЖОК (WARM EQ + STEREO REVERB TAIL + COMPRESSOR + ADSR) ---
     const SOUND_FILES = {
@@ -7540,7 +8023,10 @@
       common2: './sounds/reveal-common-2.mp3?v=2',
       rare: './sounds/reveal-rare.mp3',
       epic: './sounds/reveal-epic.mp3',
-      legendary: './sounds/reveal-legendary.mp3?v=2'
+      legendary: './sounds/reveal-legendary.mp3?v=2',
+      upgradeTick: './sounds/upgrade-tick.wav?v=1',
+      duelInvite: './sounds/duel-invite.mp3?v=1',
+      upgradeWin: './sounds/upgrade-win.mp3?v=1'
     };
 
     const SVG_SOUND_ON = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 9.2h3.4L12 5v14l-5.1-4.2H3.5A1.5 1.5 0 0 1 2 13.3v-2.6a1.5 1.5 0 0 1 1.5-1.5zm12.3-.7a1 1 0 0 1 1.4 0 5.5 5.5 0 0 1 0 7.7 1 1 0 1 1-1.4-1.4 3.5 3.5 0 0 0 0-4.9 1 1 0 0 1 0-1.4zm2.9-2.8a1 1 0 0 1 1.4 0 9.5 9.5 0 0 1 0 13.3 1 1 0 1 1-1.4-1.4 7.5 7.5 0 0 0 0-10.5 1 1 0 0 1 0-1.4z"/></svg>';
@@ -9460,14 +9946,18 @@
           if (typeof seamGlowMat !== 'undefined') seamGlowMat.color.set(teaserColor);
         }
       }
+      if (typeof updateBatchSelectorUI === 'function') updateBatchSelectorUI();
     }
     const seriesPrevBtn = document.getElementById('series-prev-btn');
     const seriesNextBtn = document.getElementById('series-next-btn');
     function stepPackSeries(delta) {
-      const idx = SERIES_ORDER.indexOf(activePackSeries);
-      const nextIdx = (idx + delta + SERIES_ORDER.length) % SERIES_ORDER.length;
+      const available = SERIES_ORDER.filter((id) => getPackInventoryCount(id) > 0);
+      if (available.length <= 1) return;
+      let idx = available.indexOf(activePackSeries);
+      if (idx === -1) idx = 0;
+      const nextSeries = available[(idx + delta + available.length) % available.length];
       playSFX('click', { volume: 0.34, reverb: 0.08 });
-      setActivePackSeries(SERIES_ORDER[nextIdx]);
+      setActivePackSeries(nextSeries);
     }
     if (seriesPrevBtn) seriesPrevBtn.addEventListener('click', (e) => { e.stopPropagation(); stepPackSeries(-1); });
     if (seriesNextBtn) seriesNextBtn.addEventListener('click', (e) => { e.stopPropagation(); stepPackSeries(1); });
@@ -10118,6 +10608,24 @@
 
     function rollCardWeighted(isGold = false) {
       pendingFakeout = false;
+      if (devModeActive && devForceNextDrop) {
+        const force = devForceNextDrop;
+        devForceNextDrop = null;
+        let picked = force.cardId ? CARDS_DECK.find((card) => card.id === force.cardId) : null;
+        if (!picked) {
+          const seriesDeck = activePackSeries === 's2'
+            ? CARDS_DECK.filter((card) => SERIES_02_IDS.has(card.id))
+            : CARDS_DECK.filter((card) => !SERIES_02_IDS.has(card.id));
+          const pool = seriesDeck.length ? seriesDeck : CARDS_DECK;
+          picked = pickCardFromPool(pool, pool[0]?.tier || 'common');
+        }
+        if (picked) {
+          const forcedCard = rollCardModifiers(picked);
+          if (force.variant) forcedCard.variant = force.variant;
+          pendingFakeout = false;
+          return forcedCard;
+        }
+      }
       const r = Math.random();
       let tier = 'common';
 
@@ -10157,15 +10665,18 @@
     let batchIndex = 0;
 
     function updateBatchSelectorUI() {
-      const showSeriesControls = stage === 'pack' && activeTabMode === 'open';
+      const showSeriesHeader = stage === 'pack' && activeTabMode === 'open';
+      const availableSeries = SERIES_ORDER.filter((id) => getPackInventoryCount(id) > 0);
+      const showSeriesArrows = showSeriesHeader && availableSeries.length > 1;
       const headerEl = document.getElementById('pack-series-header');
-      if (headerEl) headerEl.classList.toggle('hidden', !showSeriesControls);
-      if (seriesPrevBtn) seriesPrevBtn.classList.toggle('hidden', !showSeriesControls);
-      if (seriesNextBtn) seriesNextBtn.classList.toggle('hidden', !showSeriesControls);
+      if (headerEl) headerEl.classList.toggle('hidden', !showSeriesHeader);
+      if (seriesPrevBtn) seriesPrevBtn.classList.toggle('hidden', !showSeriesArrows);
+      if (seriesNextBtn) seriesNextBtn.classList.toggle('hidden', !showSeriesArrows);
       if (!batchSelector) return;
-      const maxBatch = Math.min(3, Math.max(1, packsCount));
+      const activeSeriesPacks = getPackInventoryCount(activePackSeries);
+      const maxBatch = Math.min(3, Math.max(1, activeSeriesPacks));
       if (selectedOpenCount > maxBatch) selectedOpenCount = maxBatch;
-      if (stage !== 'pack' || packsCount < 2) {
+      if (stage !== 'pack' || activeSeriesPacks < 2) {
         batchSelector.style.display = 'none';
         return;
       }
@@ -10187,7 +10698,7 @@
         const btn = e.target.closest('.batch-btn');
         if (!btn) return;
         const cnt = Number(btn.dataset.count || 1);
-        const maxBatch = Math.min(3, Math.max(1, packsCount));
+        const maxBatch = Math.min(3, Math.max(1, getPackInventoryCount(activePackSeries)));
         if (cnt < 1 || cnt > maxBatch) return;
         selectedOpenCount = cnt;
         playSFX('click', { volume: 0.36, reverb: 0.1 });
@@ -10196,6 +10707,10 @@
     }
 
     function preparePack(isGold = false) {
+      if (!isGold && getPackInventoryCount(activePackSeries) <= 0) {
+        const fallback = SERIES_ORDER.find((id) => getPackInventoryCount(id) > 0);
+        if (fallback && fallback !== activePackSeries) setActivePackSeries(fallback);
+      }
       hideRevealCallouts();
       pendingBatch = [];
       batchIndex = 0;
@@ -10206,7 +10721,7 @@
       setBgTheme(isGold ? 'legendary' : 'pack');
       camTargetZ = getBaseCamZ();
 
-      if (!isGold && packsCount <= 0) {
+      if (!isGold && getPackInventoryCount(activePackSeries) <= 0) {
         stage = 'empty';
         packGroup.visible = false;
         cardGroup.visible = false;
@@ -10238,6 +10753,7 @@
 
       bgStage.classList.remove('tension-dim');
       revealDock.classList.remove('visible');
+      if (resetBtn) resetBtn.disabled = false;
       hideRevealCallouts();
       mainHint.textContent = isGold ? 'Нажмите, чтобы открыть' : 'Нажмите на пак';
       mainHint.classList.remove('hidden');
@@ -10268,8 +10784,9 @@
         pVelX = 0; pVelY = 0;
         packIdleAfterDrag = 0;
       } else if (stage === 'card_front') {
+        // Не даём остановить переворот карты: осматривать её можно только после полного раскрытия лицом.
+        if (flipping) return;
         mode = 'rotate_card';
-        flipping = false;
         userHasDraggedCard = true;
         cardIdleAfterDrag = 0;
         cVelX = 0; cVelY = 0;
@@ -10400,9 +10917,15 @@
     }
 
     function triggerPackOpen() {
-      const countToOpen = packsCount > 0 ? Math.min(selectedOpenCount, packsCount, 3) : 1;
-      // Жёсткая проверка серии прямо в момент открытия, чтобы карта из другой серии не могла выпасть
-      if (!pendingCard || getCardSeries(pendingCard) !== activePackSeries) {
+      const activeSeriesPacks = getPackInventoryCount(activePackSeries);
+      if (activeSeriesPacks <= 0) {
+        preparePack();
+        return;
+      }
+      const countToOpen = Math.min(selectedOpenCount, activeSeriesPacks, 3);
+      // Жёсткая проверка серии прямо в момент открытия, чтобы карта из другой серии не могла выпасть.
+      // В личной песочнице форс может намеренно подсунуть карту другой серии.
+      if (!pendingCard || (!devModeActive && getCardSeries(pendingCard) !== activePackSeries)) {
         pendingCard = rollCardWeighted(false);
       }
       const firstFakeout = pendingFakeout;
@@ -10415,11 +10938,9 @@
       pendingCard = pendingBatch[0].card;
       pendingFakeout = pendingBatch[0].isFakeout;
 
-      if (packsCount > 0) {
-        packsCount = Math.max(0, packsCount - countToOpen);
-        saveStats();
-        popStatPill(packsPill);
-      }
+      removePacksFromInventory(activePackSeries, countToOpen);
+      saveStats();
+      popStatPill(packsPill);
       stage = 'emerging';
       updateBatchSelectorUI();
       topCapFlying = true;
@@ -10501,6 +11022,7 @@
       cardIdleElapsed = 0;
       userHasDraggedCard = false;
       flarePulse = 0;
+      if (resetBtn) resetBtn.disabled = true;
 
       if (!fromTradeUp) {
         if (tier === 'epic' || tier === 'legendary') pityCount = 0;
@@ -10765,6 +11287,7 @@
           if (p >= 1) {
             cRotY = 0; cRotZ = 0;
             flipping = false;
+            if (resetBtn) resetBtn.disabled = false;
             flarePulse = 1.0; // Вспышка 4-лучевой звезды в правом верхнем углу при остановке
           }
         } else if (stage === 'card_front') {
@@ -10959,6 +11482,7 @@
     let isSessionRefreshing = false;
 
     function syncProgressToCloud(dropEvent = null) {
+      if (devModeActive) return;
       if (dropEvent) pendingDropEvent = dropEvent;
       if (!currentUser || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
       clearTimeout(syncTimer);
@@ -10974,6 +11498,7 @@
           body: JSON.stringify({
             coins,
             packsCount,
+            packInventory,
             cards: pulledCards.map(serializeCardForCloud),
             showcase: buildShowcasePayload(),
             duelLockedIds,
@@ -10989,6 +11514,7 @@
     }
 
     async function refreshSessionFromServer() {
+      if (devModeActive) return;
       if (!currentUser || syncTimer || isSyncInFlight || isSessionRefreshing || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
       isSessionRefreshing = true;
       try {
@@ -11013,7 +11539,8 @@
           });
         }
         if (typeof data.user.coins === 'number') coins = data.user.coins;
-        if (typeof data.user.packsCount === 'number') packsCount = data.user.packsCount;
+        if (data.user.packInventory) applyPackInventory(data.user.packInventory, data.user.packsCount);
+        else if (typeof data.user.packsCount === 'number') applyPackInventory(null, data.user.packsCount);
         if (typeof data.user.packsRefillAt === 'number' && data.user.packsRefillAt > 0) {
           refillAnchorMs = data.user.packsRefillAt;
           localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
@@ -11054,8 +11581,10 @@
     });
 
     function saveStats() {
+      packsCount = getTotalPackInventoryCount();
       localStorage.setItem('prisma_coins', String(coins));
-      localStorage.setItem('prisma_packs', String(packsCount));
+      savePackInventoryLocal();
+      syncSeriesHeaderUI();
       if (packsCount < MAX_FREE_STACK && !refillAnchorMs) {
         refillAnchorMs = Date.now();
         localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
@@ -11082,7 +11611,7 @@
     const SHOP_SERIES = [
       { id: 's1', img: './art/pack-front.jpg?v=2', alt: 'Серия 01', locked: false },
       { id: 's2', img: './art/pack-front-s2.jpg?v=3', alt: 'Свалка помойных игрушек · Серия 02', locked: false },
-      { id: 's3', img: './art/pack-front-s3.jpg?v=1', alt: 'Серия 03', locked: true },
+      { id: 's3', img: './art/pack-front-s3.jpg?v=3', back: './art/pack-back-s3.jpg?v=1', alt: 'Желтый снег · Серия 03', locked: true },
       { id: 's4', img: './art/pack-front-s4.jpg?v=1', alt: 'Серия 04', locked: true }
     ];
     let shopDom = null;
@@ -11129,11 +11658,11 @@
           updateShopActionSlot();
         });
         actionSlot.querySelector('#shop-buy-btn').addEventListener('click', () => {
-          const cost = shopQty * PACK_PRICE;
-          if (coins < cost) return;
-          const bought = shopQty;
+          const bought = Math.min(shopQty, Math.max(0, 999 - getTotalPackInventoryCount()));
+          const cost = bought * PACK_PRICE;
+          if (bought <= 0 || coins < cost) return;
           coins -= cost;
-          packsCount += bought;
+          addPacksToInventory(activeSeries.id, bought);
           shopQty = 1;
           setActivePackSeries(activeSeries.id);
           playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
@@ -11197,7 +11726,7 @@
           cardEl.innerHTML = `
             <div class="shop-pack-wrap${series.locked ? ' secret-pack' : ''}">
               <div class="shop-pack-preview${series.locked ? ' secret-preview' : ''}">
-                <img src="${series.img}" alt="${series.alt}" draggable="false" />
+                <img src="${series.img}" alt="${series.alt}" title="${series.alt}" draggable="false" />
               </div>
             </div>
             <div class="shop-pack-shadow"></div>
@@ -11941,6 +12470,7 @@
       cardGroup.scale.set(1, 1, 1);
       cRotX = 0; cRotY = 0; cRotZ = 0; cVelX = 0; cVelY = 0;
       flipping = false; cardIdleElapsed = 0; userHasDraggedCard = false; flarePulse = 0.85;
+      if (resetBtn) resetBtn.disabled = false;
       stage = 'card_front';
       mainHint.classList.add('hidden');
       pityPill.style.display = 'none';
@@ -11976,6 +12506,10 @@
     requestAnimationFrame(updateNavGlider);
 
     function switchTab(m) {
+      if (devModeActive && devOwnerVerified && m === 'account') {
+        openDevMenu();
+        return;
+      }
       document.getElementById('sound-popover')?.classList.remove('open');
       document.getElementById('notif-popover')?.classList.remove('open');
       const prevMode = activeTabMode;
@@ -12073,10 +12607,12 @@
       const elapsed = now - refillAnchorMs;
       const earned = Math.floor(elapsed / REFILL_INTERVAL_MS);
       if (earned > 0) {
-        const canAdd = Math.min(earned, MAX_FREE_STACK - packsCount);
-        packsCount += canAdd;
-        if (canAdd > 0) setActivePackSeries(FREE_TIMER_SERIES);
-        if (packsCount >= MAX_FREE_STACK) {
+        const canAdd = Math.min(earned, MAX_FREE_STACK - getTotalPackInventoryCount());
+        addPacksToInventory(FREE_TIMER_SERIES, canAdd);
+        if (canAdd > 0 && getPackInventoryCount(activePackSeries) === 0) {
+          setActivePackSeries(FREE_TIMER_SERIES);
+        }
+        if (getTotalPackInventoryCount() >= MAX_FREE_STACK) {
           refillAnchorMs = 0;
           localStorage.removeItem('prisma_refill_anchor');
         } else {
@@ -12141,8 +12677,8 @@
     if (quickBuyPackBtn) {
       quickBuyPackBtn.addEventListener('click', () => {
         if (coins < PACK_PRICE) return;
+        if (addPacksToInventory(activePackSeries, 1) <= 0) return;
         coins -= PACK_PRICE;
-        packsCount += 1;
         playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
         saveStats();
         popStatPill(packsPill);
@@ -12185,7 +12721,7 @@
 
     claimFreePackBtn.addEventListener('click', () => {
       if (getRefillRemainingSec() > 0) return;
-      packsCount += 1;
+      if (addPacksToInventory(FREE_TIMER_SERIES, 1) <= 0) return;
       setActivePackSeries(FREE_TIMER_SERIES);
       refillAnchorMs = packsCount >= MAX_FREE_STACK ? 0 : Date.now();
       if (refillAnchorMs) localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
@@ -12346,7 +12882,7 @@
       const yesterday = getTodayUtcStr(-1);
       let reward = null;
 
-      if (currentUser) {
+      if (currentUser && !devModeActive) {
         try {
           const res = await fetch('/api/profile', {
             method: 'POST',
@@ -12361,7 +12897,8 @@
           }
           currentUser = data.user;
           coins = data.user.coins;
-          packsCount = data.user.packsCount;
+          if (data.user.packInventory) applyPackInventory(data.user.packInventory, data.user.packsCount);
+          else if (typeof data.user.packsCount === 'number') applyPackInventory(null, data.user.packsCount);
           dailyStreak = data.user.dailyStreak;
           lastDailyClaim = data.user.lastDailyClaim;
           reward = data.reward;
@@ -12375,7 +12912,7 @@
         dailyStreak = lastDailyClaim === yesterday ? ((dailyStreak % 7) + 1) : 1;
         lastDailyClaim = today;
         reward = DAILY_REWARDS[dailyStreak - 1] || DAILY_REWARDS[0];
-        packsCount += reward.packs || 0;
+        addPacksToInventory(FREE_TIMER_SERIES, reward.packs || 0);
         coins += reward.coins || 0;
       }
 
@@ -12436,9 +12973,31 @@
 
     // --- ВКЛАДКА АПГРЕЙД (CS2 PRO UPGRADER БЕЗ ЛИМИТА) ---
     const UPGRADE_TIER_VALUE = { common: 40, rare: 90, epic: 220, legendary: 520 };
-    const UPGRADE_VAR_MULT = { normal: 1, chrome: 1.6, gold: 2.4 };
+    const UPGRADE_VAR_MULT = { normal: 1, chrome: 8.8, gold: 44 };
+    const UPGRADE_MAX_CARDS = 10;
+    const UPGRADE_MIN_CHANCE = 1;
     const UPGRADE_CIRCUMFERENCE = 2 * Math.PI * 88;
     const UPGRADE_OUTER_CIRC = 2 * Math.PI * 108;
+
+    function getUpgradeVibe(card) {
+      const match = String(card?.stat || '').match(/\d+/);
+      return match ? Number(match[0]) : 0;
+    }
+
+    const UPGRADE_TIER_VIBE_AVG = (() => {
+      const sums = {};
+      CARDS_DECK.forEach((card) => {
+        const vibe = getUpgradeVibe(card);
+        if (!vibe) return;
+        const tier = card.tier || 'common';
+        if (!sums[tier]) sums[tier] = { total: 0, count: 0 };
+        sums[tier].total += vibe;
+        sums[tier].count += 1;
+      });
+      return Object.fromEntries(
+        Object.entries(sums).map(([tier, v]) => [tier, v.total / v.count])
+      );
+    })();
 
     const upgSourceCardBox = document.getElementById('upg-source-card');
     const upgTargetCardBox = document.getElementById('upg-target-card');
@@ -12463,32 +13022,58 @@
     const upgOwnedGrid = document.getElementById('upgrade-owned-grid');
     const upgOwnedTotal = document.getElementById('upgrade-owned-total');
     const upgTargetsGrid = document.getElementById('upgrade-targets-grid');
+    const upgTargetVarTabs = document.getElementById('upgrade-target-var-tabs');
+    const upgTargetRarityTabs = document.getElementById('upgrade-target-rarity-tabs');
     const upgRatingPill = document.getElementById('upgrade-rating-pill');
-    const upgLuckPill = document.getElementById('upgrade-luck-pill');
-    const upgVarTabs = document.getElementById('upgrade-target-var-tabs');
     const upgPresetsRow = document.getElementById('upg-presets-row');
 
-    let upgSelectedSourceUid = null;
+    let upgSelectedSourceUids = [];
     let upgSelectedTargetId = null;
     let upgTargetVariant = 'normal';
+    let upgTargetRarity = 'all';
     let upgAddedCoins = 0;
     let upgSpinning = false;
     let upgNeedleAngle = 0;
 
+    function formatUpgradeValue(value) {
+      return Number(value || 0).toLocaleString('ru-RU');
+    }
+
+    function getSelectedUpgradeSources() {
+      const selected = new Set(upgSelectedSourceUids.map(String));
+      return pulledCards.filter((card) => selected.has(String(card.uid)));
+    }
+
+    function getUpgradeSourceValue() {
+      return getSelectedUpgradeSources().reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
+    }
+
+    function syncUpgradeFilterTabs() {
+      upgTargetVarTabs?.querySelectorAll('[data-uvar]').forEach((btn) => {
+        btn.classList.toggle('active', (btn.dataset.uvar || 'normal') === upgTargetVariant);
+      });
+      upgTargetRarityTabs?.querySelectorAll('[data-urarity]').forEach((btn) => {
+        btn.classList.toggle('active', (btn.dataset.urarity || 'all') === upgTargetRarity);
+      });
+    }
+
     function getCardUpgradeValue(card, overrideVar = null) {
       if (!card) return 0;
-      const base = UPGRADE_TIER_VALUE[card.tier] || 40;
+      const tier = card.tier || 'common';
+      const base = UPGRADE_TIER_VALUE[tier] || 40;
+      const avgVibe = UPGRADE_TIER_VIBE_AVG[tier] || 100;
+      const vibe = getUpgradeVibe(card);
+      const vibeFactor = vibe > 0 ? vibe / avgVibe : 1;
       const v = overrideVar || card.variant || 'normal';
-      return Math.round(base * (UPGRADE_VAR_MULT[v] || 1));
+      return Math.round(base * vibeFactor * (UPGRADE_VAR_MULT[v] || 1));
     }
 
     function getUpgradeDailyState() {
-      let state = { failStreak: 0, rating: 0 };
+      let state = { rating: 0 };
       try {
         const raw = JSON.parse(localStorage.getItem('prisma_upgrade_state') || '{}');
         if (raw && typeof raw === 'object') {
           state.rating = Math.max(0, Number(raw.rating) || 0);
-          state.failStreak = Math.max(0, Number(raw.failStreak) || 0);
         }
       } catch {}
       return state;
@@ -12499,68 +13084,73 @@
     }
 
     function computeUpgradeChance() {
-      const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
+      const sources = getSelectedUpgradeSources();
       const tgtDeck = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
-      if (!src || !tgtDeck) return 0;
-      const srcVal = getCardUpgradeValue(src);
+      if (!sources.length || !tgtDeck) return 0;
+      const srcVal = sources.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
       const tgtVal = getCardUpgradeValue(tgtDeck, upgTargetVariant);
       if (tgtVal <= srcVal) return 0;
-      const st = getUpgradeDailyState();
-      const luckBonus = st.failStreak >= 3 ? 15 : 0;
-      const rawPct = ((srcVal + upgAddedCoins) / tgtVal) * 92 + luckBonus;
-      const maxCap = luckBonus > 0 ? 85 : 80;
-      return Math.round(Math.max(10, Math.min(maxCap, rawPct)) * 10) / 10;
-    }
-
-    function setUpgradeVarTabUI(v) {
-      upgTargetVariant = v;
-      if (!upgVarTabs) return;
-      upgVarTabs.querySelectorAll('[data-uvar]').forEach((b) => b.classList.toggle('active', b.dataset.uvar === v));
+      const rawPct = ((srcVal + upgAddedCoins) / tgtVal) * 92;
+      return Math.round(Math.max(0, Math.min(80, rawPct)) * 10) / 10;
     }
 
     function updateUpgradeWheelUI() {
-      const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
+      const sources = getSelectedUpgradeSources();
       const tgtDeck = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
+      const targetVariant = upgTargetVariant;
+      const srcVal = sources.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
       const st = getUpgradeDailyState();
 
       if (upgRatingPill) upgRatingPill.textContent = `Рейтинг: ${st.rating}`;
-      if (upgLuckPill) upgLuckPill.style.display = st.failStreak >= 3 ? 'inline-flex' : 'none';
+      syncUpgradeFilterTabs();
 
-      if (src) {
-        const srcVal = getCardUpgradeValue(src);
-        const col = src.variant === 'gold' ? '#fbbf24' : (src.color || '#38bdf8');
+      if (sources.length) {
+        const lead = sources
+          .slice()
+          .sort((a, b) => getCardUpgradeValue(b) - getCardUpgradeValue(a))[0];
+        const col = lead.variant === 'gold' ? '#fbbf24' : (lead.color || '#38bdf8');
+        const isMulti = sources.length > 1;
         upgSourceCardBox?.classList.add('has-card');
         upgSourceCardBox?.style.setProperty('--panel-glow', col);
         upgSourceCardBox?.style.setProperty('--panel-glow-soft', `${col}26`);
         upgSourceSlot.classList.add('filled');
+        upgSourceSlot.classList.toggle('upg-source-multi', isMulti);
         upgSourceSlot.style.setProperty('--slot-glow', col);
-        upgSourceSlot.innerHTML = `<img src="${getCardPreviewUrl(src)}" alt="${src.name}" />`;
-        const vLbl = src.variant === 'gold' ? ' · Золото' : (src.variant === 'chrome' ? ' · Хром' : '');
-        upgSourceName.textContent = `${src.name}${vLbl}`;
-        upgSourceVal.innerHTML = `<span class="upg-coin-dot"></span> ${srcVal} монет`;
+        upgSourceSlot.style.gridTemplateColumns = isMulti
+          ? `repeat(${Math.min(sources.length, 5)}, minmax(0, 1fr))`
+          : '';
+        const sourceImages = isMulti
+          ? sources.map((card) => `<img src="${getCardPreviewUrl(card)}" alt="${card.name}" />`).join('')
+          : `<img src="${getCardPreviewUrl(lead)}" alt="${lead.name}" />`;
+        upgSourceSlot.innerHTML = `${sourceImages}<span class="upg-source-count show">${sources.length}</span>`;
+        upgSourceName.textContent = 'Твои карты';
+        upgSourceName.title = sources.map((c) => c.name).join(', ');
+        upgSourceVal.innerHTML = `<span class="upg-coin-dot"></span> ${formatUpgradeValue(srcVal)} монет`;
       } else {
         upgSourceCardBox?.classList.remove('has-card');
         upgSourceCardBox?.style.removeProperty('--panel-glow');
         upgSourceCardBox?.style.removeProperty('--panel-glow-soft');
-        upgSourceSlot.classList.remove('filled');
-        upgSourceSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери карту<br>снизу</div>`;
-        upgSourceName.textContent = 'Твоя карта';
+        upgSourceSlot.classList.remove('filled', 'upg-source-multi');
+        upgSourceSlot.style.gridTemplateColumns = '';
+        upgSourceSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери карты<br>снизу</div>`;
+        upgSourceName.textContent = 'Твои карты';
+        upgSourceName.removeAttribute('title');
         upgSourceVal.innerHTML = '';
       }
 
       if (tgtDeck) {
-        const tgtPreview = { ...tgtDeck, variant: upgTargetVariant, floatVal: 0.04 };
-        const tgtVal = getCardUpgradeValue(tgtDeck, upgTargetVariant);
-        const col = upgTargetVariant === 'gold' ? '#fbbf24' : (tgtDeck.color || '#a855f7');
+        const tgtPreview = { ...tgtDeck, variant: targetVariant, floatVal: 0.04 };
+        const tgtVal = getCardUpgradeValue(tgtDeck, targetVariant);
+        const col = targetVariant === 'gold' ? '#fbbf24' : (tgtDeck.color || '#a855f7');
         upgTargetCardBox?.classList.add('has-card');
         upgTargetCardBox?.style.setProperty('--panel-glow', col);
         upgTargetCardBox?.style.setProperty('--panel-glow-soft', `${col}2c`);
         upgTargetSlot.classList.add('filled');
         upgTargetSlot.style.setProperty('--slot-glow', col);
         upgTargetSlot.innerHTML = `<img src="${getCardPreviewUrl(tgtPreview)}" alt="${tgtDeck.name}" />`;
-        const vLbl = upgTargetVariant === 'gold' ? ' · Золото' : (upgTargetVariant === 'chrome' ? ' · Хром' : '');
+        const vLbl = targetVariant === 'gold' ? ' · Золото' : (targetVariant === 'chrome' ? ' · Хром' : '');
         upgTargetName.textContent = `${tgtDeck.name}${vLbl}`;
-        upgTargetVal.innerHTML = `<span class="upg-coin-dot"></span> ${tgtVal} монет`;
+        upgTargetVal.innerHTML = `<span class="upg-coin-dot"></span> ${formatUpgradeValue(tgtVal)} монет`;
       } else {
         upgTargetCardBox?.classList.remove('has-card');
         upgTargetCardBox?.style.removeProperty('--panel-glow');
@@ -12573,9 +13163,8 @@
 
       // Ползунок +Баланс
       let maxAdd = 0;
-      if (src && tgtDeck) {
-        const srcVal = getCardUpgradeValue(src);
-        const tgtVal = getCardUpgradeValue(tgtDeck, upgTargetVariant);
+      if (sources.length && tgtDeck) {
+        const tgtVal = getCardUpgradeValue(tgtDeck, targetVariant);
         const maxNeeded = Math.max(0, Math.ceil((tgtVal * 0.87) - srcVal));
         maxAdd = Math.min(coins, Math.floor(maxNeeded / 10) * 10);
       }
@@ -12590,14 +13179,14 @@
 
       if (upgPresetsRow) {
         upgPresetsRow.querySelectorAll('.upg-preset-btn').forEach((b) => {
-          b.disabled = upgSpinning || !src;
+          b.disabled = upgSpinning || !sources.length;
         });
       }
 
       const chance = computeUpgradeChance();
       const chanceText = chance > 0 ? (Number.isInteger(chance) ? `${chance}%` : `${chance.toFixed(1)}%`) : '0%';
       if (upgChanceVal) upgChanceVal.textContent = chanceText;
-      if (upgChanceSub) upgChanceSub.textContent = st.failStreak >= 3 && chance > 0 ? 'С бонусом +15%' : 'Шанс успеха';
+      if (upgChanceSub) upgChanceSub.textContent = chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : 'Шанс успеха';
       if (upgWheelArc) {
         const offset = UPGRADE_CIRCUMFERENCE * (1 - chance / 100);
         upgWheelArc.style.strokeDasharray = `${UPGRADE_CIRCUMFERENCE.toFixed(2)}`;
@@ -12613,28 +13202,33 @@
         if (upgSpinning) {
           upgGoBtn.disabled = true;
           upgGoBtn.textContent = 'Крутим...';
-        } else if (!src || !tgtDeck || chance <= 0) {
+        } else if (!sources.length || !tgtDeck || chance <= 0) {
           upgGoBtn.disabled = true;
-          upgGoBtn.textContent = 'Выбери карту и цель';
+          upgGoBtn.textContent = 'Выбери карты и цель';
+        } else if (chance < UPGRADE_MIN_CHANCE) {
+          upgGoBtn.disabled = true;
+          upgGoBtn.textContent = 'Нужно больше карт · мин. 1%';
         } else {
           upgGoBtn.disabled = false;
-          upgGoBtn.textContent = `Апгрейд · ${Math.round(chance)}%`;
+          upgGoBtn.textContent = `Апгрейд · ${chanceText}`;
         }
       }
     }
 
     function renderUpgradeView() {
       if (!upgOwnedGrid || !upgTargetsGrid) return;
-      if (upgSelectedSourceUid && !pulledCards.some((c) => String(c.uid) === String(upgSelectedSourceUid))) {
-        upgSelectedSourceUid = null;
-        upgAddedCoins = 0;
-      }
+      const availableUids = new Set(pulledCards.map((c) => String(c.uid)));
+      upgSelectedSourceUids = upgSelectedSourceUids.filter((uid) => availableUids.has(String(uid)));
+      if (!upgSelectedSourceUids.length) upgAddedCoins = 0;
 
       const lockedSet = new Set(duelLockedIds || []);
       const sortedOwned = [...pulledCards].sort((a, b) => getCardUpgradeValue(a) - getCardUpgradeValue(b));
-      const totalVal = sortedOwned.reduce((acc, c) => acc + getCardUpgradeValue(c), 0);
+      const selectedSet = new Set(upgSelectedSourceUids.map(String));
+      const selectedCards = sortedOwned.filter((card) => selectedSet.has(String(card.uid)));
+      const selectedValue = selectedCards.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
+      const maxSelectable = Math.max(0, Math.min(UPGRADE_MAX_CARDS, pulledCards.length - 1));
       if (upgOwnedTotal) {
-        upgOwnedTotal.innerHTML = `<span class="upg-coin-dot"></span> ${totalVal.toLocaleString('ru-RU')} монет`;
+        upgOwnedTotal.innerHTML = `<span class="upg-coin-dot"></span> ${selectedCards.length}/${maxSelectable} · ${formatUpgradeValue(selectedValue)}`;
       }
       upgOwnedGrid.innerHTML = '';
 
@@ -12644,15 +13238,16 @@
         const frag = document.createDocumentFragment();
         sortedOwned.forEach((card) => {
           const isLocked = lockedSet.has(card.id);
+          const isSelected = selectedSet.has(String(card.uid));
           const val = getCardUpgradeValue(card);
           const borderCol = card.variant === 'gold' ? 'rgba(251,191,36,0.55)' : `${card.color || '#38bdf8'}66`;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `upgrade-item${String(card.uid) === String(upgSelectedSourceUid) ? ' selected' : ''}${isLocked ? ' disabled' : ''}`;
+          btn.className = `upgrade-item${isSelected ? ' selected' : ''}${isLocked ? ' disabled' : ''}`;
           btn.style.setProperty('--item-border', borderCol);
-          btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : `${card.name} (${val} монет)`;
+          btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : `${card.name} (${formatUpgradeValue(val)} монет)`;
           btn.innerHTML = `
-            <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${val}</div>
+            <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(val)}</div>
             <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
             ${isLocked ? '<span class="upgrade-item-tag">🛡</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}
             <div class="upgrade-item-name">${card.name}</div>
@@ -12661,14 +13256,23 @@
             btn.addEventListener('click', () => {
               if (upgSpinning) return;
               playSFX('click', { volume: 0.32, reverb: 0.08 });
-              upgSelectedSourceUid = card.uid;
+              const uid = String(card.uid);
+              const selectedIdx = upgSelectedSourceUids.findIndex((x) => String(x) === uid);
+              if (selectedIdx !== -1) {
+                upgSelectedSourceUids.splice(selectedIdx, 1);
+              } else {
+                if (upgSelectedSourceUids.length >= maxSelectable) {
+                  upgResultBanner.textContent = maxSelectable >= UPGRADE_MAX_CARDS
+                    ? 'Максимум 10 карт в ставке.'
+                    : 'Оставь хотя бы одну карту в альбоме.';
+                  upgResultBanner.className = 'upgrade-result-banner lose';
+                  return;
+                }
+                upgSelectedSourceUids.push(uid);
+              }
               upgAddedCoins = 0;
               upgResultBanner.className = 'upgrade-result-banner';
               upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
-              const curTgt = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
-              if (curTgt && getCardUpgradeValue(curTgt, upgTargetVariant) <= val) {
-                upgSelectedTargetId = null;
-              }
               renderUpgradeView();
             });
           }
@@ -12678,15 +13282,20 @@
       }
 
       // Цели апгрейда
-      const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
-      const srcVal = src ? getCardUpgradeValue(src) : 0;
+      const srcVal = selectedValue;
+      const currentTarget = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
+      if (currentTarget && getCardUpgradeValue(currentTarget, upgTargetVariant) <= srcVal) {
+        upgSelectedTargetId = null;
+      }
       const targets = CARDS_DECK
+        .filter((d) => upgTargetRarity === 'all' || d.tier === upgTargetRarity)
         .filter((d) => getCardUpgradeValue(d, upgTargetVariant) > srcVal)
         .sort((a, b) => getCardUpgradeValue(a, upgTargetVariant) - getCardUpgradeValue(b, upgTargetVariant));
 
       upgTargetsGrid.innerHTML = '';
       if (!targets.length) {
-        upgTargetsGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">Переключи фильтр выше на Хром или Золото.</div>`;
+        const anyAbove = CARDS_DECK.some((d) => getCardUpgradeValue(d, upgTargetVariant) > srcVal);
+        upgTargetsGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">${anyAbove ? 'Нет целей по этому фильтру. Добавь карты или смени фильтр.' : 'Выше по цене целей больше нет.'}</div>`;
       } else {
         const frag = document.createDocumentFragment();
         targets.forEach((deckItem) => {
@@ -12697,9 +13306,11 @@
           btn.type = 'button';
           btn.className = `upgrade-item${deckItem.id === upgSelectedTargetId ? ' selected' : ''}`;
           btn.style.setProperty('--item-border', borderCol);
+          btn.title = `${deckItem.name} · ${formatUpgradeValue(tVal)} монет`;
           btn.innerHTML = `
-            <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${tVal}</div>
+            <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(tVal)}</div>
             <img src="${getCardPreviewUrl(previewCard)}" alt="${deckItem.name}" loading="lazy" />
+            ${upgTargetVariant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (upgTargetVariant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : '')}
             <div class="upgrade-item-name">${deckItem.name}</div>
           `;
           btn.addEventListener('click', () => {
@@ -12722,8 +13333,10 @@
       upgSourceClearBtn.addEventListener('click', () => {
         if (upgSpinning) return;
         playSFX('click', { volume: 0.28, reverb: 0.06 });
-        upgSelectedSourceUid = null;
+        upgSelectedSourceUids = [];
         upgAddedCoins = 0;
+        upgResultBanner.className = 'upgrade-result-banner';
+        upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
         renderUpgradeView();
       });
     }
@@ -12738,34 +13351,58 @@
       });
     }
 
+    if (upgTargetVarTabs) {
+      upgTargetVarTabs.addEventListener('click', (e) => {
+        if (upgSpinning) return;
+        const btn = e.target.closest('[data-uvar]');
+        if (!btn) return;
+        upgTargetVariant = btn.dataset.uvar || 'normal';
+        upgSelectedTargetId = null;
+        upgAddedCoins = 0;
+        playSFX('click', { volume: 0.3, reverb: 0.08 });
+        renderUpgradeView();
+      });
+    }
+
+    if (upgTargetRarityTabs) {
+      upgTargetRarityTabs.addEventListener('click', (e) => {
+        if (upgSpinning) return;
+        const btn = e.target.closest('[data-urarity]');
+        if (!btn) return;
+        upgTargetRarity = btn.dataset.urarity || 'all';
+        upgSelectedTargetId = null;
+        upgAddedCoins = 0;
+        playSFX('click', { volume: 0.3, reverb: 0.08 });
+        renderUpgradeView();
+      });
+    }
+
     if (upgPresetsRow) {
       upgPresetsRow.addEventListener('click', (e) => {
         if (upgSpinning) return;
         const btn = e.target.closest('.upg-preset-btn');
         if (!btn || btn.disabled) return;
-        const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
-        if (!src) return;
-        const srcVal = getCardUpgradeValue(src);
+        const sources = getSelectedUpgradeSources();
+        if (!sources.length) return;
+        const srcVal = sources.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
         const mult = btn.dataset.mult ? Number(btn.dataset.mult) : null;
         const pct = btn.dataset.pct ? Number(btn.dataset.pct) : null;
 
-        // Ищем лучшую цель по всем вариантам (normal / chrome / gold)
         const desiredVal = mult ? (srcVal * mult) : (pct ? (srcVal * 92 / pct) : srcVal * 2);
+        const targetVariant = upgTargetVariant;
         let best = null;
         let bestDiff = Infinity;
-        for (const v of ['normal', 'chrome', 'gold']) {
-          for (const d of CARDS_DECK) {
-            const tv = getCardUpgradeValue(d, v);
-            if (tv <= srcVal) continue;
-            const diff = Math.abs(tv - desiredVal);
-            if (diff < bestDiff) {
-              bestDiff = diff;
-              best = { id: d.id, variant: v, val: tv };
-            }
+        for (const d of CARDS_DECK) {
+          if (upgTargetRarity !== 'all' && d.tier !== upgTargetRarity) continue;
+          const tv = getCardUpgradeValue(d, targetVariant);
+          if (tv <= srcVal) continue;
+          const diff = Math.abs(tv - desiredVal);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            best = { id: d.id, variant: targetVariant, val: tv };
           }
         }
         if (best) {
-          setUpgradeVarTabUI(best.variant);
           upgSelectedTargetId = best.id;
           if (pct) {
             const neededTotal = Math.round((best.val * pct) / 92);
@@ -12790,32 +13427,21 @@
       });
     }
 
-    if (upgVarTabs) {
-      upgVarTabs.addEventListener('click', (e) => {
-        if (upgSpinning) return;
-        const btn = e.target.closest('[data-uvar]');
-        if (!btn) return;
-        setUpgradeVarTabUI(btn.dataset.uvar || 'normal');
-        playSFX('click', { volume: 0.3, reverb: 0.08 });
-        const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
-        const curTgt = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
-        if (src && curTgt && getCardUpgradeValue(curTgt, upgTargetVariant) <= getCardUpgradeValue(src)) {
-          upgSelectedTargetId = null;
-        }
-        renderUpgradeView();
-      });
-    }
-
     if (upgGoBtn) {
       upgGoBtn.addEventListener('click', () => {
         if (upgSpinning) return;
-        const srcIdx = pulledCards.findIndex((c) => String(c.uid) === String(upgSelectedSourceUid));
         const tgtDeck = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
         const st = getUpgradeDailyState();
-        if (srcIdx === -1 || !tgtDeck || pulledCards.length <= 1) return;
+        const sourceUids = upgSelectedSourceUids.map(String);
+        const sourceSet = new Set(sourceUids);
+        const sources = pulledCards.filter((c) => sourceSet.has(String(c.uid)));
+        if (!sources.length || sources.length !== sourceUids.length || !tgtDeck) return;
+        if (pulledCards.length <= sources.length) return;
 
         const chance = computeUpgradeChance();
-        if (chance <= 0) return;
+        if (chance < UPGRADE_MIN_CHANCE) return;
+        const targetVariantAtSpin = upgTargetVariant;
+        const sourceCount = sources.length;
 
         const spentCoins = Math.min(coins, upgAddedCoins);
         upgSpinning = true;
@@ -12845,7 +13471,7 @@
           const tickStep = Math.floor(curAngle / 20);
           if (tickStep !== lastTickStep) {
             lastTickStep = tickStep;
-            playSFX('click', { volume: Math.max(0.14, 0.34 * (1 - p * 0.5)), reverb: 0.04, pitchShift: 0.14 - p * 0.18 });
+            playSFX('upgradeTick', { volume: Math.max(0.14, 0.34 * (1 - p * 0.5)), reverb: 0.04, pitchShift: 0.14 - p * 0.18 });
           }
 
           if (p < 1) {
@@ -12856,14 +13482,14 @@
           if (spentCoins > 0) {
             coins = Math.max(0, coins - spentCoins);
           }
-          pulledCards.splice(srcIdx, 1);
+          pulledCards = pulledCards.filter((c) => !sourceSet.has(String(c.uid)));
 
           let dropEvent = null;
           if (isWin) {
             const newCard = {
               ...tgtDeck,
               uid: Date.now() + Math.random(),
-              variant: upgTargetVariant,
+              variant: targetVariantAtSpin,
               floatVal: rollCS2Float(),
               wearSeed: Math.floor(1 + Math.random() * 999999),
               upgradedChance: chance
@@ -12871,10 +13497,9 @@
             pulledCards.unshift(newCard);
             const ratingGain = Math.max(5, Math.round((100 - chance) * 0.8));
             st.rating += ratingGain;
-            st.failStreak = 0;
-            playSFX(newCard.tier === 'legendary' || upgTargetVariant === 'gold' ? 'legendary' : 'epic', { volume: 0.6, reverb: 0.45 });
+            playSFX('upgradeWin', { volume: 0.55, reverb: 0.35 });
             if (typeof burstFx2D === 'function') burstFx2D(newCard.tier, { count: 32, y: window.innerHeight * 0.42 });
-            upgResultBanner.textContent = `Успех! Получена «${newCard.name}» (${chance}%) · +${ratingGain} к рейтингу`;
+            upgResultBanner.textContent = `Успех! Получена «${newCard.name}» (${chance}%) · +${ratingGain} к рейтингу. Сгорело карт: ${sourceCount}`;
             upgResultBanner.className = 'upgrade-result-banner win';
             dropEvent = {
               cardId: newCard.id,
@@ -12884,15 +13509,14 @@
               floatVal: newCard.floatVal
             };
           } else {
-            st.failStreak += 1;
             playSFX('click', { volume: 0.45, reverb: 0.18, pitchShift: -0.35 });
-            const nextHint = st.failStreak >= 3 ? ' Активирован Заряд удачи +15%!' : '';
-            upgResultBanner.textContent = `Не повезло. Карта сгорела.${nextHint}`;
+            upgResultBanner.textContent = `Не повезло. Сгорело карт: ${sourceCount}`;
             upgResultBanner.className = 'upgrade-result-banner lose';
           }
 
           saveUpgradeDailyState(st);
-          upgSelectedSourceUid = null;
+          upgSelectedSourceUids = [];
+          upgSelectedTargetId = null;
           upgAddedCoins = 0;
           upgSpinning = false;
           saveStats();
@@ -13120,6 +13744,7 @@
     document.getElementById('go-shop-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
     document.getElementById('friends-go-login-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('account'); });
     resetBtn.addEventListener('click', () => {
+      if (flipping) return;
       playSFX('click', { volume: 0.42, reverb: 0.12 });
       if (pendingBatch.length > 1 && batchIndex < pendingBatch.length - 1) {
         showNextBatchCard();
@@ -13283,10 +13908,18 @@
     }
 
     function applyLoggedInUser(user, newRecoveryCode = null) {
+      if (devModeActive) {
+        if (user && user.username === DEV_OWNER_USERNAME) {
+          devOwnerVerified = true;
+          currentUser = null;
+          updateDevAccessUI();
+        }
+        return;
+      }
       currentUser = user;
       if (user) {
         coins = Number(user.coins) || 0;
-        packsCount = Number(user.packsCount) || 0;
+        applyPackInventory(user.packInventory, user.packsCount);
         pulledCards = (Array.isArray(user.cards) ? user.cards : []).map((c) => {
           const deckItem = CARDS_DECK.find((d) => d.id === c.id) || CARDS_DECK[0];
           const copy = { ...deckItem, uid: c.uid || Date.now() + Math.random() };
@@ -13366,6 +13999,7 @@
         profileBox.style.display = 'none';
         recoveryCodeBox.classList.remove('show');
       }
+      updateDevAccessUI();
     }
 
     // Реферальная система: чтение ?ref=... и копирование ссылки
@@ -13451,6 +14085,7 @@
         payload.nickname = authNickname.value.trim();
         payload.coins = coins;
         payload.packsCount = packsCount;
+        payload.packInventory = packInventory;
         payload.cards = pulledCards.map(serializeCardForCloud);
         const refBy = localStorage.getItem('prisma_ref_by');
         if (refBy) payload.ref = refBy;
@@ -13525,17 +14160,22 @@
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
+      if (devModeActive) {
+        exitDeveloperMode();
+        return;
+      }
       await fetch('/api/auth', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action: 'logout' })
       }).catch(() => {});
       coins = 0;
-      packsCount = 3;
+      packInventory = normalizePackInventory(null, 3);
+      packsCount = getTotalPackInventoryCount();
       pulledCards = [];
       localStorage.removeItem('prisma_coins');
-      localStorage.removeItem('prisma_packs');
       localStorage.removeItem('prisma_pulled_cards');
+      savePackInventoryLocal();
       coinsCountEl.textContent = coins;
       packsCountEl.textContent = packsCount;
       renderShop();
@@ -14171,16 +14811,415 @@
       loadFriends();
     });
 
+    // --- ЛИЧНОЕ МЕНЮ РАЗРАБОТЧИКА (@bigbass) ---
+    const devMenuBtn = document.getElementById('dev-menu-btn');
+    const devModeBanner = document.getElementById('dev-mode-banner');
+    const devModal = document.getElementById('dev-modal');
+    const devModalClose = document.getElementById('dev-modal-close');
+    const devEnterBtn = document.getElementById('dev-enter-btn');
+    const devExitBtn = document.getElementById('dev-exit-btn');
+    const devEnterPanel = document.getElementById('dev-enter-panel');
+    const devSandboxPanel = document.getElementById('dev-sandbox-panel');
+    const devSandboxSummary = document.getElementById('dev-sandbox-summary');
+    const devMenuMsg = document.getElementById('dev-menu-msg');
+    const devCardSelect = document.getElementById('dev-card-select');
+    const devForceCardSelect = document.getElementById('dev-force-card-select');
+    const devCardVariant = document.getElementById('dev-card-variant');
+    const devCardQty = document.getElementById('dev-card-qty');
+    const devForceVariantSelect = document.getElementById('dev-force-variant-select');
+    const devCoinsInput = document.getElementById('dev-coins-input');
+    const devPityInput = document.getElementById('dev-pity-input');
+
+    function readDevProgressSnapshot() {
+      const out = {};
+      for (const key of DEV_PROGRESS_KEYS) out[key] = localStorage.getItem(key);
+      return out;
+    }
+
+    function writeDevProgressSnapshot(snapshot) {
+      const src = snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot) ? snapshot : {};
+      for (const key of DEV_PROGRESS_KEYS) {
+        const value = Object.prototype.hasOwnProperty.call(src, key) ? src[key] : null;
+        if (value === null || value === undefined) localStorage.removeItem(key);
+        else localStorage.setItem(key, String(value));
+      }
+    }
+
+    function persistCurrentProgressNow() {
+      localStorage.setItem('prisma_coins', String(coins));
+      localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
+      savePackInventoryLocal();
+      localStorage.setItem('prisma_pity', String(pityCount));
+      localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+      localStorage.setItem('prisma_global_opened_packs', String(globalOpenedPacksCount));
+      localStorage.setItem('prisma_pack_series', activePackSeries);
+      localStorage.setItem('prisma_daily_streak', String(dailyStreak));
+      if (lastDailyClaim) localStorage.setItem('prisma_last_daily', lastDailyClaim);
+      else localStorage.removeItem('prisma_last_daily');
+      if (refillAnchorMs) localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
+      else localStorage.removeItem('prisma_refill_anchor');
+      localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
+      localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
+      localStorage.setItem('prisma_recent_pulls', JSON.stringify(recentPullIds));
+    }
+
+    function isDevMenuAllowed() {
+      return devModeActive ? devOwnerVerified : currentUser?.username === DEV_OWNER_USERNAME;
+    }
+
+    function setDevMenuMessage(text, type = '') {
+      if (!devMenuMsg) return;
+      devMenuMsg.textContent = text || '';
+      devMenuMsg.className = `form-msg${type ? ` ${type}` : ''}`;
+    }
+
+    function fillDevCardSelects() {
+      if (devCardSelect && devCardSelect.options.length === 0) {
+        CARDS_DECK.forEach((card) => {
+          const opt = document.createElement('option');
+          opt.value = card.id;
+          opt.textContent = `${card.id} · ${card.name} · ${card.rarity}`;
+          devCardSelect.appendChild(opt);
+        });
+      }
+      if (devForceCardSelect && devForceCardSelect.options.length === 0) {
+        const randomOpt = document.createElement('option');
+        randomOpt.value = '';
+        randomOpt.textContent = 'Случайная из активной серии';
+        devForceCardSelect.appendChild(randomOpt);
+        CARDS_DECK.forEach((card) => {
+          const opt = document.createElement('option');
+          opt.value = card.id;
+          opt.textContent = `${card.id} · ${card.name} · ${getCardSeries(card) === 's2' ? 'Серия 02' : 'Серия 01'}`;
+          devForceCardSelect.appendChild(opt);
+        });
+      }
+    }
+
+    function updateDevMenuUI() {
+      if (!devModal) return;
+      const sandbox = devModeActive && devOwnerVerified;
+      if (devEnterPanel) devEnterPanel.hidden = sandbox;
+      if (devSandboxPanel) devSandboxPanel.hidden = !sandbox;
+      if (!sandbox) return;
+
+      if (devSandboxSummary) {
+        devSandboxSummary.innerHTML = `Монеты: <b>${formatUpgradeValue(coins)}</b> · Карточек: <b>${pulledCards.length}</b> · Паки: <b>${getPackInventoryCount('s1')} Серия 01 / ${getPackInventoryCount('s2')} Серия 02</b>`;
+      }
+      if (devPityInput && document.activeElement !== devPityInput) devPityInput.value = String(pityCount);
+    }
+
+    function updateDevAccessUI() {
+      const sandbox = devModeActive && devOwnerVerified;
+      const allowed = isDevMenuAllowed();
+      if (devMenuBtn) {
+        devMenuBtn.style.display = allowed ? 'inline-flex' : 'none';
+        devMenuBtn.classList.toggle('active', sandbox);
+      }
+      if (devModeBanner) devModeBanner.hidden = !sandbox;
+      if (tabAccount) tabAccount.title = sandbox ? 'Меню разработчика' : '';
+      if (sandbox) {
+        if (hudAccountLabel) hudAccountLabel.textContent = 'DEV';
+        if (hudAvatar) renderAvatarContent(hudAvatar, '🧪');
+      }
+      if (!allowed && devModal?.classList.contains('open')) devModal.classList.remove('open');
+      updateDevMenuUI();
+    }
+
+    function openDevMenu() {
+      if (!isDevMenuAllowed() || !devModal) return;
+      fillDevCardSelects();
+      updateDevMenuUI();
+      if (devPityInput) devPityInput.value = String(pityCount);
+      devModal.classList.add('open');
+      const scrollBody = devModal.querySelector('.dev-modal-scroll');
+      if (scrollBody) scrollBody.scrollTop = 0;
+      setDevMenuMessage('');
+    }
+
+    function closeDevMenu() {
+      if (devModal) devModal.classList.remove('open');
+    }
+
+    function enterDeveloperMode() {
+      if (!currentUser || currentUser.username !== DEV_OWNER_USERNAME) return;
+      persistCurrentProgressNow();
+      const personal = readDevProgressSnapshot();
+      localStorage.setItem(DEV_BACKUP_KEY, JSON.stringify(personal));
+      let next = personal;
+      try {
+        const saved = JSON.parse(localStorage.getItem(DEV_STATE_KEY) || 'null');
+        if (saved && typeof saved === 'object' && !Array.isArray(saved)) next = saved;
+      } catch {}
+      writeDevProgressSnapshot(next);
+      localStorage.setItem(DEV_ACTIVE_KEY, '1');
+      location.reload();
+    }
+
+    function exitDeveloperMode() {
+      const dev = readDevProgressSnapshot();
+      localStorage.setItem(DEV_STATE_KEY, JSON.stringify(dev));
+      try {
+        const backup = JSON.parse(localStorage.getItem(DEV_BACKUP_KEY) || 'null');
+        if (backup && typeof backup === 'object' && !Array.isArray(backup)) {
+          writeDevProgressSnapshot(backup);
+        }
+      } catch {}
+      localStorage.removeItem(DEV_ACTIVE_KEY);
+      location.reload();
+    }
+
+    function resetDevSandbox() {
+      if (!devModeActive) return;
+      writeDevProgressSnapshot({
+        prisma_coins: '5000',
+        prisma_packs: '10',
+        prisma_pack_inventory: JSON.stringify({ s1: 5, s2: 5 }),
+        prisma_pulled_cards: '[]',
+        prisma_pity: '0',
+        prisma_total_opened: '0',
+        prisma_global_opened_packs: '0',
+        prisma_pack_series: 's2',
+        prisma_daily_streak: '0',
+        prisma_showcase: '[]',
+        prisma_duel_locked: '[]',
+        prisma_upgrade_state: '{}',
+        prisma_recent_pulls: '[]'
+      });
+      localStorage.removeItem('prisma_refill_anchor');
+      localStorage.removeItem('prisma_last_daily');
+      localStorage.removeItem('prisma_craft_daily');
+      location.reload();
+    }
+
+    function copyPersonalToDevSandbox() {
+      if (!devModeActive) return;
+      try {
+        const backup = JSON.parse(localStorage.getItem(DEV_BACKUP_KEY) || 'null');
+        if (!backup || typeof backup !== 'object' || Array.isArray(backup)) return;
+        writeDevProgressSnapshot(backup);
+        location.reload();
+      } catch {}
+    }
+
+    function createDevCard(deckItem, variant) {
+      return {
+        ...deckItem,
+        uid: Date.now() + Math.random(),
+        variant: variant || 'normal',
+        floatVal: rollCS2Float(),
+        wearSeed: Math.floor(1 + Math.random() * 999999)
+      };
+    }
+
+    function addDevCardById(cardId, variant, qty = 1) {
+      const deckItem = CARDS_DECK.find((d) => d.id === cardId);
+      if (!deckItem) return 0;
+      const count = Math.max(1, Math.min(50, Math.floor(Number(qty) || 1)));
+      const additions = [];
+      for (let i = 0; i < count; i++) additions.push(createDevCard(deckItem, variant));
+      pulledCards.unshift(...additions);
+      saveCollection();
+      if (activeTabMode === 'upgrade') renderUpgradeView();
+      return count;
+    }
+
+    function fillDevCards(useAllVariants = false) {
+      const additions = [];
+      CARDS_DECK.forEach((deckItem) => {
+        const variants = useAllVariants ? ['normal', 'chrome', 'gold'] : ['normal'];
+        variants.forEach((variant) => additions.push(createDevCard(deckItem, variant)));
+      });
+      pulledCards.unshift(...additions);
+      saveCollection();
+      if (activeTabMode === 'upgrade') renderUpgradeView();
+      return additions.length;
+    }
+
+    function setDevPity(value) {
+      pityCount = Math.max(0, Math.min(4, Math.floor(Number(value) || 0)));
+      localStorage.setItem('prisma_pity', String(pityCount));
+      if (typeof updatePityUI === 'function') updatePityUI();
+    }
+
+    function resetDevDaily() {
+      dailyStreak = 0;
+      lastDailyClaim = null;
+      localStorage.removeItem('prisma_daily_streak');
+      localStorage.removeItem('prisma_last_daily');
+      if (typeof updateDailyUI === 'function') updateDailyUI();
+      if (dailyModal) dailyModal.classList.remove('open');
+    }
+
+    function resetDevPackTimer() {
+      refillAnchorMs = 0;
+      localStorage.removeItem('prisma_refill_anchor');
+      if (typeof updateTimerVisual === 'function') updateTimerVisual();
+      if (stage === 'empty' && typeof startFreePackTimer === 'function') startFreePackTimer();
+    }
+
+    function resetDevUpgradeRating() {
+      saveUpgradeDailyState({ rating: 0 });
+      if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
+    }
+
+    function resetDevLocks() {
+      duelLockedIds = [];
+      localStorage.setItem('prisma_duel_locked', '[]');
+      if (collectionView?.classList.contains('active')) renderCollection();
+    }
+
+    function resetDevShowcase() {
+      showcaseIds = [];
+      localStorage.setItem('prisma_showcase', '[]');
+      renderProfileShowcase();
+    }
+
+    function prepareDevForcedPack() {
+      const cardId = devForceCardSelect?.value || '';
+      const variant = devForceVariantSelect?.value || '';
+      devForceNextDrop = { cardId: cardId || null, variant: variant || null };
+      if (getPackInventoryCount(activePackSeries) <= 0) {
+        addPacksToInventory(activePackSeries, 1);
+        saveStats();
+      }
+      closeDevMenu();
+      switchTab('open');
+      preparePack();
+    }
+
+    if (devMenuBtn) devMenuBtn.addEventListener('click', openDevMenu);
+    if (devModalClose) devModalClose.addEventListener('click', closeDevMenu);
+    if (devModal) {
+      devModal.addEventListener('click', (e) => {
+        if (e.target === devModal) closeDevMenu();
+      });
+    }
+    if (devEnterBtn) devEnterBtn.addEventListener('click', enterDeveloperMode);
+    if (devExitBtn) devExitBtn.addEventListener('click', exitDeveloperMode);
+
+    if (devSandboxPanel) {
+      devSandboxPanel.addEventListener('click', (e) => {
+        const packBtn = e.target.closest('[data-dev-pack]');
+        if (packBtn) {
+          const series = packBtn.dataset.devPack;
+          const amount = Number(packBtn.dataset.devAdd) || 1;
+          const added = addPacksToInventory(series, amount);
+          saveStats();
+          if (stage === 'empty' && packsCount > 0) preparePack();
+          else updateBatchSelectorUI();
+          setDevMenuMessage(`Добавлено паков: ${added}`, added > 0 ? 'ok' : 'err');
+          updateDevMenuUI();
+        }
+      });
+    }
+
+    document.getElementById('dev-coins-add-btn')?.addEventListener('click', () => {
+      const amount = Math.max(0, Math.min(999999, Math.floor(Number(devCoinsInput?.value) || 0)));
+      coins = Math.min(999999, coins + amount);
+      saveStats();
+      setDevMenuMessage(`Монет в песочнице: ${formatUpgradeValue(coins)}`, 'ok');
+      updateDevMenuUI();
+    });
+    document.getElementById('dev-coins-set-btn')?.addEventListener('click', () => {
+      coins = Math.max(0, Math.min(999999, Math.floor(Number(devCoinsInput?.value) || 0)));
+      saveStats();
+      setDevMenuMessage(`Монет в песочнице: ${formatUpgradeValue(coins)}`, 'ok');
+      updateDevMenuUI();
+    });
+
+    document.getElementById('dev-add-card-btn')?.addEventListener('click', () => {
+      const cardId = devCardSelect?.value || '';
+      const variant = devCardVariant?.value || 'normal';
+      const qty = Number(devCardQty?.value) || 1;
+      const added = addDevCardById(cardId, variant, qty);
+      setDevMenuMessage(added ? `Добавлено карточек: ${added}` : 'Карта не найдена', added ? 'ok' : 'err');
+      updateDevMenuUI();
+    });
+    document.getElementById('dev-preview-card-btn')?.addEventListener('click', () => {
+      const deckItem = CARDS_DECK.find((d) => d.id === (devCardSelect?.value || ''));
+      if (!deckItem) return;
+      const variant = devCardVariant?.value || 'normal';
+      const preview = { ...deckItem, variant, floatVal: 0.04, wearSeed: Math.floor(1 + Math.random() * 999999) };
+      closeDevMenu();
+      inspectFromCollection(preview);
+    });
+    document.getElementById('dev-add-all-normal-btn')?.addEventListener('click', () => {
+      const added = fillDevCards(false);
+      setDevMenuMessage(`Добавлено карточек: ${added}`, 'ok');
+      updateDevMenuUI();
+    });
+    document.getElementById('dev-add-all-variants-btn')?.addEventListener('click', () => {
+      const added = fillDevCards(true);
+      setDevMenuMessage(`Добавлено карточек: ${added}`, 'ok');
+      updateDevMenuUI();
+    });
+    document.getElementById('dev-clear-cards-btn')?.addEventListener('click', () => {
+      pulledCards = [];
+      saveCollection();
+      setDevMenuMessage('Карточки песочницы очищены', 'ok');
+      updateDevMenuUI();
+    });
+
+    document.getElementById('dev-force-pack-btn')?.addEventListener('click', prepareDevForcedPack);
+    document.getElementById('dev-force-reset-btn')?.addEventListener('click', () => {
+      devForceNextDrop = null;
+      setDevMenuMessage('Форс следующего дропа сброшен', 'ok');
+    });
+    document.getElementById('dev-set-pity-btn')?.addEventListener('click', () => {
+      setDevPity(devPityInput?.value || 0);
+      setDevMenuMessage(`Pity: ${pityCount}/4`, 'ok');
+      updateDevMenuUI();
+    });
+
+    document.getElementById('dev-reset-daily-btn')?.addEventListener('click', () => {
+      resetDevDaily();
+      setDevMenuMessage('Ежедневная награда сброшена', 'ok');
+    });
+    document.getElementById('dev-reset-timer-btn')?.addEventListener('click', () => {
+      resetDevPackTimer();
+      setDevMenuMessage('Таймер пака сброшен', 'ok');
+    });
+    document.getElementById('dev-reset-upgrade-btn')?.addEventListener('click', () => {
+      resetDevUpgradeRating();
+      setDevMenuMessage('Рейтинг апгрейда сброшен', 'ok');
+    });
+    document.getElementById('dev-reset-locks-btn')?.addEventListener('click', () => {
+      resetDevLocks();
+      setDevMenuMessage('Щиты дуэлей сняты', 'ok');
+    });
+    document.getElementById('dev-reset-showcase-btn')?.addEventListener('click', () => {
+      resetDevShowcase();
+      setDevMenuMessage('Витрина очищена', 'ok');
+    });
+    document.getElementById('dev-reset-sandbox-btn')?.addEventListener('click', resetDevSandbox);
+    document.getElementById('dev-copy-personal-btn')?.addEventListener('click', copyPersonalToDevSandbox);
+    document.getElementById('dev-theme-light-btn')?.addEventListener('click', () => applyThemeMode('light'));
+    document.getElementById('dev-theme-dark-btn')?.addEventListener('click', () => applyThemeMode('dark'));
+
     // Авто-проверка сессии при открытии сайта
     fetch('/api/auth', { cache: 'no-store' })
       .then((r) => (r.ok ? r.json() : { user: null }))
       .then((d) => {
-        if (typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks);
-        if (d.user) applyLoggedInUser(d.user);
+        if (devModeActive) {
+          if (d.user && d.user.username === DEV_OWNER_USERNAME) {
+            devOwnerVerified = true;
+            currentUser = null;
+            updateDevAccessUI();
+          } else {
+            exitDeveloperMode();
+            return;
+          }
+        } else {
+          if (typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks);
+          if (d.user) applyLoggedInUser(d.user);
+        }
       })
-      .catch(() => {})
+      .catch(() => {
+        if (devModeActive) exitDeveloperMode();
+      })
       .finally(() => {
-        setTimeout(() => { maybeAutoOpenDailyModal(); }, 450);
+        if (!devModeActive) setTimeout(() => { maybeAutoOpenDailyModal(); }, 450);
       });
 
     tabCollectionCount.textContent = pulledCards.length;
@@ -14267,7 +15306,7 @@
     }
 
     async function flushCardsToCloudNow() {
-      if (!currentUser) return;
+      if (devModeActive || !currentUser) return;
       clearTimeout(syncTimer);
       try {
         await fetch('/api/progress', {
@@ -14276,6 +15315,7 @@
           body: JSON.stringify({
             coins,
             packsCount,
+            packInventory,
             cards: pulledCards.map(serializeCardForCloud),
             showcase: buildShowcasePayload()
           })
@@ -14998,7 +16038,7 @@
           duelInviteBanner.classList.add('show');
           if (lastNotifiedInviteId !== inv.id) {
             lastNotifiedInviteId = inv.id;
-            playSFX('shop', { volume: 0.45, reverb: 0.35 });
+            playSFX('duelInvite', { volume: 0.32, reverb: 0.3 });
           }
         } else if (data.activeDuelId && (data.activeDuelStatus === 'active' || (data.activeDuelStatus === 'pending' && data.activeDuelIsChallenger))) {
           const opp = data.activeDuelOpponent || {};
@@ -15164,12 +16204,14 @@
         updateNotifBadge(data.unreadCount);
 
         let hasNew = false;
+        let hasNewDuelInvite = false;
         let shouldSyncCards = false;
         list.forEach((n) => {
           if (!seenNotifIds.has(n.id)) {
             seenNotifIds.add(n.id);
             if (notifInitialized && !n.isRead) {
               hasNew = true;
+              if (n.type === 'duel_invite') hasNewDuelInvite = true;
               if (showToasts) showNotifToast(n);
               if (n.type === 'gift' || n.type === 'duel_result') shouldSyncCards = true;
             }
@@ -15182,7 +16224,7 @@
           notifBtn.classList.remove('ringing');
           void notifBtn.offsetWidth;
           notifBtn.classList.add('ringing');
-          playSFX('click', { volume: 0.42, reverb: 0.14 });
+          if (!hasNewDuelInvite) playSFX('click', { volume: 0.42, reverb: 0.14 });
           if (shouldSyncCards) refreshSessionFromServer();
           if (activeTabMode === 'friends') refreshFriendBadge();
         }

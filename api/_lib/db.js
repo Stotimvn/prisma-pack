@@ -83,6 +83,9 @@ export async function ensureSchema() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS total_opened INTEGER NOT NULL DEFAULT 0
   `;
   await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS pack_inventory_json JSONB NOT NULL DEFAULT '{}'::jsonb
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS drop_events (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -488,6 +491,47 @@ export async function createSession(userId, res, req) {
 
 export const FREE_PACK_STACK_MAX = 3;
 export const FREE_PACK_INTERVAL_MS = 10 * 60 * 1000;
+export const FREE_TIMER_SERIES = 's2';
+export const PACK_SERIES_IDS = ['s1', 's2'];
+
+export function normalizePackInventory(raw, fallbackTotal = 0, maxTotal = 999) {
+  const out = {};
+  PACK_SERIES_IDS.forEach((id) => { out[id] = 0; });
+  let src = raw;
+  if (typeof src === 'string') {
+    try { src = JSON.parse(src); } catch { src = null; }
+  }
+  if (src && typeof src === 'object' && !Array.isArray(src)) {
+    PACK_SERIES_IDS.forEach((id) => {
+      out[id] = Math.max(0, Math.min(999, Math.floor(Number(src[id]) || 0)));
+    });
+  }
+  let total = packInventoryTotal(out);
+  if (total === 0 && Number(fallbackTotal) > 0) {
+    out[FREE_TIMER_SERIES] = Math.max(0, Math.min(999, Math.floor(Number(fallbackTotal) || 0)));
+    total = packInventoryTotal(out);
+  }
+  for (const id of [...PACK_SERIES_IDS].reverse()) {
+    if (total <= maxTotal) break;
+    const cut = Math.min(out[id], total - maxTotal);
+    out[id] -= cut;
+    total -= cut;
+  }
+  return out;
+}
+
+export function packInventoryTotal(inv) {
+  return PACK_SERIES_IDS.reduce((sum, id) => sum + (Number(inv?.[id]) || 0), 0);
+}
+
+export function addPacksToInventory(inv, series, count) {
+  const out = normalizePackInventory(inv, 0);
+  const id = PACK_SERIES_IDS.includes(series) ? series : FREE_TIMER_SERIES;
+  const total = packInventoryTotal(out);
+  const add = Math.min(Math.max(0, Math.floor(Number(count) || 0)), Math.max(0, 999 - total));
+  out[id] += add;
+  return out;
+}
 
 export async function getGlobalOpenedPacks(sql) {
   try {
@@ -509,7 +553,7 @@ export async function getAuthUser(req) {
   const sql = getSql();
   const tokenHash = hashToken(token);
   const rows = await sql`
-    SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json,
+    SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.pack_inventory_json, u.cards_json,
            u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
            u.referral_count, u.duel_cooldowns_json, u.duel_locked_ids_json, u.total_opened, u.packs_refill_at, u.created_at
     FROM sessions s
@@ -521,7 +565,10 @@ export async function getAuthUser(req) {
   if (!u) return null;
 
   // Серверное накопление бесплатных паков в оффлайне (до 3 штук, +1 каждые 10 мин)
-  const curPacks = Number(u.packs_count) || 0;
+  let packInventory = normalizePackInventory(u.pack_inventory_json, Number(u.packs_count) || 0);
+  let curPacks = packInventoryTotal(packInventory);
+  u.packs_count = curPacks;
+  u.pack_inventory_json = packInventory;
   if (curPacks < FREE_PACK_STACK_MAX) {
     const now = Date.now();
     const anchorMs = u.packs_refill_at ? new Date(u.packs_refill_at).getTime() : 0;
@@ -533,16 +580,21 @@ export async function getAuthUser(req) {
       const elapsed = now - anchorMs;
       if (elapsed >= FREE_PACK_INTERVAL_MS) {
         const earned = Math.min(FREE_PACK_STACK_MAX - curPacks, Math.floor(elapsed / FREE_PACK_INTERVAL_MS));
-        const nextPacks = curPacks + earned;
+        packInventory = addPacksToInventory(packInventory, FREE_TIMER_SERIES, earned);
+        curPacks = packInventoryTotal(packInventory);
+        const nextPacks = curPacks;
         const nextRefillIso = nextPacks >= FREE_PACK_STACK_MAX
           ? null
           : new Date(anchorMs + earned * FREE_PACK_INTERVAL_MS).toISOString();
         await sql`
           UPDATE users
-          SET packs_count = ${nextPacks}, packs_refill_at = ${nextRefillIso}
+          SET packs_count = ${nextPacks},
+              pack_inventory_json = ${JSON.stringify(packInventory)}::jsonb,
+              packs_refill_at = ${nextRefillIso}
           WHERE id = ${u.id}
         `;
         u.packs_count = nextPacks;
+        u.pack_inventory_json = packInventory;
         u.packs_refill_at = nextRefillIso;
       }
     }
@@ -582,13 +634,16 @@ export function sanitizeUser(u) {
   const activeGifts = getActiveGiftTimestamps(u.gift_history_json);
   const giftsRemaining = Math.max(0, GIFT_LIMIT_COUNT - activeGifts.length);
   const nextGiftAt = activeGifts.length >= GIFT_LIMIT_COUNT ? activeGifts[0] + GIFT_WINDOW_MS : null;
+  const packInventory = normalizePackInventory(u.pack_inventory_json, Number(u.packs_count) || 0);
+  const packsCount = packInventoryTotal(packInventory);
   return {
     id: u.id,
     username: u.username,
     nickname: u.nickname,
     avatar: u.avatar,
     coins: u.coins,
-    packsCount: u.packs_count,
+    packsCount,
+    packInventory,
     cards: Array.isArray(u.cards_json) ? u.cards_json : [],
     showcase: Array.isArray(u.showcase_json) ? u.showcase_json.slice(0, 3) : [],
     dailyStreak: Number(u.daily_streak) || 0,

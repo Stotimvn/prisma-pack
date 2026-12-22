@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody, getGlobalOpenedPacks } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, readJsonBody, getGlobalOpenedPacks, normalizePackInventory, packInventoryTotal } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
@@ -23,7 +23,12 @@ export default async function handler(req, res) {
       : null;
 
     const sql = getSql();
-    const nextRefillIso = packsCount >= 3
+    const nextInventory = normalizePackInventory(
+      body.packInventory !== undefined ? body.packInventory : user.pack_inventory_json,
+      packsCount
+    );
+    const nextPacks = packInventoryTotal(nextInventory);
+    const nextRefillIso = nextPacks >= 3
       ? null
       : (user.packs_refill_at ? new Date(user.packs_refill_at).toISOString() : new Date().toISOString());
     const nextShowcase = showcase !== null ? showcase : (Array.isArray(user.showcase_json) ? user.showcase_json : []);
@@ -31,7 +36,8 @@ export default async function handler(req, res) {
     const nextTotalOpened = Math.max(Number(user.total_opened) || 0, totalOpened || 0, cards.length);
     await sql`
       UPDATE users
-      SET coins = ${coins}, packs_count = ${packsCount},
+      SET coins = ${coins}, packs_count = ${nextPacks},
+          pack_inventory_json = ${JSON.stringify(nextInventory)}::jsonb,
           packs_refill_at = ${nextRefillIso},
           cards_json = ${JSON.stringify(cards)}::jsonb,
           showcase_json = ${JSON.stringify(nextShowcase)}::jsonb,

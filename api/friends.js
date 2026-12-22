@@ -275,7 +275,7 @@ export default async function handler(req, res) {
               last_gift_date = ${today},
               gift_history_json = ${JSON.stringify(nextGiftHistory)}::jsonb
           WHERE id = ${user.id}
-          RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, created_at
+          RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, created_at
         `;
         await sql`
           UPDATE users
