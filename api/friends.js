@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification, getActiveGiftTimestamps, GIFT_LIMIT_COUNT, GIFT_WINDOW_MS } from './_lib/db.js';
 
 export default async function handler(req, res) {
@@ -236,6 +237,14 @@ export default async function handler(req, res) {
             user: sanitizeUser(user)
           });
         }
+        const operationId = typeof body.operationId === 'string' && body.operationId.length <= 64
+          ? body.operationId : null;
+        const alreadySent = (state) => operationId && state?.last_progress_operation === operationId
+          && Number(state.progress_version) === progressVersion + 1;
+        const respondSent = (state) => res.status(200).json({
+          ok: true, message: `Карта отправлена @${target.username}`, user: sanitizeUser(state)
+        });
+        if (alreadySent(user)) return respondSent(user);
         const GIFT_MIN_ACCOUNT_AGE_MS = 30 * 60 * 1000;
         const createdMs = user.created_at ? new Date(user.created_at).getTime() : 0;
         if (createdMs && Date.now() - createdMs < GIFT_MIN_ACCOUNT_AGE_MS) {
@@ -273,38 +282,53 @@ export default async function handler(req, res) {
 
         // Отдаём последнюю (обычно самую обычную) лишнюю копию
         const removeIdx = matchingIndices[matchingIndices.length - 1];
-        const giftedCard = { ...senderCards[removeIdx], uid: Date.now() + Math.random(), giftedBy: user.nickname };
+        const sourceUid = String(senderCards[removeIdx].uid);
+        const giftedCard = { ...senderCards[removeIdx], uid: randomUUID(), giftedBy: user.nickname };
         senderCards.splice(removeIdx, 1);
-
-        const targetRows = await sql`SELECT cards_json FROM users WHERE id = ${target.id} LIMIT 1`;
-        const targetCards = Array.isArray(targetRows[0]?.cards_json) ? [...targetRows[0].cards_json] : [];
-        targetCards.unshift(giftedCard);
 
         const nextGiftHistory = [...recentGifts, Date.now()];
         const updatedSender = await sql`
-          UPDATE users
-          SET cards_json = ${JSON.stringify(senderCards)}::jsonb,
-              last_gift_date = ${today},
-              gift_history_json = ${JSON.stringify(nextGiftHistory)}::jsonb,
-              progress_version = progress_version + 1
-          WHERE id = ${user.id}
-            AND progress_version = ${progressVersion}
-          RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, progress_version, created_at
+          WITH players AS MATERIALIZED (
+            SELECT id, progress_version FROM users
+            WHERE id IN (${user.id}, ${target.id})
+            ORDER BY id FOR NO KEY UPDATE
+          ), eligible AS (
+            SELECT sender.id AS sender_id, recipient.id AS recipient_id
+            FROM players sender CROSS JOIN players recipient
+            WHERE sender.id = ${user.id} AND recipient.id = ${target.id}
+              AND sender.progress_version = ${progressVersion}
+              AND NOT EXISTS (
+                SELECT 1 FROM duels d
+                WHERE NOT d.is_match_over AND d.status IN ('active', 'resolved', 'resolving')
+                  AND ((d.p1_id = sender.id AND d.p1_stake_uid = ${sourceUid})
+                    OR (d.p2_id = sender.id AND d.p2_stake_uid = ${sourceUid}))
+              )
+          ), updated AS (
+            UPDATE users u
+            SET cards_json = CASE WHEN u.id = e.sender_id
+                  THEN ${JSON.stringify(senderCards)}::jsonb
+                  ELSE ${JSON.stringify([giftedCard])}::jsonb || u.cards_json END,
+                last_gift_date = CASE WHEN u.id = e.sender_id THEN ${today} ELSE u.last_gift_date END,
+                gift_history_json = CASE WHEN u.id = e.sender_id
+                  THEN ${JSON.stringify(nextGiftHistory)}::jsonb ELSE u.gift_history_json END,
+                last_progress_operation = CASE WHEN u.id = e.sender_id
+                  THEN ${operationId} ELSE u.last_progress_operation END,
+                progress_version = u.progress_version + 1
+            FROM eligible e
+            WHERE u.id IN (e.sender_id, e.recipient_id)
+            RETURNING u.*
+          )
+          SELECT * FROM updated WHERE id = ${user.id}
         `;
         if (!updatedSender[0]) {
           const fresh = await getAuthUser(req);
+          if (alreadySent(fresh)) return respondSent(fresh);
           return res.status(409).json({
             conflict: true,
             error: 'Прогресс изменился — попробуй ещё раз',
             user: fresh ? sanitizeUser(fresh) : null
           });
         }
-        await sql`
-          UPDATE users
-          SET cards_json = ${JSON.stringify(targetCards.slice(0, 300))}::jsonb,
-              progress_version = progress_version + 1
-          WHERE id = ${target.id}
-        `;
         await createNotification(sql, {
           userId: target.id,
           actorId: user.id,

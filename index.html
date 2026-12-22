@@ -7239,15 +7239,6 @@
       packsCount = getTotalPackInventoryCount();
       return add;
     }
-    function removePacksFromInventory(series, count) {
-      const id = SERIES_CONFIG[series] ? series : activePackSeries;
-      const amount = Math.max(0, Math.floor(Number(count) || 0));
-      const removed = Math.min(getPackInventoryCount(id), amount);
-      packInventory[id] = getPackInventoryCount(id) - removed;
-      packsCount = getTotalPackInventoryCount();
-      return removed;
-    }
-
     const packSeriesKickerEl = document.getElementById('pack-series-kicker');
     const packSeriesTitleEl = document.getElementById('pack-series-title');
     const packSeriesCountEl = document.getElementById('pack-series-count');
@@ -10096,10 +10087,7 @@
         loadCustomPackSkin();
         // Переролливаем pendingCard строго из выбранной серии, чтобы карты из прошлой серии не выпадали!
         if (typeof stage !== 'undefined' && stage === 'pack' && typeof rollCardWeighted === 'function') {
-          pendingCard = rollCardWeighted(false);
-          const teaserColor = pendingFakeout ? '#38bdf8' : pendingCard.color;
-          if (typeof rarityLight !== 'undefined') rarityLight.color.set(teaserColor);
-          if (typeof seamGlowMat !== 'undefined') seamGlowMat.color.set(teaserColor);
+          preparePackPreview();
         }
       }
       if (typeof updateBatchSelectorUI === 'function') updateBatchSelectorUI();
@@ -10646,8 +10634,21 @@
     let camShake = 0;
     let camTargetZ = getBaseCamZ();
 
-    let pityCount = Number(localStorage.getItem('prisma_pity') || 0);
+    const GUEST_PITY_KEY = 'prisma_guest_pity';
+    const pityStorageKey = devModeActive ? 'prisma_pity' : GUEST_PITY_KEY;
+    let pityCount = normalizePityCount(localStorage.getItem(pityStorageKey));
+    let packPreviewPity = pityCount;
     let pendingFakeout = false;
+
+    function normalizePityCount(value) {
+      return Math.max(0, Math.min(4, Math.floor(Number(value) || 0)));
+    }
+
+    function setPityCount(value) {
+      pityCount = normalizePityCount(value);
+      if (!currentUser || devModeActive) safeLsSet(pityStorageKey, String(pityCount));
+      updatePityUI();
+    }
 
     function updatePityUI() {
       const clamped = Math.min(4, Math.max(0, pityCount));
@@ -10675,9 +10676,9 @@
       if (Array.isArray(savedRecent)) recentPullIds = savedRecent.slice(0, 4);
     } catch {}
 
-    function pickCardFromPool(pool, tier) {
+    function pickCardFromPool(pool, tier, ownedCards) {
       if (pool.length <= 1) return pool[0];
-      const ownedIds = new Set(pulledCards.map((c) => c.id));
+      const ownedIds = new Set(ownedCards.map((c) => c.id));
       const isHighTier = tier === 'epic' || tier === 'legendary';
 
       const weights = pool.map((card) => {
@@ -10743,14 +10744,14 @@
       return `Шанс ${basePct}%`;
     }
 
+    function compareCardCopies(a, b) {
+      const rank = { normal: 0, chrome: 1, gold: 2 };
+      return (rank[b.variant] || 0) - (rank[a.variant] || 0)
+        || (a.floatVal ?? 0.5) - (b.floatVal ?? 0.5);
+    }
+
     function getBestCopy(copies) {
-      if (!copies || copies.length === 0) return null;
-      return [...copies].sort((a, b) => {
-        const va = a.variant === 'gold' ? 2 : (a.variant === 'chrome' ? 1 : 0);
-        const vb = b.variant === 'gold' ? 2 : (b.variant === 'chrome' ? 1 : 0);
-        if (vb !== va) return vb - va;
-        return (a.floatVal ?? 0.5) - (b.floatVal ?? 0.5);
-      })[0];
+      return copies?.length ? [...copies].sort(compareCardCopies)[0] : null;
     }
 
     function isBetterThanOwned(newCard, ownedCopies) {
@@ -10762,7 +10763,7 @@
       return (newCard.floatVal ?? 0.5) < (best.floatVal ?? 0.5) - 0.03;
     }
 
-    function rollCardWeighted(isGold = false) {
+    function rollCardWeighted(isGold = false, pityAtRoll = pityCount, ownedCards = pulledCards) {
       pendingFakeout = false;
       if (devModeActive && devForceNextDrop) {
         const force = devForceNextDrop;
@@ -10773,7 +10774,7 @@
             ? CARDS_DECK.filter((card) => SERIES_02_IDS.has(card.id))
             : CARDS_DECK.filter((card) => !SERIES_02_IDS.has(card.id));
           const pool = seriesDeck.length ? seriesDeck : CARDS_DECK;
-          picked = pickCardFromPool(pool, pool[0]?.tier || 'common');
+          picked = pickCardFromPool(pool, pool[0]?.tier || 'common', ownedCards);
         }
         if (picked) {
           const forcedCard = rollCardModifiers(picked);
@@ -10789,13 +10790,13 @@
         if (r < 0.25) tier = 'legendary';
         else if (r < 0.80) tier = 'epic';
         else tier = 'rare';
-      } else if (pityCount >= 4) {
+      } else if (pityAtRoll >= 4) {
         // Жёсткий гарант Эпик+ на 5-м паке (80% Эпик / 20% Лега)
         tier = r < 0.20 ? 'legendary' : 'epic';
       } else {
         // Баланс в стиле CS2/gacha: 58% Обычная, 27% Редкая, 11% Эпик, 4% Лега (+ Soft Pity на 4-м паке)
-        const legChance = pityCount === 3 ? 0.08 : 0.04;
-        const epicChance = pityCount === 3 ? 0.24 : 0.11;
+        const legChance = pityAtRoll === 3 ? 0.08 : 0.04;
+        const epicChance = pityAtRoll === 3 ? 0.24 : 0.11;
         const rareChance = 0.27;
         if (r < legChance) tier = 'legendary';
         else if (r < legChance + epicChance) tier = 'epic';
@@ -10813,7 +10814,7 @@
         : CARDS_DECK.filter((c) => !SERIES_02_IDS.has(c.id));
       let pool = seriesDeck.filter((c) => c.tier === tier);
       if (!pool.length) pool = seriesDeck;
-      return rollCardModifiers(pickCardFromPool(pool, tier));
+      return rollCardModifiers(pickCardFromPool(pool, tier, ownedCards));
     }
 
     let selectedOpenCount = 1;
@@ -10862,6 +10863,14 @@
       });
     }
 
+    function preparePackPreview(isGold = false) {
+      pendingCard = rollCardWeighted(isGold);
+      packPreviewPity = pityCount;
+      const teaserColor = pendingFakeout ? '#38bdf8' : pendingCard.color;
+      rarityLight.color.set(teaserColor);
+      seamGlowMat.color.set(teaserColor);
+    }
+
     function preparePack(isGold = false) {
       if (!isGold && getPackInventoryCount(activePackSeries) <= 0) {
         const fallback = SERIES_ORDER.find((id) => getPackInventoryCount(id) > 0);
@@ -10870,10 +10879,8 @@
       hideRevealCallouts();
       pendingBatch = [];
       batchIndex = 0;
-      pendingCard = rollCardWeighted(isGold);
-      const teaserColor = pendingFakeout ? '#38bdf8' : pendingCard.color;
-      rarityLight.color.set(teaserColor);
-      seamGlowMat.color.set(teaserColor);
+      flipping = false;
+      revealDock.classList.remove('visible');
       setBgTheme(isGold ? 'legendary' : 'pack');
       camTargetZ = getBaseCamZ();
 
@@ -10881,13 +10888,15 @@
         stage = 'empty';
         packGroup.visible = false;
         cardGroup.visible = false;
-        noPacksBox.classList.add('show');
+        noPacksBox.classList.toggle('show', activeTabMode === 'open');
         overlayUI.style.display = 'none';
+        updatePityUI();
         updateBatchSelectorUI();
         startFreePackTimer();
         return;
       }
 
+      preparePackPreview(isGold);
       stage = 'pack';
       noPacksBox.classList.remove('show');
       overlayUI.style.display = activeTabMode === 'open' ? 'flex' : 'none';
@@ -10908,7 +10917,6 @@
       deformFoilTear(0, 0);
 
       bgStage.classList.remove('tension-dim');
-      revealDock.classList.remove('visible');
       if (resetBtn) resetBtn.disabled = false;
       hideRevealCallouts();
       mainHint.textContent = isGold ? 'Нажмите, чтобы открыть' : 'Нажмите на пак';
@@ -10982,6 +10990,8 @@
 
     // Открытие пакета одним тапом: единая музыкальная фраза (поп -> интрига-свип -> разрыв -> карта)
     function startTapPackOpening() {
+      if (document.body.classList.contains('auth-booting') || activeDuelId || inventoryChangeInFlight) return;
+      if (packPreviewPity !== pityCount) preparePackPreview();
       stage = 'auto_opening';
       autoOpenElapsed = 0;
       mainHint.classList.add('hidden');
@@ -11097,32 +11107,100 @@
       cardPopoutMesh.visible = (card.tier === 'epic' || card.tier === 'legendary');
     }
 
-    function triggerPackOpen() {
-      const activeSeriesPacks = getPackInventoryCount(activePackSeries);
-      if (activeSeriesPacks <= 0) {
+    function getDropDetails(card, ownedCards) {
+      const ownedCopies = ownedCards.filter((copy) => copy.id === card.id);
+      const isDuplicate = ownedCopies.length > 0;
+      return {
+        isDuplicate,
+        isUpgradeCopy: isDuplicate && isBetterThanOwned(card, ownedCopies),
+        reward: isDuplicate ? (DUP_REWARDS[card.tier] || 15) : 0
+      };
+    }
+
+    function getDropEvent(card) {
+      const isNotable = card.tier === 'epic' || card.tier === 'legendary'
+        || card.variant === 'chrome' || card.variant === 'gold';
+      return isNotable ? {
+        cardId: card.id,
+        cardName: card.name,
+        tier: card.tier,
+        variant: card.variant || 'normal',
+        floatVal: typeof card.floatVal === 'number' ? card.floatVal : null
+      } : null;
+    }
+
+    function createOperationId() {
+      return crypto.randomUUID?.() ?? crypto.getRandomValues(new Uint32Array(4)).join('-');
+    }
+
+    function createCardEntry(card) {
+      return { ...card, uid: createOperationId() };
+    }
+
+    function recordOpenedCount(count) {
+      totalOpenedCount = Math.max(totalOpenedCount + count, pulledCards.length);
+      globalOpenedPacksCount = Math.max(globalOpenedPacksCount + count, totalOpenedCount);
+      localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+      localStorage.setItem('prisma_global_opened_packs', String(globalOpenedPacksCount));
+      updateTotalOpenedUI();
+    }
+
+    function buildPackOpening(count) {
+      const cards = [...pulledCards];
+      const reveals = [];
+      let nextPity = pityCount;
+      let nextCoins = coins;
+      for (let i = 0; i < count; i++) {
+        const card = i === 0 ? pendingCard : rollCardWeighted(false, nextPity, cards);
+        const entry = createCardEntry(card);
+        const details = getDropDetails(entry, cards);
+        reveals.push({ card: entry, isFakeout: pendingFakeout, ...details });
+        cards.unshift(entry);
+        nextCoins += details.reward;
+        nextPity = entry.tier === 'epic' || entry.tier === 'legendary' ? 0 : Math.min(4, nextPity + 1);
+      }
+      return {
+        cards,
+        reveals,
+        coins: nextCoins,
+        pityCount: nextPity,
+        openedCount: count,
+        dropEvents: reveals.map(({ card }) => getDropEvent(card)).filter(Boolean),
+        packInventory: { ...packInventory, [activePackSeries]: getPackInventoryCount() - count }
+      };
+    }
+
+    async function triggerPackOpen() {
+      const userId = currentUser?.id;
+      stage = 'saving_pack';
+      let error = 'Не удалось подтвердить открытие. Попробуйте ещё раз';
+      const opening = await commitInventoryChange(() => {
+        if (stage !== 'saving_pack') return null;
+        const count = Math.min(selectedOpenCount, getPackInventoryCount(), 3);
+        if (count <= 0) return null;
+        if (currentUser && !devModeActive && pulledCards.length + count > 300) {
+          error = 'В альбоме не хватает места для карт из этих паков';
+          return null;
+        }
+        if (!pendingCard || packPreviewPity !== pityCount
+            || (!devModeActive && getCardSeries(pendingCard) !== activePackSeries)) preparePackPreview();
+        return buildPackOpening(count);
+      });
+      if (stage !== 'saving_pack' || currentUser?.id !== userId) return;
+      if (!opening) {
         preparePack();
+        mainHint.textContent = error;
         return;
       }
-      const countToOpen = Math.min(selectedOpenCount, activeSeriesPacks, 3);
-      // Жёсткая проверка серии прямо в момент открытия, чтобы карта из другой серии не могла выпасть.
-      // В личной песочнице форс может намеренно подсунуть карту другой серии.
-      if (!pendingCard || (!devModeActive && getCardSeries(pendingCard) !== activePackSeries)) {
-        pendingCard = rollCardWeighted(false);
-      }
-      const firstFakeout = pendingFakeout;
-      pendingBatch = [{ card: pendingCard, isFakeout: firstFakeout }];
-      for (let i = 1; i < countToOpen; i++) {
-        const extraCard = rollCardWeighted(false);
-        pendingBatch.push({ card: extraCard, isFakeout: pendingFakeout });
-      }
+
+      // Сохранение не зависит от последовательного показа анимаций.
+      pendingBatch = opening.reveals;
       batchIndex = 0;
       pendingCard = pendingBatch[0].card;
       pendingFakeout = pendingBatch[0].isFakeout;
-
-      removePacksFromInventory(activePackSeries, countToOpen);
-      saveStats();
       popStatPill(packsPill);
       stage = 'emerging';
+      if (syncQueued) syncProgressToCloud();
       updateBatchSelectorUI();
       topCapFlying = true;
       capFlyVel = { x: 0.065, y: 0.095, rot: -0.085 };
@@ -11155,7 +11233,10 @@
         triggerHaptic(18);
       }
       const revealDelay = isHighDrama ? 720 : 320;
-      setTimeout(() => { revealCardFront(); }, revealDelay);
+      const firstCard = pendingCard;
+      setTimeout(() => {
+        if (stage === 'emerging' && pendingCard === firstCard) revealCardFront();
+      }, revealDelay);
     }
 
     function showNextBatchCard() {
@@ -11182,7 +11263,9 @@
     }
 
     // Плавный поворот +165° -> 0° с easeOutQuart + живые звуки + Fake-out апгрейд + Pity-счётчик
-    function revealCardFront(fromTradeUp = false) {
+    function revealCardFront(craftReveal = null) {
+      const fromTradeUp = Boolean(craftReveal);
+      if (fromTradeUp) pendingBatch = [];
       stage = 'card_front';
       bgStage.classList.remove('tension-dim');
       mainHint.classList.add('hidden');
@@ -11204,12 +11287,6 @@
       userHasDraggedCard = false;
       flarePulse = 0;
       if (resetBtn) resetBtn.disabled = true;
-
-      if (!fromTradeUp) {
-        if (tier === 'epic' || tier === 'legendary') pityCount = 0;
-        else pityCount = Math.min(4, pityCount + 1);
-        localStorage.setItem('prisma_pity', String(pityCount));
-      }
 
       if (wasFakeout) {
         rarityLight.color.set(pendingCard.color);
@@ -11269,12 +11346,9 @@
       }
       flipStartZ = cRotZ;
 
-      const ownedCopies = pulledCards.filter((c) => c.id === pendingCard.id);
-      const isDuplicate = ownedCopies.length > 0;
-      const isUpgradeCopy = isDuplicate && isBetterThanOwned(pendingCard, ownedCopies);
+      const { isDuplicate, isUpgradeCopy, reward } = craftReveal || pendingBatch[batchIndex];
       showRevealCallouts(pendingCard, { isNew: !isDuplicate, isFakeout: wasFakeout, fromTradeUp });
 
-      const reward = isDuplicate ? (DUP_REWARDS[pendingCard.tier] || 15) : 0;
       spawnDropCallouts(pendingCard, {
         isNew: !isDuplicate,
         isUpgradeCopy,
@@ -11282,32 +11356,13 @@
         dupReward: reward
       });
 
-      if (isDuplicate) {
-        coins += reward;
-        saveStats();
+      if (reward) {
         setTimeout(() => {
           flyCoinsToHud(Math.min(9, Math.max(5, Math.round(reward / 10))));
           spawnCoinToast(`+${reward}`, coinsPill);
         }, 200);
       }
 
-      const newEntry = { uid: Date.now() + Math.random(), ...pendingCard };
-      pulledCards.unshift(newEntry);
-      totalOpenedCount = Math.max(totalOpenedCount + 1, pulledCards.length);
-      globalOpenedPacksCount = Math.max(globalOpenedPacksCount + 1, totalOpenedCount);
-      localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
-      localStorage.setItem('prisma_global_opened_packs', String(globalOpenedPacksCount));
-      updateTotalOpenedUI();
-
-      const isNotable = tier === 'epic' || tier === 'legendary' || pendingCard.variant === 'chrome' || pendingCard.variant === 'gold';
-      const dropEvent = isNotable ? {
-        cardId: pendingCard.id,
-        cardName: pendingCard.name,
-        tier: pendingCard.tier,
-        variant: pendingCard.variant || 'normal',
-        floatVal: typeof pendingCard.floatVal === 'number' ? pendingCard.floatVal : null
-      } : null;
-      saveCollection(dropEvent);
     }
 
     // --- АНИМАЦИОННЫЙ ЦИКЛ (С ПАУЗОЙ КОГДА ВКЛАДКА СКРЫТА ИЛИ ОТКРЫТ ДРУГОЙ РАЗДЕЛ) ---
@@ -11595,7 +11650,7 @@
     // --- ВКЛАДКИ, КОЛЛЕКЦИЯ, МАГАЗИН, АККАУНТ И ДРУЗЬЯ ---
     let currentUser = null;
     let syncTimer = null;
-    let pendingDropEvent = null;
+    let pendingDropEvents = [];
     function normalizeShowcaseIds(arr) {
       if (!Array.isArray(arr)) return [];
       const out = [];
@@ -11642,10 +11697,10 @@
       return out;
     }
 
-    function buildShowcasePayload() {
+    function buildShowcasePayload(cards = pulledCards) {
       const out = [];
       showcaseIds.slice(0, 3).forEach((cid) => {
-        const copies = pulledCards.filter((c) => c.id === cid);
+        const copies = cards.filter((c) => c.id === cid);
         if (copies.length === 0) return;
         const best = getBestCopy(copies);
         out.push({
@@ -11659,78 +11714,145 @@
       return out;
     }
 
-    let isSyncInFlight = false;
+    let progressRequest = null;
+    let inventoryChangeInFlight = false;
     let syncQueued = false;
     let isSessionRefreshing = false;
     let lastSessionRefreshAt = 0;
 
+    function buildProgressPayload(state = {}) {
+      const cards = state.cards ?? pulledCards;
+      const inventory = state.packInventory ?? packInventory;
+      return {
+        coins: state.coins ?? coins,
+        packsCount: PACK_SERIES_IDS.reduce((sum, id) => sum + inventory[id], 0),
+        packInventory: inventory,
+        cards: cards.map(serializeCardForCloud),
+        showcase: buildShowcasePayload(cards),
+        duelLockedIds,
+        totalOpened: state.totalOpened ?? totalOpenedCount,
+        pityCount: state.pityCount ?? pityCount,
+        upgradeRating: state.upgradeRating ?? currentUser?.upgradeRating,
+        craftUsage: state.craftUsage ?? currentUser?.craftUsage
+      };
+    }
+
+    async function commitInventoryChange(buildChange) {
+      if (inventoryChangeInFlight || activeDuelId || document.body.classList.contains('auth-booting')) return null;
+      const userId = currentUser?.id;
+      inventoryChangeInFlight = true;
+      try {
+        if (progressRequest) await progressRequest;
+        if (currentUser?.id !== userId) return null;
+        const change = buildChange();
+        if (!change) return null;
+        let saved = null;
+        if (currentUser && !devModeActive) {
+          const totalOpened = Math.max(totalOpenedCount + (change.openedCount || 0), (change.cards ?? pulledCards).length);
+          saved = await sendProgressNow(buildProgressPayload({ ...change, totalOpened }), change.dropEvents);
+          if (!saved || currentUser?.id !== userId) return null;
+        }
+        if (change.cards) pulledCards = change.cards;
+        if (change.packInventory) packInventory = change.packInventory;
+        if (change.coins !== undefined) coins = Math.max(0, Math.min(999999, change.coins));
+        if (change.pityCount !== undefined) setPityCount(change.pityCount);
+        if (change.craftUsage) {
+          if (currentUser) currentUser.craftUsage = change.craftUsage;
+          else safeLsSet(craftStorageKey, JSON.stringify(change.craftUsage));
+        }
+        if (change.upgradeRating !== undefined) {
+          if (currentUser) currentUser.upgradeRating = change.upgradeRating;
+          else saveUpgradeDailyState({ rating: change.upgradeRating });
+        }
+        if (change.openedCount) recordOpenedCount(change.openedCount);
+        if (saved) applyGlobalOpenedPacks(saved.globalOpenedPacks);
+        if (change.cards) {
+          showcaseIds = showcaseIds.filter((id) => change.cards.some((card) => card.id === id));
+          safeLsSet('prisma_showcase', JSON.stringify(showcaseIds));
+          saveCollection(null, { sync: false });
+        }
+        saveStats({ sync: false });
+        return change;
+      } finally {
+        inventoryChangeInFlight = false;
+        if (syncQueued && stage !== 'saving_pack') syncProgressToCloud();
+      }
+    }
+
+    function sendProgressNow(payload, dropEvents = []) {
+      clearTimeout(syncTimer);
+      syncTimer = null;
+      syncQueued = false;
+      const user = currentUser;
+      const events = [...pendingDropEvents, ...dropEvents];
+      pendingDropEvents = [];
+      const body = JSON.stringify({
+        ...payload,
+        userId: user.id,
+        progressVersion: Number(user.progressVersion) || 0,
+        operationId: createOperationId(),
+        dropEvents: events
+      });
+      progressRequest = (async () => {
+        for (let attempt = 0; attempt < 2 && currentUser?.id === user.id; attempt++) {
+          try {
+            const res = await fetch('/api/progress', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              keepalive: new TextEncoder().encode(body).length < 60000,
+              signal: AbortSignal.timeout(10000),
+              body
+            });
+            if (res.status >= 500) continue;
+            const data = await res.json();
+            if (currentUser?.id !== user.id) return null;
+            if (res.status === 409 && data.user) applyLoggedInUser(data.user);
+            if (!res.ok || typeof data.progressVersion !== 'number'
+                || data.progressVersion < Number(currentUser.progressVersion || 0)) return null;
+            currentUser = { ...currentUser, progressVersion: data.progressVersion };
+            return data;
+          } catch {}
+        }
+        return null;
+      })().finally(() => {
+        progressRequest = null;
+        if (syncQueued) syncProgressToCloud();
+      });
+      return progressRequest;
+    }
+
     function syncProgressToCloud(dropEvent = null) {
-      if (devModeActive) return;
-      if (dropEvent) pendingDropEvent = dropEvent;
-      if (!currentUser || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
-      if (isSyncInFlight) {
+      if (devModeActive || !currentUser || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
+      if (dropEvent) pendingDropEvents.push(dropEvent);
+      if (progressRequest || inventoryChangeInFlight || stage === 'saving_pack') {
         syncQueued = true;
         return;
       }
       clearTimeout(syncTimer);
-      syncTimer = setTimeout(() => {
+      syncQueued = false;
+      syncTimer = setTimeout(async () => {
         syncTimer = null;
-        const ev = pendingDropEvent;
-        pendingDropEvent = null;
-        isSyncInFlight = true;
-        fetch('/api/progress', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          keepalive: true,
-          body: JSON.stringify({
-            userId: currentUser?.id,
-            progressVersion: Math.max(0, Number(currentUser?.progressVersion) || 0),
-            coins,
-            packsCount,
-            packInventory,
-            cards: pulledCards.map(serializeCardForCloud),
-            showcase: buildShowcasePayload(),
-            duelLockedIds,
-            totalOpened: totalOpenedCount,
-            dropEvent: ev
-          })
-        })
-          .then(async (r) => {
-            let d = null;
-            try { d = await r.json(); } catch {}
-            if (r.status === 409 && d?.user) {
-              applyLoggedInUser(d.user);
-              return null;
-            }
-            if (r.ok && d) {
-              if (typeof d.progressVersion === 'number' && currentUser) {
-                currentUser = { ...currentUser, progressVersion: d.progressVersion };
-              }
-              if (typeof d.globalOpenedPacks === 'number') applyGlobalOpenedPacks(d.globalOpenedPacks);
-            }
-            return d;
-          })
-          .catch(() => {})
-          .finally(() => {
-            isSyncInFlight = false;
-            if (syncQueued) {
-              syncQueued = false;
-              syncProgressToCloud();
-            }
-          });
+        if (!currentUser || activeDuelId) return;
+        if (inventoryChangeInFlight || stage === 'saving_pack') {
+          syncQueued = true;
+          return;
+        }
+        const data = await sendProgressNow(buildProgressPayload());
+        if (data) applyGlobalOpenedPacks(data.globalOpenedPacks);
       }, 350);
     }
 
     async function refreshSessionFromServer() {
       if (devModeActive) return;
-      if (!currentUser || syncTimer || isSyncInFlight || isSessionRefreshing || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
+      if (!currentUser || syncTimer || progressRequest || inventoryChangeInFlight || stage === 'saving_pack' || isSessionRefreshing || activeDuelId) return;
+      const userId = currentUser.id;
       isSessionRefreshing = true;
       try {
         const res = await fetch('/api/auth', { cache: 'no-store' });
         if (!res.ok) return;
         lastSessionRefreshAt = Date.now();
         const data = await res.json();
-        if (!data.user || syncTimer || isSyncInFlight || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
+        if (!data.user || currentUser?.id !== userId || syncTimer || progressRequest || inventoryChangeInFlight || stage === 'saving_pack' || activeDuelId) return;
         if (Number(data.user.id) !== Number(currentUser.id)) {
           applyLoggedInUser(data.user);
           return;
@@ -11768,7 +11890,6 @@
           refillAnchorMs = 0;
           localStorage.removeItem('prisma_refill_anchor');
         }
-        if (stage === 'empty' && packsCount > 0) preparePack();
         if (Array.isArray(data.user.showcase)) {
           showcaseIds = normalizeShowcaseIds(data.user.showcase);
           localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
@@ -11785,10 +11906,11 @@
           applyGlobalOpenedPacks(data.globalOpenedPacks);
         }
         currentUser = { ...currentUser, ...data.user };
+        if (typeof data.user.pityCount === 'number') setPityCount(data.user.pityCount);
 
-        updateBalanceUI();
+        animateStatNumber(coinsCountEl, coins);
         updateTotalOpenedUI();
-        if (typeof updatePackCountUI === 'function') updatePackCountUI();
+        syncPackSceneForInventory();
         tabCollectionCount.textContent = pulledCards.length;
         renderProfileShowcase();
         const viewDataChanged = cardsChanged
@@ -11807,7 +11929,7 @@
       if (document.visibilityState === 'visible') refreshSessionFromServer();
     });
 
-    function saveStats() {
+    function saveStats({ sync = true } = {}) {
       packsCount = getTotalPackInventoryCount();
       localStorage.setItem('prisma_coins', String(coins));
       savePackInventoryLocal();
@@ -11822,16 +11944,16 @@
       animateStatNumber(coinsCountEl, coins);
       animateStatNumber(packsCountEl, packsCount);
       if (shopView.classList.contains('active')) renderShop();
-      syncProgressToCloud();
+      if (sync) syncProgressToCloud();
     }
 
-    function saveCollection(dropEvent = null) {
+    function saveCollection(dropEvent = null, { sync = true } = {}) {
       invalidateCardViews();
       localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
       tabCollectionCount.textContent = pulledCards.length;
       if (collectionView.classList.contains('active')) renderCollection();
       renderProfileShowcase();
-      syncProgressToCloud(dropEvent);
+      if (sync) syncProgressToCloud(dropEvent);
     }
 
     let shopQty = 1;
@@ -11843,6 +11965,19 @@
       { id: 's4', img: './art/pack-front-s4.jpg?v=1', alt: 'Серия 04', locked: true }
     ];
     let shopDom = null;
+
+    async function buyPacks(series, quantity) {
+      return commitInventoryChange(() => {
+        const bought = Math.min(quantity, 999 - getTotalPackInventoryCount());
+        const cost = bought * PACK_PRICE;
+        if (bought <= 0 || coins < cost) return null;
+        return {
+          bought,
+          coins: coins - cost,
+          packInventory: { ...packInventory, [series]: getPackInventoryCount(series) + bought }
+        };
+      });
+    }
 
     function updateShopActionSlot() {
       if (!shopDom) return;
@@ -11885,19 +12020,17 @@
           playSFX('click', { volume: 0.34, reverb: 0.08, pitchShift: 0.08 });
           updateShopActionSlot();
         });
-        actionSlot.querySelector('#shop-buy-btn').addEventListener('click', () => {
-          const bought = Math.min(shopQty, Math.max(0, 999 - getTotalPackInventoryCount()));
-          const cost = bought * PACK_PRICE;
-          if (bought <= 0 || coins < cost) return;
-          coins -= cost;
-          addPacksToInventory(activeSeries.id, bought);
+        actionSlot.querySelector('#shop-buy-btn').addEventListener('click', async () => {
+          if (inventoryChangeInFlight) return;
+          const purchase = await buyPacks(activeSeries.id, shopQty);
+          if (!purchase) return spawnCoinToast('Покупка не подтверждена', packsPill);
           shopQty = 1;
           setActivePackSeries(activeSeries.id);
           playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
-          saveStats();
+          renderShop();
           popStatPill(packsPill);
           popStatPill(coinsPill);
-          spawnCoinToast(`+${bought}`, packsPill);
+          spawnCoinToast(`+${purchase.bought}`, packsPill);
           if (stage === 'empty') preparePack();
           else updateBatchSelectorUI();
         });
@@ -12016,20 +12149,17 @@
     const MAX_DAILY_CRAFTS = 10;
     const TIER_RU_SHORT = { rare: 'Редкая', epic: 'Эпик' };
 
-    function getCraftsUsedToday() {
-      const todayKey = getTodayUtcStr(0);
-      try {
-        const raw = JSON.parse(localStorage.getItem('prisma_craft_daily') || '{}');
-        if (raw && raw.day === todayKey) return Math.max(0, Number(raw.count) || 0);
-      } catch {}
-      return 0;
+    const craftStorageKey = devModeActive ? 'prisma_craft_daily' : 'prisma_guest_craft_daily';
+
+    function getCraftUsage() {
+      if (currentUser && !devModeActive) return currentUser.craftUsage || {};
+      try { return JSON.parse(localStorage.getItem(craftStorageKey) || '{}') || {}; }
+      catch { return {}; }
     }
 
-    function incrementCraftsUsedToday() {
-      const todayKey = getTodayUtcStr(0);
-      const next = getCraftsUsedToday() + 1;
-      localStorage.setItem('prisma_craft_daily', JSON.stringify({ day: todayKey, count: next }));
-      return next;
+    function getCraftsUsedToday() {
+      const usage = getCraftUsage();
+      return usage.day === getTodayUtcStr(0) ? Math.max(0, Number(usage.count) || 0) : 0;
     }
 
     let craftSlots = []; // до 3 объектов { cardId, tier, name, previewUrl }
@@ -12211,62 +12341,63 @@
       }
     }
 
-    function executeCustomCraft() {
-      if (craftSlots.length !== 3 || craftFusing) return;
+    async function executeCustomCraft() {
+      if (craftSlots.length !== 3 || craftFusing || inventoryChangeInFlight) return;
       const fromTier = craftSlots[0].tier;
       const fromSeries = craftSlots[0].series || 's1';
       const toTier = NEXT_TIER[fromTier];
-      const sameSeriesPool = CARDS_DECK.filter((c) => c.tier === toTier && getCardSeries(c) === fromSeries);
-      if (!sameSeriesPool.length) return;
-      const craftCost = CRAFT_COST[fromTier] || 0;
-      if (!toTier) return;
-      if (getCraftsUsedToday() >= MAX_DAILY_CRAFTS) return;
-      if (coins < craftCost) return;
+      const pool = CARDS_DECK.filter((card) => card.tier === toTier && getCardSeries(card) === fromSeries);
+      const craftCost = CRAFT_COST[fromTier];
+      if (!pool.length || coins < craftCost || getCraftsUsedToday() >= MAX_DAILY_CRAFTS) return;
 
-      coins -= craftCost;
-      incrementCraftsUsedToday();
-      saveStats();
-      popStatPill(coinsPill);
-
+      const countByCard = new Map();
+      craftSlots.forEach(({ cardId }) => countByCard.set(cardId, (countByCard.get(cardId) || 0) + 1));
       craftFusing = true;
       craftConfirmBtn.disabled = true;
       craftConfirmBtn.textContent = 'Крафтим...';
       craftStage.classList.add('fusing');
-      playPreRevealCharge(toTier, 'normal');
 
-      const countByCard = new Map();
-      craftSlots.forEach((s) => countByCard.set(s.cardId, (countByCard.get(s.cardId) || 0) + 1));
-
-      setTimeout(() => {
-        countByCard.forEach((countToRemove, cardId) => {
-          const ownedIndices = [];
-          for (let i = 0; i < pulledCards.length; i++) {
-            if (pulledCards[i].id === cardId) ownedIndices.push(i);
-          }
-          const safeRemove = Math.min(countToRemove, Math.max(0, ownedIndices.length - 1));
-          const copies = ownedIndices.map((idx) => pulledCards[idx]);
-          copies.sort((a, b) => {
-            const va = a.variant === 'gold' ? 2 : (a.variant === 'chrome' ? 1 : 0);
-            const vb = b.variant === 'gold' ? 2 : (b.variant === 'chrome' ? 1 : 0);
-            if (va !== vb) return va - vb;
-            return (b.floatVal ?? 0.5) - (a.floatVal ?? 0.5);
-          });
-          for (let k = 0; k < safeRemove; k++) {
-            const rmUid = copies[k].uid;
-            const idx = pulledCards.findIndex((c) => c.uid === rmUid);
-            if (idx !== -1) pulledCards.splice(idx, 1);
-          }
-        });
-
+      const userId = currentUser?.id;
+      const result = await commitInventoryChange(() => {
+        const used = getCraftsUsedToday();
+        if (coins < craftCost || used >= MAX_DAILY_CRAFTS) return null;
+        const consumed = new Set();
+        for (const [cardId, count] of countByCard) {
+          const copies = pulledCards.filter((card) => card.id === cardId)
+            .sort((a, b) => compareCardCopies(b, a));
+          if (copies.length <= count) return null;
+          copies.slice(0, count).forEach((card) => consumed.add(card.uid));
+        }
+        const cards = pulledCards.filter((card) => !consumed.has(card.uid));
+        const card = createCardEntry(rollCardModifiers(pool[Math.floor(Math.random() * pool.length)]));
+        const reveal = getDropDetails(card, cards);
+        const dropEvent = getDropEvent(card);
+        return {
+          card, reveal, cards: [card, ...cards],
+          coins: coins - craftCost + reveal.reward,
+          craftUsage: { day: getTodayUtcStr(0), count: used + 1 },
+          openedCount: 1,
+          dropEvents: dropEvent ? [dropEvent] : []
+        };
+      });
+      if (!result) {
         craftFusing = false;
+        craftStage.classList.remove('fusing');
+        renderCraftModal();
+        spawnCoinToast('Крафт не подтверждён', coinsPill);
+        return;
+      }
+
+      popStatPill(coinsPill);
+      playPreRevealCharge(toTier, 'normal');
+      setTimeout(() => {
+        craftFusing = false;
+        craftStage.classList.remove('fusing');
         craftSlots = [];
         craftModal.classList.remove('open');
-        saveCollection();
-
-        const nextPool = CARDS_DECK.filter((c) => c.tier === toTier && getCardSeries(c) === fromSeries);
-        pendingCard = rollCardModifiers(nextPool[Math.floor(Math.random() * nextPool.length)]);
+        if (currentUser?.id !== userId) return;
+        pendingCard = result.card;
         pendingFakeout = false;
-
         switchTab('open');
         packGroup.visible = false;
         noPacksBox.classList.remove('show');
@@ -12276,7 +12407,7 @@
         cardGroup.position.set(0, -1.2, -0.2);
         cardGroup.scale.set(0.84, 0.84, 0.84);
         cRotX = 0; cRotY = (165 * Math.PI) / 180; cRotZ = 0.035;
-        revealCardFront(true);
+        revealCardFront(result.reveal);
       }, 360);
     }
 
@@ -12497,31 +12628,24 @@
       return sum;
     }
 
-    function executeAlbumDelete() {
-      if (getTotalDeleteSelected() === 0) return;
-      deleteSelected.forEach((countToRemove, cardId) => {
-        const copies = pulledCards
-          .filter((c) => c.id === cardId)
-          .sort((a, b) => {
-            const va = a.variant === 'gold' ? 2 : (a.variant === 'chrome' ? 1 : 0);
-            const vb = b.variant === 'gold' ? 2 : (b.variant === 'chrome' ? 1 : 0);
-            if (va !== vb) return va - vb;
-            return (b.floatVal ?? 0.5) - (a.floatVal ?? 0.5);
-          });
-        const removeCount = Math.min(countToRemove, copies.length);
-        for (let k = 0; k < removeCount; k++) {
-          const idx = pulledCards.findIndex((c) => c.uid === copies[k].uid);
-          if (idx !== -1) pulledCards.splice(idx, 1);
+    async function executeAlbumDelete() {
+      if (getTotalDeleteSelected() === 0 || inventoryChangeInFlight) return;
+      const selection = [...deleteSelected];
+      const result = await commitInventoryChange(() => {
+        const removed = new Set();
+        for (const [cardId, count] of selection) {
+          const copies = pulledCards.filter((card) => card.id === cardId)
+            .sort((a, b) => compareCardCopies(b, a));
+          if (copies.length < count) return null;
+          copies.slice(0, count).forEach((card) => removed.add(card.uid));
         }
-        if (!pulledCards.some((c) => c.id === cardId)) {
-          showcaseIds = showcaseIds.filter((id) => id !== cardId);
-          localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
-        }
+        return { cards: pulledCards.filter((card) => !removed.has(card.uid)) };
       });
+      if (!result) return spawnCoinToast('Удаление не подтверждено', packsPill);
       deleteMode = false;
       deleteSelected.clear();
       playSFX('click', { volume: 0.34, reverb: 0.1, pitchShift: -0.1 });
-      saveCollection();
+      renderCollection();
     }
 
     function renderCollection() {
@@ -12770,6 +12894,7 @@
     requestAnimationFrame(updateNavGlider);
 
     function switchTab(m) {
+      if (stage === 'saving_pack' || inventoryChangeInFlight) return;
       if (devModeActive && devOwnerVerified && m === 'account') {
         openDevMenu();
         return;
@@ -12866,6 +12991,7 @@
     }
 
     function syncPassiveRefill(silent = false) {
+      if (stage === 'saving_pack' || inventoryChangeInFlight) return 0;
       if (packsCount >= MAX_FREE_STACK) {
         refillAnchorMs = 0;
         localStorage.removeItem('prisma_refill_anchor');
@@ -12880,6 +13006,10 @@
       const elapsed = now - refillAnchorMs;
       const earned = Math.floor(elapsed / REFILL_INTERVAL_MS);
       if (earned > 0) {
+        if (currentUser && !devModeActive) {
+          refreshSessionFromServer();
+          return 0;
+        }
         const canAdd = Math.min(earned, MAX_FREE_STACK - getTotalPackInventoryCount());
         addPacksToInventory(FREE_TIMER_SERIES, canAdd);
         if (canAdd > 0 && getPackInventoryCount(activePackSeries) === 0) {
@@ -12947,13 +13077,24 @@
       }
     }
 
+    function syncPackSceneForInventory(resetScene = false) {
+      if (resetScene || (stage === 'empty' && packsCount > 0)
+          || (stage === 'pack' && getPackInventoryCount() === 0)) {
+        preparePack();
+      } else if (stage === 'empty') {
+        updateTimerVisual();
+      } else {
+        updatePityUI();
+        updateBatchSelectorUI();
+      }
+    }
+
     if (quickBuyPackBtn) {
-      quickBuyPackBtn.addEventListener('click', () => {
-        if (coins < PACK_PRICE) return;
-        if (addPacksToInventory(activePackSeries, 1) <= 0) return;
-        coins -= PACK_PRICE;
+      quickBuyPackBtn.addEventListener('click', async () => {
+        if (coins < PACK_PRICE || inventoryChangeInFlight) return;
+        const purchase = await buyPacks(activePackSeries, 1);
+        if (!purchase) return spawnCoinToast('Покупка не подтверждена', packsPill);
         playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
-        saveStats();
         popStatPill(packsPill);
         popStatPill(coinsPill);
         preparePack();
@@ -12993,7 +13134,11 @@
     });
 
     claimFreePackBtn.addEventListener('click', () => {
-      if (getRefillRemainingSec() > 0) return;
+      if (getRefillRemainingSec() > 0 || inventoryChangeInFlight) return;
+      if (currentUser && !devModeActive) {
+        refreshSessionFromServer();
+        return;
+      }
       if (addPacksToInventory(FREE_TIMER_SERIES, 1) <= 0) return;
       setActivePackSeries(FREE_TIMER_SERIES);
       refillAnchorMs = packsCount >= MAX_FREE_STACK ? 0 : Date.now();
@@ -13150,24 +13295,26 @@
     dailyModal.addEventListener('click', (e) => { if (e.target === dailyModal) { stopDailyCountdown(); dailyModal.classList.remove('open'); } });
 
     dailyClaimBtn.addEventListener('click', async () => {
-      if (!canClaimDailyToday()) return;
+      if (stage === 'saving_pack' || inventoryChangeInFlight || !canClaimDailyToday()) return;
       dailyClaimBtn.disabled = true;
       const today = getTodayUtcStr(0);
       const yesterday = getTodayUtcStr(-1);
       let reward = null;
 
       if (currentUser && !devModeActive) {
+        const userId = currentUser.id;
         try {
           const res = await fetch('/api/profile', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               action: 'claim-daily',
-              userId: currentUser.id,
+              userId,
               progressVersion: Math.max(0, Number(currentUser.progressVersion) || 0)
             })
           });
           const data = await res.json();
+          if (currentUser?.id !== userId) return;
           if (res.status === 409 && data.user) {
             applyLoggedInUser(data.user);
             dailyModalMsg.textContent = data.error || 'Прогресс обновился, попробуй ещё раз';
@@ -13182,7 +13329,7 @@
             dailyClaimBtn.disabled = false;
             return;
           }
-          currentUser = data.user;
+          currentUser = { ...currentUser, ...data.user };
           coins = data.user.coins;
           if (data.user.packInventory) applyPackInventory(data.user.packInventory, data.user.packsCount);
           else if (typeof data.user.packsCount === 'number') applyPackInventory(null, data.user.packsCount);
@@ -13190,6 +13337,7 @@
           lastDailyClaim = data.user.lastDailyClaim;
           reward = data.reward;
         } catch {
+          if (currentUser?.id !== userId) return;
           dailyModalMsg.textContent = 'Нет связи с сервером';
           dailyModalMsg.className = 'form-msg err';
           dailyClaimBtn.disabled = false;
@@ -13203,11 +13351,7 @@
         coins += reward.coins || 0;
       }
 
-      if (reward && reward.guaranteeEpic) {
-        pityCount = 4;
-        localStorage.setItem('prisma_pity', '4');
-        updatePityUI();
-      }
+      if (reward?.guaranteeEpic) setPityCount(4);
 
       localStorage.setItem('prisma_daily_streak', String(dailyStreak));
       localStorage.setItem('prisma_last_daily', String(lastDailyClaim));
@@ -13355,19 +13499,20 @@
       return Math.round(base * vibeFactor * (UPGRADE_VAR_MULT[v] || 1));
     }
 
+    const upgradeStorageKey = devModeActive ? 'prisma_upgrade_state' : 'prisma_guest_upgrade_state';
+
     function getUpgradeDailyState() {
-      let state = { rating: 0 };
+      if (currentUser && !devModeActive) return { rating: Number(currentUser.upgradeRating) || 0 };
       try {
-        const raw = JSON.parse(localStorage.getItem('prisma_upgrade_state') || '{}');
-        if (raw && typeof raw === 'object') {
-          state.rating = Math.max(0, Number(raw.rating) || 0);
-        }
-      } catch {}
-      return state;
+        const raw = JSON.parse(localStorage.getItem(upgradeStorageKey) || '{}');
+        return { rating: Math.max(0, Number(raw?.rating) || 0) };
+      } catch {
+        return { rating: 0 };
+      }
     }
 
     function saveUpgradeDailyState(state) {
-      try { localStorage.setItem('prisma_upgrade_state', JSON.stringify(state)); } catch {}
+      safeLsSet(upgradeStorageKey, JSON.stringify(state));
     }
 
     function computeUpgradeChance() {
@@ -13724,28 +13869,47 @@
     }
 
     if (upgGoBtn) {
-      upgGoBtn.addEventListener('click', () => {
-        if (upgSpinning) return;
-        const tgtDeck = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
-        const st = getUpgradeDailyState();
-        const sourceUids = upgSelectedSourceUids.map(String);
-        const sourceSet = new Set(sourceUids);
-        const sources = pulledCards.filter((c) => sourceSet.has(String(c.uid)));
-        if (!sources.length || sources.length !== sourceUids.length || !tgtDeck) return;
-        if (pulledCards.length <= sources.length) return;
-
-        const chance = computeUpgradeChance();
-        if (chance < UPGRADE_MIN_CHANCE) return;
-        const targetVariantAtSpin = upgTargetVariant;
-        const sourceCount = sources.length;
-
-        const spentCoins = Math.min(coins, upgAddedCoins);
+      upgGoBtn.addEventListener('click', async () => {
+        if (upgSpinning || inventoryChangeInFlight) return;
         upgSpinning = true;
         upgResultBanner.className = 'upgrade-result-banner';
         updateUpgradeWheelUI();
 
+        const result = await commitInventoryChange(() => {
+          const target = CARDS_DECK.find((card) => card.id === upgSelectedTargetId);
+          const sourceUids = new Set(upgSelectedSourceUids.map(String));
+          const remaining = pulledCards.filter((card) => !sourceUids.has(String(card.uid)));
+          const sourceCount = pulledCards.length - remaining.length;
+          if (!target || !sourceCount || sourceCount !== sourceUids.size || !remaining.length) return null;
+          if (upgAddedCoins > coins) return null;
+          const chance = computeUpgradeChance();
+          if (chance < UPGRADE_MIN_CHANCE) return null;
+          const isWin = Math.random() * 100 < chance;
+          const card = isWin ? createCardEntry({
+            ...target, variant: upgTargetVariant, floatVal: rollCS2Float(),
+            wearSeed: Math.floor(1 + Math.random() * 999999), upgradedChance: chance
+          }) : null;
+          const ratingGain = isWin ? Math.max(5, Math.round((100 - chance) * 0.8)) : 0;
+          const dropEvent = card && getDropEvent(card);
+          return {
+            cards: card ? [card, ...remaining] : remaining,
+            coins: coins - upgAddedCoins,
+            upgradeRating: getUpgradeDailyState().rating + ratingGain,
+            chance, isWin, card, ratingGain, sourceCount,
+            dropEvents: dropEvent ? [dropEvent] : []
+          };
+        });
+
+        if (!result) {
+          upgSpinning = false;
+          renderUpgradeView();
+          spawnCoinToast('Апгрейд не подтверждён', coinsPill);
+          return;
+        }
+
+        const userId = currentUser?.id;
+        const { chance, isWin, card, ratingGain, sourceCount } = result;
         const winArcDeg = (chance / 100) * 360;
-        const isWin = Math.random() * 100 < chance;
         const stopDeg = isWin
           ? (4 + Math.random() * Math.max(4, winArcDeg - 8))
           : (winArcDeg + 6 + Math.random() * Math.max(10, 360 - winArcDeg - 12));
@@ -13775,48 +13939,26 @@
             return;
           }
 
-          if (spentCoins > 0) {
-            coins = Math.max(0, coins - spentCoins);
+          if (currentUser?.id !== userId) {
+            upgSpinning = false;
+            renderUpgradeView();
+            return;
           }
-          pulledCards = pulledCards.filter((c) => !sourceSet.has(String(c.uid)));
-
-          let dropEvent = null;
           if (isWin) {
-            const newCard = {
-              ...tgtDeck,
-              uid: Date.now() + Math.random(),
-              variant: targetVariantAtSpin,
-              floatVal: rollCS2Float(),
-              wearSeed: Math.floor(1 + Math.random() * 999999),
-              upgradedChance: chance
-            };
-            pulledCards.unshift(newCard);
-            const ratingGain = Math.max(5, Math.round((100 - chance) * 0.8));
-            st.rating += ratingGain;
             playSFX('upgradeWin', { volume: 0.55, reverb: 0.35 });
-            if (typeof burstFx2D === 'function') burstFx2D(newCard.tier, { count: 32, y: window.innerHeight * 0.42 });
-            upgResultBanner.textContent = `Успех! Получена «${newCard.name}» (${chance}%) · +${ratingGain} к рейтингу. Сгорело карт: ${sourceCount}`;
+            if (typeof burstFx2D === 'function') burstFx2D(card.tier, { count: 32, y: window.innerHeight * 0.42 });
+            upgResultBanner.textContent = `Успех! Получена «${card.name}» (${chance}%) · +${ratingGain} к рейтингу. Сгорело карт: ${sourceCount}`;
             upgResultBanner.className = 'upgrade-result-banner win';
-            dropEvent = {
-              cardId: newCard.id,
-              cardName: newCard.name,
-              tier: newCard.tier,
-              variant: newCard.variant,
-              floatVal: newCard.floatVal
-            };
           } else {
             playSFX('click', { volume: 0.45, reverb: 0.18, pitchShift: -0.35 });
             upgResultBanner.textContent = `Не повезло. Сгорело карт: ${sourceCount}`;
             upgResultBanner.className = 'upgrade-result-banner lose';
           }
 
-          saveUpgradeDailyState(st);
           upgSelectedSourceUids = [];
           upgSelectedTargetId = null;
           upgAddedCoins = 0;
           upgSpinning = false;
-          saveStats();
-          saveCollection(dropEvent);
           renderUpgradeView();
         }
 
@@ -14239,8 +14381,15 @@
         return;
       }
       const accountChanged = !currentUser || !user || Number(currentUser.id) !== Number(user.id);
-      currentUser = user;
+      if (accountChanged) {
+        clearTimeout(syncTimer);
+        syncTimer = null;
+        syncQueued = false;
+        pendingDropEvents = [];
+      }
+      currentUser = accountChanged ? user : { ...currentUser, ...user };
       if (user) {
+        if (accountChanged || typeof user.pityCount === 'number') setPityCount(user.pityCount);
         lastSessionRefreshAt = Date.now();
         if (accountChanged) {
           friendsLoadedAt = 0;
@@ -14266,7 +14415,7 @@
           safeLsSet('prisma_duel_locked', JSON.stringify(duelLockedIds));
         }
         if (typeof user.totalOpened === 'number') {
-          totalOpenedCount = Math.max(totalOpenedCount, user.totalOpened, pulledCards.length);
+          totalOpenedCount = Math.max(accountChanged ? 0 : totalOpenedCount, user.totalOpened, pulledCards.length);
           safeLsSet('prisma_total_opened', String(totalOpenedCount));
         }
         updateTotalOpenedUI();
@@ -14287,7 +14436,7 @@
         if (typeof user.packsRefillAt === 'number' && user.packsRefillAt > 0) {
           refillAnchorMs = user.packsRefillAt;
           safeLsSet('prisma_refill_anchor', String(refillAnchorMs));
-        } else if (packsCount >= MAX_FREE_STACK) {
+        } else if (accountChanged || packsCount >= MAX_FREE_STACK) {
           refillAnchorMs = 0;
           safeLsRemove('prisma_refill_anchor');
         }
@@ -14296,8 +14445,7 @@
         if (collectionView.classList.contains('active')) renderCollection();
         if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
         renderProfileShowcase();
-        if (stage === 'empty' && packsCount > 0) preparePack();
-        else if (stage === 'empty') updateEmptyPackTimerUI();
+        tabCollectionCount.textContent = pulledCards.length;
 
         hudAccountLabel.textContent = user.nickname.slice(0, 12);
         renderAvatarContent(hudAvatar, user.avatar || '🦊');
@@ -14309,6 +14457,7 @@
         selectedAvatar = user.avatar || '🦊';
         renderAvatarContent(profileAvatarPreview, selectedAvatar);
         updateAvatarPresetSelection();
+        syncPackSceneForInventory(accountChanged);
 
         if (newRecoveryCode) {
           recoveryCodeValue.textContent = newRecoveryCode;
@@ -14318,6 +14467,10 @@
         if (typeof updateReferralBox === 'function') updateReferralBox(user);
         if (typeof fetchNotifications === 'function') fetchNotifications({ showToasts: false });
       } else {
+        setPityCount(0);
+        safeLsRemove(craftStorageKey);
+        safeLsRemove(upgradeStorageKey);
+        syncPackSceneForInventory(true);
         lastSessionRefreshAt = 0;
         friendsLoadedAt = 0;
         duelsLoadedAt = 0;
@@ -14464,6 +14617,9 @@
           coins,
           packsCount,
           packInventory,
+          pityCount,
+          upgradeRating: getUpgradeDailyState().rating,
+          craftUsage: getCraftUsage(),
           cards: pulledCards.map(serializeCardForCloud)
         };
         const refBy = localStorage.getItem('prisma_ref_by');
@@ -14732,6 +14888,7 @@
     const giftModalTitle = document.getElementById('gift-modal-title');
     const giftCardGrid = document.getElementById('gift-card-grid');
     const giftModalMsg = document.getElementById('gift-modal-msg');
+    let giftSending = false;
     let giftTargetFriend = null;
 
     giftModalClose.addEventListener('click', () => { giftModal.classList.remove('open'); });
@@ -14786,21 +14943,32 @@
             </div>
           `;
           btn.addEventListener('click', async () => {
+            if (!currentUser || giftSending || inventoryChangeInFlight) return;
+            giftSending = true;
+            const userId = currentUser.id;
+            let confirmed = false;
             giftModalMsg.textContent = 'Отправка...';
             giftModalMsg.className = 'form-msg';
             try {
-              const res = await fetch('/api/friends', {
+              const body = JSON.stringify({
+                action: 'gift-card',
+                username: friend.username,
+                cardId: deckItem.id,
+                userId,
+                progressVersion: Number(currentUser.progressVersion) || 0,
+                operationId: createOperationId()
+              });
+              const send = () => fetch('/api/friends', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  action: 'gift-card',
-                  username: friend.username,
-                  cardId: deckItem.id,
-                  userId: currentUser?.id,
-                  progressVersion: Math.max(0, Number(currentUser?.progressVersion) || 0)
-                })
+                signal: AbortSignal.timeout(10000),
+                body
               });
+              let res = await send().catch(() => null);
+              if (currentUser?.id !== userId) return;
+              if (!res || res.status >= 500) res = await send();
               const data = await res.json();
+              if (currentUser?.id !== userId) return;
               if (res.status === 409 && data.user) {
                 applyLoggedInUser(data.user);
                 giftModalMsg.textContent = data.error || 'Профиль обновился, попробуй ещё раз';
@@ -14816,10 +14984,17 @@
               if (data.user) applyLoggedInUser(data.user);
               giftModalMsg.textContent = data.message || 'Подарок отправлен!';
               giftModalMsg.className = 'form-msg ok';
-              setTimeout(() => { giftModal.classList.remove('open'); loadFriends(); }, 900);
+              confirmed = true;
+              setTimeout(() => {
+                giftSending = false;
+                giftModal.classList.remove('open');
+                loadFriends();
+              }, 900);
             } catch {
               giftModalMsg.textContent = 'Нет связи с сервером';
               giftModalMsg.className = 'form-msg err';
+            } finally {
+              if (!confirmed) giftSending = false;
             }
           });
           giftCardGrid.appendChild(btn);
@@ -15708,32 +15883,21 @@
 
     async function flushCardsToCloudNow() {
       if (devModeActive || !currentUser) return;
-      clearTimeout(syncTimer);
-      try {
-        await fetch('/api/progress', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            coins,
-            packsCount,
-            packInventory,
-            cards: pulledCards.map(serializeCardForCloud),
-            showcase: buildShowcasePayload()
-          })
-        });
-      } catch {}
+      if (progressRequest) await progressRequest;
+      if (currentUser && syncTimer && !inventoryChangeInFlight) {
+        const saved = await sendProgressNow(buildProgressPayload());
+        if (saved) applyGlobalOpenedPacks(saved.globalOpenedPacks);
+      }
     }
 
-    function applyServerCardsFromDuel(serverCards) {
-      if (!Array.isArray(serverCards)) return;
-      invalidateCardViews();
-      pulledCards = serverCards.map((c) => hydrateCardForDuel(c)).filter(Boolean);
-      localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
-      tabCollectionCount.textContent = pulledCards.length;
-      if (collectionView.classList.contains('active')) renderCollection();
-      if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
+    function applyServerCardsFromDuel(duel) {
+      if (!Array.isArray(duel.myCards) || currentUser?.id !== duel.me.id
+          || duel.myProgressVersion < Number(currentUser.progressVersion || 0)) return;
+      currentUser.progressVersion = duel.myProgressVersion;
+      pulledCards = duel.myCards.map(hydrateCardForDuel).filter(Boolean);
+      saveCollection(null, { sync: false });
+      if (upgradeView?.classList.contains('active')) renderUpgradeView();
       duelsLoadedAt = 0;
-      renderProfileShowcase();
     }
 
     function renderDuelHand(duel) {
@@ -15861,7 +16025,7 @@
         fetch('/api/duel', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'timeout', duelId: duel.id })
+          body: JSON.stringify({ action: 'timeout', duelId: duel.id, roundNumber: duel.roundNumber })
         })
           .then((r) => (r.ok ? r.json() : null))
           .then((d) => { if (d?.duel) renderDuelArena(d.duel); })
@@ -16066,7 +16230,7 @@
         if (isFreshResolve) {
           duelLastResolvedKey = resKey;
           duelSelectedUid = null;
-          if (Array.isArray(duel.myCards)) applyServerCardsFromDuel(duel.myCards);
+          if (Array.isArray(duel.myCards)) applyServerCardsFromDuel(duel);
           if (duel.iWonMatch || (!duel.isMatchOver && duel.iWon)) {
             playSFX('legendary', { volume: 0.58, reverb: 0.45 });
             burstFx2D('legendary', { count: 36, y: window.innerHeight * 0.42 });
@@ -16319,7 +16483,7 @@
           const res = await fetch('/api/duel', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'commit', duelId: activeDuelData.id, cardUid: duelSelectedUid })
+            body: JSON.stringify({ action: 'commit', duelId: activeDuelData.id, cardUid: duelSelectedUid, roundNumber: activeDuelData.roundNumber })
           });
           const data = await res.json();
           if (res.ok && data.duel) {
@@ -16345,7 +16509,7 @@
           const res = await fetch('/api/duel', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'next_round', duelId: activeDuelData.id })
+            body: JSON.stringify({ action: 'next_round', duelId: activeDuelData.id, roundNumber: activeDuelData.roundNumber })
           });
           const data = await res.json();
           if (res.ok && data.duel) {
@@ -16446,11 +16610,11 @@
             lastNotifiedInviteId = inv.id;
             playSFX('duelInvite', { volume: 0.32, reverb: 0.3 });
           }
-        } else if (data.activeDuelId && (data.activeDuelStatus === 'active' || (data.activeDuelStatus === 'pending' && data.activeDuelIsChallenger))) {
+        } else if (data.activeDuelId && (['active', 'resolved', 'resolving'].includes(data.activeDuelStatus) || (data.activeDuelStatus === 'pending' && data.activeDuelIsChallenger))) {
           const opp = data.activeDuelOpponent || {};
           currentPendingInvite = { id: data.activeDuelId, isResume: true };
           renderAvatarContent(duelInvAvatar, opp.avatar || '⚔');
-          duelInvTitle.textContent = data.activeDuelStatus === 'active'
+          duelInvTitle.textContent = data.activeDuelStatus !== 'pending'
             ? `Дуэль с ${opp.nickname || opp.username} идёт!`
             : `Ожидаем ${opp.nickname || opp.username}…`;
           duelInvAccept.textContent = 'Вернуться';

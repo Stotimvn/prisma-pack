@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody, getGlobalOpenedPacks, normalizePackInventory, packInventoryTotal, sanitizeUser } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, readJsonBody, getGlobalOpenedPacks, normalizePackInventory, normalizePityCount, normalizeUpgradeRating, normalizeCraftUsage, packInventoryTotal, sanitizeUser } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
@@ -23,10 +23,24 @@ export default async function handler(req, res) {
       && Number.isFinite(Number(body.progressVersion))
       ? Math.max(0, Math.floor(Number(body.progressVersion)))
       : -1;
+    const operationId = typeof body.operationId === 'string' && body.operationId.length <= 64
+      ? body.operationId : null;
+    const sql = getSql();
+    const alreadySaved = (state) => operationId && state?.last_progress_operation === operationId
+      && Number(state.progress_version) === baseVersion + 1;
+    const respondSaved = async (version) => res.status(200).json({
+      ok: true,
+      globalOpenedPacks: await getGlobalOpenedPacks(sql),
+      progressVersion: Number(version) || 0
+    });
+    if (alreadySaved(user)) return await respondSaved(user.progress_version);
 
-    const coins = Math.max(0, Math.min(999999, Math.floor(Number(body.coins) || 0)));
-    const packsCount = Math.max(0, Math.min(999, Math.floor(Number(body.packsCount) || 0)));
-    const cards = Array.isArray(body.cards) ? body.cards.slice(0, 300) : [];
+    const coins = Math.max(0, Math.min(999999, Math.floor(Number(body.coins ?? user.coins) || 0)));
+    const packsCount = Math.max(0, Math.min(999, Math.floor(Number(body.packsCount ?? user.packs_count) || 0)));
+    const cards = Array.isArray(body.cards) ? body.cards : user.cards_json;
+    const pityCount = body.pityCount == null ? user.pity_count : normalizePityCount(body.pityCount);
+    const upgradeRating = normalizeUpgradeRating(body.upgradeRating ?? user.upgrade_rating);
+    const craftUsage = normalizeCraftUsage(body.craftUsage ?? user.craft_usage_json);
     const showcase = Array.isArray(body.showcase) ? body.showcase.slice(0, 3) : null;
     const duelLockedIds = Array.isArray(body.duelLockedIds)
       ? body.duelLockedIds.filter((x) => typeof x === 'string').slice(0, 100)
@@ -35,7 +49,6 @@ export default async function handler(req, res) {
       ? Math.max(0, Math.min(9999999, Math.floor(Number(body.totalOpened))))
       : null;
 
-    const sql = getSql();
     const nextInventory = normalizePackInventory(
       body.packInventory !== undefined ? body.packInventory : user.pack_inventory_json,
       packsCount
@@ -56,13 +69,29 @@ export default async function handler(req, res) {
           showcase_json = ${JSON.stringify(nextShowcase)}::jsonb,
           duel_locked_ids_json = ${JSON.stringify(nextLocked)}::jsonb,
           total_opened = ${nextTotalOpened},
+          pity_count = ${pityCount},
+          upgrade_rating = ${upgradeRating},
+          craft_usage_json = ${JSON.stringify(craftUsage)}::jsonb,
+          last_progress_operation = ${operationId},
           progress_version = progress_version + 1
       WHERE id = ${user.id}
         AND progress_version = ${baseVersion}
+        AND NOT EXISTS (
+          SELECT 1 FROM duels d
+          CROSS JOIN LATERAL (
+            SELECT CASE WHEN d.p1_id = users.id THEN d.p1_stake_uid ELSE d.p2_stake_uid END AS uid
+          ) stake
+          WHERE (d.p1_id = users.id OR d.p2_id = users.id)
+            AND NOT d.is_match_over AND d.status IN ('active', 'resolved', 'resolving')
+            AND stake.uid IS NOT NULL
+            AND EXISTS (SELECT 1 FROM jsonb_array_elements(users.cards_json) c WHERE c->>'uid' = stake.uid)
+            AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(${JSON.stringify(cards)}::jsonb) c WHERE c->>'uid' = stake.uid)
+        )
       RETURNING progress_version
     `;
     if (!updated[0]) {
       const fresh = await getAuthUser(req);
+      if (alreadySaved(fresh)) return await respondSaved(fresh.progress_version);
       return res.status(409).json({
         conflict: true,
         error: 'Прогресс изменился',
@@ -71,30 +100,35 @@ export default async function handler(req, res) {
     }
 
     // Записываем редкие дропы в общую ленту друзей (Эпик+, Хром или Золото)
-    const dropEvent = body.dropEvent;
-    if (dropEvent && typeof dropEvent === 'object' && dropEvent.cardId && dropEvent.cardName) {
-      const tier = String(dropEvent.tier || 'common');
-      const variant = String(dropEvent.variant || 'normal');
-      const isNotable = tier === 'epic' || tier === 'legendary' || variant === 'chrome' || variant === 'gold';
-      if (isNotable) {
-        const floatVal = typeof dropEvent.floatVal === 'number' ? Math.max(0, Math.min(1, dropEvent.floatVal)) : null;
+    const rawEvents = Array.isArray(body.dropEvents) ? body.dropEvents.slice(0, 40) : [body.dropEvent];
+    const events = rawEvents.filter((event) => event?.cardId && event?.cardName
+      && (event.tier === 'epic' || event.tier === 'legendary' || event.variant === 'chrome' || event.variant === 'gold'));
+    if (events.length) {
+      // Ошибка ленты не отменяет уже сохранённое открытие.
+      try {
+        const entries = events.map((event) => ({
+          card_id: String(event.cardId).slice(0, 16),
+          card_name: String(event.cardName).slice(0, 48),
+          tier: String(event.tier || 'common').slice(0, 16),
+          variant: String(event.variant || 'normal').slice(0, 16),
+          float_val: typeof event.floatVal === 'number' ? Math.max(0, Math.min(1, event.floatVal)) : null
+        }));
         await sql`
           INSERT INTO drop_events (user_id, card_id, card_name, tier, variant, float_val)
-          VALUES (${user.id}, ${String(dropEvent.cardId).slice(0, 16)}, ${String(dropEvent.cardName).slice(0, 48)}, ${tier.slice(0, 16)}, ${variant.slice(0, 16)}, ${floatVal})
+          SELECT ${user.id}, e.card_id, e.card_name, e.tier, e.variant, e.float_val
+          FROM jsonb_to_recordset(${JSON.stringify(entries)}::jsonb)
+            AS e(card_id text, card_name text, tier text, variant text, float_val double precision)
         `;
         await sql`
           DELETE FROM drop_events
           WHERE id NOT IN (SELECT id FROM drop_events ORDER BY id DESC LIMIT 40)
         `;
+      } catch (err) {
+        console.error('progress drop events error:', err);
       }
     }
 
-    const globalOpenedPacks = await getGlobalOpenedPacks(sql);
-    return res.status(200).json({
-      ok: true,
-      globalOpenedPacks,
-      progressVersion: Number(updated[0].progress_version) || 0
-    });
+    return await respondSaved(updated[0].progress_version);
   } catch (err) {
     console.error('progress error:', err);
     return res.status(500).json({ error: 'Ошибка сохранения прогресса' });

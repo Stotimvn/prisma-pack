@@ -86,6 +86,16 @@ export async function ensureSchema() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS progress_version INTEGER NOT NULL DEFAULT 0
   `;
   await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS pity_count INTEGER NOT NULL DEFAULT 0
+  `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS last_progress_operation TEXT
+  `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS upgrade_rating INTEGER NOT NULL DEFAULT 0,
+                      ADD COLUMN IF NOT EXISTS craft_usage_json JSONB NOT NULL DEFAULT '{}'::jsonb
+  `;
+  await sql`
     ALTER TABLE users ADD COLUMN IF NOT EXISTS pack_inventory_json JSONB NOT NULL DEFAULT '{}'::jsonb
   `;
   await sql`
@@ -525,6 +535,19 @@ export const FREE_PACK_INTERVAL_MS = 10 * 60 * 1000;
 export const FREE_TIMER_SERIES = 's2';
 export const PACK_SERIES_IDS = ['s1', 's2'];
 
+export function normalizePityCount(value) {
+  return Math.max(0, Math.min(4, Math.floor(Number(value) || 0)));
+}
+
+export function normalizeCraftUsage(value) {
+  if (typeof value?.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.day)) return {};
+  return { day: value.day, count: Math.max(0, Math.min(10, Math.floor(Number(value.count) || 0))) };
+}
+
+export function normalizeUpgradeRating(value) {
+  return Math.max(0, Math.min(2147483647, Math.floor(Number(value) || 0)));
+}
+
 export function normalizePackInventory(raw, fallbackTotal = 0, maxTotal = 999) {
   const out = {};
   PACK_SERIES_IDS.forEach((id) => { out[id] = 0; });
@@ -576,7 +599,7 @@ export async function getGlobalOpenedPacks(sql) {
   }
 }
 
-export async function getAuthUser(req) {
+export async function getAuthUser(req, retryRefill = true) {
   await ensureSchema();
   const cookies = parseCookies(req);
   const token = cookies.prisma_session;
@@ -586,7 +609,9 @@ export async function getAuthUser(req) {
   const rows = await sql`
     SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.pack_inventory_json, u.cards_json,
            u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
-           u.referral_count, u.duel_cooldowns_json, u.duel_locked_ids_json, u.total_opened, u.packs_refill_at, u.progress_version, u.created_at
+           u.referral_count, u.duel_cooldowns_json, u.duel_locked_ids_json, u.total_opened,
+           u.packs_refill_at, u.progress_version, u.pity_count, u.last_progress_operation,
+           u.upgrade_rating, u.craft_usage_json, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -605,7 +630,12 @@ export async function getAuthUser(req) {
     const anchorMs = u.packs_refill_at ? new Date(u.packs_refill_at).getTime() : 0;
     if (!anchorMs || anchorMs > now) {
       const iso = new Date(now).toISOString();
-      await sql`UPDATE users SET packs_refill_at = ${iso} WHERE id = ${u.id}`;
+      await sql`
+        UPDATE users SET packs_refill_at = ${iso}
+        WHERE id = ${u.id}
+          AND progress_version = ${u.progress_version}
+          AND packs_refill_at IS NOT DISTINCT FROM ${u.packs_refill_at}::timestamptz
+      `;
       u.packs_refill_at = iso;
     } else {
       const elapsed = now - anchorMs;
@@ -617,20 +647,33 @@ export async function getAuthUser(req) {
         const nextRefillIso = nextPacks >= FREE_PACK_STACK_MAX
           ? null
           : new Date(anchorMs + earned * FREE_PACK_INTERVAL_MS).toISOString();
-        await sql`
+        const [refilled] = await sql`
           UPDATE users
           SET packs_count = ${nextPacks},
               pack_inventory_json = ${JSON.stringify(packInventory)}::jsonb,
-              packs_refill_at = ${nextRefillIso}
+              packs_refill_at = ${nextRefillIso},
+              progress_version = progress_version + 1
           WHERE id = ${u.id}
+            AND progress_version = ${u.progress_version}
+            AND packs_refill_at = ${u.packs_refill_at}
+          RETURNING progress_version
         `;
-        u.packs_count = nextPacks;
-        u.pack_inventory_json = packInventory;
-        u.packs_refill_at = nextRefillIso;
+        if (!refilled && retryRefill) return getAuthUser(req, false);
+        if (refilled) {
+          u.packs_count = nextPacks;
+          u.pack_inventory_json = packInventory;
+          u.packs_refill_at = nextRefillIso;
+          u.progress_version = refilled.progress_version;
+        }
       }
     }
   } else if (u.packs_refill_at) {
-    await sql`UPDATE users SET packs_refill_at = NULL WHERE id = ${u.id}`;
+    await sql`
+      UPDATE users SET packs_refill_at = NULL
+      WHERE id = ${u.id}
+        AND progress_version = ${u.progress_version}
+        AND packs_refill_at = ${u.packs_refill_at}
+    `;
     u.packs_refill_at = null;
   }
 
@@ -690,6 +733,9 @@ export function sanitizeUser(u) {
     totalOpened: Math.max(Number(u.total_opened) || 0, Array.isArray(u.cards_json) ? u.cards_json.length : 0),
     packsRefillAt: u.packs_refill_at ? new Date(u.packs_refill_at).getTime() : null,
     progressVersion: Number(u.progress_version) || 0,
+    ...(u.pity_count !== undefined && { pityCount: normalizePityCount(u.pity_count) }),
+    ...(u.upgrade_rating !== undefined && { upgradeRating: normalizeUpgradeRating(u.upgrade_rating) }),
+    ...(u.craft_usage_json !== undefined && { craftUsage: normalizeCraftUsage(u.craft_usage_json) }),
     createdAt: u.created_at
   };
 }
@@ -711,6 +757,7 @@ export function readJsonBody(req) {
   if (req.body && typeof req.body === 'object') return Promise.resolve(req.body);
   return new Promise((resolve, reject) => {
     let data = '';
+    req.setEncoding('utf8');
     req.on('data', (chunk) => {
       data += chunk;
       if (data.length > 500000) reject(new Error('Payload too large'));

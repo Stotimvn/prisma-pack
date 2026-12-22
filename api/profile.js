@@ -152,13 +152,20 @@ export default async function handler(req, res) {
       const nextStreak = user.last_daily_claim === yesterday ? ((prevStreak % 7) + 1) : 1;
       const reward = DAILY_REWARDS[nextStreak - 1] || DAILY_REWARDS[0];
 
+      const inventory = normalizePackInventory(user.pack_inventory_json, user.packs_count);
       const nextInventory = addPacksToInventory(
-        normalizePackInventory(user.pack_inventory_json, user.packs_count),
+        inventory,
         FREE_TIMER_SERIES,
         reward.packs || 0
       );
       const nextPacks = packInventoryTotal(nextInventory);
       const nextCoins = Math.min(999999, (Number(user.coins) || 0) + (reward.coins || 0));
+      if (nextPacks - packInventoryTotal(inventory) < (reward.packs || 0)) {
+        return res.status(400).json({ error: 'Освободи место для паков и забери награду', user: sanitizeUser(user) });
+      }
+      if (reward.coins && nextCoins - Number(user.coins) < reward.coins) {
+        return res.status(400).json({ error: 'Освободи место для жетонов и забери награду', user: sanitizeUser(user) });
+      }
 
       const updated = await sql`
         UPDATE users
@@ -167,11 +174,12 @@ export default async function handler(req, res) {
             coins = ${nextCoins},
             daily_streak = ${nextStreak},
             last_daily_claim = ${today},
+            pity_count = CASE WHEN ${Boolean(reward.guaranteeEpic)} THEN 4 ELSE pity_count END,
             progress_version = progress_version + 1
         WHERE id = ${user.id}
           AND progress_version = ${progressVersion}
           AND (last_daily_claim IS NULL OR last_daily_claim < ${today})
-        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, progress_version, created_at
+        RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, progress_version, pity_count, created_at
       `;
       if (!updated[0]) {
         const fresh = await freshConflictUser();
