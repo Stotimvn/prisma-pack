@@ -5252,56 +5252,29 @@
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 20%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 80%);
       background-size: 220% 100%;
     }
-    /* --- ВКЛАДКА АПГРЕЙД (CS2 ДУАЛ-СЛОТ + КРУГОВОЙ СПИННЕР) --- */
+    /* --- ВКЛАДКА АПГРЕЙД (CS2 PRO UPGRADER ПО МАКЕТУ) --- */
     .upgrade-shell {
       width: 100%;
-      max-width: 780px;
+      max-width: 1040px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 14px;
-      padding-bottom: 32px;
+      padding-bottom: 36px;
     }
-    .upgrade-card {
-      background: var(--surface-solid);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 20px;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-direction: column;
-      gap: 18px;
-    }
-    [data-theme="dark"] .upgrade-card {
-      background: rgba(15, 22, 38, 0.92);
-      border-color: rgba(255, 255, 255, 0.1);
-    }
-    .upgrade-head {
+    .upgrade-top-meta {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .upgrade-title {
-      font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: 16px;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      color: var(--ink);
-    }
-    .upgrade-badges {
-      display: flex;
-      align-items: center;
+      justify-content: flex-end;
       gap: 8px;
-      flex-wrap: wrap;
+      min-height: 26px;
     }
     .upgrade-pill {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      height: 26px;
-      padding: 0 10px;
+      height: 28px;
+      padding: 0 11px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.06);
       border: 1px solid var(--border);
@@ -5311,7 +5284,7 @@
       color: var(--ink-2);
     }
     [data-theme="dark"] .upgrade-pill {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(15, 23, 42, 0.72);
       border-color: rgba(255, 255, 255, 0.1);
       color: #cbd5e1;
     }
@@ -5321,52 +5294,101 @@
       color: #d97706;
     }
     [data-theme="dark"] .upgrade-pill.luck { color: #fbbf24; }
-    .upgrade-stage {
-      display: grid;
-      grid-template-columns: 1fr 168px 1fr;
-      align-items: center;
-      gap: 16px;
+    .upgrade-pill.gold-val {
+      color: #d97706;
+      border-color: rgba(245, 158, 11, 0.3);
+      background: rgba(245, 158, 11, 0.08);
     }
-    .upgrade-slot-col {
+    [data-theme="dark"] .upgrade-pill.gold-val {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .upgrade-arena {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 264px minmax(0, 1fr);
+      align-items: stretch;
+      gap: 18px;
+    }
+    .upg-showcase-card {
+      position: relative;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 18px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .upgrade-slot-kicker {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px;
+    [data-theme="dark"] .upg-showcase-card {
+      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(11, 16, 28, 0.96));
+      border-color: rgba(255, 255, 255, 0.09);
+    }
+    .upg-showcase-card.has-card {
+      border-color: var(--panel-glow, rgba(56, 189, 248, 0.45));
+      box-shadow: inset 0 0 42px -18px var(--panel-glow, rgba(56, 189, 248, 0.35)), 0 10px 30px -16px rgba(0, 0, 0, 0.5);
+    }
+    .upg-showcase-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 38%, var(--panel-glow-soft, transparent) 0%, transparent 66%);
+      pointer-events: none;
+    }
+    .upg-clear-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.08);
+      color: var(--ink-2);
+      font-size: 14px;
       font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--ink-3);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 3;
+      transition: background 0.14s ease, color 0.14s ease;
     }
+    [data-theme="dark"] .upg-clear-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #cbd5e1;
+    }
+    .upg-clear-btn:hover { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+    .upg-showcase-card.has-card .upg-clear-btn { display: inline-flex; }
+
     .upgrade-slot-box {
-      width: 100%;
-      max-width: 176px;
+      position: relative;
+      z-index: 1;
+      width: 148px;
       aspect-ratio: 63 / 88;
-      border-radius: 16px;
+      border-radius: 14px;
       border: 1.5px dashed var(--border-strong);
-      background: rgba(15, 23, 42, 0.03);
+      background: rgba(15, 23, 42, 0.04);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      position: relative;
       overflow: hidden;
-      cursor: pointer;
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     [data-theme="dark"] .upgrade-slot-box {
       background: rgba(255, 255, 255, 0.03);
-      border-color: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.14);
     }
-    .upgrade-slot-box:hover { transform: translateY(-2px); }
     .upgrade-slot-box.filled {
       border-style: solid;
       border-color: var(--slot-glow, #38bdf8);
-      box-shadow: 0 0 24px -6px var(--slot-glow, rgba(56, 189, 248, 0.45));
+      box-shadow: 0 0 26px -6px var(--slot-glow, rgba(56, 189, 248, 0.6));
       background: transparent;
     }
     .upgrade-slot-box img {
@@ -5379,80 +5401,195 @@
       text-align: center;
       padding: 12px;
       color: var(--ink-3);
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
-      line-height: 1.35;
+      line-height: 1.4;
     }
     .upgrade-slot-meta {
+      position: relative;
+      z-index: 1;
       text-align: center;
-      min-height: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      min-height: 38px;
     }
     .upgrade-slot-name {
-      font-size: 12.5px;
-      font-weight: 700;
+      font-size: 13.5px;
+      font-weight: 800;
       color: var(--ink);
+      max-width: 240px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 176px;
     }
     .upgrade-slot-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--ink-3);
+      font-size: 12px;
+      font-weight: 700;
+      color: #d97706;
     }
+    [data-theme="dark"] .upgrade-slot-val { color: #fbbf24; }
+    .upg-coin-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      box-shadow: 0 0 6px rgba(245, 158, 11, 0.55);
+      flex-shrink: 0;
+    }
+
     .upgrade-coins-box {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 176px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      margin-top: 2px;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
     }
+    [data-theme="dark"] .upgrade-coins-box { border-top-color: rgba(255, 255, 255, 0.07); }
     .upgrade-coins-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       font-size: 11px;
       font-weight: 700;
+      color: var(--ink-3);
+    }
+    .upgrade-coins-track-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .upgrade-coins-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      font-weight: 700;
       color: var(--ink-2);
+      white-space: nowrap;
     }
     .upgrade-coins-slider {
-      width: 100%;
+      flex: 1;
       accent-color: #f59e0b;
       cursor: pointer;
     }
+
+    .upg-presets-row {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    [data-theme="dark"] .upg-presets-row { border-top-color: rgba(255, 255, 255, 0.07); }
+    .upg-preset-btn {
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.05);
+      color: var(--ink-2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+    }
+    [data-theme="dark"] .upg-preset-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+    }
+    .upg-preset-btn:hover:not(:disabled) {
+      border-color: rgba(245, 158, 11, 0.55);
+      color: var(--ink);
+      background: rgba(245, 158, 11, 0.12);
+    }
+    [data-theme="dark"] .upg-preset-btn:hover:not(:disabled) { color: #fbbf24; }
+    .upg-preset-btn.active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+    [data-theme="dark"] .upg-preset-btn.active { color: #fde047; }
+    .upg-preset-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    /* Центральное CS2-колесо + кнопка прямо под ним */
+    .upg-center-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 4px 0;
+    }
     .upgrade-wheel-wrap {
       position: relative;
-      width: 164px;
-      height: 164px;
-      margin: 0 auto;
+      width: 236px;
+      height: 236px;
       display: flex;
       align-items: center;
       justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.06) 0%, rgba(15, 23, 42, 0.12) 100%);
+      box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.14);
+    }
+    [data-theme="dark"] .upgrade-wheel-wrap {
+      background: radial-gradient(circle at 50% 50%, #111827 0%, #090e1a 74%, #060912 100%);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.07);
     }
     .upgrade-wheel-svg {
-      width: 164px;
-      height: 164px;
+      width: 236px;
+      height: 236px;
       transform: rotate(-90deg);
       overflow: visible;
     }
+    .upgrade-wheel-outer-ticks {
+      fill: none;
+      stroke: rgba(148, 163, 184, 0.28);
+      stroke-width: 5;
+      stroke-dasharray: 2 7.2;
+    }
+    [data-theme="dark"] .upgrade-wheel-outer-ticks { stroke: rgba(255, 255, 255, 0.14); }
     .upgrade-wheel-track {
       fill: none;
-      stroke: rgba(148, 163, 184, 0.22);
-      stroke-width: 11;
+      stroke: rgba(148, 163, 184, 0.2);
+      stroke-width: 18;
     }
-    [data-theme="dark"] .upgrade-wheel-track {
-      stroke: rgba(255, 255, 255, 0.1);
+    [data-theme="dark"] .upgrade-wheel-track { stroke: rgba(255, 255, 255, 0.07); }
+    .upgrade-wheel-arc-outer {
+      fill: none;
+      stroke: #fbbf24;
+      stroke-width: 3;
+      transition: stroke-dashoffset 0.22s ease, stroke 0.22s ease;
     }
     .upgrade-wheel-arc {
       fill: none;
-      stroke: #38bdf8;
-      stroke-width: 11;
-      stroke-linecap: round;
-      transition: stroke-dashoffset 0.22s ease, stroke 0.22s ease;
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.45));
+      stroke: url(#upgGoldGrad);
+      stroke-width: 18;
+      stroke-linecap: butt;
+      transition: stroke-dashoffset 0.22s ease;
+      filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.5));
+    }
+    .upgrade-wheel-100 {
+      position: absolute;
+      top: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-3);
+      pointer-events: none;
     }
     .upgrade-wheel-needle-ring {
       position: absolute;
@@ -5463,59 +5600,96 @@
     }
     .upgrade-wheel-needle {
       position: absolute;
-      top: -4px;
+      top: -6px;
       left: 50%;
-      width: 4px;
-      height: 22px;
-      border-radius: 999px;
-      background: #0f172a;
-      box-shadow: 0 0 0 2px #ffffff, 0 2px 10px rgba(0, 0, 0, 0.45);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 13px solid #f59e0b;
       transform: translateX(-50%);
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.85));
     }
     [data-theme="dark"] .upgrade-wheel-needle {
-      background: #ffffff;
-      box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+      border-top-color: #fde047;
     }
     .upgrade-wheel-center {
       position: absolute;
-      inset: 0;
+      inset: 42px;
+      border-radius: 50%;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       pointer-events: none;
       text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.04), transparent 70%);
+    }
+    .upgrade-wheel-chevron {
+      position: absolute;
+      width: 72px;
+      height: 72px;
+      opacity: 0.07;
+      color: var(--ink);
+      pointer-events: none;
     }
     .upgrade-chance-val {
       font-family: 'Unbounded', 'Onest', sans-serif;
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 800;
-      color: var(--ink);
+      color: #d97706;
       line-height: 1;
+      position: relative;
+      z-index: 1;
+    }
+    [data-theme="dark"] .upgrade-chance-val {
+      color: #fde047;
+      text-shadow: 0 0 18px rgba(251, 191, 36, 0.35);
     }
     .upgrade-chance-sub {
-      margin-top: 4px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      margin-top: 5px;
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
       color: var(--ink-3);
+      position: relative;
+      z-index: 1;
+    }
+    .upgrade-cta-btn {
+      width: 100%;
+      height: 48px;
+      border-radius: 13px;
+      border: none;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #1c1304;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 22px -4px rgba(245, 158, 11, 0.5);
+      transition: transform 0.14s ease, filter 0.14s ease, opacity 0.14s ease;
+    }
+    .upgrade-cta-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .upgrade-cta-btn:active:not(:disabled) { transform: scale(0.985); }
+    .upgrade-cta-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      box-shadow: none;
     }
     .upgrade-result-banner {
       display: none;
+      width: 100%;
       align-items: center;
       justify-content: center;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
       font-weight: 700;
       text-align: center;
     }
     .upgrade-result-banner.win {
       display: flex;
       background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.4);
+      border: 1px solid rgba(16, 185, 129, 0.42);
       color: #059669;
     }
     [data-theme="dark"] .upgrade-result-banner.win { color: #34d399; }
@@ -5526,30 +5700,12 @@
       color: #dc2626;
     }
     [data-theme="dark"] .upgrade-result-banner.lose { color: #f87171; }
-    .upgrade-cta-btn {
-      width: 100%;
-      height: 48px;
-      border-radius: 14px;
-      border: none;
-      background: #0f172a;
-      color: #ffffff;
-      font-family: inherit;
-      font-size: 14.5px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease;
-    }
-    [data-theme="dark"] .upgrade-cta-btn {
-      background: #ffffff;
-      color: #0b0f1a;
-    }
-    .upgrade-cta-btn:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.94; }
-    .upgrade-cta-btn:active:not(:disabled) { transform: scale(0.985); }
-    .upgrade-cta-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+
+    /* Нижний двухколоночный инвентарь */
     .upgrade-pickers {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      gap: 14px;
     }
     .upgrade-picker-panel {
       background: var(--surface-solid);
@@ -5558,10 +5714,10 @@
       padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 12px;
     }
     [data-theme="dark"] .upgrade-picker-panel {
-      background: rgba(15, 22, 38, 0.88);
+      background: rgba(13, 19, 33, 0.92);
       border-color: rgba(255, 255, 255, 0.08);
     }
     .upgrade-picker-head {
@@ -5569,40 +5725,57 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .upgrade-picker-title {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 800;
       color: var(--ink);
     }
     .upgrade-picker-grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
-      max-height: 290px;
+      max-height: 310px;
       overflow-y: auto;
       padding-right: 2px;
     }
     .upgrade-item {
       position: relative;
-      border-radius: 10px;
-      border: 1.5px solid transparent;
+      border-radius: 11px;
+      border: 1px solid var(--item-border, rgba(148, 163, 184, 0.25));
       background: rgba(15, 23, 42, 0.04);
-      padding: 4px;
+      padding: 6px 5px 6px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      transition: transform 0.12s ease, border-color 0.14s ease, opacity 0.14s ease;
+      gap: 5px;
+      transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
-    [data-theme="dark"] .upgrade-item { background: rgba(255, 255, 255, 0.04); }
-    .upgrade-item:hover:not(.disabled) { transform: translateY(-1px); border-color: rgba(56, 189, 248, 0.45); }
+    [data-theme="dark"] .upgrade-item {
+      background: linear-gradient(180deg, rgba(22, 30, 48, 0.85), rgba(14, 20, 34, 0.95));
+    }
+    .upgrade-item:hover:not(.disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px -6px var(--item-border, rgba(56, 189, 248, 0.45));
+    }
     .upgrade-item.selected {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
+      border-width: 1.5px;
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.28);
     }
-    .upgrade-item.disabled { opacity: 0.42; cursor: not-allowed; }
+    .upgrade-item.disabled { opacity: 0.38; cursor: not-allowed; }
+    .upgrade-item-price {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+    [data-theme="dark"] .upgrade-item-price { color: #e2e8f0; }
     .upgrade-item img {
       width: 100%;
       aspect-ratio: 63 / 88;
@@ -5620,33 +5793,35 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .upgrade-item-price {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9.5px;
-      font-weight: 700;
-      color: var(--ink-3);
-    }
     .upgrade-item-tag {
       position: absolute;
-      top: 6px;
-      right: 6px;
+      top: 22px;
+      right: 7px;
       padding: 1px 5px;
       border-radius: 999px;
       font-size: 9px;
       font-weight: 800;
-      background: rgba(15, 23, 42, 0.8);
+      background: rgba(15, 23, 42, 0.82);
       color: #ffffff;
     }
-    @media (max-width: 680px) {
-      .upgrade-card { padding: 14px; gap: 14px; }
-      .upgrade-stage {
-        grid-template-columns: 1fr 124px 1fr;
-        gap: 8px;
+    @media (max-width: 860px) {
+      .upgrade-arena {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
       }
-      .upgrade-wheel-wrap, .upgrade-wheel-svg { width: 122px; height: 122px; }
-      .upgrade-chance-val { font-size: 21px; }
+      .upg-center-col {
+        grid-column: 1 / -1;
+        order: -1;
+      }
+      .upgrade-wheel-wrap, .upgrade-wheel-svg { width: 196px; height: 196px; }
+      .upgrade-chance-val { font-size: 25px; }
+      .upgrade-slot-box { width: 118px; }
+      .upg-showcase-card { padding: 12px 10px 10px; }
+      .upg-presets-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .upgrade-pickers { grid-template-columns: 1fr; }
-      .upgrade-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 220px; }
+      .upgrade-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 230px; }
+    }
+    @media (max-width: 680px) {
       .focus-topbar .nav-tab { font-size: 9.5px; padding: 4px 2px; gap: 2px; }
     }
   </style>
@@ -6045,82 +6220,96 @@
   <!-- ВКЛАДКА АККАУНТА / НАСТРОЙКИ ПРОФИЛЯ -->
   <section class="panel-view" id="upgrade-view">
     <div class="upgrade-shell">
-      <div class="upgrade-card">
-        <div class="upgrade-head">
-          <div class="upgrade-title">АПГРЕЙД</div>
-          <div class="upgrade-badges">
-            <span class="upgrade-pill luck" id="upgrade-luck-pill" style="display:none;">Заряд удачи +15%</span>
-            <span class="upgrade-pill" id="upgrade-rating-pill" title="Очки за успешные рискованные апгрейды">Рейтинг: 0</span>
-            <span class="upgrade-pill" id="upgrade-limit-pill">Попыток: 8/8</span>
+      <div class="upgrade-top-meta">
+        <span class="upgrade-pill luck" id="upgrade-luck-pill" style="display:none;">Заряд удачи +15%</span>
+        <span class="upgrade-pill" id="upgrade-rating-pill" title="Очки за успешные рискованные апгрейды">Рейтинг: 0</span>
+      </div>
+
+      <div class="upgrade-arena">
+        <div class="upg-showcase-card" id="upg-source-card">
+          <button type="button" class="upg-clear-btn" id="upg-source-clear" title="Убрать карту">×</button>
+          <div class="upgrade-slot-box" id="upgrade-source-slot">
+            <div class="upgrade-slot-empty">Выбери карту<br>снизу</div>
+          </div>
+          <div class="upgrade-slot-meta">
+            <div class="upgrade-slot-name" id="upgrade-source-name">Твоя карта</div>
+            <div class="upgrade-slot-val" id="upgrade-source-val"></div>
+          </div>
+          <div class="upgrade-coins-box">
+            <div class="upgrade-coins-row">
+              <span>+Баланс</span>
+              <span id="upgrade-coins-val">+0</span>
+            </div>
+            <div class="upgrade-coins-track-row">
+              <span class="upgrade-coins-num">0</span>
+              <input type="range" class="upgrade-coins-slider" id="upgrade-coins-slider" min="0" max="0" step="10" value="0" />
+              <span class="upgrade-coins-num" id="upgrade-coins-max">+0</span>
+            </div>
           </div>
         </div>
 
-        <div class="upgrade-stage">
-          <div class="upgrade-slot-col">
-            <div class="upgrade-slot-kicker">ТВОЯ КАРТА</div>
-            <div class="upgrade-slot-box" id="upgrade-source-slot" title="Выбери свою карту ниже">
-              <div class="upgrade-slot-empty">Выбери карту<br>внизу</div>
-            </div>
-            <div class="upgrade-slot-meta">
-              <div class="upgrade-slot-name" id="upgrade-source-name">Не выбрана</div>
-              <div class="upgrade-slot-val" id="upgrade-source-val"></div>
-            </div>
-            <div class="upgrade-coins-box">
-              <div class="upgrade-coins-row">
-                <span>+Монеты</span>
-                <span id="upgrade-coins-val">+0</span>
-              </div>
-              <input type="range" class="upgrade-coins-slider" id="upgrade-coins-slider" min="0" max="0" step="10" value="0" />
-            </div>
-          </div>
-
+        <div class="upg-center-col">
           <div class="upgrade-wheel-wrap">
-            <svg class="upgrade-wheel-svg" viewBox="0 0 160 160">
-              <circle class="upgrade-wheel-track" cx="80" cy="80" r="66"></circle>
-              <circle class="upgrade-wheel-arc" id="upgrade-wheel-arc" cx="80" cy="80" r="66" stroke-dasharray="414.69" stroke-dashoffset="414.69"></circle>
+            <span class="upgrade-wheel-100">100%</span>
+            <svg class="upgrade-wheel-svg" viewBox="0 0 240 240">
+              <defs>
+                <linearGradient id="upgGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fde047" />
+                  <stop offset="55%" stop-color="#f59e0b" />
+                  <stop offset="100%" stop-color="#ea580c" />
+                </linearGradient>
+              </defs>
+              <circle class="upgrade-wheel-outer-ticks" cx="120" cy="120" r="108"></circle>
+              <circle class="upgrade-wheel-arc-outer" id="upgrade-wheel-arc-outer" cx="120" cy="120" r="108" stroke-dasharray="678.58" stroke-dashoffset="678.58"></circle>
+              <circle class="upgrade-wheel-track" cx="120" cy="120" r="88"></circle>
+              <circle class="upgrade-wheel-arc" id="upgrade-wheel-arc" cx="120" cy="120" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92"></circle>
             </svg>
             <div class="upgrade-wheel-needle-ring" id="upgrade-wheel-needle">
               <div class="upgrade-wheel-needle"></div>
             </div>
             <div class="upgrade-wheel-center">
+              <svg class="upgrade-wheel-chevron" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 8h-5v8H9v-8H4l8-8z"/></svg>
               <div class="upgrade-chance-val" id="upgrade-chance-val">0%</div>
-              <div class="upgrade-chance-sub" id="upgrade-chance-sub">ШАНС</div>
+              <div class="upgrade-chance-sub" id="upgrade-chance-sub">Шанс успеха</div>
             </div>
           </div>
 
-          <div class="upgrade-slot-col">
-            <div class="upgrade-slot-kicker">ЦЕЛЬ</div>
-            <div class="upgrade-slot-box" id="upgrade-target-slot" title="Выбери цель ниже">
-              <div class="upgrade-slot-empty">Выбери цель<br>внизу</div>
-            </div>
-            <div class="upgrade-slot-meta">
-              <div class="upgrade-slot-name" id="upgrade-target-name">Не выбрана</div>
-              <div class="upgrade-slot-val" id="upgrade-target-val"></div>
-            </div>
-            <div class="upgrade-coins-box" style="visibility:hidden;" aria-hidden="true">
-              <div class="upgrade-coins-row"><span>—</span><span>—</span></div>
-              <input type="range" class="upgrade-coins-slider" disabled />
-            </div>
-          </div>
+          <button type="button" class="upgrade-cta-btn" id="upgrade-go-btn" disabled>Выбери карту и цель</button>
+          <div class="upgrade-result-banner" id="upgrade-result-banner"></div>
         </div>
 
-        <div class="upgrade-result-banner" id="upgrade-result-banner"></div>
-
-        <button type="button" class="upgrade-cta-btn" id="upgrade-go-btn" disabled>Выбери карту и цель</button>
+        <div class="upg-showcase-card" id="upg-target-card">
+          <button type="button" class="upg-clear-btn" id="upg-target-clear" title="Убрать цель">×</button>
+          <div class="upgrade-slot-box" id="upgrade-target-slot">
+            <div class="upgrade-slot-empty">Выбери цель<br>снизу</div>
+          </div>
+          <div class="upgrade-slot-meta">
+            <div class="upgrade-slot-name" id="upgrade-target-name">Цель</div>
+            <div class="upgrade-slot-val" id="upgrade-target-val"></div>
+          </div>
+          <div class="upg-presets-row" id="upg-presets-row">
+            <button type="button" class="upg-preset-btn" data-mult="1.5">×1.5</button>
+            <button type="button" class="upg-preset-btn" data-mult="2">×2</button>
+            <button type="button" class="upg-preset-btn" data-mult="5">×5</button>
+            <button type="button" class="upg-preset-btn" data-pct="35">35%</button>
+            <button type="button" class="upg-preset-btn" data-pct="55">55%</button>
+            <button type="button" class="upg-preset-btn" data-pct="75">75%</button>
+          </div>
+        </div>
       </div>
 
       <div class="upgrade-pickers">
         <div class="upgrade-picker-panel">
           <div class="upgrade-picker-head">
             <div class="upgrade-picker-title">Твои карты</div>
-            <span class="upgrade-pill" id="upgrade-owned-count">0</span>
+            <span class="upgrade-pill gold-val" id="upgrade-owned-total"><span class="upg-coin-dot"></span> 0 монет</span>
           </div>
           <div class="upgrade-picker-grid" id="upgrade-owned-grid"></div>
         </div>
 
         <div class="upgrade-picker-panel">
           <div class="upgrade-picker-head">
-            <div class="upgrade-picker-title">Цель апгрейда</div>
+            <div class="upgrade-picker-title">Выбери цель</div>
             <div class="sub-tabs" id="upgrade-target-var-tabs" style="padding:2px;gap:2px;">
               <button type="button" class="sub-tab active" data-uvar="normal" style="height:24px;padding:0 8px;font-size:10.5px;">Обычн.</button>
               <button type="button" class="sub-tab" data-uvar="chrome" style="height:24px;padding:0 8px;font-size:10.5px;">Хром</button>
@@ -12168,12 +12357,16 @@
     if (tabUpgrade) tabUpgrade.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.12 }); switchTab('upgrade'); });
     tabAccount.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.13 }); switchTab('account'); });
 
-    // --- ВКЛАДКА АПГРЕЙД (CS2 ДУАЛ-СЛОТ + КРУГОВОЙ СПИННЕР) ---
-    const UPGRADE_DAILY_LIMIT = 8;
+    // --- ВКЛАДКА АПГРЕЙД (CS2 PRO UPGRADER БЕЗ ЛИМИТА) ---
     const UPGRADE_TIER_VALUE = { common: 40, rare: 90, epic: 220, legendary: 520 };
     const UPGRADE_VAR_MULT = { normal: 1, chrome: 1.6, gold: 2.4 };
-    const UPGRADE_CIRCUMFERENCE = 2 * Math.PI * 66;
+    const UPGRADE_CIRCUMFERENCE = 2 * Math.PI * 88;
+    const UPGRADE_OUTER_CIRC = 2 * Math.PI * 108;
 
+    const upgSourceCardBox = document.getElementById('upg-source-card');
+    const upgTargetCardBox = document.getElementById('upg-target-card');
+    const upgSourceClearBtn = document.getElementById('upg-source-clear');
+    const upgTargetClearBtn = document.getElementById('upg-target-clear');
     const upgSourceSlot = document.getElementById('upgrade-source-slot');
     const upgSourceName = document.getElementById('upgrade-source-name');
     const upgSourceVal = document.getElementById('upgrade-source-val');
@@ -12182,19 +12375,21 @@
     const upgTargetVal = document.getElementById('upgrade-target-val');
     const upgCoinsSlider = document.getElementById('upgrade-coins-slider');
     const upgCoinsVal = document.getElementById('upgrade-coins-val');
+    const upgCoinsMax = document.getElementById('upgrade-coins-max');
     const upgWheelArc = document.getElementById('upgrade-wheel-arc');
+    const upgWheelArcOuter = document.getElementById('upgrade-wheel-arc-outer');
     const upgWheelNeedle = document.getElementById('upgrade-wheel-needle');
     const upgChanceVal = document.getElementById('upgrade-chance-val');
     const upgChanceSub = document.getElementById('upgrade-chance-sub');
     const upgGoBtn = document.getElementById('upgrade-go-btn');
     const upgResultBanner = document.getElementById('upgrade-result-banner');
     const upgOwnedGrid = document.getElementById('upgrade-owned-grid');
-    const upgOwnedCount = document.getElementById('upgrade-owned-count');
+    const upgOwnedTotal = document.getElementById('upgrade-owned-total');
     const upgTargetsGrid = document.getElementById('upgrade-targets-grid');
-    const upgLimitPill = document.getElementById('upgrade-limit-pill');
     const upgRatingPill = document.getElementById('upgrade-rating-pill');
     const upgLuckPill = document.getElementById('upgrade-luck-pill');
     const upgVarTabs = document.getElementById('upgrade-target-var-tabs');
+    const upgPresetsRow = document.getElementById('upg-presets-row');
 
     let upgSelectedSourceUid = null;
     let upgSelectedTargetId = null;
@@ -12211,14 +12406,12 @@
     }
 
     function getUpgradeDailyState() {
-      const today = getTodayUtcStr(0);
-      let state = { day: today, used: 0, failStreak: 0, rating: 0 };
+      let state = { failStreak: 0, rating: 0 };
       try {
         const raw = JSON.parse(localStorage.getItem('prisma_upgrade_state') || '{}');
         if (raw && typeof raw === 'object') {
           state.rating = Math.max(0, Number(raw.rating) || 0);
           state.failStreak = Math.max(0, Number(raw.failStreak) || 0);
-          state.used = raw.day === today ? Math.max(0, Number(raw.used) || 0) : 0;
         }
       } catch {}
       return state;
@@ -12237,53 +12430,71 @@
       if (tgtVal <= srcVal) return 0;
       const st = getUpgradeDailyState();
       const luckBonus = st.failStreak >= 3 ? 15 : 0;
-      const rawPct = Math.round(((srcVal + upgAddedCoins) / tgtVal) * 92) + luckBonus;
+      const rawPct = ((srcVal + upgAddedCoins) / tgtVal) * 92 + luckBonus;
       const maxCap = luckBonus > 0 ? 85 : 80;
-      return Math.max(10, Math.min(maxCap, rawPct));
+      return Math.round(Math.max(10, Math.min(maxCap, rawPct)) * 10) / 10;
+    }
+
+    function setUpgradeVarTabUI(v) {
+      upgTargetVariant = v;
+      if (!upgVarTabs) return;
+      upgVarTabs.querySelectorAll('[data-uvar]').forEach((b) => b.classList.toggle('active', b.dataset.uvar === v));
     }
 
     function updateUpgradeWheelUI() {
       const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
       const tgtDeck = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
       const st = getUpgradeDailyState();
-      const rem = Math.max(0, UPGRADE_DAILY_LIMIT - st.used);
 
-      if (upgLimitPill) upgLimitPill.textContent = `Попыток: ${rem}/${UPGRADE_DAILY_LIMIT}`;
       if (upgRatingPill) upgRatingPill.textContent = `Рейтинг: ${st.rating}`;
       if (upgLuckPill) upgLuckPill.style.display = st.failStreak >= 3 ? 'inline-flex' : 'none';
 
       if (src) {
         const srcVal = getCardUpgradeValue(src);
+        const col = src.variant === 'gold' ? '#fbbf24' : (src.color || '#38bdf8');
+        upgSourceCardBox?.classList.add('has-card');
+        upgSourceCardBox?.style.setProperty('--panel-glow', col);
+        upgSourceCardBox?.style.setProperty('--panel-glow-soft', `${col}26`);
         upgSourceSlot.classList.add('filled');
-        upgSourceSlot.style.setProperty('--slot-glow', src.color || '#38bdf8');
+        upgSourceSlot.style.setProperty('--slot-glow', col);
         upgSourceSlot.innerHTML = `<img src="${getCardPreviewUrl(src)}" alt="${src.name}" />`;
-        upgSourceName.textContent = src.name;
         const vLbl = src.variant === 'gold' ? ' · Золото' : (src.variant === 'chrome' ? ' · Хром' : '');
-        upgSourceVal.textContent = `${srcVal} монет${vLbl}`;
+        upgSourceName.textContent = `${src.name}${vLbl}`;
+        upgSourceVal.innerHTML = `<span class="upg-coin-dot"></span> ${srcVal} монет`;
       } else {
+        upgSourceCardBox?.classList.remove('has-card');
+        upgSourceCardBox?.style.removeProperty('--panel-glow');
+        upgSourceCardBox?.style.removeProperty('--panel-glow-soft');
         upgSourceSlot.classList.remove('filled');
-        upgSourceSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери карту<br>внизу</div>`;
-        upgSourceName.textContent = 'Не выбрана';
-        upgSourceVal.textContent = '';
+        upgSourceSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери карту<br>снизу</div>`;
+        upgSourceName.textContent = 'Твоя карта';
+        upgSourceVal.innerHTML = '';
       }
 
       if (tgtDeck) {
         const tgtPreview = { ...tgtDeck, variant: upgTargetVariant, floatVal: 0.04 };
         const tgtVal = getCardUpgradeValue(tgtDeck, upgTargetVariant);
+        const col = upgTargetVariant === 'gold' ? '#fbbf24' : (tgtDeck.color || '#a855f7');
+        upgTargetCardBox?.classList.add('has-card');
+        upgTargetCardBox?.style.setProperty('--panel-glow', col);
+        upgTargetCardBox?.style.setProperty('--panel-glow-soft', `${col}2c`);
         upgTargetSlot.classList.add('filled');
-        upgTargetSlot.style.setProperty('--slot-glow', upgTargetVariant === 'gold' ? '#fbbf24' : (tgtDeck.color || '#a855f7'));
+        upgTargetSlot.style.setProperty('--slot-glow', col);
         upgTargetSlot.innerHTML = `<img src="${getCardPreviewUrl(tgtPreview)}" alt="${tgtDeck.name}" />`;
-        upgTargetName.textContent = tgtDeck.name;
         const vLbl = upgTargetVariant === 'gold' ? ' · Золото' : (upgTargetVariant === 'chrome' ? ' · Хром' : '');
-        upgTargetVal.textContent = `${tgtVal} монет${vLbl}`;
+        upgTargetName.textContent = `${tgtDeck.name}${vLbl}`;
+        upgTargetVal.innerHTML = `<span class="upg-coin-dot"></span> ${tgtVal} монет`;
       } else {
+        upgTargetCardBox?.classList.remove('has-card');
+        upgTargetCardBox?.style.removeProperty('--panel-glow');
+        upgTargetCardBox?.style.removeProperty('--panel-glow-soft');
         upgTargetSlot.classList.remove('filled');
-        upgTargetSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери цель<br>внизу</div>`;
-        upgTargetName.textContent = 'Не выбрана';
-        upgTargetVal.textContent = '';
+        upgTargetSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери цель<br>снизу</div>`;
+        upgTargetName.textContent = 'Цель';
+        upgTargetVal.innerHTML = '';
       }
 
-      // Настраиваем ползунок +Монеты
+      // Ползунок +Баланс
       let maxAdd = 0;
       if (src && tgtDeck) {
         const srcVal = getCardUpgradeValue(src);
@@ -12298,31 +12509,39 @@
         upgCoinsSlider.disabled = upgSpinning || maxAdd <= 0;
       }
       if (upgCoinsVal) upgCoinsVal.textContent = `+${upgAddedCoins}`;
+      if (upgCoinsMax) upgCoinsMax.textContent = `+${maxAdd}`;
+
+      if (upgPresetsRow) {
+        upgPresetsRow.querySelectorAll('.upg-preset-btn').forEach((b) => {
+          b.disabled = upgSpinning || !src;
+        });
+      }
 
       const chance = computeUpgradeChance();
-      if (upgChanceVal) upgChanceVal.textContent = `${chance}%`;
-      if (upgChanceSub) upgChanceSub.textContent = st.failStreak >= 3 && chance > 0 ? 'С БОНУСОМ +15%' : 'ШАНС';
+      const chanceText = chance > 0 ? (Number.isInteger(chance) ? `${chance}%` : `${chance.toFixed(1)}%`) : '0%';
+      if (upgChanceVal) upgChanceVal.textContent = chanceText;
+      if (upgChanceSub) upgChanceSub.textContent = st.failStreak >= 3 && chance > 0 ? 'С бонусом +15%' : 'Шанс успеха';
       if (upgWheelArc) {
         const offset = UPGRADE_CIRCUMFERENCE * (1 - chance / 100);
         upgWheelArc.style.strokeDasharray = `${UPGRADE_CIRCUMFERENCE.toFixed(2)}`;
         upgWheelArc.style.strokeDashoffset = `${offset.toFixed(2)}`;
-        const arcColor = tgtDeck ? (upgTargetVariant === 'gold' ? '#fbbf24' : (tgtDeck.color || '#38bdf8')) : '#38bdf8';
-        upgWheelArc.style.stroke = arcColor;
+      }
+      if (upgWheelArcOuter) {
+        const outerOffset = UPGRADE_OUTER_CIRC * (1 - chance / 100);
+        upgWheelArcOuter.style.strokeDasharray = `${UPGRADE_OUTER_CIRC.toFixed(2)}`;
+        upgWheelArcOuter.style.strokeDashoffset = `${outerOffset.toFixed(2)}`;
       }
 
       if (upgGoBtn) {
         if (upgSpinning) {
           upgGoBtn.disabled = true;
           upgGoBtn.textContent = 'Крутим...';
-        } else if (rem <= 0) {
-          upgGoBtn.disabled = true;
-          upgGoBtn.textContent = 'Лимит на сегодня исчерпан (8/8)';
         } else if (!src || !tgtDeck || chance <= 0) {
           upgGoBtn.disabled = true;
           upgGoBtn.textContent = 'Выбери карту и цель';
         } else {
           upgGoBtn.disabled = false;
-          upgGoBtn.textContent = `Апгрейд · ${chance}%`;
+          upgGoBtn.textContent = `Апгрейд · ${Math.round(chance)}%`;
         }
       }
     }
@@ -12334,28 +12553,32 @@
         upgAddedCoins = 0;
       }
 
-      // Свои карты (отсортированы по цене: сначала дешёвые для апгрейда)
       const lockedSet = new Set(duelLockedIds || []);
       const sortedOwned = [...pulledCards].sort((a, b) => getCardUpgradeValue(a) - getCardUpgradeValue(b));
-      if (upgOwnedCount) upgOwnedCount.textContent = String(sortedOwned.length);
+      const totalVal = sortedOwned.reduce((acc, c) => acc + getCardUpgradeValue(c), 0);
+      if (upgOwnedTotal) {
+        upgOwnedTotal.innerHTML = `<span class="upg-coin-dot"></span> ${totalVal.toLocaleString('ru-RU')} монет`;
+      }
       upgOwnedGrid.innerHTML = '';
 
       if (sortedOwned.length <= 1) {
-        upgOwnedGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:18px 8px;">Нужно минимум 2 карты в альбоме, чтобы не остаться с пустой коллекцией.</div>`;
+        upgOwnedGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">Нужно минимум 2 карты в альбоме, чтобы не остаться без карт.</div>`;
       } else {
         const frag = document.createDocumentFragment();
         sortedOwned.forEach((card) => {
           const isLocked = lockedSet.has(card.id);
           const val = getCardUpgradeValue(card);
+          const borderCol = card.variant === 'gold' ? 'rgba(251,191,36,0.55)' : `${card.color || '#38bdf8'}66`;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `upgrade-item${String(card.uid) === String(upgSelectedSourceUid) ? ' selected' : ''}${isLocked ? ' disabled' : ''}`;
+          btn.style.setProperty('--item-border', borderCol);
           btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : `${card.name} (${val} монет)`;
           btn.innerHTML = `
+            <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${val}</div>
             <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
             ${isLocked ? '<span class="upgrade-item-tag">🛡</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}
             <div class="upgrade-item-name">${card.name}</div>
-            <div class="upgrade-item-price">${val}</div>
           `;
           if (!isLocked) {
             btn.addEventListener('click', () => {
@@ -12364,7 +12587,7 @@
               upgSelectedSourceUid = card.uid;
               upgAddedCoins = 0;
               upgResultBanner.className = 'upgrade-result-banner';
-              // Если текущая цель дешевле новой карты — сбросим цель
+              upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
               const curTgt = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
               if (curTgt && getCardUpgradeValue(curTgt, upgTargetVariant) <= val) {
                 upgSelectedTargetId = null;
@@ -12377,7 +12600,7 @@
         upgOwnedGrid.appendChild(frag);
       }
 
-      // Цели апгрейда (все карты дороже выбранной)
+      // Цели апгрейда
       const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
       const srcVal = src ? getCardUpgradeValue(src) : 0;
       const targets = CARDS_DECK
@@ -12386,25 +12609,28 @@
 
       upgTargetsGrid.innerHTML = '';
       if (!targets.length) {
-        upgTargetsGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:18px 8px;">Переключи вариант цели на Хром или Золото выше.</div>`;
+        upgTargetsGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">Переключи фильтр выше на Хром или Золото.</div>`;
       } else {
         const frag = document.createDocumentFragment();
         targets.forEach((deckItem) => {
           const previewCard = { ...deckItem, variant: upgTargetVariant, floatVal: 0.04 };
           const tVal = getCardUpgradeValue(deckItem, upgTargetVariant);
+          const borderCol = upgTargetVariant === 'gold' ? 'rgba(251,191,36,0.55)' : `${deckItem.color || '#a855f7'}66`;
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = `upgrade-item${deckItem.id === upgSelectedTargetId ? ' selected' : ''}`;
+          btn.style.setProperty('--item-border', borderCol);
           btn.innerHTML = `
+            <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${tVal}</div>
             <img src="${getCardPreviewUrl(previewCard)}" alt="${deckItem.name}" loading="lazy" />
             <div class="upgrade-item-name">${deckItem.name}</div>
-            <div class="upgrade-item-price">${tVal}</div>
           `;
           btn.addEventListener('click', () => {
             if (upgSpinning) return;
             playSFX('click', { volume: 0.32, reverb: 0.08 });
             upgSelectedTargetId = deckItem.id;
             upgResultBanner.className = 'upgrade-result-banner';
+            upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
             renderUpgradeView();
           });
           frag.appendChild(btn);
@@ -12413,6 +12639,70 @@
       }
 
       updateUpgradeWheelUI();
+    }
+
+    if (upgSourceClearBtn) {
+      upgSourceClearBtn.addEventListener('click', () => {
+        if (upgSpinning) return;
+        playSFX('click', { volume: 0.28, reverb: 0.06 });
+        upgSelectedSourceUid = null;
+        upgAddedCoins = 0;
+        renderUpgradeView();
+      });
+    }
+    if (upgTargetClearBtn) {
+      upgTargetClearBtn.addEventListener('click', () => {
+        if (upgSpinning) return;
+        playSFX('click', { volume: 0.28, reverb: 0.06 });
+        upgSelectedTargetId = null;
+        upgAddedCoins = 0;
+        upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
+        renderUpgradeView();
+      });
+    }
+
+    if (upgPresetsRow) {
+      upgPresetsRow.addEventListener('click', (e) => {
+        if (upgSpinning) return;
+        const btn = e.target.closest('.upg-preset-btn');
+        if (!btn || btn.disabled) return;
+        const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
+        if (!src) return;
+        const srcVal = getCardUpgradeValue(src);
+        const mult = btn.dataset.mult ? Number(btn.dataset.mult) : null;
+        const pct = btn.dataset.pct ? Number(btn.dataset.pct) : null;
+
+        // Ищем лучшую цель по всем вариантам (normal / chrome / gold)
+        const desiredVal = mult ? (srcVal * mult) : (pct ? (srcVal * 92 / pct) : srcVal * 2);
+        let best = null;
+        let bestDiff = Infinity;
+        for (const v of ['normal', 'chrome', 'gold']) {
+          for (const d of CARDS_DECK) {
+            const tv = getCardUpgradeValue(d, v);
+            if (tv <= srcVal) continue;
+            const diff = Math.abs(tv - desiredVal);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              best = { id: d.id, variant: v, val: tv };
+            }
+          }
+        }
+        if (best) {
+          setUpgradeVarTabUI(best.variant);
+          upgSelectedTargetId = best.id;
+          if (pct) {
+            const neededTotal = Math.round((best.val * pct) / 92);
+            const needAdd = Math.max(0, Math.floor((neededTotal - srcVal) / 10) * 10);
+            upgAddedCoins = Math.min(coins, needAdd);
+          } else {
+            upgAddedCoins = 0;
+          }
+          upgPresetsRow.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          playSFX('click', { volume: 0.34, reverb: 0.08 });
+          upgResultBanner.className = 'upgrade-result-banner';
+          renderUpgradeView();
+        }
+      });
     }
 
     if (upgCoinsSlider) {
@@ -12428,8 +12718,7 @@
         if (upgSpinning) return;
         const btn = e.target.closest('[data-uvar]');
         if (!btn) return;
-        upgTargetVariant = btn.dataset.uvar || 'normal';
-        upgVarTabs.querySelectorAll('[data-uvar]').forEach((b) => b.classList.toggle('active', b === btn));
+        setUpgradeVarTabUI(btn.dataset.uvar || 'normal');
         playSFX('click', { volume: 0.3, reverb: 0.08 });
         const src = pulledCards.find((c) => String(c.uid) === String(upgSelectedSourceUid));
         const curTgt = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
@@ -12446,7 +12735,7 @@
         const srcIdx = pulledCards.findIndex((c) => String(c.uid) === String(upgSelectedSourceUid));
         const tgtDeck = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
         const st = getUpgradeDailyState();
-        if (srcIdx === -1 || !tgtDeck || st.used >= UPGRADE_DAILY_LIMIT || pulledCards.length <= 1) return;
+        if (srcIdx === -1 || !tgtDeck || pulledCards.length <= 1) return;
 
         const chance = computeUpgradeChance();
         if (chance <= 0) return;
@@ -12456,7 +12745,6 @@
         upgResultBanner.className = 'upgrade-result-banner';
         updateUpgradeWheelUI();
 
-        // Определяем результат честно по выпавшему градусу (0..360)
         const winArcDeg = (chance / 100) * 360;
         const isWin = Math.random() * 100 < chance;
         const stopDeg = isWin
@@ -12472,13 +12760,12 @@
 
         function animateWheel(now) {
           const p = Math.min(1, (now - t0) / duration);
-          // Плавное замедление (easeOutQuart) для саспенса как в CS2
           const eased = 1 - Math.pow(1 - p, 4);
           const curAngle = startAngle + (targetAngle - startAngle) * eased;
           upgNeedleAngle = curAngle;
           if (upgWheelNeedle) upgWheelNeedle.style.transform = `rotate(${curAngle.toFixed(2)}deg)`;
 
-          const tickStep = Math.floor(curAngle / 22);
+          const tickStep = Math.floor(curAngle / 20);
           if (tickStep !== lastTickStep) {
             lastTickStep = tickStep;
             playSFX('click', { volume: Math.max(0.14, 0.34 * (1 - p * 0.5)), reverb: 0.04, pitchShift: 0.14 - p * 0.18 });
@@ -12489,13 +12776,11 @@
             return;
           }
 
-          // Применяем результат
           if (spentCoins > 0) {
             coins = Math.max(0, coins - spentCoins);
           }
           pulledCards.splice(srcIdx, 1);
 
-          st.used += 1;
           let dropEvent = null;
           if (isWin) {
             const newCard = {
