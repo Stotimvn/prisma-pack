@@ -178,12 +178,12 @@ export const CARD_BASE_STATS = {
   '#019': { vibe: 150, tier: 'rare', name: 'Кабанэло под Ёлкой' },
   '#020': { vibe: 155, tier: 'rare', name: 'Снегурочка с Усами' },
   '#021': { vibe: 145, tier: 'rare', name: 'Олень и Резиновая' },
-  '#022': { vibe: 165, tier: 'rare', name: 'Пьяный Пиро-Санта' },
-  '#023': { vibe: 140, tier: 'rare', name: 'Олень-Стример 2007' },
-  '#024': { vibe: 160, tier: 'rare', name: 'Тварь из Подарка' },
-  '#025': { vibe: 150, tier: 'rare', name: 'Гном-Скуф с Айфоном' },
-  '#026': { vibe: 155, tier: 'rare', name: 'Тост за Обнуление' },
-  '#027': { vibe: 170, tier: 'rare', name: 'Мешок в Ахуе' }
+  '#022': { vibe: 350, tier: 'legendary', name: 'Пьяный Пиро-Санта' },
+  '#023': { vibe: 80, tier: 'common', name: 'Олень-Стример 2007' },
+  '#024': { vibe: 340, tier: 'legendary', name: 'Тварь из Подарка' },
+  '#025': { vibe: 235, tier: 'epic', name: 'Гном-Скуф с Айфоном' },
+  '#026': { vibe: 160, tier: 'rare', name: 'Тост за Обнуление' },
+  '#027': { vibe: 250, tier: 'epic', name: 'Мешок в Ахуе' }
 };
 
 export const DUEL_MODIFIERS = [
