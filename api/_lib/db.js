@@ -359,6 +359,34 @@ export function getUtcDayString(offsetDays = 0, tzOffsetMin = 0) {
   return new Date(shiftedMs).toISOString().slice(0, 10);
 }
 
+// Игровой день для ежедневной награды определяется на сервере по IP-таймзоне
+// Vercel, а не по времени из тела запроса. Так нельзя переключать день,
+// подставляя другой tzOffsetMin.
+export function getRequestGameDayString(req, offsetDays = 0) {
+  let timeZone = 'UTC';
+  const headerTz = req?.headers?.['x-vercel-ip-timezone'];
+  if (typeof headerTz === 'string' && headerTz.trim()) {
+    try {
+      new Intl.DateTimeFormat('en-US', { timeZone: headerTz }).format();
+      timeZone = headerTz.trim();
+    } catch {
+      timeZone = 'UTC';
+    }
+  }
+
+  const shiftedMs = Date.now() - 7 * 3600000 + offsetDays * 86400000;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(shiftedMs);
+  } catch {
+    return new Date(shiftedMs).toISOString().slice(0, 10);
+  }
+}
+
 export const DAILY_REWARDS = [
   { day: 1, packs: 1, coins: 0, label: '+1 пак' },
   { day: 2, packs: 0, coins: 40, label: '+40 монет' },

@@ -47,8 +47,8 @@ export default async function handler(req, res) {
       if (!/^[a-z0-9_]{3,20}$/.test(rawUsername)) {
         return res.status(400).json({ error: 'Логин: 3–20 символов (латиница, цифры, _)' });
       }
-      if (nickname.length < 1 || nickname.length > 24) {
-        return res.status(400).json({ error: 'Никнейм должен быть от 1 до 24 символов' });
+      if (nickname.length < 1 || nickname.length > 24 || /[<>]/.test(nickname)) {
+        return res.status(400).json({ error: 'Никнейм: 1–24 символа, без < и >' });
       }
       if (password.length < 6 || password.length > 100) {
         return res.status(400).json({ error: 'Пароль должен быть от 6 символов' });

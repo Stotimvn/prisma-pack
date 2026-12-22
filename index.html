@@ -6269,7 +6269,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.5</span>
+      <span class="site-version-tag" id="site-version-tag">v4.5.1</span>
     </div>
   </div>
   </header>
@@ -7008,6 +7008,14 @@
     let devModeActive = localStorage.getItem(DEV_ACTIVE_KEY) === '1';
     let devOwnerVerified = false;
     let devForceNextDrop = null;
+
+    // Экранирование для строк, которые попадают в innerHTML.
+    // Серверные данные (никнеймы, уведомления) считаются недоверенными.
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
 
     // Текущая активная серия паков (переключается при покупке серии в магазине)
     const SERIES_CONFIG = {
@@ -13992,12 +14000,11 @@
         renderAvatarContent(hudAvatar, guestAvatar);
         tabFriendsCount.style.display = 'none';
         if (typeof updateReferralBox === 'function') updateReferralBox(null);
-        if (typeof notifBadge !== 'undefined' && notifBadge) notifBadge.style.display = 'none';
-        if (typeof seenNotifIds !== 'undefined') seenNotifIds.clear();
-        if (typeof notifInitialized !== 'undefined') notifInitialized = false;
+        if (typeof clearNotificationState === 'function') clearNotificationState();
         authBox.style.display = 'flex';
         profileBox.style.display = 'none';
         recoveryCodeBox.classList.remove('show');
+        recoveryCodeValue.textContent = '';
       }
       updateDevAccessUI();
     }
@@ -14164,11 +14171,17 @@
         exitDeveloperMode();
         return;
       }
-      await fetch('/api/auth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'logout' })
-      }).catch(() => {});
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'logout' })
+        });
+        if (!res.ok) throw new Error('logout failed');
+      } catch {
+        spawnCoinToast('Не удалось выйти — проверь интернет', hudAccountLabel);
+        return;
+      }
       coins = 0;
       packInventory = normalizePackInventory(null, 3);
       packsCount = getTotalPackInventoryCount();
@@ -14653,7 +14666,7 @@
             <div class="player-profile-user">
               <div class="avatar-chip" id="profile-view-avatar" style="width:46px;height:46px;flex-shrink:0;"></div>
               <div class="player-profile-meta">
-                <div class="player-profile-name"><span>${f.nickname}</span>${streakChip}</div>
+                <div class="player-profile-name"><span>${escapeHtml(f.nickname)}</span>${streakChip}</div>
                 <div class="player-profile-handle">@${f.username}</div>
               </div>
             </div>
@@ -16089,6 +16102,17 @@
       }
     }
 
+    function clearNotificationState() {
+      notifItems = [];
+      notifUnreadCount = 0;
+      notifInitialized = false;
+      seenNotifIds.clear();
+      notifPopover.classList.remove('open');
+      if (notifListEl) notifListEl.innerHTML = '';
+      if (notifToastStack) notifToastStack.innerHTML = '';
+      if (notifBadge) notifBadge.style.display = 'none';
+    }
+
     async function handleNotifAction(n) {
       if (!n) return;
       if (!n.isRead) {
@@ -16133,8 +16157,8 @@
       toast.innerHTML = `
         <div class="avatar-chip" style="width:34px;height:34px;flex-shrink:0;"></div>
         <div class="notif-toast-body">
-          <div class="notif-toast-title">${n.title}</div>
-          ${n.body ? `<div class="notif-toast-sub">${n.body}</div>` : ''}
+          <div class="notif-toast-title">${escapeHtml(n.title)}</div>
+          ${n.body ? `<div class="notif-toast-sub">${escapeHtml(n.body)}</div>` : ''}
         </div>
       `;
       renderAvatarContent(toast.querySelector('.avatar-chip'), n.actor?.avatar || '🦊');
@@ -16179,8 +16203,8 @@
         row.innerHTML = `
           <div class="avatar-chip" style="width:34px;height:34px;flex-shrink:0;"></div>
           <div class="notif-item-content">
-            <div class="notif-item-title">${n.title}</div>
-            ${n.body ? `<div class="notif-item-sub">${n.body}</div>` : ''}
+            <div class="notif-item-title">${escapeHtml(n.title)}</div>
+            ${n.body ? `<div class="notif-item-sub">${escapeHtml(n.body)}</div>` : ''}
           </div>
           <div class="notif-item-right">
             <div class="notif-item-time">${formatRelativeTime(n.createdAt)}</div>

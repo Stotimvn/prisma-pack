@@ -8,7 +8,8 @@ import {
   generateRecoveryCode,
   validateAvatar,
   readJsonBody,
-  getUtcDayString,
+  createSession,
+  getRequestGameDayString,
   DAILY_REWARDS,
   FREE_TIMER_SERIES,
   normalizePackInventory,
@@ -32,8 +33,8 @@ export default async function handler(req, res) {
 
     if (action === 'update-profile') {
       const nickname = body.nickname !== undefined ? String(body.nickname).trim() : user.nickname;
-      if (nickname.length < 1 || nickname.length > 24) {
-        return res.status(400).json({ error: 'Никнейм должен быть от 1 до 24 символов' });
+      if (nickname.length < 1 || nickname.length > 24 || /[<>]/.test(nickname)) {
+        return res.status(400).json({ error: 'Никнейм: 1–24 символа, без < и >' });
       }
 
       let avatar = user.avatar;
@@ -106,11 +107,10 @@ export default async function handler(req, res) {
     }
 
     if (action === 'claim-daily') {
-      const tzOffsetMin = Number.isFinite(Number(body.tzOffsetMin)) ? Number(body.tzOffsetMin) : 0;
-      const today = getUtcDayString(0, tzOffsetMin);
-      const yesterday = getUtcDayString(-1, tzOffsetMin);
+      const today = getRequestGameDayString(req, 0);
+      const yesterday = getRequestGameDayString(req, -1);
 
-      if (user.last_daily_claim === today) {
+      if (user.last_daily_claim && today <= user.last_daily_claim) {
         return res.status(400).json({ error: 'Уже получено' });
       }
 
@@ -134,8 +134,12 @@ export default async function handler(req, res) {
             daily_streak = ${nextStreak},
             last_daily_claim = ${today}
         WHERE id = ${user.id}
+          AND (last_daily_claim IS NULL OR last_daily_claim < ${today})
         RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, created_at
       `;
+      if (!updated[0]) {
+        return res.status(400).json({ error: 'Уже получено' });
+      }
       return res.status(200).json({
         user: sanitizeUser(updated[0]),
         reward,
@@ -157,6 +161,9 @@ export default async function handler(req, res) {
 
       const newHash = hashSecret(newPassword);
       await sql`UPDATE users SET password_hash = ${newHash} WHERE id = ${user.id}`;
+      // Старые сессии становятся недействительными, текущей выдаём новую.
+      await sql`DELETE FROM sessions WHERE user_id = ${user.id}`;
+      await createSession(user.id, res, req);
       return res.status(200).json({ ok: true });
     }
 
