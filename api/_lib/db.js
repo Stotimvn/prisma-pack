@@ -138,6 +138,36 @@ export async function ensureSchema() {
     ALTER TABLE duels ADD COLUMN IF NOT EXISTS p2_hand_json JSONB DEFAULT NULL
   `;
   await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS format TEXT NOT NULL DEFAULT 'classic_v1'
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS phase TEXT NOT NULL DEFAULT 'round'
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS is_match_over BOOLEAN NOT NULL DEFAULT FALSE
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p1_stake_uid TEXT DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p2_stake_uid TEXT DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p1_stake_json JSONB DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p2_stake_json JSONB DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS stake_transferred BOOLEAN NOT NULL DEFAULT FALSE
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS consecutive_draws INTEGER NOT NULL DEFAULT 0
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS match_winner_id INTEGER DEFAULT NULL REFERENCES users(id) ON DELETE SET NULL
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS notifications (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -187,10 +217,10 @@ export const CARD_BASE_STATS = {
 };
 
 export const DUEL_MODIFIERS = [
-  { id: 'classic', title: 'Классика', desc: 'Побеждает наибольшая Сила' },
-  { id: 'inverse', title: 'Инверсия', desc: 'Побеждает наименьшая Сила' },
+  { id: 'classic', title: 'Обычный', desc: 'Побеждает большая Сила' },
+  { id: 'inverse', title: 'Наоборот', desc: 'Побеждает меньшая Сила' },
   { id: 'bling', title: 'Понты дороже', desc: 'Хром +100, Золото +180 к Силе' },
-  { id: 'underdog', title: 'Апсет', desc: 'Разница редкости 2+ даёт слабой карте +140 Силы' }
+  { id: 'underdog', title: 'Слабая бьёт сильную', desc: 'При разнице редкости 2+ побеждает менее редкая карта' }
 ];
 
 export function pickRandomDuelModifier() {
@@ -223,30 +253,42 @@ export function computeCardBasePower(card, modifier = 'classic') {
   };
 }
 
-export function resolveDuelRound(p1Card, p2Card, modifier = 'classic', { p1Extra = 0, p2Extra = 0 } = {}) {
+export function resolveDuelRound(p1Card, p2Card, modifier = 'classic') {
   const a = computeCardBasePower(p1Card, modifier);
   const b = computeCardBasePower(p2Card, modifier);
-  let p1Power = a.power + (Number(p1Extra) || 0);
-  let p2Power = b.power + (Number(p2Extra) || 0);
-
-  if (modifier === 'underdog') {
-    if (b.tierLevel - a.tierLevel >= 2) p1Power += 140;
-    else if (a.tierLevel - b.tierLevel >= 2) p2Power += 140;
-  }
+  const p1Power = a.power;
+  const p2Power = b.power;
 
   let outcome = 0; // 1 = p1 wins, 2 = p2 wins, 0 = draw
   let note = '';
 
-  if (modifier === 'inverse') {
+  if (modifier === 'underdog') {
+    if (b.tierLevel - a.tierLevel >= 2) {
+      outcome = 1;
+      note = 'Слабая бьёт сильную!';
+    } else if (a.tierLevel - b.tierLevel >= 2) {
+      outcome = 2;
+      note = 'Слабая бьёт сильную!';
+    } else if (p1Power === p2Power) {
+      outcome = 0;
+      note = 'Равная Сила, ничья';
+    } else if (p1Power > p2Power) {
+      outcome = 1;
+      note = `${p1Power} против ${p2Power}`;
+    } else {
+      outcome = 2;
+      note = `${p2Power} против ${p1Power}`;
+    }
+  } else if (modifier === 'inverse') {
     if (p1Power === p2Power) {
       outcome = 0;
       note = 'Равная Сила, ничья';
     } else if (p1Power < p2Power) {
       outcome = 1;
-      note = `Инверсия: ${p1Power} бьёт ${p2Power}`;
+      note = `Наоборот: ${p1Power} бьёт ${p2Power}`;
     } else {
       outcome = 2;
-      note = `Инверсия: ${p2Power} бьёт ${p1Power}`;
+      note = `Наоборот: ${p2Power} бьёт ${p1Power}`;
     }
   } else {
     if (p1Power === p2Power) {
@@ -266,11 +308,14 @@ export function resolveDuelRound(p1Card, p2Card, modifier = 'classic', { p1Extra
 
 export const computeCardDuelPower = computeCardBasePower;
 
-export function dealBalancedDuelHand(cards, targetPower = 1000, handSize = 5, lockedIds = []) {
+export function filterUnlockedDuelCards(cards, lockedIds = []) {
   const allValid = (Array.isArray(cards) ? cards : []).filter((c) => c && c.uid != null);
   const lockedSet = new Set(Array.isArray(lockedIds) ? lockedIds.map(String) : []);
-  const unlocked = lockedSet.size > 0 ? allValid.filter((c) => !lockedSet.has(String(c.id))) : allValid;
-  const valid = unlocked.length > 0 ? unlocked : allValid;
+  return lockedSet.size > 0 ? allValid.filter((c) => !lockedSet.has(String(c.id))) : allValid;
+}
+
+export function dealBalancedDuelHand(cards, targetPower = 600, handSize = 3, lockedIds = []) {
+  const valid = filterUnlockedDuelCards(cards, lockedIds);
   if (valid.length <= handSize) {
     const copy = [...valid].sort(() => Math.random() - 0.5);
     const total = copy.reduce((acc, c) => acc + computeCardBasePower(c, 'classic').power, 0);

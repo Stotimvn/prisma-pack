@@ -3977,6 +3977,77 @@
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .duel-exit-btn:hover { background: #ffffff; color: var(--ink); }
+    .duel-stakes-bar {
+      width: 100%;
+      max-width: 560px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin: 0 auto;
+    }
+    .duel-stakes-bar.show { display: flex; }
+    .duel-stake-side {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .duel-stake-mini {
+      width: 24px;
+      height: 34px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .duel-stake-lbl {
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .duel-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      max-width: 560px;
+    }
+    .duel-rematch-btn {
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 14px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(251, 191, 36, 0.14));
+      color: #fde047;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .duel-rematch-btn:hover { transform: translateY(-1px); filter: brightness(1.1); }
+    .duel-hand-stake-tag {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.92);
+      color: #1c1304;
+      font-size: 8.5px;
+      font-weight: 800;
+      pointer-events: none;
+    }
     .duel-exit-btn.surrender {
       background: rgba(239, 68, 68, 0.08);
       border-color: rgba(239, 68, 68, 0.24);
@@ -5968,7 +6039,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v3.5</span>
+      <span class="site-version-tag" id="site-version-tag">v4.0</span>
     </div>
   </div>
   </header>
@@ -6485,9 +6556,14 @@
     </div>
 
     <div class="duel-mod-bar" id="duel-mod-bar">
-      <span class="duel-mod-tag" id="duel-mod-tag">КЛАССИКА</span>
-      <span class="duel-mod-desc" id="duel-mod-desc">Побеждает наибольшая Сила</span>
-      <span class="duel-comeback-tag" id="duel-comeback-tag" style="display:none;">Второе дыхание +85</span>
+      <span class="duel-mod-tag" id="duel-mod-tag">ОБЫЧНЫЙ</span>
+      <span class="duel-mod-desc" id="duel-mod-desc">Побеждает большая Сила</span>
+    </div>
+
+    <div class="duel-stakes-bar" id="duel-stakes-bar">
+      <div class="duel-stake-side" id="duel-my-stake-side"></div>
+      <span style="color:#64748b;font-weight:800;">КОН</span>
+      <div class="duel-stake-side" id="duel-opp-stake-side" style="justify-content:flex-end;"></div>
     </div>
 
     <div class="duel-arena">
@@ -6519,7 +6595,7 @@
 
     <div class="duel-hand-wrap" id="duel-hand-wrap">
       <div class="duel-hand-label">
-        <span>Твои карты (ставка: 1 карта)</span>
+        <span id="duel-hand-title">Твои карты (до 2 побед)</span>
         <span id="duel-hand-count">0 шт.</span>
       </div>
       <div class="duel-hand-shell">
@@ -6534,6 +6610,7 @@
 
     <div class="duel-controls" id="duel-controls" style="margin:0 auto;">
       <button type="button" class="duel-cta-btn" id="duel-action-btn" disabled>Выбери карту выше</button>
+      <button type="button" class="duel-rematch-btn" id="duel-rematch-btn" style="display:none;">Реванш</button>
     </div>
   </div>
 
@@ -13198,12 +13275,19 @@
     const hudAccountLabel = document.getElementById('hud-account-label');
     renderAvatarContent(hudAvatar, guestAvatar);
 
+    function safeLsSet(key, val) {
+      try { localStorage.setItem(key, val); } catch {}
+    }
+    function safeLsRemove(key) {
+      try { localStorage.removeItem(key); } catch {}
+    }
+
     function applyLoggedInUser(user, newRecoveryCode = null) {
       currentUser = user;
       if (user) {
-        coins = user.coins;
-        packsCount = user.packsCount;
-        pulledCards = (user.cards || []).map((c) => {
+        coins = Number(user.coins) || 0;
+        packsCount = Number(user.packsCount) || 0;
+        pulledCards = (Array.isArray(user.cards) ? user.cards : []).map((c) => {
           const deckItem = CARDS_DECK.find((d) => d.id === c.id) || CARDS_DECK[0];
           const copy = { ...deckItem, uid: c.uid || Date.now() + Math.random() };
           if (c.variant) copy.variant = c.variant;
@@ -13213,37 +13297,37 @@
         });
         if (Array.isArray(user.showcase)) {
           showcaseIds = normalizeShowcaseIds(user.showcase);
-          localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
+          safeLsSet('prisma_showcase', JSON.stringify(showcaseIds));
         }
         if (Array.isArray(user.duelLockedIds)) {
           duelLockedIds = user.duelLockedIds.filter((x) => typeof x === 'string');
-          localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
+          safeLsSet('prisma_duel_locked', JSON.stringify(duelLockedIds));
         }
         if (typeof user.totalOpened === 'number') {
           totalOpenedCount = Math.max(totalOpenedCount, user.totalOpened, pulledCards.length);
-          localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+          safeLsSet('prisma_total_opened', String(totalOpenedCount));
         }
         updateTotalOpenedUI();
         if (typeof user.dailyStreak === 'number') {
           dailyStreak = user.dailyStreak;
-          localStorage.setItem('prisma_daily_streak', String(dailyStreak));
+          safeLsSet('prisma_daily_streak', String(dailyStreak));
         }
         if (user.lastDailyClaim !== undefined) {
           lastDailyClaim = user.lastDailyClaim || null;
-          if (lastDailyClaim) localStorage.setItem('prisma_last_daily', lastDailyClaim);
-          else localStorage.removeItem('prisma_last_daily');
+          if (lastDailyClaim) safeLsSet('prisma_last_daily', lastDailyClaim);
+          else safeLsRemove('prisma_last_daily');
         }
-        localStorage.setItem('prisma_coins', String(coins));
-        localStorage.setItem('prisma_packs', String(packsCount));
-        localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
+        safeLsSet('prisma_coins', String(coins));
+        safeLsSet('prisma_packs', String(packsCount));
+        safeLsSet('prisma_pulled_cards', JSON.stringify(pulledCards));
         coinsCountEl.textContent = coins;
         packsCountEl.textContent = packsCount;
         if (typeof user.packsRefillAt === 'number' && user.packsRefillAt > 0) {
           refillAnchorMs = user.packsRefillAt;
-          localStorage.setItem('prisma_refill_anchor', String(refillAnchorMs));
+          safeLsSet('prisma_refill_anchor', String(refillAnchorMs));
         } else if (packsCount >= MAX_FREE_STACK) {
           refillAnchorMs = 0;
-          localStorage.removeItem('prisma_refill_anchor');
+          safeLsRemove('prisma_refill_anchor');
         }
         updateDailyUI();
         if (shopView.classList.contains('active')) renderShop();
@@ -14113,12 +14197,12 @@
       });
     }
 
-    // --- ЖИВАЯ ОНЛАЙН-ДУЭЛЬ 1v1 НА КАРТУ (LIVE PVP ARENA) ---
+    // --- ЖИВАЯ ОНЛАЙН-ДУЭЛЬ «ТРИ КАРТЫ» (LIVE PVP ARENA) ---
     const DUEL_MOD_INFO = {
-      classic: { title: 'Классика', desc: 'Побеждает наибольшая Сила' },
-      inverse: { title: 'Инверсия', desc: 'Побеждает наименьшая Сила (слабая бьёт сильную!)' },
+      classic: { title: 'Обычный', desc: 'Побеждает большая Сила' },
+      inverse: { title: 'Наоборот', desc: 'Побеждает меньшая Сила' },
       bling: { title: 'Понты дороже', desc: 'Хром +100, Золото +180 к Силе' },
-      underdog: { title: 'Апсет', desc: 'Разница редкости 2+ даёт слабой карте +140 Силы' }
+      underdog: { title: 'Слабая бьёт сильную', desc: 'При разнице редкости 2+ побеждает менее редкая карта' }
     };
 
     const duelInviteBanner = document.getElementById('duel-invite-banner');
@@ -14143,6 +14227,11 @@
     const duelOppPower = document.getElementById('duel-opp-power');
     const duelResultBox = document.getElementById('duel-result-box');
     const duelActionBtn = document.getElementById('duel-action-btn');
+    const duelRematchBtn = document.getElementById('duel-rematch-btn');
+    const duelStakesBar = document.getElementById('duel-stakes-bar');
+    const duelMyStakeSide = document.getElementById('duel-my-stake-side');
+    const duelOppStakeSide = document.getElementById('duel-opp-stake-side');
+    const duelHandTitle = document.getElementById('duel-hand-title');
     const duelHandWrap = document.getElementById('duel-hand-wrap');
     const duelHand = document.getElementById('duel-hand');
     const duelHandCount = document.getElementById('duel-hand-count');
@@ -14205,20 +14294,23 @@
 
     function renderDuelHand(duel) {
       if (!duelHand) return;
-      const canPick = duel.status === 'active' && !duel.myCommitted;
+      const isStakePhase = duel.status === 'active' && duel.phase === 'stake';
+      const canPick = duel.status === 'active' && (isStakePhase ? !duel.myStakeReady : !duel.myCommitted);
       duelHandWrap.style.display = canPick ? 'flex' : 'none';
       if (!canPick) return;
+
+      if (duelHandTitle) {
+        duelHandTitle.textContent = isStakePhase ? 'Выбери 1 из 3 карт в ставку (на кон)' : 'Выложи карту на раунд';
+      }
 
       duelHand.innerHTML = '';
       const sourceCards = Array.isArray(duel.myHand) && duel.myHand.length > 0
         ? duel.myHand.map((c) => hydrateCardForDuel(c)).filter(Boolean)
-        : pulledCards;
+        : [];
       const handSumPwr = sourceCards.reduce((acc, c) => acc + getClientCardPower(c, 'classic'), 0);
-      duelHandCount.textContent = Array.isArray(duel.myHand)
-        ? `${sourceCards.length} из 5 карт · ⚡${handSumPwr}`
-        : `${sourceCards.length} шт.`;
+      duelHandCount.textContent = `${sourceCards.length} шт. · ⚡${handSumPwr}`;
       if (sourceCards.length === 0) {
-        duelHand.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:12px;">У тебя нет карт для ставки.</div>';
+        duelHand.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:12px;">В руке нет карт.</div>';
         return;
       }
 
@@ -14230,46 +14322,29 @@
 
       const duelHandSliderRow = document.getElementById('duel-hand-slider-row');
       const duelHandSlider = document.getElementById('duel-hand-slider');
-      const cdUid = pulledCards.length > 1 && duel.myCooldownUid ? String(duel.myCooldownUid) : null;
-      const timeCooldowns = (pulledCards.length > 1 ? (duel.myCooldowns || currentUser?.duelCooldowns) : null) || {};
-      const nowMs = Date.now();
+      const myStakeUid = duel.myStake?.uid ? String(duel.myStake.uid) : null;
       const selectableCards = [];
 
-      const formatCdTime = (msLeft) => {
-        const s = Math.max(0, Math.ceil(msLeft / 1000));
-        const m = Math.floor(s / 60);
-        const r = s % 60;
-        return `${m}:${String(r).padStart(2, '0')}`;
-      };
-
       sorted.forEach((card) => {
-        const pwr = getClientCardPower(card, mod) + (duel.myComebackBonus || 0);
+        const pwr = getClientCardPower(card, mod);
         const btn = document.createElement('button');
         btn.type = 'button';
         const uidStr = String(card.uid);
-        const roundCooling = cdUid && uidStr === cdUid;
-        const cdUntil = Number(timeCooldowns[uidStr] || 0);
-        const timeCooling = cdUntil > nowMs;
-        const isCooling = roundCooling || timeCooling;
-        const isSel = !isCooling && uidStr === String(duelSelectedUid);
+        const isSel = uidStr === String(duelSelectedUid);
+        const isMyStake = myStakeUid && uidStr === myStakeUid;
         btn.className = `duel-hand-card${isSel ? ' selected' : ''}`;
         btn.dataset.uid = uidStr;
-        if (isCooling) btn.disabled = true;
-        else selectableCards.push({ card, btn });
-        const cdBadge = timeCooling
-          ? `<span class="duel-hand-cooldown" data-cd-until="${cdUntil}">⏱ ${formatCdTime(cdUntil - nowMs)}</span>`
-          : (roundCooling ? '<span class="duel-hand-cooldown">Отдых</span>' : `<span class="duel-hand-pwr">⚡${pwr}</span>`);
+        selectableCards.push({ card, btn });
         btn.innerHTML = `
           <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
-          ${cdBadge}
+          ${isMyStake ? '<span class="duel-hand-stake-tag">★ Ставка</span>' : ''}
+          <span class="duel-hand-pwr">⚡${pwr}</span>
         `;
-        if (!isCooling) {
-          btn.addEventListener('click', () => {
-            duelSelectedUid = uidStr;
-            playSFX('click', { volume: 0.34, reverb: 0.1 });
-            renderDuelArena(activeDuelData);
-          });
-        }
+        btn.addEventListener('click', () => {
+          duelSelectedUid = uidStr;
+          playSFX('click', { volume: 0.34, reverb: 0.1 });
+          renderDuelArena(activeDuelData);
+        });
         duelHand.appendChild(btn);
       });
 
@@ -14288,12 +14363,12 @@
             duelHand.querySelectorAll('.duel-hand-card.selected').forEach((el) => el.classList.remove('selected'));
             picked.btn.classList.add('selected');
             picked.btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-            const pwr = getClientCardPower(picked.card, mod) + (duel.myComebackBonus || 0);
+            const pwr = getClientCardPower(picked.card, mod);
             duelMySlot.innerHTML = `<div class="duel-flip-inner"><div class="duel-flip-face front"><img src="${getCardPreviewUrl(picked.card)}" alt="${picked.card.name}" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`;
             duelMyPower.textContent = `⚡ ${pwr}`;
             duelMyPower.classList.add('active-pwr');
             duelActionBtn.disabled = false;
-            duelActionBtn.textContent = 'Поставить карту (ставка)';
+            duelActionBtn.textContent = isStakePhase ? 'Выбрать ставку' : 'Выложить карту';
           };
         } else {
           duelHandSliderRow.style.display = 'none';
@@ -14304,9 +14379,9 @@
     const duelFxFlash = document.getElementById('duel-fx-flash');
     const duelTimerPill = document.getElementById('duel-timer-pill');
     const duelTimerText = document.getElementById('duel-timer-text');
-    const duelComebackTag = document.getElementById('duel-comeback-tag');
     let duelSurrenderArmedUntil = 0;
     let duelTimeoutSentKey = '';
+    let duelPrevPhase = '';
 
     function triggerDuelFx(kind) {
       if (duelFxFlash) {
@@ -14336,7 +14411,7 @@
       duelTimerText.textContent = `${left}с`;
       duelTimerPill.classList.toggle('urgent', left <= 10);
 
-      const tKey = `${duel.id}_${duel.roundNumber}`;
+      const tKey = `${duel.id}_${duel.phase}_${duel.roundNumber}`;
       if (left === 0 && duelTimeoutSentKey !== tKey) {
         duelTimeoutSentKey = tKey;
         fetch('/api/duel', {
@@ -14350,21 +14425,49 @@
       }
     }
 
+    function renderStakesBar(duel) {
+      if (!duelStakesBar || !duelMyStakeSide || !duelOppStakeSide) return;
+      if (duel.status === 'pending' || duel.status === 'declined' || (!duel.myStakeReady && !duel.oppStakeReady)) {
+        duelStakesBar.classList.remove('show');
+        return;
+      }
+      duelStakesBar.classList.add('show');
+      const mySt = hydrateCardForDuel(duel.myStake);
+      duelMyStakeSide.innerHTML = mySt
+        ? `<img class="duel-stake-mini" src="${getCardPreviewUrl(mySt)}" alt="${mySt.name}" /><span class="duel-stake-lbl">Твоя: ${mySt.name}</span>`
+        : `<span class="duel-stake-lbl" style="color:#94a3b8;">Твоя: не выбрана</span>`;
+
+      const oppSt = duel.stakesRevealed || duel.isMatchOver ? hydrateCardForDuel(duel.oppStake) : null;
+      if (oppSt) {
+        duelOppStakeSide.innerHTML = `<span class="duel-stake-lbl">Соперника: ${oppSt.name}</span><img class="duel-stake-mini" src="${getCardPreviewUrl(oppSt)}" alt="${oppSt.name}" />`;
+      } else {
+        duelOppStakeSide.innerHTML = duel.oppStakeReady
+          ? `<span class="duel-stake-lbl" style="color:#fde047;">Соперник выбрал (скрыта)</span><img class="duel-stake-mini" src="./art/card-back.jpg" alt="" />`
+          : `<span class="duel-stake-lbl" style="color:#94a3b8;">Соперник выбирает…</span>`;
+      }
+    }
+
     function renderDuelArena(duel) {
       if (!duel) return;
       activeDuelData = duel;
       duelOverlay.classList.add('open');
 
+      if (duelPrevPhase && duelPrevPhase !== duel.phase) {
+        duelSelectedUid = null;
+      }
+      duelPrevPhase = duel.phase || 'stake';
+
       const modInfo = DUEL_MOD_INFO[duel.modifier] || DUEL_MOD_INFO.classic;
-      duelRoundBadge.textContent = `Раунд ${duel.roundNumber || 1}`;
+      duelRoundBadge.textContent = duel.phase === 'stake'
+        ? 'Выбор ставки'
+        : (duel.isMatchOver ? 'Матч завершён' : `Раунд ${duel.roundNumber || 1} · до 2 побед`);
       duelScoreText.textContent = `Ты ${duel.myScore || 0} : ${duel.oppScore || 0} ${duel.opponent?.nickname || 'Друг'}`;
       duelModTag.textContent = modInfo.title;
       duelModDesc.textContent = modInfo.desc;
-      if (duelComebackTag) {
-        duelComebackTag.style.display = duel.myComebackBonus > 0 ? 'inline-flex' : 'none';
-      }
+      if (duelRematchBtn) duelRematchBtn.style.display = 'none';
+      renderStakesBar(duel);
 
-      if (duel.status === 'active') {
+      if (duel.status === 'active' && !duel.isMatchOver) {
         duelExitBtn.classList.add('surrender');
         if (Date.now() >= duelSurrenderArmedUntil) {
           duelExitBtn.classList.remove('confirm');
@@ -14372,7 +14475,7 @@
         }
       } else {
         duelExitBtn.classList.remove('surrender', 'confirm');
-        duelExitBtn.textContent = 'Завершить';
+        duelExitBtn.textContent = 'Закрыть';
       }
       updateDuelTimerUI(duel);
 
@@ -14402,12 +14505,59 @@
       }
 
       if (duel.status === 'declined' || duel.status === 'cancelled') {
-        duelOppStatus.textContent = duel.status === 'declined' ? 'Отклонил' : 'Завершено';
+        duelOppStatus.textContent = duel.status === 'declined' ? 'Отклонил' : 'Отменён';
         duelOppStatus.classList.remove('ready');
-        duelResultBox.innerHTML = `<div class="duel-result-headline draw">${duel.status === 'declined' ? 'Друг отклонил вызов' : 'Дуэль завершена'}</div>`;
+        const noteText = duel.resultNote || (duel.status === 'declined' ? 'Друг отклонил вызов' : 'Матч отменён без передачи карт');
+        duelResultBox.innerHTML = `<div class="duel-result-headline draw">${noteText}</div>`;
         duelActionBtn.disabled = false;
         duelActionBtn.textContent = 'Закрыть';
         duelHandWrap.style.display = 'none';
+        return;
+      }
+
+      if (duel.status === 'active' && duel.phase === 'stake') {
+        duelOppStatus.textContent = duel.oppStakeReady ? 'Ставка выбрана' : 'Выбирает ставку…';
+        duelOppStatus.classList.toggle('ready', Boolean(duel.oppStakeReady));
+
+        const handHydrated = (Array.isArray(duel.myHand) ? duel.myHand : []).map((c) => hydrateCardForDuel(c)).filter(Boolean);
+        const myStakeObj = duel.myStakeReady
+          ? hydrateCardForDuel(duel.myStake)
+          : handHydrated.find((c) => String(c.uid) === String(duelSelectedUid));
+
+        if (myStakeObj) {
+          const pwr = getClientCardPower(myStakeObj, duel.modifier);
+          duelMySlot.innerHTML = `<div class="duel-flip-inner"><div class="duel-flip-face front"><img src="${getCardPreviewUrl(myStakeObj)}" alt="${myStakeObj.name}" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`;
+          duelMyPower.textContent = `Ставка · ⚡ ${pwr}`;
+          duelMyPower.classList.add('active-pwr');
+        } else {
+          duelMySlot.innerHTML = '<div class="duel-slot-empty">Выбери ставку<br>из 3 карт</div>';
+          duelMyPower.textContent = 'Твоя ставка';
+        }
+
+        if (duel.oppStakeReady) {
+          duelOppSlot.innerHTML = `<div class="duel-flip-inner face-down"><div class="duel-flip-face front"><img src="./art/card-back.jpg" alt="" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`;
+          duelOppPower.textContent = 'Скрыта';
+        } else {
+          duelOppSlot.innerHTML = '<div class="duel-slot-empty">Выбирает ставку…</div>';
+          duelOppPower.textContent = 'Соперник';
+        }
+
+        duelResultBox.innerHTML = duel.myStakeReady
+          ? '<div class="duel-result-note">Ставка принята. Ждём, пока соперник выберет свою…</div>'
+          : '<div class="duel-result-note">Выбери 1 из 3 карт на кон. Победитель матча заберёт ставку проигравшего.</div>';
+
+        if (duel.myStakeReady) {
+          duelActionBtn.disabled = true;
+          duelActionBtn.textContent = 'Ждём ставку соперника…';
+        } else if (myStakeObj) {
+          duelActionBtn.disabled = false;
+          duelActionBtn.textContent = 'Выбрать ставку';
+        } else {
+          duelActionBtn.disabled = true;
+          duelActionBtn.textContent = 'Выбери карту ниже';
+        }
+
+        renderDuelHand(duel);
         return;
       }
 
@@ -14415,12 +14565,12 @@
         duelOppStatus.textContent = duel.oppCommitted ? 'Карта на столе!' : 'Выбирает карту…';
         duelOppStatus.classList.toggle('ready', Boolean(duel.oppCommitted));
 
-        // Слот моей карты
+        const handHydrated = (Array.isArray(duel.myHand) ? duel.myHand : []).map((c) => hydrateCardForDuel(c)).filter(Boolean);
         const myCardObj = duel.myCommitted
           ? hydrateCardForDuel(duel.myCard)
-          : pulledCards.find((c) => String(c.uid) === String(duelSelectedUid));
+          : handHydrated.find((c) => String(c.uid) === String(duelSelectedUid));
         if (myCardObj) {
-          const pwr = getClientCardPower(myCardObj, duel.modifier) + (duel.myComebackBonus || 0);
+          const pwr = getClientCardPower(myCardObj, duel.modifier);
           duelMySlot.innerHTML = `
             <div class="duel-flip-inner">
               <div class="duel-flip-face front"><img src="${getCardPreviewUrl(myCardObj)}" alt="${myCardObj.name}" /></div>
@@ -14434,7 +14584,6 @@
           duelMyPower.textContent = 'Твоя карта';
         }
 
-        // Слот соперника (рубашка если поставил, пустой если думает)
         if (duel.oppCommitted) {
           duelOppSlot.innerHTML = `
             <div class="duel-flip-inner face-down">
@@ -14449,15 +14598,15 @@
         }
 
         duelResultBox.innerHTML = duel.myCommitted
-          ? '<div class="duel-result-note">Твоя ставка принята. Ждём ход соперника…</div>'
-          : '<div class="duel-result-note">Победитель забирает карту проигравшего в Альбом</div>';
+          ? '<div class="duel-result-note">Твоя карта на столе. Ждём ход соперника…</div>'
+          : '<div class="duel-result-note">Выбери карту на раунд. Игра до 2 побед.</div>';
 
         if (duel.myCommitted) {
           duelActionBtn.disabled = true;
           duelActionBtn.textContent = 'Ждём соперника…';
         } else if (myCardObj) {
           duelActionBtn.disabled = false;
-          duelActionBtn.textContent = 'Поставить карту (ставка)';
+          duelActionBtn.textContent = 'Выложить карту';
         } else {
           duelActionBtn.disabled = true;
           duelActionBtn.textContent = 'Выбери карту ниже';
@@ -14468,17 +14617,17 @@
       }
 
       if (duel.status === 'resolved') {
-        const resKey = `${duel.id}_${duel.roundNumber}`;
+        const resKey = `${duel.id}_${duel.roundNumber}_${duel.isMatchOver ? 'end' : 'rnd'}`;
         const isFreshResolve = duelLastResolvedKey !== resKey;
         if (isFreshResolve) {
           duelLastResolvedKey = resKey;
           duelSelectedUid = null;
           if (Array.isArray(duel.myCards)) applyServerCardsFromDuel(duel.myCards);
-          if (duel.iWon) {
+          if (duel.iWonMatch || (!duel.isMatchOver && duel.iWon)) {
             playSFX('legendary', { volume: 0.58, reverb: 0.45 });
             burstFx2D('legendary', { count: 36, y: window.innerHeight * 0.42 });
             triggerDuelFx('win');
-          } else if (duel.isDraw) {
+          } else if (duel.isDraw && !duel.isMatchOver) {
             playSFX('flip', { volume: 0.45, reverb: 0.3 });
           } else {
             playSFX('click', { volume: 0.45, pitchShift: -0.38, reverb: 0.28 });
@@ -14486,19 +14635,19 @@
           }
         }
 
-        duelOppStatus.textContent = 'Раунд завершён';
+        duelOppStatus.textContent = duel.isMatchOver ? 'Матч завершён' : 'Раунд завершён';
         duelOppStatus.classList.add('ready');
 
         const myC = hydrateCardForDuel(duel.myCard);
         const oppC = hydrateCardForDuel(duel.oppCard);
         duelMySlot.innerHTML = myC
           ? `<div class="duel-flip-inner"><div class="duel-flip-face front"><img src="${getCardPreviewUrl(myC)}" alt="${myC.name}" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`
-          : '';
+          : '<div class="duel-slot-empty">—</div>';
         duelOppSlot.innerHTML = oppC
           ? `<div class="duel-flip-inner${isFreshResolve ? ' face-down' : ''}"><div class="duel-flip-face front"><img src="${getCardPreviewUrl(oppC)}" alt="${oppC.name}" /></div><div class="duel-flip-face back"><img src="./art/card-back.jpg" alt="" /></div></div>`
-          : '';
+          : '<div class="duel-slot-empty">—</div>';
 
-        if (isFreshResolve) {
+        if (isFreshResolve && oppC) {
           requestAnimationFrame(() => {
             requestAnimationFrame(() => {
               const inner = duelOppSlot.querySelector('.duel-flip-inner');
@@ -14517,32 +14666,50 @@
           duelOppPower.classList.add('win');
         }
 
-        duelMyPower.textContent = `⚡ ${duel.myPower ?? '-'}`;
-        duelOppPower.textContent = `⚡ ${duel.oppPower ?? '-'}`;
+        duelMyPower.textContent = myC ? `⚡ ${duel.myPower ?? getClientCardPower(myC, duel.modifier)}` : 'Твоя карта';
+        duelOppPower.textContent = oppC ? `⚡ ${duel.oppPower ?? getClientCardPower(oppC, duel.modifier)}` : 'Соперник';
 
-        const headline = duel.isDraw
-          ? 'Ничья · карты при своих'
-          : (duel.iWon ? `Ты забрал «${oppC?.name || 'карту'}»!` : `Карта ушла сопернику`);
-        const hCls = duel.isDraw ? 'draw' : (duel.iWon ? 'win' : 'lose');
-        const maxR = duel.maxRounds || 5;
-        const matchOver = Boolean(duel.isMatchOver) || Number(duel.roundNumber) >= maxR;
-        const matchSummary = matchOver
-          ? (duel.myScore > duel.oppScore
-              ? ` · Победа в матче (${duel.myScore}:${duel.oppScore})!`
-              : (duel.myScore < duel.oppScore
-                  ? ` · Поражение в матче (${duel.myScore}:${duel.oppScore})`
-                  : ` · Ничья в матче (${duel.myScore}:${duel.oppScore})`))
-          : '';
+        const matchOver = Boolean(duel.isMatchOver);
+        const mySt = hydrateCardForDuel(duel.myStake);
+        const oppSt = hydrateCardForDuel(duel.oppStake);
+
+        let headline = '';
+        let hCls = 'draw';
+        if (matchOver) {
+          if (duel.iWonMatch) {
+            hCls = 'win';
+            headline = oppSt && duel.stakeTransferred
+              ? `Победа! Ставка «${oppSt.name}» перешла к тебе`
+              : `Победа в матче (${duel.myScore}:${duel.oppScore})!`;
+          } else {
+            hCls = 'lose';
+            headline = mySt && duel.stakeTransferred
+              ? `Поражение. Ставка «${mySt.name}» ушла сопернику`
+              : `Поражение в матче (${duel.myScore}:${duel.oppScore})`;
+          }
+        } else if (duel.isDraw) {
+          hCls = 'draw';
+          headline = 'Ничья · карты вернулись в руку';
+        } else if (duel.iWon) {
+          hCls = 'win';
+          headline = 'Ты взял раунд';
+        } else {
+          hCls = 'lose';
+          headline = 'Соперник взял раунд';
+        }
+
         duelResultBox.innerHTML = `
           <div class="duel-result-headline ${hCls}">${headline}</div>
-          <div class="duel-result-note">${duel.resultNote || ''}${matchSummary}</div>
+          <div class="duel-result-note">${duel.resultNote || ''}</div>
         `;
 
-        const canRematch = !matchOver && (duel.me?.cardsCount ?? pulledCards.length) > 0 && (duel.opponent?.cardsCount ?? 0) > 0;
-        duelActionBtn.disabled = !matchOver && !canRematch;
-        duelActionBtn.textContent = matchOver
-          ? 'Завершить матч'
-          : (canRematch ? `Раунд ${(duel.roundNumber || 1) + 1} из ${maxR}` : 'У одного из игроков кончились карты');
+        duelActionBtn.disabled = false;
+        duelActionBtn.textContent = matchOver ? 'Закрыть' : 'Следующий раунд';
+        if (duelRematchBtn) {
+          duelRematchBtn.style.display = matchOver ? 'inline-flex' : 'none';
+          duelRematchBtn.disabled = false;
+          duelRematchBtn.textContent = 'Реванш';
+        }
         duelHandWrap.style.display = 'none';
       }
     }
@@ -14605,8 +14772,10 @@
 
     async function startDuelInvite(friend) {
       if (!currentUser) return;
-      if (pulledCards.length < 1) {
-        friendMsg.textContent = 'Сначала открой хотя бы 1 карту для дуэли';
+      const lockedSet = new Set(duelLockedIds || []);
+      const unlockedCount = pulledCards.filter((c) => c && !lockedSet.has(String(c.id))).length;
+      if (unlockedCount < 3) {
+        friendMsg.textContent = 'Для дуэли нужно минимум 3 незащищённые карты (без 🛡)';
         friendMsg.classList.add('error');
         return;
       }
@@ -14671,9 +14840,34 @@
         closeDuelArena(false);
         return;
       }
-      if (activeDuelData.status === 'active' && !activeDuelData.myCommitted && duelSelectedUid) {
+      if (activeDuelData.status === 'active' && activeDuelData.phase === 'stake' && !activeDuelData.myStakeReady && duelSelectedUid) {
         duelActionBtn.disabled = true;
-        duelActionBtn.textContent = 'Ставим…';
+        duelActionBtn.textContent = 'Фиксируем ставку…';
+        playSFX('flip', { volume: 0.45, reverb: 0.25 });
+        try {
+          const res = await fetch('/api/duel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'stake', duelId: activeDuelData.id, cardUid: duelSelectedUid })
+          });
+          const data = await res.json();
+          if (res.ok && data.duel) {
+            duelSelectedUid = null;
+            renderDuelArena(data.duel);
+          } else {
+            duelResultBox.innerHTML = `<div class="duel-result-note" style="color:#f87171;">${data.error || 'Ошибка выбора ставки'}</div>`;
+            duelActionBtn.disabled = false;
+            duelActionBtn.textContent = 'Выбрать ставку';
+          }
+        } catch {
+          duelActionBtn.disabled = false;
+          duelActionBtn.textContent = 'Выбрать ставку';
+        }
+        return;
+      }
+      if (activeDuelData.status === 'active' && activeDuelData.phase === 'round' && !activeDuelData.myCommitted && duelSelectedUid) {
+        duelActionBtn.disabled = true;
+        duelActionBtn.textContent = 'Выкладываем…';
         playSFX('flip', { volume: 0.45, reverb: 0.25 });
         try {
           const res = await fetch('/api/duel', {
@@ -14689,15 +14883,15 @@
           } else {
             duelResultBox.innerHTML = `<div class="duel-result-note" style="color:#f87171;">${data.error || 'Ошибка хода'}</div>`;
             duelActionBtn.disabled = false;
-            duelActionBtn.textContent = 'Поставить карту (ставка)';
+            duelActionBtn.textContent = 'Выложить карту';
           }
         } catch {
           duelActionBtn.disabled = false;
-          duelActionBtn.textContent = 'Поставить карту (ставка)';
+          duelActionBtn.textContent = 'Выложить карту';
         }
         return;
       }
-      if (activeDuelData.status === 'resolved') {
+      if (activeDuelData.status === 'resolved' && !activeDuelData.isMatchOver) {
         duelActionBtn.disabled = true;
         duelActionBtn.textContent = 'Запуск раунда…';
         playSFX('click', { volume: 0.38, reverb: 0.12 });
@@ -14705,7 +14899,7 @@
           const res = await fetch('/api/duel', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'rematch', duelId: activeDuelData.id })
+            body: JSON.stringify({ action: 'next_round', duelId: activeDuelData.id })
           });
           const data = await res.json();
           if (res.ok && data.duel) {
@@ -14718,6 +14912,34 @@
         } catch {}
       }
     });
+
+    if (duelRematchBtn) {
+      duelRematchBtn.addEventListener('click', async () => {
+        if (!activeDuelData) return;
+        duelRematchBtn.disabled = true;
+        duelRematchBtn.textContent = 'Создаём…';
+        playSFX('click', { volume: 0.4, reverb: 0.12 });
+        await flushCardsToCloudNow();
+        try {
+          const res = await fetch('/api/duel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'rematch', duelId: activeDuelData.id })
+          });
+          const data = await res.json();
+          if (res.ok && data.duel) {
+            openDuelArena(data.duel);
+          } else {
+            duelResultBox.innerHTML = `<div class="duel-result-note" style="color:#f87171;">${data.error || 'Не удалось создать реванш'}</div>`;
+            duelRematchBtn.disabled = false;
+            duelRematchBtn.textContent = 'Реванш';
+          }
+        } catch {
+          duelRematchBtn.disabled = false;
+          duelRematchBtn.textContent = 'Реванш';
+        }
+      });
+    }
 
     duelInvAccept.addEventListener('click', async () => {
       if (!currentPendingInvite) return;

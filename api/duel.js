@@ -5,11 +5,10 @@ import {
   readJsonBody,
   pickRandomDuelModifier,
   resolveDuelRound,
+  filterUnlockedDuelCards,
   dealBalancedDuelHand,
   computeCardBasePower,
   DUEL_MODIFIERS,
-  DUEL_CARD_COOLDOWN_MS,
-  getActiveDuelCooldowns,
   createNotification
 } from './_lib/db.js';
 
@@ -25,20 +24,27 @@ function formatDuelForUser(duel, viewerId, p1User, p2User, extra = {}) {
   const oppPower = isP1 ? duel.p2_power : duel.p1_power;
   const myScore = isP1 ? Number(duel.p1_score || 0) : Number(duel.p2_score || 0);
   const oppScore = isP1 ? Number(duel.p2_score || 0) : Number(duel.p1_score || 0);
-  const myCooldownUid = isP1 ? (duel.p1_cooldown_uid || null) : (duel.p2_cooldown_uid || null);
+  const myStakeUid = isP1 ? duel.p1_stake_uid : duel.p2_stake_uid;
+  const oppStakeUid = isP1 ? duel.p2_stake_uid : duel.p1_stake_uid;
+  const myStakeJson = isP1 ? duel.p1_stake_json : duel.p2_stake_json;
+  const oppStakeJson = isP1 ? duel.p2_stake_json : duel.p1_stake_json;
+  const stakesRevealed = Boolean(duel.p1_stake_uid && duel.p2_stake_uid);
+
   const rawHand = isP1 ? duel.p1_hand_json : duel.p2_hand_json;
   const myHand = Array.isArray(rawHand) ? rawHand : null;
   const myHandPower = myHand ? myHand.reduce((acc, c) => acc + computeCardBasePower(c, 'classic').power, 0) : null;
   const isResolved = duel.status === 'resolved';
   const roundNum = Number(duel.round_number) || 1;
-  const maxRounds = 5;
-  const isMatchOver = isResolved && (roundNum >= maxRounds || (myHand && myHand.length === 0));
+  const isMatchOver = Boolean(duel.is_match_over) || duel.phase === 'ended' || myScore >= 2 || oppScore >= 2;
+  const matchWinnerId = duel.match_winner_id ? Number(duel.match_winner_id) : null;
 
   return {
     id: duel.id,
+    format: duel.format || 'three_cards',
     status: duel.status,
+    phase: duel.phase || 'stake',
     roundNumber: roundNum,
-    maxRounds,
+    targetWins: 2,
     isMatchOver,
     myHand,
     myHandPower,
@@ -46,10 +52,13 @@ function formatDuelForUser(duel, viewerId, p1User, p2User, extra = {}) {
     isChallenger: isP1,
     myScore,
     oppScore,
-    myComebackBonus: oppScore - myScore >= 2 ? 85 : 0,
-    oppComebackBonus: myScore - oppScore >= 2 ? 85 : 0,
-    myCooldownUid,
-    myCooldowns: getActiveDuelCooldowns(myUser.duel_cooldowns_json),
+    myStakeReady: Boolean(myStakeUid),
+    oppStakeReady: Boolean(oppStakeUid),
+    stakesRevealed,
+    myStake: myStakeJson || null,
+    oppStake: stakesRevealed || isMatchOver ? (oppStakeJson || null) : null,
+    stakeTransferred: Boolean(duel.stake_transferred),
+    consecutiveDraws: Number(duel.consecutive_draws || 0),
     roundStartedAt: duel.round_started_at || duel.updated_at,
     turnLimitSec: 45,
     myCommitted: Boolean(myCardUid),
@@ -60,9 +69,11 @@ function formatDuelForUser(duel, viewerId, p1User, p2User, extra = {}) {
     myPower: isResolved ? myPower : null,
     oppPower: isResolved ? oppPower : null,
     winnerId: duel.winner_id ? Number(duel.winner_id) : null,
+    matchWinnerId,
     iWon: isResolved && duel.winner_id ? Number(duel.winner_id) === Number(viewerId) : false,
-    isDraw: isResolved && !duel.winner_id,
-    resultNote: isResolved ? (duel.result_note || '') : '',
+    iWonMatch: isMatchOver && matchWinnerId ? matchWinnerId === Number(viewerId) : false,
+    isDraw: isResolved && !duel.winner_id && !isMatchOver,
+    resultNote: isResolved || duel.status === 'cancelled' ? (duel.result_note || '') : '',
     updatedAt: duel.updated_at,
     me: {
       id: myUser.id,
@@ -87,7 +98,7 @@ async function fetchDuelWithUsers(sql, duelId) {
   const duel = rows[0];
   if (!duel) return null;
   const users = await sql`
-    SELECT id, username, nickname, avatar, cards_json, duel_cooldowns_json, duel_locked_ids_json
+    SELECT id, username, nickname, avatar, cards_json, duel_locked_ids_json
     FROM users
     WHERE id IN (${duel.p1_id}, ${duel.p2_id})
   `;
@@ -95,6 +106,32 @@ async function fetchDuelWithUsers(sql, duelId) {
   const p2 = users.find((u) => Number(u.id) === Number(duel.p2_id));
   if (!p1 || !p2) return null;
   return { duel, p1, p2 };
+}
+
+function buildStakeTransferQueries(sql, duel, winnerId, loserId, p1User, p2User) {
+  if (duel.stake_transferred) return { queries: [], transferred: false };
+  const loserIsP1 = Number(loserId) === Number(duel.p1_id);
+  const loserStakeUid = loserIsP1 ? duel.p1_stake_uid : duel.p2_stake_uid;
+  if (!loserStakeUid) return { queries: [], transferred: false };
+
+  const winnerUser = Number(winnerId) === Number(duel.p1_id) ? p1User : p2User;
+  const loserUser = loserIsP1 ? p1User : p2User;
+  const winnerCards = Array.isArray(winnerUser?.cards_json) ? [...winnerUser.cards_json] : [];
+  const loserCards = Array.isArray(loserUser?.cards_json) ? [...loserUser.cards_json] : [];
+
+  const idx = loserCards.findIndex((c) => String(c?.uid) === String(loserStakeUid));
+  if (idx === -1) return { queries: [], transferred: false };
+
+  const [stolen] = loserCards.splice(idx, 1);
+  winnerCards.unshift({ ...stolen, uid: Date.now() + Math.random() });
+
+  return {
+    transferred: true,
+    queries: [
+      sql`UPDATE users SET cards_json = ${JSON.stringify(loserCards)}::jsonb WHERE id = ${loserId}`,
+      sql`UPDATE users SET cards_json = ${JSON.stringify(winnerCards)}::jsonb WHERE id = ${winnerId}`
+    ]
+  };
 }
 
 export default async function handler(req, res) {
@@ -108,7 +145,7 @@ export default async function handler(req, res) {
     // Чистим протухшие приглашения старше 5 минут
     await sql`
       UPDATE duels
-      SET status = 'cancelled', updated_at = NOW()
+      SET status = 'cancelled', phase = 'ended', is_match_over = TRUE, updated_at = NOW()
       WHERE status = 'pending' AND updated_at < NOW() - INTERVAL '5 minutes'
     `;
 
@@ -119,9 +156,9 @@ export default async function handler(req, res) {
       if (mode === 'stats') {
         const [duelRows, userRows] = await Promise.all([
           sql`
-            SELECT p1_id, p2_id, p1_score, p2_score, winner_id, status, updated_at
+            SELECT p1_id, p2_id, p1_score, p2_score, match_winner_id, stake_transferred, updated_at
             FROM duels
-            WHERE (p1_score > 0 OR p2_score > 0)
+            WHERE format = 'three_cards' AND is_match_over = TRUE AND match_winner_id IS NOT NULL
             ORDER BY updated_at DESC
             LIMIT 500
           `,
@@ -136,7 +173,7 @@ export default async function handler(req, res) {
         const getStat = (uid) => {
           const id = Number(uid);
           if (!statsByUser.has(id)) {
-            statsByUser.set(id, { wins: 0, losses: 0, streak: 0, streakBroken: false });
+            statsByUser.set(id, { wins: 0, losses: 0, cardsWon: 0, streak: 0, streakBroken: false });
           }
           return statsByUser.get(id);
         };
@@ -147,45 +184,45 @@ export default async function handler(req, res) {
         for (const d of duelRows) {
           const p1 = Number(d.p1_id);
           const p2 = Number(d.p2_id);
-          const s1 = Number(d.p1_score || 0);
-          const s2 = Number(d.p2_score || 0);
+          const wId = Number(d.match_winner_id);
           const st1 = getStat(p1);
           const st2 = getStat(p2);
-          st1.wins += s1;
-          st1.losses += s2;
-          st2.wins += s2;
-          st2.losses += s1;
 
-          const wId = d.winner_id ? Number(d.winner_id) : (s1 > s2 ? p1 : (s2 > s1 ? p2 : 0));
-          if (wId) {
-            if (!st1.streakBroken) {
-              if (wId === p1) st1.streak += 1;
-              else st1.streakBroken = true;
-            }
-            if (!st2.streakBroken) {
-              if (wId === p2) st2.streak += 1;
-              else st2.streakBroken = true;
-            }
+          if (wId === p1) {
+            st1.wins += 1;
+            st2.losses += 1;
+            if (d.stake_transferred) st1.cardsWon += 1;
+          } else if (wId === p2) {
+            st2.wins += 1;
+            st1.losses += 1;
+            if (d.stake_transferred) st2.cardsWon += 1;
+          }
+
+          if (!st1.streakBroken) {
+            if (wId === p1) st1.streak += 1;
+            else st1.streakBroken = true;
+          }
+          if (!st2.streakBroken) {
+            if (wId === p2) st2.streak += 1;
+            else st2.streakBroken = true;
           }
 
           if (p1 === meId || p2 === meId) {
             const oppId = p1 === meId ? p2 : p1;
-            const myS = p1 === meId ? s1 : s2;
-            const oppS = p1 === meId ? s2 : s1;
             if (!h2h[oppId]) h2h[oppId] = { myWins: 0, oppWins: 0 };
-            h2h[oppId].myWins += myS;
-            h2h[oppId].oppWins += oppS;
+            if (wId === meId) h2h[oppId].myWins += 1;
+            else if (wId === oppId) h2h[oppId].oppWins += 1;
           }
         }
 
-        const myStat = statsByUser.get(meId) || { wins: 0, losses: 0, streak: 0 };
+        const myStat = statsByUser.get(meId) || { wins: 0, losses: 0, cardsWon: 0, streak: 0 };
         const myTotal = myStat.wins + myStat.losses;
         const myStats = {
           wins: myStat.wins,
           losses: myStat.losses,
           winrate: myTotal > 0 ? Math.round((myStat.wins / myTotal) * 100) : 0,
           streak: myStat.streak,
-          cardsWon: myStat.wins
+          cardsWon: myStat.cardsWon
         };
 
         const topDuelists = Array.from(statsByUser.entries())
@@ -233,6 +270,7 @@ export default async function handler(req, res) {
           JOIN users u2 ON u2.id = d.p2_id
           WHERE (d.p1_id = ${user.id} OR d.p2_id = ${user.id})
             AND d.status IN ('active', 'pending')
+            AND d.is_match_over = FALSE
             AND d.updated_at > NOW() - INTERVAL '15 minutes'
           ORDER BY d.updated_at DESC
           LIMIT 1
@@ -279,7 +317,7 @@ export default async function handler(req, res) {
       }
 
       const myUser = Number(duel.p1_id) === Number(user.id) ? p1 : p2;
-      const extra = duel.status === 'resolved'
+      const extra = duel.is_match_over || duel.status === 'resolved'
         ? { myCards: Array.isArray(myUser.cards_json) ? myUser.cards_json : [] }
         : {};
       return res.status(200).json({ duel: formatDuelForUser(duel, user.id, p1, p2, extra) });
@@ -289,13 +327,21 @@ export default async function handler(req, res) {
       const body = await readJsonBody(req);
       const action = String(body.action || '');
 
-      if (action === 'invite') {
-        const targetUsername = String(body.username || '').trim().toLowerCase().replace(/^@/, '');
+      if (action === 'invite' || action === 'rematch') {
+        let targetUsername = String(body.username || '').trim().toLowerCase().replace(/^@/, '');
+        if (action === 'rematch' && !targetUsername && body.duelId) {
+          const prevBundle = await fetchDuelWithUsers(sql, Number(body.duelId));
+          if (!prevBundle) return res.status(404).json({ error: 'Прошлая дуэль не найдена' });
+          const amP1 = Number(prevBundle.duel.p1_id) === Number(user.id);
+          const amP2 = Number(prevBundle.duel.p2_id) === Number(user.id);
+          if (!amP1 && !amP2) return res.status(403).json({ error: 'Нет доступа' });
+          targetUsername = amP1 ? prevBundle.p2.username : prevBundle.p1.username;
+        }
         if (!targetUsername) return res.status(400).json({ error: 'Укажи друга' });
         if (targetUsername === user.username) return res.status(400).json({ error: 'С собой дуэль невозможна' });
 
         const targets = await sql`
-          SELECT id, username, nickname, avatar, cards_json
+          SELECT id, username, nickname, avatar, cards_json, duel_locked_ids_json
           FROM users WHERE username = ${targetUsername} LIMIT 1
         `;
         const target = targets[0];
@@ -310,19 +356,19 @@ export default async function handler(req, res) {
           return res.status(403).json({ error: 'Сначала добавь игрока в друзья' });
         }
 
-        const myCards = Array.isArray(user.cards_json) ? user.cards_json : [];
-        const oppCards = Array.isArray(target.cards_json) ? target.cards_json : [];
-        if (myCards.length < 1) {
-          return res.status(400).json({ error: 'У тебя нет карт для ставки' });
+        const myUnlocked = filterUnlockedDuelCards(user.cards_json, user.duel_locked_ids_json);
+        const oppUnlocked = filterUnlockedDuelCards(target.cards_json, target.duel_locked_ids_json);
+        if (myUnlocked.length < 3) {
+          return res.status(400).json({ error: 'Для дуэли нужно минимум 3 незащищённые карты (без 🛡)' });
         }
-        if (oppCards.length < 1) {
-          return res.status(400).json({ error: 'У друга пока нет карт для дуэли' });
+        if (oppUnlocked.length < 3) {
+          return res.status(400).json({ error: 'У друга меньше 3 доступных карт для дуэли' });
         }
 
         // Отменяем прошлые незакрытые вызовы между этой парой
         await sql`
           UPDATE duels
-          SET status = 'cancelled', updated_at = NOW()
+          SET status = 'cancelled', phase = 'ended', is_match_over = TRUE, updated_at = NOW()
           WHERE status IN ('pending', 'active')
             AND ((p1_id = ${user.id} AND p2_id = ${target.id}) OR (p1_id = ${target.id} AND p2_id = ${user.id}))
         `;
@@ -330,16 +376,16 @@ export default async function handler(req, res) {
         const mod = pickRandomDuelModifier();
         const modObj = DUEL_MODIFIERS.find((m) => m.id === mod);
         const created = await sql`
-          INSERT INTO duels (p1_id, p2_id, status, round_number, modifier)
-          VALUES (${user.id}, ${target.id}, 'pending', 1, ${mod})
+          INSERT INTO duels (p1_id, p2_id, status, format, phase, round_number, modifier, is_match_over)
+          VALUES (${user.id}, ${target.id}, 'pending', 'three_cards', 'stake', 1, ${mod}, FALSE)
           RETURNING *
         `;
         await createNotification(sql, {
           userId: target.id,
           actorId: user.id,
-          type: 'duel_invite',
-          title: `${user.nickname} зовёт на дуэль`,
-          body: modObj ? `Правило: ${modObj.title}` : 'Раунд 1',
+          type: action === 'rematch' ? 'duel_rematch' : 'duel_invite',
+          title: action === 'rematch' ? `${user.nickname} зовёт на реванш!` : `${user.nickname} зовёт в «Три карты»`,
+          body: modObj ? `Правило: ${modObj.title}` : 'До 2 побед',
           meta: { duelId: created[0].id, username: user.username }
         });
         return res.status(200).json({
@@ -356,13 +402,21 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Приглашение уже устарело или отменено' });
         }
 
-        // Раздаём обоим игрокам по 5 случайных карт из коллекции (кроме защищённых от дуэли) со сбалансированной силой ~1000
-        const p1Dealt = dealBalancedDuelHand(preBundle.p1.cards_json, 1000, 5, preBundle.p1.duel_locked_ids_json);
-        const p2Dealt = dealBalancedDuelHand(preBundle.p2.cards_json, 1000, 5, preBundle.p2.duel_locked_ids_json);
+        const p1Unlocked = filterUnlockedDuelCards(preBundle.p1.cards_json, preBundle.p1.duel_locked_ids_json);
+        const p2Unlocked = filterUnlockedDuelCards(preBundle.p2.cards_json, preBundle.p2.duel_locked_ids_json);
+        if (p1Unlocked.length < 3 || p2Unlocked.length < 3) {
+          return res.status(400).json({ error: 'У одного из игроков меньше 3 незащищённых карт для дуэли' });
+        }
+
+        // Раздаём обоим по 3 случайные незащищённые карты со сбалансированной суммарной силой ~600
+        const p1Dealt = dealBalancedDuelHand(preBundle.p1.cards_json, 600, 3, preBundle.p1.duel_locked_ids_json);
+        const p2Dealt = dealBalancedDuelHand(preBundle.p2.cards_json, 600, 3, preBundle.p2.duel_locked_ids_json);
 
         const updated = await sql`
           UPDATE duels
           SET status = 'active',
+              format = 'three_cards',
+              phase = 'stake',
               p1_hand_json = ${JSON.stringify(p1Dealt.hand)}::jsonb,
               p2_hand_json = ${JSON.stringify(p2Dealt.hand)}::jsonb,
               round_started_at = NOW(),
@@ -379,7 +433,7 @@ export default async function handler(req, res) {
           actorId: user.id,
           type: 'duel_accept',
           title: `${user.nickname} принял(а) дуэль`,
-          body: 'Выбирай карту для раунда 1',
+          body: 'Выбирай ставку из 3 карт',
           meta: { duelId, username: user.username }
         });
         return res.status(200).json({
@@ -387,87 +441,127 @@ export default async function handler(req, res) {
         });
       }
 
-        if (action === 'decline' || action === 'cancel') {
+      if (action === 'decline' || action === 'cancel') {
         const duelId = Number(body.duelId);
         if (!duelId) return res.status(400).json({ error: 'Неверный ID дуэли' });
         const nextStatus = action === 'decline' ? 'declined' : 'cancelled';
         await sql`
           UPDATE duels
-          SET status = ${nextStatus}, updated_at = NOW()
+          SET status = ${nextStatus}, phase = 'ended', is_match_over = TRUE, updated_at = NOW()
           WHERE id = ${duelId}
             AND (p1_id = ${user.id} OR p2_id = ${user.id})
             AND status IN ('pending', 'active', 'resolved')
+            AND is_match_over = FALSE
         `;
         return res.status(200).json({ ok: true });
       }
 
-      if (action === 'commit') {
+      if (action === 'stake') {
         const duelId = Number(body.duelId);
         const cardUid = String(body.cardUid || '');
-        if (!duelId || !cardUid) return res.status(400).json({ error: 'Выбери карту для ставки' });
+        if (!duelId || !cardUid) return res.status(400).json({ error: 'Выбери карту в ставку' });
 
         const initial = await fetchDuelWithUsers(sql, duelId);
         if (!initial) return res.status(404).json({ error: 'Дуэль не найдена' });
         const { duel } = initial;
-        if (duel.status !== 'active') {
-          return res.status(400).json({ error: 'Раунд уже завершён или отменён' });
+        if (duel.status !== 'active' || duel.phase !== 'stake') {
+          return res.status(400).json({ error: 'Фаза выбора ставки уже завершена' });
         }
 
         const isP1 = Number(duel.p1_id) === Number(user.id);
         const isP2 = Number(duel.p2_id) === Number(user.id);
         if (!isP1 && !isP2) return res.status(403).json({ error: 'Нет доступа' });
 
-        const myUser = isP1 ? initial.p1 : initial.p2;
-        const myCards = Array.isArray(myUser.cards_json) ? myUser.cards_json : [];
-        const ownedCard = myCards.find((c) => String(c?.uid) === cardUid);
-        if (!ownedCard) {
-          return res.status(400).json({ error: 'Эта карта больше не в твоей коллекции' });
-        }
-
-        const myCooldownUid = isP1 ? duel.p1_cooldown_uid : duel.p2_cooldown_uid;
-        if (myCards.length > 1 && myCooldownUid && String(myCooldownUid) === cardUid) {
-          return res.status(400).json({ error: 'Эта карта отдыхает 1 раунд после прошлой игры' });
-        }
-        const myTimeCooldowns = getActiveDuelCooldowns(myUser.duel_cooldowns_json);
-        if (myCards.length > 1 && myTimeCooldowns[cardUid] && myTimeCooldowns[cardUid] > Date.now()) {
-          const leftSec = Math.ceil((myTimeCooldowns[cardUid] - Date.now()) / 1000);
-          const m = Math.floor(leftSec / 60);
-          const s = leftSec % 60;
-          return res.status(400).json({ error: `Карта на КД ещё ${m}:${String(s).padStart(2, '0')}` });
-        }
-
-        const myDealtHand = Array.isArray(isP1 ? duel.p1_hand_json : duel.p2_hand_json)
+        const myHand = Array.isArray(isP1 ? duel.p1_hand_json : duel.p2_hand_json)
           ? (isP1 ? duel.p1_hand_json : duel.p2_hand_json)
-          : null;
-        if (myDealtHand && !myDealtHand.some((c) => String(c?.uid) === cardUid)) {
-          return res.status(400).json({ error: 'Выбери одну из 5 выданных карт на этот матч' });
+          : [];
+        const pickedCard = myHand.find((c) => String(c?.uid) === cardUid);
+        if (!pickedCard) {
+          return res.status(400).json({ error: 'Выбери карту из выданной руки на этот матч' });
         }
-        const nextHand = myDealtHand ? myDealtHand.filter((c) => String(c?.uid) !== cardUid) : null;
-        const nextHandJson = nextHand ? JSON.stringify(nextHand) : null;
 
-        const snapJson = JSON.stringify(ownedCard);
+        const snapJson = JSON.stringify(pickedCard);
+        const stakeRows = isP1
+          ? await sql`
+              UPDATE duels
+              SET p1_stake_uid = ${cardUid},
+                  p1_stake_json = ${snapJson}::jsonb,
+                  updated_at = NOW()
+              WHERE id = ${duelId} AND status = 'active' AND phase = 'stake' AND p1_id = ${user.id} AND p1_stake_uid IS NULL
+              RETURNING *
+            `
+          : await sql`
+              UPDATE duels
+              SET p2_stake_uid = ${cardUid},
+                  p2_stake_json = ${snapJson}::jsonb,
+                  updated_at = NOW()
+              WHERE id = ${duelId} AND status = 'active' AND phase = 'stake' AND p2_id = ${user.id} AND p2_stake_uid IS NULL
+              RETURNING *
+            `;
+
+        if (stakeRows[0] && stakeRows[0].p1_stake_uid && stakeRows[0].p2_stake_uid) {
+          // Оба выбрали ставки — открываем ставки и начинаем раунд 1
+          await sql`
+            UPDATE duels
+            SET phase = 'round', round_started_at = NOW(), updated_at = NOW()
+            WHERE id = ${duelId} AND status = 'active' AND phase = 'stake'
+          `;
+        }
+
+        const finalBundle = await fetchDuelWithUsers(sql, duelId);
+        return res.status(200).json({
+          duel: formatDuelForUser(finalBundle.duel, user.id, finalBundle.p1, finalBundle.p2)
+        });
+      }
+
+      if (action === 'commit') {
+        const duelId = Number(body.duelId);
+        const cardUid = String(body.cardUid || '');
+        if (!duelId || !cardUid) return res.status(400).json({ error: 'Выбери карту для хода' });
+
+        const initial = await fetchDuelWithUsers(sql, duelId);
+        if (!initial) return res.status(404).json({ error: 'Дуэль не найдена' });
+        const { duel } = initial;
+        if (duel.status !== 'active' || duel.phase !== 'round') {
+          return res.status(400).json({ error: duel.phase === 'stake' ? 'Сначала оба игрока должны выбрать ставку' : 'Раунд уже завершён или отменён' });
+        }
+
+        const isP1 = Number(duel.p1_id) === Number(user.id);
+        const isP2 = Number(duel.p2_id) === Number(user.id);
+        if (!isP1 && !isP2) return res.status(403).json({ error: 'Нет доступа' });
+
+        const myHand = Array.isArray(isP1 ? duel.p1_hand_json : duel.p2_hand_json)
+          ? (isP1 ? duel.p1_hand_json : duel.p2_hand_json)
+          : [];
+        const playedCard = myHand.find((c) => String(c?.uid) === cardUid);
+        if (!playedCard) {
+          return res.status(400).json({ error: 'Выбери одну из оставшихся карт в руке' });
+        }
+        const nextHand = myHand.filter((c) => String(c?.uid) !== cardUid);
+        const nextHandJson = JSON.stringify(nextHand);
+        const snapJson = JSON.stringify(playedCard);
+
         const commitRows = isP1
           ? await sql`
               UPDATE duels
               SET p1_card_uid = ${cardUid},
                   p1_card_json = ${snapJson}::jsonb,
-                  p1_hand_json = COALESCE(${nextHandJson}::jsonb, p1_hand_json),
+                  p1_hand_json = ${nextHandJson}::jsonb,
                   updated_at = NOW()
-              WHERE id = ${duelId} AND status = 'active' AND p1_id = ${user.id} AND p1_card_uid IS NULL
+              WHERE id = ${duelId} AND status = 'active' AND phase = 'round' AND p1_id = ${user.id} AND p1_card_uid IS NULL
               RETURNING *
             `
           : await sql`
               UPDATE duels
               SET p2_card_uid = ${cardUid},
                   p2_card_json = ${snapJson}::jsonb,
-                  p2_hand_json = COALESCE(${nextHandJson}::jsonb, p2_hand_json),
+                  p2_hand_json = ${nextHandJson}::jsonb,
                   updated_at = NOW()
-              WHERE id = ${duelId} AND status = 'active' AND p2_id = ${user.id} AND p2_card_uid IS NULL
+              WHERE id = ${duelId} AND status = 'active' AND phase = 'round' AND p2_id = ${user.id} AND p2_card_uid IS NULL
               RETURNING *
             `;
 
         if (!commitRows[0]) {
-          // Возможно игрок уже поставил карту ранее — просто вернём актуальное состояние
           const latest = await fetchDuelWithUsers(sql, duelId);
           const myLatest = Number(latest.duel.p1_id) === Number(user.id) ? latest.p1 : latest.p2;
           return res.status(200).json({
@@ -479,79 +573,87 @@ export default async function handler(req, res) {
 
         const afterCommit = commitRows[0];
 
-        // Если оба поставили карты — атомарно захватываем разрешение раунда (status active -> resolving)
         if (afterCommit.p1_card_uid && afterCommit.p2_card_uid) {
           const lockRows = await sql`
             UPDATE duels
             SET status = 'resolving', updated_at = NOW()
-            WHERE id = ${duelId} AND status = 'active'
+            WHERE id = ${duelId} AND status = 'active' AND phase = 'round'
             RETURNING *
           `;
 
           if (lockRows[0]) {
             const lockedDuel = lockRows[0];
             const freshUsers = await sql`
-              SELECT id, username, nickname, avatar, cards_json, duel_cooldowns_json
+              SELECT id, username, nickname, avatar, cards_json
               FROM users
               WHERE id IN (${lockedDuel.p1_id}, ${lockedDuel.p2_id})
             `;
             const u1 = freshUsers.find((u) => Number(u.id) === Number(lockedDuel.p1_id));
             const u2 = freshUsers.find((u) => Number(u.id) === Number(lockedDuel.p2_id));
-            const c1List = Array.isArray(u1?.cards_json) ? [...u1.cards_json] : [];
-            const c2List = Array.isArray(u2?.cards_json) ? [...u2.cards_json] : [];
 
-            const p1ScoreCur = Number(lockedDuel.p1_score || 0);
-            const p2ScoreCur = Number(lockedDuel.p2_score || 0);
-            const p1Extra = p2ScoreCur - p1ScoreCur >= 2 ? 85 : 0;
-            const p2Extra = p1ScoreCur - p2ScoreCur >= 2 ? 85 : 0;
-            const resObj = resolveDuelRound(lockedDuel.p1_card_json, lockedDuel.p2_card_json, lockedDuel.modifier, { p1Extra, p2Extra });
+            const resObj = resolveDuelRound(lockedDuel.p1_card_json, lockedDuel.p2_card_json, lockedDuel.modifier);
+            let outcome = resObj.outcome;
+            let note = resObj.note;
+            let nextDraws = Number(lockedDuel.consecutive_draws || 0);
+            let nextP1Hand = Array.isArray(lockedDuel.p1_hand_json) ? [...lockedDuel.p1_hand_json] : [];
+            let nextP2Hand = Array.isArray(lockedDuel.p2_hand_json) ? [...lockedDuel.p2_hand_json] : [];
+
+            if (outcome === 0) {
+              // При ничьей обе сыгранные карты возвращаются в руку!
+              if (lockedDuel.p1_card_json) nextP1Hand.push(lockedDuel.p1_card_json);
+              if (lockedDuel.p2_card_json) nextP2Hand.push(lockedDuel.p2_card_json);
+              nextDraws += 1;
+              if (nextDraws >= 3) {
+                outcome = Math.random() < 0.5 ? 1 : 2;
+                nextDraws = 0;
+                note = '3 ничьи подряд — очко разыграно случайно';
+              }
+            } else {
+              nextDraws = 0;
+            }
+
             let winnerId = null;
             let nextP1Score = Number(lockedDuel.p1_score || 0);
             let nextP2Score = Number(lockedDuel.p2_score || 0);
-
-            const txQueries = [];
-            const cd1 = getActiveDuelCooldowns(u1?.duel_cooldowns_json);
-            const cd2 = getActiveDuelCooldowns(u2?.duel_cooldowns_json);
-            const nextExp = Date.now() + DUEL_CARD_COOLDOWN_MS;
-            if (c1List.length > 1 && lockedDuel.p1_card_uid && resObj.outcome !== 2) {
-              cd1[String(lockedDuel.p1_card_uid)] = nextExp;
-            }
-            if (c2List.length > 1 && lockedDuel.p2_card_uid && resObj.outcome !== 1) {
-              cd2[String(lockedDuel.p2_card_uid)] = nextExp;
-            }
-            txQueries.push(sql`UPDATE users SET duel_cooldowns_json = ${JSON.stringify(cd1)}::jsonb WHERE id = ${lockedDuel.p1_id}`);
-            txQueries.push(sql`UPDATE users SET duel_cooldowns_json = ${JSON.stringify(cd2)}::jsonb WHERE id = ${lockedDuel.p2_id}`);
-            if (resObj.outcome === 1) {
+            if (outcome === 1) {
               winnerId = Number(lockedDuel.p1_id);
               nextP1Score += 1;
-              const idx = c2List.findIndex((c) => String(c?.uid) === String(lockedDuel.p2_card_uid));
-              if (idx !== -1) {
-                const [stolen] = c2List.splice(idx, 1);
-                c1List.unshift({ ...stolen, uid: Date.now() + Math.random() });
-                txQueries.push(sql`UPDATE users SET cards_json = ${JSON.stringify(c2List)}::jsonb WHERE id = ${lockedDuel.p2_id}`);
-                txQueries.push(sql`UPDATE users SET cards_json = ${JSON.stringify(c1List)}::jsonb WHERE id = ${lockedDuel.p1_id}`);
-              }
-            } else if (resObj.outcome === 2) {
+            } else if (outcome === 2) {
               winnerId = Number(lockedDuel.p2_id);
               nextP2Score += 1;
-              const idx = c1List.findIndex((c) => String(c?.uid) === String(lockedDuel.p1_card_uid));
-              if (idx !== -1) {
-                const [stolen] = c1List.splice(idx, 1);
-                c2List.unshift({ ...stolen, uid: Date.now() + Math.random() });
-                txQueries.push(sql`UPDATE users SET cards_json = ${JSON.stringify(c1List)}::jsonb WHERE id = ${lockedDuel.p1_id}`);
-                txQueries.push(sql`UPDATE users SET cards_json = ${JSON.stringify(c2List)}::jsonb WHERE id = ${lockedDuel.p2_id}`);
-              }
             }
 
+            const isMatchOver = nextP1Score >= 2 || nextP2Score >= 2;
+            const matchWinnerId = isMatchOver ? (nextP1Score >= 2 ? Number(lockedDuel.p1_id) : Number(lockedDuel.p2_id)) : null;
+            const matchLoserId = matchWinnerId
+              ? (matchWinnerId === Number(lockedDuel.p1_id) ? Number(lockedDuel.p2_id) : Number(lockedDuel.p1_id))
+              : null;
+
+            const txQueries = [];
+            let stakeTransferred = Boolean(lockedDuel.stake_transferred);
+            if (isMatchOver && matchWinnerId && matchLoserId) {
+              const xfer = buildStakeTransferQueries(sql, lockedDuel, matchWinnerId, matchLoserId, u1, u2);
+              txQueries.push(...xfer.queries);
+              if (xfer.transferred) stakeTransferred = true;
+            }
+
+            const nextPhase = isMatchOver ? 'ended' : 'round';
             txQueries.push(sql`
               UPDATE duels
               SET status = 'resolved',
+                  phase = ${nextPhase},
+                  is_match_over = ${isMatchOver},
                   p1_power = ${resObj.p1Power},
                   p2_power = ${resObj.p2Power},
                   winner_id = ${winnerId},
+                  match_winner_id = ${matchWinnerId},
                   p1_score = ${nextP1Score},
                   p2_score = ${nextP2Score},
-                  result_note = ${resObj.note},
+                  p1_hand_json = ${JSON.stringify(nextP1Hand)}::jsonb,
+                  p2_hand_json = ${JSON.stringify(nextP2Hand)}::jsonb,
+                  consecutive_draws = ${nextDraws},
+                  stake_transferred = ${stakeTransferred},
+                  result_note = ${note},
                   updated_at = NOW()
               WHERE id = ${duelId}
             `);
@@ -570,40 +672,26 @@ export default async function handler(req, res) {
         });
       }
 
-      if (action === 'rematch') {
+      if (action === 'next_round') {
         const duelId = Number(body.duelId);
         if (!duelId) return res.status(400).json({ error: 'Неверный ID дуэли' });
 
         const bundle = await fetchDuelWithUsers(sql, duelId);
         if (!bundle) return res.status(404).json({ error: 'Дуэль не найдена' });
-        const { duel, p1, p2 } = bundle;
+        const { duel } = bundle;
         if (Number(duel.p1_id) !== Number(user.id) && Number(duel.p2_id) !== Number(user.id)) {
           return res.status(403).json({ error: 'Нет доступа' });
         }
-
-        const p1Cards = Array.isArray(p1.cards_json) ? p1.cards_json : [];
-        const p2Cards = Array.isArray(p2.cards_json) ? p2.cards_json : [];
-        if (p1Cards.length < 1 || p2Cards.length < 1) {
-          return res.status(400).json({ error: 'У одного из игроков закончились все карты!' });
+        if (duel.is_match_over || duel.phase === 'ended' || Number(duel.p1_score || 0) >= 2 || Number(duel.p2_score || 0) >= 2) {
+          return res.status(400).json({ error: 'Матч уже завершён' });
         }
 
-        if (Number(duel.round_number) >= 5) {
-          return res.status(400).json({ error: 'Матч из 5 раундов уже завершён' });
-        }
-        const p1Rem = Array.isArray(duel.p1_hand_json) ? duel.p1_hand_json.length : 1;
-        const p2Rem = Array.isArray(duel.p2_hand_json) ? duel.p2_hand_json.length : 1;
-        if (p1Rem === 0 || p2Rem === 0) {
-          return res.status(400).json({ error: 'Карты на матч закончились — дуэль завершена' });
-        }
-
-        const nextMod = pickRandomDuelModifier();
+        // Правило матча НЕ меняем между раундами!
         await sql`
           UPDATE duels
           SET status = 'active',
+              phase = 'round',
               round_number = round_number + 1,
-              modifier = ${nextMod},
-              p1_cooldown_uid = p1_card_uid,
-              p2_cooldown_uid = p2_card_uid,
               p1_card_uid = NULL,
               p2_card_uid = NULL,
               p1_card_json = NULL,
@@ -614,7 +702,7 @@ export default async function handler(req, res) {
               result_note = NULL,
               round_started_at = NOW(),
               updated_at = NOW()
-          WHERE id = ${duelId} AND status = 'resolved'
+          WHERE id = ${duelId} AND status = 'resolved' AND is_match_over = FALSE
         `;
 
         const updatedBundle = await fetchDuelWithUsers(sql, duelId);
@@ -633,45 +721,119 @@ export default async function handler(req, res) {
         const isP2 = Number(duel.p2_id) === Number(user.id);
         if (!isP1 && !isP2) return res.status(403).json({ error: 'Нет доступа' });
 
-        if (duel.status !== 'active') {
+        if (duel.is_match_over || (duel.status !== 'active' && duel.status !== 'resolved')) {
           return res.status(200).json({ duel: formatDuelForUser(duel, user.id, p1, p2) });
         }
 
-        if (action === 'timeout') {
-          const startedMs = new Date(duel.round_started_at || duel.updated_at).getTime();
-          if (Date.now() - startedMs < 43000) {
-            return res.status(400).json({ error: 'Время хода ещё не вышло' });
-          }
-          const myCommitted = isP1 ? Boolean(duel.p1_card_uid) : Boolean(duel.p2_card_uid);
-          const oppCommitted = isP1 ? Boolean(duel.p2_card_uid) : Boolean(duel.p1_card_uid);
-          if (!myCommitted && !oppCommitted) {
-            await sql`UPDATE duels SET status = 'cancelled', updated_at = NOW() WHERE id = ${duelId}`;
-            const b2 = await fetchDuelWithUsers(sql, duelId);
-            return res.status(200).json({ duel: formatDuelForUser(b2.duel, user.id, b2.p1, b2.p2) });
-          }
+        if (action === 'surrender') {
+          // Сдача сразу завершает весь матч и отдаёт ставку сдавшегося сопернику
+          const winnerId = isP1 ? Number(duel.p2_id) : Number(duel.p1_id);
+          const loserId = Number(user.id);
+          const note = `${user.nickname} сдался`;
+          const xfer = buildStakeTransferQueries(sql, duel, winnerId, loserId, p1, p2);
+          const txQueries = [
+            ...xfer.queries,
+            sql`
+              UPDATE duels
+              SET status = 'resolved',
+                  phase = 'ended',
+                  is_match_over = TRUE,
+                  winner_id = ${winnerId},
+                  match_winner_id = ${winnerId},
+                  stake_transferred = ${Boolean(duel.stake_transferred || xfer.transferred)},
+                  result_note = ${note},
+                  updated_at = NOW()
+              WHERE id = ${duelId} AND is_match_over = FALSE
+            `
+          ];
+          await sql.transaction(txQueries);
+          const b2 = await fetchDuelWithUsers(sql, duelId);
+          const myB2 = Number(b2.duel.p1_id) === Number(user.id) ? b2.p1 : b2.p2;
+          return res.status(200).json({
+            duel: formatDuelForUser(b2.duel, user.id, b2.p1, b2.p2, {
+              myCards: Array.isArray(myB2.cards_json) ? myB2.cards_json : []
+            })
+          });
         }
 
-        // Побеждает тот, кто НЕ сдался (или кто сходил при таймауте)
-        const winnerId = action === 'surrender'
-          ? (isP1 ? Number(duel.p2_id) : Number(duel.p1_id))
-          : Number(user.id);
-        const loserId = winnerId === Number(duel.p1_id) ? Number(duel.p2_id) : Number(duel.p1_id);
-        const nextP1Score = Number(duel.p1_score || 0) + (winnerId === Number(duel.p1_id) ? 1 : 0);
-        const nextP2Score = Number(duel.p2_score || 0) + (winnerId === Number(duel.p2_id) ? 1 : 0);
-        const note = action === 'surrender' ? `${user.nickname} сдался` : 'Победа по таймеру';
+        // Таймаут (только из active)
+        if (duel.status !== 'active') {
+          return res.status(200).json({ duel: formatDuelForUser(duel, user.id, p1, p2) });
+        }
+        const startedMs = new Date(duel.round_started_at || duel.updated_at).getTime();
+        if (Date.now() - startedMs < 43000) {
+          return res.status(400).json({ error: 'Время хода ещё не вышло' });
+        }
 
-        await sql`
+        if (duel.phase === 'stake') {
+          // Если время выбора ставки вышло — отменяем матч без передачи карт
+          await sql`
+            UPDATE duels
+            SET status = 'cancelled',
+                phase = 'ended',
+                is_match_over = TRUE,
+                result_note = 'Время выбора ставки вышло — матч отменён',
+                updated_at = NOW()
+            WHERE id = ${duelId} AND status = 'active' AND phase = 'stake'
+          `;
+          const b2 = await fetchDuelWithUsers(sql, duelId);
+          return res.status(200).json({ duel: formatDuelForUser(b2.duel, user.id, b2.p1, b2.p2) });
+        }
+
+        const p1Committed = Boolean(duel.p1_card_uid);
+        const p2Committed = Boolean(duel.p2_card_uid);
+        if (!p1Committed && !p2Committed) {
+          await sql`
+            UPDATE duels
+            SET status = 'cancelled',
+                phase = 'ended',
+                is_match_over = TRUE,
+                result_note = 'Никто не сходил — матч отменён',
+                updated_at = NOW()
+            WHERE id = ${duelId} AND status = 'active'
+          `;
+          const b2 = await fetchDuelWithUsers(sql, duelId);
+          return res.status(200).json({ duel: formatDuelForUser(b2.duel, user.id, b2.p1, b2.p2) });
+        }
+
+        // Раунд выигрывает ТОТ, кто сделал ход (никогда не даём очко тому, кто не ставил карту!)
+        const winnerId = p1Committed ? Number(duel.p1_id) : Number(duel.p2_id);
+        const loserId = p1Committed ? Number(duel.p2_id) : Number(duel.p1_id);
+        const nextP1Score = Number(duel.p1_score || 0) + (p1Committed ? 1 : 0);
+        const nextP2Score = Number(duel.p2_score || 0) + (p2Committed ? 1 : 0);
+        const isMatchOver = nextP1Score >= 2 || nextP2Score >= 2;
+        const matchWinnerId = isMatchOver ? winnerId : null;
+
+        const txQueries = [];
+        let stakeTransferred = Boolean(duel.stake_transferred);
+        if (isMatchOver) {
+          const xfer = buildStakeTransferQueries(sql, duel, winnerId, loserId, p1, p2);
+          txQueries.push(...xfer.queries);
+          if (xfer.transferred) stakeTransferred = true;
+        }
+        txQueries.push(sql`
           UPDATE duels
           SET status = 'resolved',
+              phase = ${isMatchOver ? 'ended' : 'round'},
+              is_match_over = ${isMatchOver},
               winner_id = ${winnerId},
+              match_winner_id = ${matchWinnerId},
               p1_score = ${nextP1Score},
               p2_score = ${nextP2Score},
-              result_note = ${note},
+              stake_transferred = ${stakeTransferred},
+              result_note = 'Победа в раунде по таймеру',
               updated_at = NOW()
           WHERE id = ${duelId} AND status = 'active'
-        `;
+        `);
+
+        await sql.transaction(txQueries);
         const b2 = await fetchDuelWithUsers(sql, duelId);
-        return res.status(200).json({ duel: formatDuelForUser(b2.duel, user.id, b2.p1, b2.p2) });
+        const myB2 = Number(b2.duel.p1_id) === Number(user.id) ? b2.p1 : b2.p2;
+        return res.status(200).json({
+          duel: formatDuelForUser(b2.duel, user.id, b2.p1, b2.p2, {
+            myCards: Array.isArray(myB2.cards_json) ? myB2.cards_json : []
+          })
+        });
       }
 
       return res.status(400).json({ error: 'Неизвестное действие' });
