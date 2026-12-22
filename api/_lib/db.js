@@ -77,6 +77,12 @@ export async function ensureSchema() {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS packs_refill_at TIMESTAMPTZ DEFAULT NULL
   `;
   await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS duel_locked_ids_json JSONB NOT NULL DEFAULT '[]'::jsonb
+  `;
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS total_opened INTEGER NOT NULL DEFAULT 0
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS drop_events (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -260,11 +266,14 @@ export function resolveDuelRound(p1Card, p2Card, modifier = 'classic', { p1Extra
 
 export const computeCardDuelPower = computeCardBasePower;
 
-export function dealBalancedDuelHand(cards, targetPower = 1000, handSize = 5) {
-  const valid = (Array.isArray(cards) ? cards : []).filter((c) => c && c.uid != null);
+export function dealBalancedDuelHand(cards, targetPower = 1000, handSize = 5, lockedIds = []) {
+  const allValid = (Array.isArray(cards) ? cards : []).filter((c) => c && c.uid != null);
+  const lockedSet = new Set(Array.isArray(lockedIds) ? lockedIds.map(String) : []);
+  const unlocked = lockedSet.size > 0 ? allValid.filter((c) => !lockedSet.has(String(c.id))) : allValid;
+  const valid = unlocked.length > 0 ? unlocked : allValid;
   if (valid.length <= handSize) {
     const copy = [...valid].sort(() => Math.random() - 0.5);
-    const total = copy.reduce((acc, c) => acc + computeCardBasePower(c, 'classic'), 0);
+    const total = copy.reduce((acc, c) => acc + computeCardBasePower(c, 'classic').power, 0);
     return { hand: copy, totalPower: total };
   }
 
@@ -280,7 +289,7 @@ export function dealBalancedDuelHand(cards, targetPower = 1000, handSize = 5) {
       const idx = Math.floor(Math.random() * pool.length);
       const [c] = pool.splice(idx, 1);
       picked.push(c);
-      sum += computeCardBasePower(c, 'classic');
+      sum += computeCardBasePower(c, 'classic').power;
     }
     const diff = Math.abs(sum - targetPower);
     if (diff < bestDiff) {
@@ -445,7 +454,7 @@ export async function getAuthUser(req) {
   const rows = await sql`
     SELECT u.id, u.username, u.nickname, u.avatar, u.coins, u.packs_count, u.cards_json,
            u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
-           u.referral_count, u.duel_cooldowns_json, u.packs_refill_at, u.created_at
+           u.referral_count, u.duel_cooldowns_json, u.duel_locked_ids_json, u.total_opened, u.packs_refill_at, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -534,6 +543,8 @@ export function sanitizeUser(u) {
     nextGiftAt,
     referralCount: Number(u.referral_count) || 0,
     duelCooldowns: getActiveDuelCooldowns(u.duel_cooldowns_json),
+    duelLockedIds: Array.isArray(u.duel_locked_ids_json) ? u.duel_locked_ids_json.filter((x) => typeof x === 'string') : [],
+    totalOpened: Math.max(Number(u.total_opened) || 0, Array.isArray(u.cards_json) ? u.cards_json.length : 0),
     packsRefillAt: u.packs_refill_at ? new Date(u.packs_refill_at).getTime() : null,
     createdAt: u.created_at
   };

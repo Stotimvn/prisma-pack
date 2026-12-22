@@ -15,29 +15,30 @@ export default async function handler(req, res) {
     const packsCount = Math.max(0, Math.min(999, Math.floor(Number(body.packsCount) || 0)));
     const cards = Array.isArray(body.cards) ? body.cards.slice(0, 300) : [];
     const showcase = Array.isArray(body.showcase) ? body.showcase.slice(0, 3) : null;
+    const duelLockedIds = Array.isArray(body.duelLockedIds)
+      ? body.duelLockedIds.filter((x) => typeof x === 'string').slice(0, 100)
+      : null;
+    const totalOpened = Number.isFinite(Number(body.totalOpened))
+      ? Math.max(0, Math.min(9999999, Math.floor(Number(body.totalOpened))))
+      : null;
 
     const sql = getSql();
     const nextRefillIso = packsCount >= 3
       ? null
       : (user.packs_refill_at ? new Date(user.packs_refill_at).toISOString() : new Date().toISOString());
-    if (showcase !== null) {
-      await sql`
-        UPDATE users
-        SET coins = ${coins}, packs_count = ${packsCount},
-            packs_refill_at = ${nextRefillIso},
-            cards_json = ${JSON.stringify(cards)}::jsonb,
-            showcase_json = ${JSON.stringify(showcase)}::jsonb
-        WHERE id = ${user.id}
-      `;
-    } else {
-      await sql`
-        UPDATE users
-        SET coins = ${coins}, packs_count = ${packsCount},
-            packs_refill_at = ${nextRefillIso},
-            cards_json = ${JSON.stringify(cards)}::jsonb
-        WHERE id = ${user.id}
-      `;
-    }
+    const nextShowcase = showcase !== null ? showcase : (Array.isArray(user.showcase_json) ? user.showcase_json : []);
+    const nextLocked = duelLockedIds !== null ? duelLockedIds : (Array.isArray(user.duel_locked_ids_json) ? user.duel_locked_ids_json : []);
+    const nextTotalOpened = Math.max(Number(user.total_opened) || 0, totalOpened || 0, cards.length);
+    await sql`
+      UPDATE users
+      SET coins = ${coins}, packs_count = ${packsCount},
+          packs_refill_at = ${nextRefillIso},
+          cards_json = ${JSON.stringify(cards)}::jsonb,
+          showcase_json = ${JSON.stringify(nextShowcase)}::jsonb,
+          duel_locked_ids_json = ${JSON.stringify(nextLocked)}::jsonb,
+          total_opened = ${nextTotalOpened}
+      WHERE id = ${user.id}
+    `;
 
     // Записываем редкие дропы в общую ленту друзей (Эпик+, Хром или Золото)
     const dropEvent = body.dropEvent;

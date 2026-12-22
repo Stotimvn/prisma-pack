@@ -28,7 +28,7 @@ function formatDuelForUser(duel, viewerId, p1User, p2User, extra = {}) {
   const myCooldownUid = isP1 ? (duel.p1_cooldown_uid || null) : (duel.p2_cooldown_uid || null);
   const rawHand = isP1 ? duel.p1_hand_json : duel.p2_hand_json;
   const myHand = Array.isArray(rawHand) ? rawHand : null;
-  const myHandPower = myHand ? myHand.reduce((acc, c) => acc + computeCardBasePower(c, 'classic'), 0) : null;
+  const myHandPower = myHand ? myHand.reduce((acc, c) => acc + computeCardBasePower(c, 'classic').power, 0) : null;
   const isResolved = duel.status === 'resolved';
   const roundNum = Number(duel.round_number) || 1;
   const maxRounds = 5;
@@ -87,7 +87,7 @@ async function fetchDuelWithUsers(sql, duelId) {
   const duel = rows[0];
   if (!duel) return null;
   const users = await sql`
-    SELECT id, username, nickname, avatar, cards_json, duel_cooldowns_json
+    SELECT id, username, nickname, avatar, cards_json, duel_cooldowns_json, duel_locked_ids_json
     FROM users
     WHERE id IN (${duel.p1_id}, ${duel.p2_id})
   `;
@@ -356,9 +356,9 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Приглашение уже устарело или отменено' });
         }
 
-        // Раздаём обоим игрокам по 5 случайных карт из коллекции со сбалансированной суммарной силой ~1000
-        const p1Dealt = dealBalancedDuelHand(preBundle.p1.cards_json, 1000, 5);
-        const p2Dealt = dealBalancedDuelHand(preBundle.p2.cards_json, 1000, 5);
+        // Раздаём обоим игрокам по 5 случайных карт из коллекции (кроме защищённых от дуэли) со сбалансированной силой ~1000
+        const p1Dealt = dealBalancedDuelHand(preBundle.p1.cards_json, 1000, 5, preBundle.p1.duel_locked_ids_json);
+        const p2Dealt = dealBalancedDuelHand(preBundle.p2.cards_json, 1000, 5, preBundle.p2.duel_locked_ids_json);
 
         const updated = await sql`
           UPDATE duels

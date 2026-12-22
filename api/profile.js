@@ -88,6 +88,19 @@ export default async function handler(req, res) {
       return res.status(200).json({ user: sanitizeUser(updated[0]) });
     }
 
+    if (action === 'update-duel-locks') {
+      const rawLocks = Array.isArray(body.duelLockedIds)
+        ? body.duelLockedIds.filter((x) => typeof x === 'string').slice(0, 100)
+        : [];
+      const updated = await sql`
+        UPDATE users
+        SET duel_locked_ids_json = ${JSON.stringify(rawLocks)}::jsonb
+        WHERE id = ${user.id}
+        RETURNING id, username, nickname, avatar, coins, packs_count, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, created_at
+      `;
+      return res.status(200).json({ user: sanitizeUser(updated[0]) });
+    }
+
     if (action === 'claim-daily') {
       const tzOffsetMin = Number.isFinite(Number(body.tzOffsetMin)) ? Number(body.tzOffsetMin) : 0;
       const today = getUtcDayString(0, tzOffsetMin);

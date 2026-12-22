@@ -1300,49 +1300,104 @@
       -webkit-backdrop-filter: blur(14px);
     }
 
-    .series-selector {
-      pointer-events: auto;
+    .pack-series-header {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      pointer-events: none;
+      text-align: center;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .pack-series-header.hidden {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-6px);
+      pointer-events: none;
+    }
+    .pack-series-kicker {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+      text-shadow: 0 1px 10px rgba(255, 255, 255, 0.45);
+    }
+    .pack-series-title {
+      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-shadow: 0 2px 14px rgba(255, 255, 255, 0.55);
+      white-space: nowrap;
+    }
+    [data-theme="dark"] .pack-series-kicker {
+      color: rgba(203, 213, 225, 0.85);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+    [data-theme="dark"] .pack-series-title {
+      color: #f8fafc;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.85);
+    }
+    .pack-side-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 18;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 3px;
-      border-radius: 12px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      justify-content: center;
+      cursor: pointer;
       box-shadow: var(--shadow-sm);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
+      transition: transform 0.16s ease, background 0.16s ease, opacity 0.2s ease, border-color 0.16s ease;
     }
-    [data-theme="dark"] .series-selector {
-      background: rgba(15, 22, 38, 0.82);
-      border-color: rgba(255, 255, 255, 0.1);
+    .pack-side-arrow.prev { left: max(16px, calc(50% - 255px)); }
+    .pack-side-arrow.next { right: max(16px, calc(50% - 255px)); }
+    .pack-side-arrow:hover {
+      transform: translateY(-50%) scale(1.08);
+      background: var(--surface-solid);
     }
-    .series-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      height: 28px;
-      padding: 0 11px;
-      border-radius: 9px;
-      border: none;
-      background: transparent;
-      color: var(--ink-2);
-      font-family: inherit;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    .pack-side-arrow:active {
+      transform: translateY(-50%) scale(0.95);
     }
-    .series-pill:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink); }
-    [data-theme="dark"] .series-pill:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
-    .series-pill.active {
-      background: var(--accent);
-      color: #ffffff;
+    .pack-side-arrow.hidden {
+      opacity: 0;
+      pointer-events: none;
     }
-    [data-theme="dark"] .series-pill.active {
-      background: #ffffff;
-      color: #0b0f1a;
+    [data-theme="dark"] .pack-side-arrow {
+      background: rgba(15, 22, 38, 0.72);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #f8fafc;
+    }
+    [data-theme="dark"] .pack-side-arrow:hover {
+      background: rgba(30, 41, 59, 0.92);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+    @media (max-width: 640px) {
+      .pack-series-header { top: 72px; }
+      .pack-series-title { font-size: 13.5px; }
+      .pack-side-arrow { width: 38px; height: 38px; font-size: 20px; }
+      .pack-side-arrow.prev { left: 10px; }
+      .pack-side-arrow.next { right: 10px; }
     }
     .series-pill:active { transform: scale(0.96); }
 
@@ -2488,6 +2543,35 @@
       background: linear-gradient(135deg, #fde047, #f59e0b);
       color: #78350f;
       border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    .binder-shield-btn {
+      position: absolute;
+      top: 68px;
+      left: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: rgba(255, 255, 255, 0.8);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+      z-index: 3;
+    }
+    .binder-shield-btn svg { width: 12px; height: 12px; }
+    .binder-slot:hover .binder-shield-btn,
+    .binder-shield-btn.locked-duel { opacity: 1; }
+    @media (hover: none) { .binder-shield-btn { opacity: 0.9; } }
+    .binder-shield-btn.locked-duel {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 8px rgba(16, 185, 129, 0.45);
     }
 
     .binder-variant-tag {
@@ -5210,9 +5294,9 @@
   <header class="focus-topbar" id="focus-topbar">
     <img class="ny-holly-left" src="./art/ny-holly-left.png?v=2" alt="" aria-hidden="true" />
     <img class="ny-frost-right" src="./art/ny-frost-right.png?v=2" alt="" aria-hidden="true" />
-    <div class="focus-brand" id="focus-brand" title="Текущая серия паков">
-      <span class="focus-series-kicker" id="active-series-kicker">СЕРИЯ 01</span>
-      <span class="focus-series-name" id="active-series-name">МУСОР ДРОП</span>
+    <div class="focus-brand" id="focus-brand" title="Всего открыто карт за всё время">
+      <span class="focus-series-kicker">ОТКРЫТО КАРТ</span>
+      <span class="focus-series-name" id="total-opened-count">0</span>
     </div>
 
     <nav class="nav-tabs" id="nav-tabs">
@@ -5353,6 +5437,13 @@
     </div>
   </div>
 
+  <div class="pack-series-header" id="pack-series-header" aria-live="polite">
+    <span class="pack-series-kicker" id="pack-series-kicker">СЕРИЯ 02</span>
+    <span class="pack-series-title" id="pack-series-title">СВАЛКА ИГРУШЕК</span>
+  </div>
+  <button type="button" class="pack-side-arrow prev" id="series-prev-btn" aria-label="Предыдущая серия">‹</button>
+  <button type="button" class="pack-side-arrow next" id="series-next-btn" aria-label="Следующая серия">›</button>
+
   <div class="overlay-ui" id="overlay-ui">
     <div class="pity-pill" id="pity-pill">
       <span id="pity-text">0/4 · Эпик+</span>
@@ -5362,11 +5453,6 @@
         <span class="pity-seg"></span>
         <span class="pity-seg"></span>
       </div>
-    </div>
-    <div class="series-selector" id="series-selector" role="group" aria-label="Выбор серии пака">
-      <button type="button" class="series-pill" id="series-prev-btn" aria-label="Предыдущая серия">‹</button>
-      <span class="series-pill active" id="series-current-label" style="cursor:default;">СЕРИЯ 02 · СВАЛКА ИГРУШЕК</span>
-      <button type="button" class="series-pill" id="series-next-btn" aria-label="Следующая серия">›</button>
     </div>
     <div class="batch-selector" id="batch-selector" style="display:none;">
       <button type="button" class="batch-btn active" data-count="1">×1</button>
@@ -5786,20 +5872,18 @@
       return card && SERIES_02_IDS.has(card.id) ? 's2' : 's1';
     }
     let activePackSeries = localStorage.getItem('prisma_pack_series') === 's1' ? 's1' : 's2';
-    const seriesKickerEl = document.getElementById('active-series-kicker');
-    const seriesNameEl = document.getElementById('active-series-name');
+    const packSeriesKickerEl = document.getElementById('pack-series-kicker');
+    const packSeriesTitleEl = document.getElementById('pack-series-title');
     function syncSeriesHeaderUI() {
       const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s2;
-      if (seriesKickerEl) seriesKickerEl.textContent = cfg.code;
-      if (seriesNameEl) seriesNameEl.textContent = cfg.name;
+      if (packSeriesKickerEl) packSeriesKickerEl.textContent = cfg.code;
+      if (packSeriesTitleEl) packSeriesTitleEl.textContent = cfg.name;
       // Таймер бесплатных паков всегда заряжает только новую серию (Серия 02)
       const timerCfg = SERIES_CONFIG[FREE_TIMER_SERIES];
       const cDim = document.querySelector('.charge-pack-dim');
       const cLit = document.getElementById('charge-pack-lit');
       if (cDim) cDim.src = timerCfg.front;
       if (cLit) cLit.src = timerCfg.front;
-      const curLbl = document.getElementById('series-current-label');
-      if (curLbl) curLbl.textContent = `${cfg.code} · ${cfg.name}`;
     }
     syncSeriesHeaderUI();
 
@@ -6007,11 +6091,13 @@
       ny_tiny_couch: './art/ny_tiny_couch.jpg?v=1',
       ny_toast: './art/ny_toast.jpg?v=1',
       ny_sackboy: './art/ny_sackboy.jpg?v=1',
-      cardback: './art/card-back.jpg'
+      cardback: './art/card-back.jpg',
+      cardback_s2: './art/card-back-s2.jpg?v=1'
     };
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
     const cardTextureCache = new Map();
+    let friendCardsArtRefreshTimer = null;
     function loadArtImage(key, url) {
       if (ART_IMAGES[key]) return;
       const img = new Image();
@@ -6032,8 +6118,9 @@
             applyCardTextures(pendingCard);
           }
         }
-        if (key === 'cardback' && typeof cardTextureCache !== 'undefined') {
-          sharedCardBackTex = null;
+        if ((key === 'cardback' || key === 'cardback_s2') && typeof cardTextureCache !== 'undefined') {
+          if (key === 'cardback') sharedCardBackTexS1 = null;
+          if (key === 'cardback_s2') sharedCardBackTexS2 = null;
           cardTextureCache.clear();
           if (typeof stage !== 'undefined' && stage === 'card_front' && typeof pendingCard !== 'undefined' && pendingCard) {
             applyCardTextures(pendingCard);
@@ -6042,18 +6129,23 @@
         if (typeof collectionView !== 'undefined' && collectionView.classList.contains('active') && typeof renderCollection === 'function') {
           renderCollection();
         }
+        if (typeof refreshFriendCardsImages === 'function') {
+          clearTimeout(friendCardsArtRefreshTimer);
+          friendCardsArtRefreshTimer = setTimeout(refreshFriendCardsImages, 80);
+        }
         if (typeof renderProfileShowcase === 'function') renderProfileShowcase();
       };
       img.src = url;
     }
 
-    // Сначала грузим только рубашку карты, а арты карточек — только ПОСЛЕ полной загрузки страницы (быстрый старт)
+    // Сначала грузим рубашки карт обеих серий, а арты карточек — после загрузки или при открытии альбома/профиля
     loadArtImage('cardback', ART_URLS.cardback);
+    loadArtImage('cardback_s2', ART_URLS.cardback_s2);
     let artBgPreloaded = false;
     function preloadAllCardArt() {
       if (artBgPreloaded) return;
       artBgPreloaded = true;
-      const entries = Object.entries(ART_URLS).filter(([key]) => key !== 'cardback');
+      const entries = Object.entries(ART_URLS).filter(([key]) => key !== 'cardback' && key !== 'cardback_s2');
       let idx = 0;
       const step = () => {
         if (idx >= entries.length) return;
@@ -7931,32 +8023,40 @@
       return tex;
     }
 
-    let sharedCardBackTex = null;
-    function getSharedCardBackTexture() {
-      if (sharedCardBackTex) return sharedCardBackTex;
+    let sharedCardBackTexS1 = null;
+    let sharedCardBackTexS2 = null;
+    function getSharedCardBackTexture(series = 's1') {
+      const isS2 = series === 's2';
+      if (isS2 && sharedCardBackTexS2) return sharedCardBackTexS2;
+      if (!isS2 && sharedCardBackTexS1) return sharedCardBackTexS1;
+
       const c = document.createElement('canvas');
       c.width = 560; c.height = 784;
       const g = c.getContext('2d');
 
-      const backImg = ART_IMAGES.cardback;
+      const backImg = isS2 ? ART_IMAGES.cardback_s2 : ART_IMAGES.cardback;
       if (backImg && backImg.complete && backImg.naturalWidth > 0) {
         g.drawImage(backImg, 0, 0, 560, 784);
       } else {
         const bg = g.createRadialGradient(280, 392, 20, 280, 392, 460);
-        bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#090b10');
+        if (isS2) {
+          bg.addColorStop(0, '#7f1d1d'); bg.addColorStop(1, '#3b0712');
+        } else {
+          bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#090b10');
+        }
         g.fillStyle = bg; g.fillRect(0, 0, 560, 784);
-        g.fillStyle = '#e2e8f0';
+        g.fillStyle = isS2 ? '#fde68a' : '#e2e8f0';
         g.font = "800 24px 'Unbounded', 'Onest', sans-serif";
         g.textAlign = 'center';
-        g.fillText('МУСОР ДРОП', 280, 460);
+        g.fillText(isS2 ? 'СВАЛКА ИГРУШЕК' : 'МУСОР ДРОП', 280, 460);
       }
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       if (backImg && backImg.complete && backImg.naturalWidth > 0) {
-        sharedCardBackTex = tex;
-        // Генерация селективной PBR-карты (глубокий графит + зеркальный жидкий хром на волнах и ведре)
+        if (isS2) sharedCardBackTexS2 = tex;
+        else sharedCardBackTexS1 = tex;
         const srcData = g.getImageData(0, 0, 560, 784).data;
         const metC = document.createElement('canvas');
         metC.width = 560; metC.height = 784;
@@ -7986,11 +8086,13 @@
         const metTex = new THREE.CanvasTexture(metC);
         const emTex = new THREE.CanvasTexture(emC);
         emTex.colorSpace = THREE.SRGBColorSpace;
+        tex._metalnessMap = metTex;
+        tex._emissiveMap = emTex;
         cardBackMat.metalnessMap = metTex;
         cardBackMat.metalness = 1.0;
         cardBackMat.emissiveMap = emTex;
-        cardBackMat.emissiveIntensity = 0.52;
-        cardBackMat.iridescence = 0.55;
+        cardBackMat.emissiveIntensity = isS2 ? 0.35 : 0.52;
+        cardBackMat.iridescence = isS2 ? 0.22 : 0.55;
         cardBackMat.iridescenceIOR = 1.48;
         cardBackMat.iridescenceThicknessRange = [180, 460];
         cardBackMat.needsUpdate = true;
@@ -7998,8 +8100,9 @@
       return tex;
     }
 
-    function createCardBackTexture(color) {
-      return getSharedCardBackTexture();
+    function createCardBackTexture(cardOrColor) {
+      const series = (cardOrColor && typeof cardOrColor === 'object') ? getCardSeries(cardOrColor) : 's1';
+      return getSharedCardBackTexture(series);
     }
 
     // --- ПРОЦЕДУРНАЯ КАРТА ШЕРОХОВАТОСТИ КАРТОЧКИ: ЕДВА ЗАМЕТНЫЕ ОТПЕЧАТКИ ПАЛЬЦЕВ И МИКРО-ПОТЁРТОСТИ ---
@@ -8587,16 +8690,14 @@
         localStorage.setItem('prisma_pack_series', activePackSeries);
         syncSeriesHeaderUI();
         loadCustomPackSkin();
+        // Переролливаем pendingCard строго из выбранной серии, чтобы карты из прошлой серии не выпадали!
+        if (typeof stage !== 'undefined' && stage === 'pack' && typeof rollCardWeighted === 'function') {
+          pendingCard = rollCardWeighted(false);
+          const teaserColor = pendingFakeout ? '#38bdf8' : pendingCard.color;
+          if (typeof rarityLight !== 'undefined') rarityLight.color.set(teaserColor);
+          if (typeof seamGlowMat !== 'undefined') seamGlowMat.color.set(teaserColor);
+        }
       }
-    }
-    const focusBrandEl = document.getElementById('focus-brand');
-    if (focusBrandEl) {
-      focusBrandEl.style.cursor = 'pointer';
-      focusBrandEl.title = 'Нажми, чтобы переключить серию паков (01 / 02)';
-      focusBrandEl.addEventListener('click', () => {
-        playSFX('click', { volume: 0.34, reverb: 0.08 });
-        setActivePackSeries(activePackSeries === 's1' ? 's2' : 's1');
-      });
     }
     const seriesPrevBtn = document.getElementById('series-prev-btn');
     const seriesNextBtn = document.getElementById('series-next-btn');
@@ -8606,8 +8707,8 @@
       playSFX('click', { volume: 0.34, reverb: 0.08 });
       setActivePackSeries(SERIES_ORDER[nextIdx]);
     }
-    if (seriesPrevBtn) seriesPrevBtn.addEventListener('click', () => stepPackSeries(-1));
-    if (seriesNextBtn) seriesNextBtn.addEventListener('click', () => stepPackSeries(1));
+    if (seriesPrevBtn) seriesPrevBtn.addEventListener('click', (e) => { e.stopPropagation(); stepPackSeries(-1); });
+    if (seriesNextBtn) seriesNextBtn.addEventListener('click', (e) => { e.stopPropagation(); stepPackSeries(1); });
 
     // Сохраняем базовые вершины для деформации фольги
     const capMeshRecords = [];
@@ -9294,8 +9395,11 @@
     let batchIndex = 0;
 
     function updateBatchSelectorUI() {
-      const selEl = document.getElementById('series-selector');
-      if (selEl) selEl.style.display = stage === 'pack' ? 'inline-flex' : 'none';
+      const showSeriesControls = stage === 'pack' && activeTabMode === 'open';
+      const headerEl = document.getElementById('pack-series-header');
+      if (headerEl) headerEl.classList.toggle('hidden', !showSeriesControls);
+      if (seriesPrevBtn) seriesPrevBtn.classList.toggle('hidden', !showSeriesControls);
+      if (seriesNextBtn) seriesNextBtn.classList.toggle('hidden', !showSeriesControls);
       if (!batchSelector) return;
       const maxBatch = Math.min(3, Math.max(1, packsCount));
       if (selectedOpenCount > maxBatch) selectedOpenCount = maxBatch;
@@ -9484,7 +9588,7 @@
         entry = {
           front: frontTex,
           roughness: frontTex._wearRoughnessTex || null,
-          back: createCardBackTexture(card.color),
+          back: createCardBackTexture(card),
           popout: createCardPopoutTexture(card)
         };
         cardTextureCache.set(key, entry);
@@ -9521,7 +9625,11 @@
       applyCardRarityFinish(card);
 
       cardBackMat.map = tex.back;
-      cardBackMat.emissiveMap = tex.back;
+      cardBackMat.emissiveMap = tex.back?._emissiveMap || tex.back;
+      if (tex.back?._metalnessMap) cardBackMat.metalnessMap = tex.back._metalnessMap;
+      const isS2Card = getCardSeries(card) === 's2';
+      cardBackMat.emissiveIntensity = isS2Card ? 0.35 : 0.52;
+      cardBackMat.iridescence = isS2Card ? 0.22 : 0.55;
       cardBackMat.needsUpdate = true;
 
       cardPopoutMat.map = tex.popout;
@@ -9531,6 +9639,10 @@
 
     function triggerPackOpen() {
       const countToOpen = packsCount > 0 ? Math.min(selectedOpenCount, packsCount, 3) : 1;
+      // Жёсткая проверка серии прямо в момент открытия, чтобы карта из другой серии не могла выпасть
+      if (!pendingCard || getCardSeries(pendingCard) !== activePackSeries) {
+        pendingCard = rollCardWeighted(false);
+      }
       const firstFakeout = pendingFakeout;
       pendingBatch = [{ card: pendingCard, isFakeout: firstFakeout }];
       for (let i = 1; i < countToOpen; i++) {
@@ -9547,6 +9659,7 @@
         popStatPill(packsPill);
       }
       stage = 'emerging';
+      updateBatchSelectorUI();
       topCapFlying = true;
       capFlyVel = { x: 0.065, y: 0.095, rot: -0.085 };
       rarityLight.intensity = 5.5;
@@ -9715,6 +9828,9 @@
 
       const newEntry = { uid: Date.now() + Math.random(), ...pendingCard };
       pulledCards.unshift(newEntry);
+      totalOpenedCount = Math.max(totalOpenedCount + 1, pulledCards.length);
+      localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+      updateTotalOpenedUI();
 
       const isNotable = tier === 'epic' || tier === 'legendary' || pendingCard.variant === 'chrome' || pendingCard.variant === 'gold';
       const dropEvent = isNotable ? {
@@ -10012,11 +10128,34 @@
     let currentUser = null;
     let syncTimer = null;
     let pendingDropEvent = null;
+    function normalizeShowcaseIds(arr) {
+      if (!Array.isArray(arr)) return [];
+      const out = [];
+      for (const item of arr) {
+        const cid = typeof item === 'string' ? item : String(item?.id || '');
+        if (cid && !out.includes(cid)) out.push(cid);
+        if (out.length >= 3) break;
+      }
+      return out;
+    }
     let showcaseIds = [];
     try {
       const savedSc = JSON.parse(localStorage.getItem('prisma_showcase') || '[]');
-      if (Array.isArray(savedSc)) showcaseIds = savedSc.slice(0, 3);
+      showcaseIds = normalizeShowcaseIds(savedSc);
     } catch {}
+    let duelLockedIds = [];
+    try {
+      const savedLocks = JSON.parse(localStorage.getItem('prisma_duel_locked') || '[]');
+      if (Array.isArray(savedLocks)) duelLockedIds = savedLocks.filter((x) => typeof x === 'string');
+    } catch {}
+    let totalOpenedCount = Math.max(Number(localStorage.getItem('prisma_total_opened') || 0) || 0, pulledCards.length);
+    const totalOpenedCountEl = document.getElementById('total-opened-count');
+    function updateTotalOpenedUI() {
+      const val = Math.max(totalOpenedCount, pulledCards.length);
+      totalOpenedCount = val;
+      if (totalOpenedCountEl) totalOpenedCountEl.textContent = String(val);
+    }
+    updateTotalOpenedUI();
 
     function serializeCardForCloud(c) {
       const out = { uid: c.uid, id: c.id, name: c.name, tier: c.tier };
@@ -10064,6 +10203,8 @@
             packsCount,
             cards: pulledCards.map(serializeCardForCloud),
             showcase: buildShowcasePayload(),
+            duelLockedIds,
+            totalOpened: totalOpenedCount,
             dropEvent: ev
           })
         })
@@ -10106,12 +10247,25 @@
           localStorage.removeItem('prisma_refill_anchor');
         }
         if (stage === 'empty' && packsCount > 0) preparePack();
-        if (Array.isArray(data.user.showcase)) showcaseIds = data.user.showcase.slice(0, 3);
+        if (Array.isArray(data.user.showcase)) {
+          showcaseIds = normalizeShowcaseIds(data.user.showcase);
+          localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
+        }
+        if (Array.isArray(data.user.duelLockedIds)) {
+          duelLockedIds = data.user.duelLockedIds.filter((x) => typeof x === 'string');
+          localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
+        }
+        if (typeof data.user.totalOpened === 'number') {
+          totalOpenedCount = Math.max(totalOpenedCount, data.user.totalOpened, pulledCards.length);
+          localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+        }
         currentUser = { ...currentUser, ...data.user };
 
         updateBalanceUI();
+        updateTotalOpenedUI();
         if (typeof updatePackCountUI === 'function') updatePackCountUI();
         tabCollectionCount.textContent = pulledCards.length;
+        renderProfileShowcase();
         if (cardsChanged && activeTabMode === 'collection') renderCollection();
       } catch {}
       finally { isSessionRefreshing = false; }
@@ -10734,6 +10888,24 @@
       saveShowcaseIds();
     }
 
+    function toggleDuelLock(cardId) {
+      if (duelLockedIds.includes(cardId)) {
+        duelLockedIds = duelLockedIds.filter((id) => id !== cardId);
+      } else {
+        duelLockedIds.push(cardId);
+      }
+      localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
+      playSFX('click', { volume: 0.36, reverb: 0.1 });
+      renderCollection();
+      if (currentUser) {
+        fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'update-duel-locks', duelLockedIds })
+        }).catch(() => {});
+      }
+    }
+
     let deleteMode = false;
     let albumSeriesFilter = 'all';
     const albumSeriesGroup = document.getElementById('album-series-group');
@@ -10919,6 +11091,7 @@
         const bestCopy = getBestCopy(ownedList) || deckItem;
         const previewUrl = getCardPreviewUrl(bestCopy);
         const isPinned = showcaseIds.includes(deckItem.id);
+        const isDuelLocked = duelLockedIds.includes(deckItem.id);
         const isRecentNew = !deleteMode && albumSort === 'newest' && newestIdx < 3;
 
         let variantBadgeHtml = '';
@@ -10936,10 +11109,13 @@
               : `<span class="delete-pick-badge idle">Выбрать</span>`)
           : '';
 
+        const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
+
         el.innerHTML = `
           <img class="binder-card-img" src="${previewUrl}" alt="${deckItem.name}" loading="lazy" />
           ${isRecentNew ? `<span class="binder-new-dot">НОВАЯ</span>` : ''}
           ${!deleteMode ? `<button class="binder-pin-btn ${isPinned ? 'pinned' : ''}" type="button" title="${isPinned ? 'Убрать с витрины' : 'На витрину профиля'}">★</button>` : ''}
+          ${!deleteMode ? `<button class="binder-shield-btn ${isDuelLocked ? 'locked-duel' : ''}" type="button" title="${isDuelLocked ? 'Защищена от дуэли (нажми, чтобы снять)' : 'Защитить от дуэли (не попадёт в руку)'}">${shieldSvg}</button>` : ''}
           ${ownedList.length > 1 ? `<span class="binder-qty">×${ownedList.length}</span>` : ''}
           ${!deleteMode ? variantBadgeHtml : delBadgeHtml}
         `;
@@ -10948,6 +11124,10 @@
           el.querySelector('.binder-pin-btn').addEventListener('click', (e) => {
             e.stopPropagation();
             toggleShowcasePin(deckItem.id);
+          });
+          el.querySelector('.binder-shield-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleDuelLock(deckItem.id);
           });
           el.addEventListener('click', () => inspectFromCollection(bestCopy));
         } else {
@@ -11056,6 +11236,7 @@
       overlayUI.style.display = m === 'open' && stage !== 'empty' ? 'flex' : 'none';
       noPacksBox.classList.toggle('show', m === 'open' && stage === 'empty');
       canvas.classList.toggle('stage-hidden', m !== 'open');
+      updateBatchSelectorUI();
       fxCanvas.style.opacity = '1';
       if (m !== 'open') {
         hideRevealCallouts();
@@ -11838,9 +12019,18 @@
           return copy;
         });
         if (Array.isArray(user.showcase)) {
-          showcaseIds = user.showcase.map((s) => (typeof s === 'string' ? s : s?.id)).filter(Boolean).slice(0, 3);
+          showcaseIds = normalizeShowcaseIds(user.showcase);
           localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
         }
+        if (Array.isArray(user.duelLockedIds)) {
+          duelLockedIds = user.duelLockedIds.filter((x) => typeof x === 'string');
+          localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
+        }
+        if (typeof user.totalOpened === 'number') {
+          totalOpenedCount = Math.max(totalOpenedCount, user.totalOpened, pulledCards.length);
+          localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+        }
+        updateTotalOpenedUI();
         if (typeof user.dailyStreak === 'number') {
           dailyStreak = user.dailyStreak;
           localStorage.setItem('prisma_daily_streak', String(dailyStreak));
@@ -12448,7 +12638,19 @@
       loadFriends();
     });
 
+    let lastFriendRenderedCards = [];
+    function refreshFriendCardsImages() {
+      if (!friendCardsPanel || friendCardsPanel.style.display === 'none' || !lastFriendRenderedCards.length) return;
+      friendCardsGrid.querySelectorAll('img.binder-card-img[data-card-idx]').forEach((imgEl) => {
+        const idx = Number(imgEl.dataset.cardIdx);
+        const card = lastFriendRenderedCards[idx];
+        if (card) imgEl.src = getCardPreviewUrl(card);
+      });
+    }
+
     async function openFriendCards(username) {
+      preloadAllCardArt();
+      lastFriendRenderedCards = [];
       friendsMain.style.display = 'none';
       friendCardsPanel.style.display = 'flex';
       const profileBox = document.getElementById('friend-profile-box');
@@ -12501,7 +12703,7 @@
           <div class="player-profile-stats">
             <div class="player-stat-box"><div class="player-stat-val">${f.score ?? 0}</div><div class="player-stat-lbl">Очки</div></div>
             <div class="player-stat-box"><div class="player-stat-val">${f.cardsCount ?? cardsList.length}</div><div class="player-stat-lbl">Карт</div></div>
-            <div class="player-stat-box"><div class="player-stat-val">${f.uniqueCards ?? 0}/18</div><div class="player-stat-lbl">Альбом</div></div>
+            <div class="player-stat-box"><div class="player-stat-val">${f.uniqueCards ?? 0}/${CARDS_DECK.length}</div><div class="player-stat-lbl">Альбом</div></div>
             <div class="player-stat-box"><div class="player-stat-val">${(f.goldCount ?? 0) + (f.chromeCount ?? 0)}</div><div class="player-stat-lbl">Хром / Голд</div></div>
           </div>
           ${showcaseItems.length ? `<div class="player-profile-showcase" id="profile-showcase-row"></div>` : ''}
@@ -12597,17 +12799,20 @@
       }
 
       if (!f.canViewAlbum) {
+        friendCardsGrid.innerHTML = '';
         friendCardsEmpty.style.display = 'block';
         friendCardsEmpty.textContent = 'Добавь игрока в друзья, чтобы смотреть весь его альбом';
         return;
       }
 
       if (!cardsList.length) {
+        friendCardsGrid.innerHTML = '';
         friendCardsEmpty.style.display = 'block';
         friendCardsEmpty.textContent = 'Альбом пока пуст';
         return;
       }
 
+      friendCardsGrid.innerHTML = '';
       const byId = new Map();
       cardsList.forEach((c) => {
         const deckItem = CARDS_DECK.find((d) => d.id === c.id);
@@ -12620,14 +12825,16 @@
         byId.get(deckItem.id).push(copy);
       });
 
+      const frag = document.createDocumentFragment();
       CARDS_DECK.forEach((deckItem) => {
         const copies = byId.get(deckItem.id) || [];
         const el = document.createElement('div');
         if (copies.length > 0) {
           const bestCopy = getBestCopy(copies) || deckItem;
+          const renderIdx = lastFriendRenderedCards.push(bestCopy) - 1;
           el.className = 'binder-slot';
           el.innerHTML = `
-            <img class="binder-card-img" src="${getCardPreviewUrl(bestCopy)}" alt="${deckItem.name}" loading="lazy" />
+            <img class="binder-card-img" data-card-idx="${renderIdx}" src="${getCardPreviewUrl(bestCopy)}" alt="${deckItem.name}" />
             ${copies.length > 1 ? `<span class="binder-qty">×${copies.length}</span>` : ''}
           `;
           el.addEventListener('click', () => inspectFromCollection(bestCopy));
@@ -12635,8 +12842,9 @@
           el.className = 'binder-slot locked';
           el.innerHTML = `${SVG_LOCK}<div class="locked-num">${deckItem.id}</div><div class="locked-tier">${deckItem.rarity}</div>`;
         }
-        friendCardsGrid.appendChild(el);
+        frag.appendChild(el);
       });
+      friendCardsGrid.appendChild(frag);
     }
 
     document.getElementById('back-to-friends-btn').addEventListener('click', () => {
