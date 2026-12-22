@@ -1300,6 +1300,52 @@
       -webkit-backdrop-filter: blur(14px);
     }
 
+    .series-selector {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    [data-theme="dark"] .series-selector {
+      background: rgba(15, 22, 38, 0.82);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+    .series-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+    .series-pill:hover { background: rgba(15, 23, 42, 0.06); color: var(--ink); }
+    [data-theme="dark"] .series-pill:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
+    .series-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .series-pill.active {
+      background: #ffffff;
+      color: #0b0f1a;
+    }
+    .series-pill:active { transform: scale(0.96); }
+
     .batch-btn {
       display: inline-flex;
       align-items: center;
@@ -4188,23 +4234,23 @@
       justify-content: safe center;
       gap: 10px;
       overflow-x: auto;
-      padding: 10px 6px 6px;
+      padding: 10px 6px 8px;
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
     }
-    .duel-hand::-webkit-scrollbar { display: none; }
+    .duel-hand::-webkit-scrollbar { height: 5px; }
+    .duel-hand::-webkit-scrollbar-track { background: transparent; }
+    .duel-hand::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+    }
+    .duel-hand::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
     .duel-hand-slider-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 2px 38px 0;
-    }
-    .duel-hand-slider {
-      width: 100%;
-      height: 5px;
-      accent-color: #f59e0b;
-      cursor: pointer;
+      display: none !important;
     }
     .duel-hand-card {
       position: relative;
@@ -5310,6 +5356,10 @@
         <span class="pity-seg"></span>
       </div>
     </div>
+    <div class="series-selector" id="series-selector" role="group" aria-label="Выбор серии пака">
+      <button type="button" class="series-pill active" data-series="s1">01 · Мусор Дроп</button>
+      <button type="button" class="series-pill" data-series="s2">02 · Свалка Игрушек</button>
+    </div>
     <div class="batch-selector" id="batch-selector" style="display:none;">
       <button type="button" class="batch-btn active" data-count="1">×1</button>
       <button type="button" class="batch-btn" data-count="2">×2</button>
@@ -5728,6 +5778,12 @@
       const cLit = document.getElementById('charge-pack-lit');
       if (cDim) cDim.src = cfg.front;
       if (cLit) cLit.src = cfg.front;
+      const selEl = document.getElementById('series-selector');
+      if (selEl) {
+        selEl.querySelectorAll('.series-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.series === activePackSeries);
+        });
+      }
     }
     syncSeriesHeaderUI();
 
@@ -8544,6 +8600,17 @@
         setActivePackSeries(activePackSeries === 's1' ? 's2' : 's1');
       });
     }
+    const seriesSelectorEl = document.getElementById('series-selector');
+    if (seriesSelectorEl) {
+      seriesSelectorEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('.series-pill');
+        if (!btn) return;
+        const sid = btn.dataset.series;
+        if (!sid || sid === activePackSeries) return;
+        playSFX('click', { volume: 0.34, reverb: 0.08 });
+        setActivePackSeries(sid);
+      });
+    }
 
     // Сохраняем базовые вершины для деформации фольги
     const capMeshRecords = [];
@@ -9230,6 +9297,8 @@
     let batchIndex = 0;
 
     function updateBatchSelectorUI() {
+      const selEl = document.getElementById('series-selector');
+      if (selEl) selEl.style.display = stage === 'pack' ? 'inline-flex' : 'none';
       if (!batchSelector) return;
       const maxBatch = Math.min(3, Math.max(1, packsCount));
       if (selectedOpenCount > maxBatch) selectedOpenCount = maxBatch;
@@ -12652,14 +12721,20 @@
       if (!canPick) return;
 
       duelHand.innerHTML = '';
-      duelHandCount.textContent = `${pulledCards.length} шт.`;
-      if (pulledCards.length === 0) {
+      const sourceCards = Array.isArray(duel.myHand) && duel.myHand.length > 0
+        ? duel.myHand.map((c) => hydrateCardForDuel(c)).filter(Boolean)
+        : pulledCards;
+      const handSumPwr = sourceCards.reduce((acc, c) => acc + getClientCardPower(c, 'classic'), 0);
+      duelHandCount.textContent = Array.isArray(duel.myHand)
+        ? `${sourceCards.length} из 5 карт · ⚡${handSumPwr}`
+        : `${sourceCards.length} шт.`;
+      if (sourceCards.length === 0) {
         duelHand.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;padding:12px;">У тебя нет карт для ставки.</div>';
         return;
       }
 
       const mod = duel.modifier || 'classic';
-      const sorted = [...pulledCards].sort((a, b) => {
+      const sorted = [...sourceCards].sort((a, b) => {
         if (mod === 'inverse') return getClientCardPower(a, mod) - getClientCardPower(b, mod);
         return getClientCardPower(b, mod) - getClientCardPower(a, mod);
       });
@@ -12960,14 +13035,25 @@
           ? 'Ничья · карты при своих'
           : (duel.iWon ? `Ты забрал «${oppC?.name || 'карту'}»!` : `Карта ушла сопернику`);
         const hCls = duel.isDraw ? 'draw' : (duel.iWon ? 'win' : 'lose');
+        const maxR = duel.maxRounds || 5;
+        const matchOver = Boolean(duel.isMatchOver) || Number(duel.roundNumber) >= maxR;
+        const matchSummary = matchOver
+          ? (duel.myScore > duel.oppScore
+              ? ` · Победа в матче (${duel.myScore}:${duel.oppScore})!`
+              : (duel.myScore < duel.oppScore
+                  ? ` · Поражение в матче (${duel.myScore}:${duel.oppScore})`
+                  : ` · Ничья в матче (${duel.myScore}:${duel.oppScore})`))
+          : '';
         duelResultBox.innerHTML = `
           <div class="duel-result-headline ${hCls}">${headline}</div>
-          <div class="duel-result-note">${duel.resultNote || ''}</div>
+          <div class="duel-result-note">${duel.resultNote || ''}${matchSummary}</div>
         `;
 
-        const canRematch = (duel.me?.cardsCount ?? pulledCards.length) > 0 && (duel.opponent?.cardsCount ?? 0) > 0;
-        duelActionBtn.disabled = !canRematch;
-        duelActionBtn.textContent = canRematch ? 'Ещё раунд' : 'У одного из игроков кончились карты';
+        const canRematch = !matchOver && (duel.me?.cardsCount ?? pulledCards.length) > 0 && (duel.opponent?.cardsCount ?? 0) > 0;
+        duelActionBtn.disabled = !matchOver && !canRematch;
+        duelActionBtn.textContent = matchOver
+          ? 'Завершить матч'
+          : (canRematch ? `Раунд ${(duel.roundNumber || 1) + 1} из ${maxR}` : 'У одного из игроков кончились карты');
         duelHandWrap.style.display = 'none';
       }
     }
@@ -13092,7 +13178,7 @@
         closeDuelArena(false);
         return;
       }
-      if (activeDuelData.status === 'declined' || activeDuelData.status === 'cancelled') {
+      if (activeDuelData.status === 'declined' || activeDuelData.status === 'cancelled' || activeDuelData.isMatchOver) {
         closeDuelArena(false);
         return;
       }
@@ -13312,6 +13398,17 @@
       setTimeout(() => {
         if (toast.parentNode) toast.remove();
       }, 5200);
+    }
+
+    function formatRelativeTime(isoStr) {
+      if (!isoStr) return '';
+      const ms = Date.now() - new Date(isoStr).getTime();
+      const min = Math.max(0, Math.floor(ms / 60000));
+      if (min < 1) return 'только что';
+      if (min < 60) return `${min} мин`;
+      const hrs = Math.floor(min / 60);
+      if (hrs < 24) return `${hrs} ч`;
+      return `${Math.floor(hrs / 24)} д`;
     }
 
     function renderNotifList() {

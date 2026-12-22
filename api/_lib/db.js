@@ -123,6 +123,12 @@ export async function ensureSchema() {
     ALTER TABLE duels ADD COLUMN IF NOT EXISTS round_started_at TIMESTAMPTZ DEFAULT NOW()
   `;
   await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p1_hand_json JSONB DEFAULT NULL
+  `;
+  await sql`
+    ALTER TABLE duels ADD COLUMN IF NOT EXISTS p2_hand_json JSONB DEFAULT NULL
+  `;
+  await sql`
     CREATE TABLE IF NOT EXISTS notifications (
       id SERIAL PRIMARY KEY,
       user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -247,6 +253,39 @@ export function resolveDuelRound(p1Card, p2Card, modifier = 'classic', { p1Extra
   }
 
   return { p1Power, p2Power, outcome, note };
+}
+
+export function dealBalancedDuelHand(cards, targetPower = 1000, handSize = 5) {
+  const valid = (Array.isArray(cards) ? cards : []).filter((c) => c && c.uid != null);
+  if (valid.length <= handSize) {
+    const copy = [...valid].sort(() => Math.random() - 0.5);
+    const total = copy.reduce((acc, c) => acc + computeCardDuelPower(c, 'classic'), 0);
+    return { hand: copy, totalPower: total };
+  }
+
+  let bestHand = null;
+  let bestDiff = Infinity;
+  let bestSum = 0;
+
+  for (let attempt = 0; attempt < 90; attempt++) {
+    const pool = [...valid];
+    const picked = [];
+    let sum = 0;
+    for (let k = 0; k < handSize; k++) {
+      const idx = Math.floor(Math.random() * pool.length);
+      const [c] = pool.splice(idx, 1);
+      picked.push(c);
+      sum += computeCardDuelPower(c, 'classic');
+    }
+    const diff = Math.abs(sum - targetPower);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      bestHand = picked;
+      bestSum = sum;
+      if (diff <= 15) break;
+    }
+  }
+  return { hand: bestHand || valid.slice(0, handSize), totalPower: bestSum };
 }
 
 export function getUtcDayString(offsetDays = 0, tzOffsetMin = 0) {

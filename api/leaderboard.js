@@ -45,9 +45,9 @@ export default async function handler(req, res) {
         };
       })
       .sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        if (b.uniqueCards !== a.uniqueCards) return b.uniqueCards - a.uniqueCards;
         if (b.totalCards !== a.totalCards) return b.totalCards - a.totalCards;
+        if (b.uniqueCards !== a.uniqueCards) return b.uniqueCards - a.uniqueCards;
+        if (b.score !== a.score) return b.score - a.score;
         return a.id - b.id;
       })
       .slice(0, 50)

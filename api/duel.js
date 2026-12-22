@@ -5,6 +5,8 @@ import {
   readJsonBody,
   pickRandomDuelModifier,
   resolveDuelRound,
+  dealBalancedDuelHand,
+  computeCardDuelPower,
   DUEL_MODIFIERS,
   DUEL_CARD_COOLDOWN_MS,
   getActiveDuelCooldowns,
@@ -24,12 +26,22 @@ function formatDuelForUser(duel, viewerId, p1User, p2User, extra = {}) {
   const myScore = isP1 ? Number(duel.p1_score || 0) : Number(duel.p2_score || 0);
   const oppScore = isP1 ? Number(duel.p2_score || 0) : Number(duel.p1_score || 0);
   const myCooldownUid = isP1 ? (duel.p1_cooldown_uid || null) : (duel.p2_cooldown_uid || null);
+  const rawHand = isP1 ? duel.p1_hand_json : duel.p2_hand_json;
+  const myHand = Array.isArray(rawHand) ? rawHand : null;
+  const myHandPower = myHand ? myHand.reduce((acc, c) => acc + computeCardDuelPower(c, 'classic'), 0) : null;
   const isResolved = duel.status === 'resolved';
+  const roundNum = Number(duel.round_number) || 1;
+  const maxRounds = 5;
+  const isMatchOver = isResolved && (roundNum >= maxRounds || (myHand && myHand.length === 0));
 
   return {
     id: duel.id,
     status: duel.status,
-    roundNumber: Number(duel.round_number) || 1,
+    roundNumber: roundNum,
+    maxRounds,
+    isMatchOver,
+    myHand,
+    myHandPower,
     modifier: duel.modifier || 'classic',
     isChallenger: isP1,
     myScore,
@@ -339,9 +351,22 @@ export default async function handler(req, res) {
         const duelId = Number(body.duelId);
         if (!duelId) return res.status(400).json({ error: 'Неверный ID дуэли' });
 
+        const preBundle = await fetchDuelWithUsers(sql, duelId);
+        if (!preBundle || preBundle.duel.status !== 'pending' || Number(preBundle.duel.p2_id) !== Number(user.id)) {
+          return res.status(400).json({ error: 'Приглашение уже устарело или отменено' });
+        }
+
+        // Раздаём обоим игрокам по 5 случайных карт из коллекции со сбалансированной суммарной силой ~1000
+        const p1Dealt = dealBalancedDuelHand(preBundle.p1.cards_json, 1000, 5);
+        const p2Dealt = dealBalancedDuelHand(preBundle.p2.cards_json, 1000, 5);
+
         const updated = await sql`
           UPDATE duels
-          SET status = 'active', round_started_at = NOW(), updated_at = NOW()
+          SET status = 'active',
+              p1_hand_json = ${JSON.stringify(p1Dealt.hand)}::jsonb,
+              p2_hand_json = ${JSON.stringify(p2Dealt.hand)}::jsonb,
+              round_started_at = NOW(),
+              updated_at = NOW()
           WHERE id = ${duelId} AND p2_id = ${user.id} AND status = 'pending'
           RETURNING *
         `;
@@ -411,17 +436,32 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: `Карта на КД ещё ${m}:${String(s).padStart(2, '0')}` });
         }
 
+        const myDealtHand = Array.isArray(isP1 ? duel.p1_hand_json : duel.p2_hand_json)
+          ? (isP1 ? duel.p1_hand_json : duel.p2_hand_json)
+          : null;
+        if (myDealtHand && !myDealtHand.some((c) => String(c?.uid) === cardUid)) {
+          return res.status(400).json({ error: 'Выбери одну из 5 выданных карт на этот матч' });
+        }
+        const nextHand = myDealtHand ? myDealtHand.filter((c) => String(c?.uid) !== cardUid) : null;
+        const nextHandJson = nextHand ? JSON.stringify(nextHand) : null;
+
         const snapJson = JSON.stringify(ownedCard);
         const commitRows = isP1
           ? await sql`
               UPDATE duels
-              SET p1_card_uid = ${cardUid}, p1_card_json = ${snapJson}::jsonb, updated_at = NOW()
+              SET p1_card_uid = ${cardUid},
+                  p1_card_json = ${snapJson}::jsonb,
+                  p1_hand_json = COALESCE(${nextHandJson}::jsonb, p1_hand_json),
+                  updated_at = NOW()
               WHERE id = ${duelId} AND status = 'active' AND p1_id = ${user.id} AND p1_card_uid IS NULL
               RETURNING *
             `
           : await sql`
               UPDATE duels
-              SET p2_card_uid = ${cardUid}, p2_card_json = ${snapJson}::jsonb, updated_at = NOW()
+              SET p2_card_uid = ${cardUid},
+                  p2_card_json = ${snapJson}::jsonb,
+                  p2_hand_json = COALESCE(${nextHandJson}::jsonb, p2_hand_json),
+                  updated_at = NOW()
               WHERE id = ${duelId} AND status = 'active' AND p2_id = ${user.id} AND p2_card_uid IS NULL
               RETURNING *
             `;
@@ -545,6 +585,15 @@ export default async function handler(req, res) {
         const p2Cards = Array.isArray(p2.cards_json) ? p2.cards_json : [];
         if (p1Cards.length < 1 || p2Cards.length < 1) {
           return res.status(400).json({ error: 'У одного из игроков закончились все карты!' });
+        }
+
+        if (Number(duel.round_number) >= 5) {
+          return res.status(400).json({ error: 'Матч из 5 раундов уже завершён' });
+        }
+        const p1Rem = Array.isArray(duel.p1_hand_json) ? duel.p1_hand_json.length : 1;
+        const p2Rem = Array.isArray(duel.p2_hand_json) ? duel.p2_hand_json.length : 1;
+        if (p1Rem === 0 || p2Rem === 0) {
+          return res.status(400).json({ error: 'Карты на матч закончились — дуэль завершена' });
         }
 
         const nextMod = pickRandomDuelModifier();
