@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>МУСОР ДРОП</title>
-  <link rel="preconnect" href="https://unpkg.com" crossorigin />
-  <link rel="modulepreload" href="https://unpkg.com/three@0.170.0/build/three.module.js" />
+  <link rel="modulepreload" href="./vendor/three.module.js?v=1" />
   <link rel="preload" as="image" href="./art/pack-front.jpg?v=2" fetchpriority="high" />
   <link rel="preload" as="image" href="./art/pack-back.jpg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2480,6 +2479,7 @@
       object-fit: cover;
       border-radius: 10px;
       display: block;
+      background: rgba(148, 163, 184, 0.14);
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
     }
 
@@ -6038,6 +6038,7 @@
       object-fit: cover;
       border-radius: 7px;
       display: block;
+      background: rgba(148, 163, 184, 0.14);
     }
     .upgrade-item-name {
       width: 100%;
@@ -6386,7 +6387,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.7.1</span>
+      <span class="site-version-tag" id="site-version-tag">v4.8</span>
     </div>
   </div>
   </header>
@@ -7106,7 +7107,7 @@
   </div>
 
   <script type="module">
-    import * as THREE from 'https://unpkg.com/three@0.170.0/build/three.module.js';
+    import * as THREE from './vendor/three.module.js?v=1';
 
     // --- ЛИЧНЫЙ РЕЖИМ РАЗРАБОТЧИКА (@bigbass) ---
     // Песочница хранит прогресс в тех же ключах, но перед входом личные данные
@@ -7492,22 +7493,16 @@
             applyCardTextures(pendingCard);
           }
         }
-        if (typeof collectionView !== 'undefined' && collectionView.classList.contains('active') && typeof renderCollection === 'function') {
-          renderCollection();
-        }
-        if (typeof upgradeView !== 'undefined' && upgradeView.classList.contains('active') && typeof renderUpgradeView === 'function' && !upgSpinning) {
-          renderUpgradeView();
-        }
+        scheduleCardArtRender();
         if (typeof refreshFriendCardsImages === 'function') {
           clearTimeout(friendCardsArtRefreshTimer);
           friendCardsArtRefreshTimer = setTimeout(refreshFriendCardsImages, 80);
         }
-        if (typeof renderProfileShowcase === 'function') renderProfileShowcase();
       };
       img.src = url;
     }
 
-    // Сначала грузим рубашки карт обеих серий, а арты карточек — после загрузки или при открытии альбома/профиля
+    // Сначала грузим рубашки карт обеих серий, а арты карточек — при открытии альбома/профиля
     loadArtImage('cardback', ART_URLS.cardback);
     loadArtImage('cardback_s2', ART_URLS.cardback_s2);
     let artBgPreloaded = false;
@@ -7524,10 +7519,6 @@
       };
       step();
     }
-    window.addEventListener('load', () => {
-      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1400));
-      setTimeout(() => idle(preloadAllCardArt), 1200);
-    }, { once: true });
 
     // --- UI Элементы ---
     const canvas = document.getElementById('webgl-canvas');
@@ -8110,6 +8101,29 @@
 
     // Всегда обновляем метаданные старых карт из localStorage по актуальной колоде CARDS_DECK
     let pulledCards = [];
+    let collectionDirty = true;
+    let upgradeDirty = true;
+    let friendsLoadedAt = 0;
+    let duelsLoadedAt = 0;
+
+    function invalidateCardViews() {
+      collectionDirty = true;
+      upgradeDirty = true;
+    }
+
+    let cardArtRenderFrame = 0;
+    function scheduleCardArtRender() {
+      invalidateCardViews();
+      if (cardArtRenderFrame) return;
+      cardArtRenderFrame = requestAnimationFrame(() => {
+        cardArtRenderFrame = 0;
+        if (collectionView && collectionView.classList.contains('active')) renderCollection();
+        if (upgradeView && upgradeView.classList.contains('active') && !upgSpinning && typeof renderUpgradeView === 'function') {
+          renderUpgradeView();
+        }
+        if (typeof renderProfileShowcase === 'function') renderProfileShowcase();
+      });
+    }
     try {
       const rawCards = JSON.parse(localStorage.getItem('prisma_pulled_cards') || '[]');
       const needsFloatMigration = localStorage.getItem('prisma_float_v2_migrated') !== '1';
@@ -11019,6 +11033,31 @@
       return url || '';
     }
 
+    let cardPreviewObserver = null;
+    function observeCardPreview(img, card) {
+      if (!img || !card) return;
+      if (!('IntersectionObserver' in window)) {
+        img.src = getCardPreviewUrl(card);
+        return;
+      }
+      if (!cardPreviewObserver) {
+        cardPreviewObserver = new IntersectionObserver((entries, observer) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            observer.unobserve(entry.target);
+            const previewCard = entry.target.__previewCard;
+            entry.target.__previewCard = null;
+            if (previewCard) {
+              const url = getCardPreviewUrl(previewCard);
+              if (url) entry.target.src = url;
+            }
+          });
+        }, { rootMargin: '260px 0px' });
+      }
+      img.__previewCard = card;
+      cardPreviewObserver.observe(img);
+    }
+
     function applyCardTextures(card) {
       if (card.artKey && ART_URLS[card.artKey] && !ART_IMAGES[card.artKey]) {
         loadArtImage(card.artKey, ART_URLS[card.artKey]);
@@ -11607,6 +11646,7 @@
     let isSyncInFlight = false;
     let syncQueued = false;
     let isSessionRefreshing = false;
+    let lastSessionRefreshAt = 0;
 
     function syncProgressToCloud(dropEvent = null) {
       if (devModeActive) return;
@@ -11672,6 +11712,7 @@
       try {
         const res = await fetch('/api/auth', { cache: 'no-store' });
         if (!res.ok) return;
+        lastSessionRefreshAt = Date.now();
         const data = await res.json();
         if (!data.user || syncTimer || isSyncInFlight || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
         if (Number(data.user.id) !== Number(currentUser.id)) {
@@ -11688,6 +11729,8 @@
         const localSerialized = JSON.stringify(pulledCards.map(serializeCardForCloud));
         const serverSerialized = JSON.stringify(serverCards);
         const cardsChanged = localSerialized !== serverSerialized;
+        const prevShowcase = JSON.stringify(showcaseIds);
+        const prevLocks = JSON.stringify(duelLockedIds);
 
         if (cardsChanged) {
           pulledCards = serverCards.map((c) => {
@@ -11732,7 +11775,14 @@
         if (typeof updatePackCountUI === 'function') updatePackCountUI();
         tabCollectionCount.textContent = pulledCards.length;
         renderProfileShowcase();
-        if (cardsChanged && activeTabMode === 'collection') renderCollection();
+        const viewDataChanged = cardsChanged
+          || prevShowcase !== JSON.stringify(showcaseIds)
+          || prevLocks !== JSON.stringify(duelLockedIds);
+        if (viewDataChanged) {
+          invalidateCardViews();
+          if (collectionView.classList.contains('active')) renderCollection();
+          if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
+        }
       } catch {}
       finally { isSessionRefreshing = false; }
     }
@@ -11760,6 +11810,7 @@
     }
 
     function saveCollection(dropEvent = null) {
+      invalidateCardViews();
       localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
       tabCollectionCount.textContent = pulledCards.length;
       if (collectionView.classList.contains('active')) renderCollection();
@@ -12380,6 +12431,7 @@
         duelLockedIds.push(cardId);
       }
       localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
+      upgradeDirty = true;
       playSFX('click', { volume: 0.36, reverb: 0.1 });
       renderCollection();
       if (currentUser) {
@@ -12457,6 +12509,7 @@
     }
 
     function renderCollection() {
+      collectionDirty = false;
       tabCollectionCount.textContent = pulledCards.length;
       collectionGrid.innerHTML = '';
       collectionEmpty.style.display = 'none';
@@ -12591,7 +12644,6 @@
         else if (!deleteMode && albumSort === 'dups' && ownedList.length === 1) el.classList.add('dimmed-single');
 
         const bestCopy = getBestCopy(ownedList) || deckItem;
-        const previewUrl = getCardPreviewUrl(bestCopy);
         const isPinned = showcaseIds.includes(deckItem.id);
         const isDuelLocked = duelLockedIds.includes(deckItem.id);
         const isRecentNew = !deleteMode && albumSort === 'newest' && newestIdx < 3;
@@ -12614,7 +12666,7 @@
         const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
 
         el.innerHTML = `
-          <img class="binder-card-img" src="${previewUrl}" alt="${deckItem.name}" loading="lazy" />
+          <img class="binder-card-img" alt="${deckItem.name}" loading="lazy" />
           ${isRecentNew ? `<span class="binder-new-dot">НОВАЯ</span>` : ''}
           ${!deleteMode ? `<button class="binder-pin-btn ${isPinned ? 'pinned' : ''}" type="button" title="${isPinned ? 'Убрать с витрины' : 'На витрину профиля'}">★</button>` : ''}
           ${!deleteMode ? `<button class="binder-shield-btn ${isDuelLocked ? 'locked-duel' : ''}" type="button" title="${isDuelLocked ? 'Защищена от дуэли (нажми, чтобы снять)' : 'Защитить от дуэли (не попадёт в руку)'}">${shieldSvg}</button>` : ''}
@@ -12642,6 +12694,7 @@
           });
         }
         collectionGrid.appendChild(el);
+        observeCardPreview(el.querySelector('.binder-card-img'), bestCopy);
       });
     }
 
@@ -12759,12 +12812,21 @@
       bgStage.classList.toggle('paused', m !== 'open');
 
       if (m === 'open') ensureRenderLoop();
-      if (m === 'collection') { preloadAllCardArt(); renderCollection(); }
+      if (m === 'collection') {
+        preloadAllCardArt();
+        if (collectionDirty) renderCollection();
+      }
       if (m === 'shop') renderShop();
-      if (m === 'friends') loadFriends();
-      if (m === 'duels') loadDuelsView();
-      if (m === 'upgrade') { preloadAllCardArt(); if (typeof renderUpgradeView === 'function') renderUpgradeView(); }
-      if (m === 'collection' || m === 'open' || m === 'shop' || m === 'duels' || m === 'upgrade') refreshSessionFromServer();
+      if (m === 'friends' && Date.now() - friendsLoadedAt > 5000) loadFriends();
+      if (m === 'duels' && Date.now() - duelsLoadedAt > 5000) loadDuelsView();
+      if (m === 'upgrade') {
+        preloadAllCardArt();
+        if (upgradeDirty && typeof renderUpgradeView === 'function') renderUpgradeView();
+      }
+      if ((m === 'collection' || m === 'open' || m === 'shop' || m === 'duels' || m === 'upgrade')
+          && Date.now() - lastSessionRefreshAt > 15000) {
+        refreshSessionFromServer();
+      }
     }
 
     // --- КАМЕРА ЗАРЯДКИ БЕСПЛАТНОГО ПАКА (2 ЧАСА, ДО 3 В СТЕКЕ, С ЖИВЫМ ПРОГРЕССОМ) ---
@@ -13425,6 +13487,7 @@
 
     function renderUpgradeView() {
       if (!upgOwnedGrid || !upgTargetsGrid) return;
+      upgradeDirty = false;
       const availableUids = new Set(pulledCards.map((c) => String(c.uid)));
       upgSelectedSourceUids = upgSelectedSourceUids.filter((uid) => availableUids.has(String(uid)));
       if (!upgSelectedSourceUids.length) upgAddedCoins = 0;
@@ -13454,9 +13517,10 @@
           btn.className = `upgrade-item${isSelected ? ' selected' : ''}${isLocked ? ' disabled' : ''}`;
           btn.style.setProperty('--item-border', borderCol);
           btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : `${card.name} (${formatUpgradeValue(val)} монет)`;
+          btn.__previewCard = card;
           btn.innerHTML = `
             <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(val)}</div>
-            <img src="${getCardPreviewUrl(card)}" alt="${card.name}" loading="lazy" />
+            <img alt="${card.name}" loading="lazy" />
             ${isLocked ? '<span class="upgrade-item-tag">🛡</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}
             <div class="upgrade-item-name">${card.name}</div>
           `;
@@ -13487,6 +13551,9 @@
           frag.appendChild(btn);
         });
         upgOwnedGrid.appendChild(frag);
+        upgOwnedGrid.querySelectorAll('.upgrade-item').forEach((btn) => {
+          observeCardPreview(btn.querySelector('img'), btn.__previewCard);
+        });
       }
 
       // Цели апгрейда
@@ -13515,9 +13582,10 @@
           btn.className = `upgrade-item${deckItem.id === upgSelectedTargetId ? ' selected' : ''}`;
           btn.style.setProperty('--item-border', borderCol);
           btn.title = `${deckItem.name} · ${formatUpgradeValue(tVal)} монет`;
+          btn.__previewCard = previewCard;
           btn.innerHTML = `
             <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(tVal)}</div>
-            <img src="${getCardPreviewUrl(previewCard)}" alt="${deckItem.name}" loading="lazy" />
+            <img alt="${deckItem.name}" loading="lazy" />
             ${upgTargetVariant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (upgTargetVariant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : '')}
             <div class="upgrade-item-name">${deckItem.name}</div>
           `;
@@ -13532,6 +13600,9 @@
           frag.appendChild(btn);
         });
         upgTargetsGrid.appendChild(frag);
+        upgTargetsGrid.querySelectorAll('.upgrade-item').forEach((btn) => {
+          observeCardPreview(btn.querySelector('img'), btn.__previewCard);
+        });
       }
 
       updateUpgradeWheelUI();
@@ -13944,6 +14015,7 @@
             topEl.appendChild(row);
           });
         }
+        duelsLoadedAt = Date.now();
       } catch {
         listEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Не удалось загрузить дуэли</div>';
         topEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Рейтинг недоступен</div>';
@@ -14149,8 +14221,15 @@
           && Number(user.progressVersion || 0) < Number(currentUser.progressVersion || 0)) {
         return;
       }
+      const accountChanged = !currentUser || !user || Number(currentUser.id) !== Number(user.id);
       currentUser = user;
       if (user) {
+        lastSessionRefreshAt = Date.now();
+        if (accountChanged) {
+          friendsLoadedAt = 0;
+          duelsLoadedAt = 0;
+        }
+        invalidateCardViews();
         coins = Number(user.coins) || 0;
         applyPackInventory(user.packInventory, user.packsCount);
         pulledCards = (Array.isArray(user.cards) ? user.cards : []).map((c) => {
@@ -14198,6 +14277,7 @@
         updateDailyUI();
         if (shopView.classList.contains('active')) renderShop();
         if (collectionView.classList.contains('active')) renderCollection();
+        if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
         renderProfileShowcase();
         if (stage === 'empty' && packsCount > 0) preparePack();
         else if (stage === 'empty') updateEmptyPackTimerUI();
@@ -14221,6 +14301,10 @@
         if (typeof updateReferralBox === 'function') updateReferralBox(user);
         if (typeof fetchNotifications === 'function') fetchNotifications({ showToasts: false });
       } else {
+        lastSessionRefreshAt = 0;
+        friendsLoadedAt = 0;
+        duelsLoadedAt = 0;
+        invalidateCardViews();
         hudAccountLabel.textContent = 'Войти';
         renderAvatarContent(hudAvatar, guestAvatar);
         tabFriendsCount.style.display = 'none';
@@ -14846,6 +14930,9 @@
             friendsOutgoingEl.appendChild(createFriendRow({ ...o, cardsCount: undefined }, [badge]));
           });
         }
+        friendsLoadedAt = Date.now();
+        // Список друзей влияет и на вкладку дуэлей — пусть она обновится при следующем входе.
+        duelsLoadedAt = 0;
       } catch {
         friendsListEl.innerHTML = '<div style="color:#dc2626;font-size:12.5px;text-align:center;">Не удалось загрузить друзей</div>';
       }
@@ -15341,13 +15428,17 @@
     function resetDevLocks() {
       duelLockedIds = [];
       localStorage.setItem('prisma_duel_locked', '[]');
+      upgradeDirty = true;
       if (collectionView?.classList.contains('active')) renderCollection();
+      if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
     }
 
     function resetDevShowcase() {
       showcaseIds = [];
       localStorage.setItem('prisma_showcase', '[]');
+      collectionDirty = true;
       renderProfileShowcase();
+      if (collectionView?.classList.contains('active')) renderCollection();
     }
 
     function prepareDevForcedPack() {
@@ -15618,10 +15709,13 @@
 
     function applyServerCardsFromDuel(serverCards) {
       if (!Array.isArray(serverCards)) return;
+      invalidateCardViews();
       pulledCards = serverCards.map((c) => hydrateCardForDuel(c)).filter(Boolean);
       localStorage.setItem('prisma_pulled_cards', JSON.stringify(pulledCards));
       tabCollectionCount.textContent = pulledCards.length;
       if (collectionView.classList.contains('active')) renderCollection();
+      if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
+      duelsLoadedAt = 0;
       renderProfileShowcase();
     }
 
@@ -16096,6 +16190,8 @@
         }).catch(() => {});
       }
       refreshSessionFromServer();
+      duelsLoadedAt = 0;
+      if (duelsView?.classList.contains('active')) loadDuelsView();
     }
 
     const duelHandPrev = document.getElementById('duel-hand-prev');
