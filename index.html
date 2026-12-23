@@ -5838,7 +5838,6 @@
       fill: none;
       stroke: rgba(148, 163, 184, 0.2);
       stroke-width: 18;
-      stroke-dasharray: 414.69 552.92;
     }
     [data-theme="dark"] .upgrade-wheel-track { stroke: rgba(255, 255, 255, 0.07); }
     .upgrade-wheel-arc-outer {
@@ -5870,7 +5869,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      transform: rotate(0deg);
+      transform: rotate(180deg);
       will-change: transform;
     }
     .upgrade-cashback-btn {
@@ -6443,7 +6442,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.10.0</span>
+      <span class="site-version-tag" id="site-version-tag">v4.10.1</span>
     </div>
   </div>
   </header>
@@ -13670,12 +13669,12 @@
       if (upgChanceVal) upgChanceVal.textContent = chanceText;
       if (upgChanceSub) upgChanceSub.textContent = chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : 'Шанс успеха';
       if (upgWheelArc) {
-        const length = UPGRADE_CIRCUMFERENCE * 0.75 * chance / 100;
+        const length = UPGRADE_CIRCUMFERENCE * chance / 100;
         upgWheelArc.style.strokeDasharray = `${length.toFixed(2)} ${UPGRADE_CIRCUMFERENCE.toFixed(2)}`;
         upgWheelArc.style.strokeDashoffset = '0';
       }
       if (upgWheelArcOuter) {
-        const length = UPGRADE_OUTER_CIRC * 0.75 * chance / 100;
+        const length = UPGRADE_OUTER_CIRC * chance / 100;
         upgWheelArcOuter.style.strokeDasharray = `${length.toFixed(2)} ${UPGRADE_OUTER_CIRC.toFixed(2)}`;
         upgWheelArcOuter.style.strokeDashoffset = '0';
       }
@@ -13954,9 +13953,9 @@
         const winArcDeg = (chance / 100) * 360;
         const nearMiss = !isWin && Math.random() < 0.28;
         const stopDeg = isWin
-          ? (4 + Math.random() * Math.max(4, winArcDeg - 8))
-          : nearMiss ? winArcDeg + 7 + Math.random() * 5
-            : (winArcDeg + 15 + Math.random() * Math.max(10, 340 - winArcDeg));
+          ? winArcDeg * (0.15 + Math.random() * 0.7)
+          : nearMiss ? winArcDeg + 2 + Math.random() * 4
+            : winArcDeg + (360 - winArcDeg) * (0.06 + Math.random() * 0.88);
 
         const startAngle = upgNeedleAngle;
         const spins = 6 * 360;
@@ -13970,7 +13969,7 @@
           const eased = 1 - Math.pow(1 - p, 3.5);
           const curAngle = startAngle + (targetAngle - startAngle) * eased;
           upgNeedleAngle = curAngle;
-          if (upgWheelNeedle) upgWheelNeedle.style.transform = `rotate(${curAngle.toFixed(2)}deg)`;
+          if (upgWheelNeedle) upgWheelNeedle.style.transform = `rotate(${(curAngle + 180).toFixed(2)}deg)`;
 
           const tickStep = Math.floor(curAngle / 20);
           if (tickStep !== lastTickStep) {
