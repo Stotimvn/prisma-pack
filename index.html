@@ -8,6 +8,7 @@
   <script>
     (function () {
       try {
+        document.documentElement.setAttribute('data-theme', localStorage.getItem('prisma_theme') || 'dark');
         var series = localStorage.getItem('prisma_pack_series') === 's1' ? 's1' : 's2';
         var urls = series === 's1'
           ? ['./art/pack-front.jpg?v=2', './art/pack-back.jpg?v=2']
@@ -1483,6 +1484,7 @@
     }
 
     .reveal-dock.visible { display: inline-flex; }
+    .reveal-dock.visible { margin-bottom: 52px; }
 
     @keyframes dockIn {
       from { opacity: 0; transform: translateY(14px) scale(0.94); }
@@ -5755,6 +5757,15 @@
       border-top: 1px solid var(--border);
     }
     [data-theme="dark"] .upg-presets-row { border-top-color: rgba(255, 255, 255, 0.07); }
+    .upg-presets-row { display: flex; flex-direction: column; gap: 8px; }
+    .upg-presets-row label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ink); }
+    .upg-presets-row input { width: 100%; accent-color: #f59e0b; cursor: pointer; }
+    .upg-filter-tabs [data-uvar="chrome"] { color: #22d3ee; }
+    .upg-filter-tabs [data-uvar="gold"] { color: #fbbf24; }
+    .upg-filter-tabs [data-urarity="rare"] { color: #38bdf8; }
+    .upg-filter-tabs [data-urarity="epic"] { color: #f472b6; }
+    .upg-filter-tabs [data-urarity="legendary"] { color: #c084fc; }
+    .upg-filter-tabs .sub-tab.active { box-shadow: inset 0 0 0 1px currentColor, 0 0 12px color-mix(in srgb, currentColor 24%, transparent); }
     .upg-preset-btn {
       height: 30px;
       border-radius: 8px;
@@ -5951,17 +5962,22 @@
     }
     .upgrade-result-banner.win {
       display: flex;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.42);
+      background: linear-gradient(110deg, rgba(16, 185, 129, 0.32), rgba(251, 191, 36, 0.2));
+      border: 1px solid rgba(52, 211, 153, 0.75);
       color: #059669;
+      box-shadow: 0 0 28px rgba(52, 211, 153, 0.34);
+      animation: upgradeResultPop 0.6s cubic-bezier(.2, 1.6, .4, 1);
     }
     [data-theme="dark"] .upgrade-result-banner.win { color: #34d399; }
     .upgrade-result-banner.lose {
       display: flex;
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(239, 68, 68, 0.36);
+      background: linear-gradient(110deg, rgba(239, 68, 68, 0.28), rgba(245, 158, 11, 0.14));
+      border: 1px solid rgba(248, 113, 113, 0.65);
       color: #dc2626;
+      box-shadow: 0 0 22px rgba(248, 113, 113, 0.22);
+      animation: upgradeResultPop 0.6s cubic-bezier(.2, 1.6, .4, 1);
     }
+    @keyframes upgradeResultPop { from { opacity: 0; transform: scale(.82); } to { opacity: 1; transform: scale(1); } }
     [data-theme="dark"] .upgrade-result-banner.lose { color: #f87171; }
 
     /* Нижний двухколоночный инвентарь */
@@ -6006,7 +6022,7 @@
     }
     .upgrade-picker-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       max-height: 310px;
       overflow-y: auto;
@@ -6092,7 +6108,7 @@
       .upg-showcase-card { padding: 12px 10px 10px; }
       .upg-presets-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .upgrade-pickers { grid-template-columns: 1fr; }
-      .upgrade-picker-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); max-height: 230px; }
+      .upgrade-picker-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 330px; }
     }
     @media (max-width: 680px) {
       .focus-topbar .nav-tab { font-size: 9.5px; padding: 4px 2px; gap: 2px; }
@@ -6403,7 +6419,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.8.1</span>
+      <span class="site-version-tag" id="site-version-tag">v4.9.0</span>
     </div>
   </div>
   </header>
@@ -6859,12 +6875,8 @@
             <div class="upgrade-slot-val" id="upgrade-target-val"></div>
           </div>
           <div class="upg-presets-row" id="upg-presets-row">
-            <button type="button" class="upg-preset-btn" data-mult="1.5">×1.5</button>
-            <button type="button" class="upg-preset-btn" data-mult="2">×2</button>
-            <button type="button" class="upg-preset-btn" data-mult="5">×5</button>
-            <button type="button" class="upg-preset-btn" data-pct="35">35%</button>
-            <button type="button" class="upg-preset-btn" data-pct="55">55%</button>
-            <button type="button" class="upg-preset-btn" data-pct="75">75%</button>
+            <label for="upg-chance-slider">Желаемый шанс <strong id="upg-chance-choice">35%</strong></label>
+            <input id="upg-chance-slider" type="range" min="1" max="80" value="35" aria-label="Желаемый шанс апгрейда" />
           </div>
         </div>
       </div>
@@ -6872,8 +6884,8 @@
       <div class="upgrade-pickers">
         <div class="upgrade-picker-panel">
           <div class="upgrade-picker-head">
-            <div class="upgrade-picker-title">Твои карты · до 10</div>
-            <span class="upgrade-pill gold-val" id="upgrade-owned-total"><span class="upg-coin-dot"></span> 0/10</span>
+            <div class="upgrade-picker-title">Твои карты · до 6</div>
+            <span class="upgrade-pill gold-val" id="upgrade-owned-total"><span class="upg-coin-dot"></span> 0/6</span>
           </div>
           <div class="upgrade-picker-grid" id="upgrade-owned-grid"></div>
         </div>
@@ -11062,6 +11074,8 @@
     let cardPreviewObserver = null;
     function observeCardPreview(img, card) {
       if (!img || !card) return;
+      const cached = cardPreviewCache.get(`${card.id}_${card.variant || 'normal'}_${typeof card.floatVal === 'number' ? card.floatVal.toFixed(2) : 'na'}`);
+      if (cached) { img.src = cached; return; }
       if (!('IntersectionObserver' in window)) {
         img.src = getCardPreviewUrl(card);
         return;
@@ -13403,9 +13417,9 @@
     tabAccount.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.13 }); switchTab('account'); });
 
     // --- ВКЛАДКА АПГРЕЙД (CS2 PRO UPGRADER БЕЗ ЛИМИТА) ---
-    const UPGRADE_TIER_VALUE = { common: 40, rare: 90, epic: 220, legendary: 520 };
+    const UPGRADE_TIER_VALUE = { common: 30, rare: 105, epic: 370, legendary: 1350 };
     const UPGRADE_VAR_MULT = { normal: 1, chrome: 8.8, gold: 44 };
-    const UPGRADE_MAX_CARDS = 10;
+    const UPGRADE_MAX_CARDS = 6;
     const UPGRADE_MIN_CHANCE = 1;
     const UPGRADE_CIRCUMFERENCE = 2 * Math.PI * 88;
     const UPGRADE_OUTER_CIRC = 2 * Math.PI * 108;
@@ -13457,6 +13471,8 @@
     const upgTargetRarityTabs = document.getElementById('upgrade-target-rarity-tabs');
     const upgRatingPill = document.getElementById('upgrade-rating-pill');
     const upgPresetsRow = document.getElementById('upg-presets-row');
+    const upgChanceSlider = document.getElementById('upg-chance-slider');
+    const upgChanceChoice = document.getElementById('upg-chance-choice');
 
     let upgSelectedSourceUids = [];
     let upgSelectedTargetId = null;
@@ -13609,11 +13625,7 @@
       if (upgCoinsVal) upgCoinsVal.textContent = `+${upgAddedCoins}`;
       if (upgCoinsMax) upgCoinsMax.textContent = `+${maxAdd}`;
 
-      if (upgPresetsRow) {
-        upgPresetsRow.querySelectorAll('.upg-preset-btn').forEach((b) => {
-          b.disabled = upgSpinning || !sources.length;
-        });
-      }
+      if (upgChanceSlider) upgChanceSlider.disabled = upgSpinning || !sources.length;
 
       const chance = computeUpgradeChance();
       const chanceText = chance > 0 ? (Number.isInteger(chance) ? `${chance}%` : `${chance.toFixed(1)}%`) : '0%';
@@ -13665,28 +13677,29 @@
       }
       upgOwnedGrid.innerHTML = '';
 
-      if (sortedOwned.length <= 1) {
-        upgOwnedGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">Нужно минимум 2 карты в альбоме, чтобы не остаться без карт.</div>`;
+      if (sortedOwned.length === 0) {
+        upgOwnedGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">В альбоме пока нет карт.</div>`;
       } else {
         const frag = document.createDocumentFragment();
         sortedOwned.forEach((card) => {
           const isLocked = lockedSet.has(card.id);
+          const isLastCard = sortedOwned.length === 1;
           const isSelected = selectedSet.has(String(card.uid));
           const val = getCardUpgradeValue(card);
           const borderCol = card.variant === 'gold' ? 'rgba(251,191,36,0.55)' : `${card.color || '#38bdf8'}66`;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `upgrade-item${isSelected ? ' selected' : ''}${isLocked ? ' disabled' : ''}`;
+          btn.className = `upgrade-item${isSelected ? ' selected' : ''}${isLocked || isLastCard ? ' disabled' : ''}`;
           btn.style.setProperty('--item-border', borderCol);
-          btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : `${card.name} (${formatUpgradeValue(val)} монет)`;
+          btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : isLastCard ? 'Последнюю карту нельзя поставить на апгрейд' : `${card.name} (${formatUpgradeValue(val)} монет)`;
           btn.__previewCard = card;
           btn.innerHTML = `
             <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(val)}</div>
             <img alt="${card.name}" loading="lazy" />
-            ${isLocked ? '<span class="upgrade-item-tag">🛡</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}
+            ${isLocked ? '<span class="upgrade-item-tag">🛡</span>' : isLastCard ? '<span class="upgrade-item-tag">Последняя</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}
             <div class="upgrade-item-name">${card.name}</div>
           `;
-          if (!isLocked) {
+          if (!isLocked && !isLastCard) {
             btn.addEventListener('click', () => {
               if (upgSpinning) return;
               playSFX('click', { volume: 0.32, reverb: 0.08 });
@@ -13697,7 +13710,7 @@
               } else {
                 if (upgSelectedSourceUids.length >= maxSelectable) {
                   upgResultBanner.textContent = maxSelectable >= UPGRADE_MAX_CARDS
-                    ? 'Максимум 10 карт в ставке.'
+                    ? 'Максимум 6 карт в ставке.'
                     : 'Оставь хотя бы одну карту в альбоме.';
                   upgResultBanner.className = 'upgrade-result-banner lose';
                   return;
@@ -13818,45 +13831,26 @@
       });
     }
 
-    if (upgPresetsRow) {
-      upgPresetsRow.addEventListener('click', (e) => {
+    if (upgChanceSlider) {
+      upgChanceSlider.addEventListener('input', () => {
         if (upgSpinning) return;
-        const btn = e.target.closest('.upg-preset-btn');
-        if (!btn || btn.disabled) return;
+        const desired = Number(upgChanceSlider.value);
+        upgChanceChoice.textContent = `${desired}%`;
         const sources = getSelectedUpgradeSources();
         if (!sources.length) return;
-        const srcVal = sources.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
-        const mult = btn.dataset.mult ? Number(btn.dataset.mult) : null;
-        const pct = btn.dataset.pct ? Number(btn.dataset.pct) : null;
-
-        const desiredVal = mult ? (srcVal * mult) : (pct ? (srcVal * 92 / pct) : srcVal * 2);
-        const targetVariant = upgTargetVariant;
-        let best = null;
-        let bestDiff = Infinity;
-        for (const d of CARDS_DECK) {
-          if (upgTargetRarity !== 'all' && d.tier !== upgTargetRarity) continue;
-          const tv = getCardUpgradeValue(d, targetVariant);
-          if (tv <= srcVal) continue;
-          const diff = Math.abs(tv - desiredVal);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            best = { id: d.id, variant: targetVariant, val: tv };
-          }
-        }
-        if (best) {
-          upgSelectedTargetId = best.id;
-          if (pct) {
-            const neededTotal = Math.round((best.val * pct) / 92);
-            const needAdd = Math.max(0, Math.floor((neededTotal - srcVal) / 10) * 10);
-            upgAddedCoins = Math.min(coins, needAdd);
-          } else {
-            upgAddedCoins = 0;
-          }
-          upgPresetsRow.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
-          playSFX('click', { volume: 0.34, reverb: 0.08 });
-          upgResultBanner.className = 'upgrade-result-banner';
-          renderUpgradeView();
-        }
+        const sourceValue = sources.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
+        const desiredTargetValue = sourceValue * 92 / desired;
+        const candidates = CARDS_DECK
+          .filter((card) => upgTargetRarity === 'all' || card.tier === upgTargetRarity)
+          .filter((card) => getCardUpgradeValue(card, upgTargetVariant) > sourceValue);
+        const best = candidates.reduce((winner, card) =>
+          !winner || Math.abs(getCardUpgradeValue(card, upgTargetVariant) - desiredTargetValue)
+            < Math.abs(getCardUpgradeValue(winner, upgTargetVariant) - desiredTargetValue) ? card : winner, null);
+        if (!best) return;
+        upgSelectedTargetId = best.id;
+        const needed = Math.max(0, Math.ceil(getCardUpgradeValue(best, upgTargetVariant) * desired / 92 - sourceValue));
+        upgAddedCoins = Math.min(coins, Math.ceil(needed / 10) * 10);
+        renderUpgradeView();
       });
     }
 
@@ -13890,12 +13884,16 @@
             wearSeed: Math.floor(1 + Math.random() * 999999), upgradedChance: chance
           }) : null;
           const ratingGain = isWin ? Math.max(5, Math.round((100 - chance) * 0.8)) : 0;
+          const cashback = !isWin && sourceCount > 0 &&
+            [...pulledCards].filter((item) => sourceUids.has(String(item.uid)))
+              .some((item) => getCardUpgradeValue(item) >= 370)
+            ? Math.min(180, Math.round(upgAddedCoins * 0.2) + 40) : 0;
           const dropEvent = card && getDropEvent(card);
           return {
             cards: card ? [card, ...remaining] : remaining,
-            coins: coins - upgAddedCoins,
+            coins: coins - upgAddedCoins + cashback,
             upgradeRating: getUpgradeDailyState().rating + ratingGain,
-            chance, isWin, card, ratingGain, sourceCount,
+            chance, isWin, card, ratingGain, sourceCount, cashback,
             dropEvents: dropEvent ? [dropEvent] : []
           };
         });
@@ -13908,22 +13906,26 @@
         }
 
         const userId = currentUser?.id;
-        const { chance, isWin, card, ratingGain, sourceCount } = result;
+        const { chance, isWin, card, ratingGain, sourceCount, cashback } = result;
         const winArcDeg = (chance / 100) * 360;
+        const nearMiss = !isWin && Math.random() < 0.28;
         const stopDeg = isWin
           ? (4 + Math.random() * Math.max(4, winArcDeg - 8))
-          : (winArcDeg + 6 + Math.random() * Math.max(10, 360 - winArcDeg - 12));
+          : nearMiss ? winArcDeg + 7 + Math.random() * 5
+            : (winArcDeg + 15 + Math.random() * Math.max(10, 340 - winArcDeg));
 
         const startAngle = upgNeedleAngle % 360;
-        const spins = 5 * 360;
+        const spins = 7 * 360;
         const targetAngle = spins + stopDeg;
-        const duration = 3600;
+        const duration = 5000;
         const t0 = performance.now();
         let lastTickStep = -1;
 
         function animateWheel(now) {
           const p = Math.min(1, (now - t0) / duration);
-          const eased = 1 - Math.pow(1 - p, 4);
+          const eased = p < 0.78
+            ? (1 - Math.pow(1 - p / 0.78, 2)) * 0.93
+            : 0.93 + 0.07 * (1 - Math.pow(1 - (p - 0.78) / 0.22, 3));
           const curAngle = startAngle + (targetAngle - startAngle) * eased;
           upgNeedleAngle = curAngle;
           if (upgWheelNeedle) upgWheelNeedle.style.transform = `rotate(${curAngle.toFixed(2)}deg)`;
@@ -13945,13 +13947,13 @@
             return;
           }
           if (isWin) {
-            playSFX('upgradeWin', { volume: 0.55, reverb: 0.35 });
-            if (typeof burstFx2D === 'function') burstFx2D(card.tier, { count: 32, y: window.innerHeight * 0.42 });
+            playSFX('upgradeWin', { volume: 0.7, reverb: 0.4 });
+            if (typeof burstFx2D === 'function') burstFx2D(card.tier, { count: 64, y: window.innerHeight * 0.42 });
             upgResultBanner.textContent = `Успех! Получена «${card.name}» (${chance}%) · +${ratingGain} к рейтингу. Сгорело карт: ${sourceCount}`;
             upgResultBanner.className = 'upgrade-result-banner win';
           } else {
             playSFX('click', { volume: 0.45, reverb: 0.18, pitchShift: -0.35 });
-            upgResultBanner.textContent = `Не повезло. Сгорело карт: ${sourceCount}`;
+            upgResultBanner.textContent = `Не повезло. Сгорело карт: ${sourceCount}${cashback ? ` · Кэшбэк +${cashback} жетонов` : ''}`;
             upgResultBanner.className = 'upgrade-result-banner lose';
           }
 
@@ -13977,7 +13979,7 @@
       if (themeLightBtn) themeLightBtn.classList.toggle('active', m === 'light');
       if (themeDarkBtn) themeDarkBtn.classList.toggle('active', m === 'dark');
     }
-    applyThemeMode(localStorage.getItem('prisma_theme') || 'light');
+    applyThemeMode(localStorage.getItem('prisma_theme') || 'dark');
     if (themeLightBtn) themeLightBtn.addEventListener('click', () => { playSFX('click', { volume: 0.34, reverb: 0.08 }); applyThemeMode('light'); });
     if (themeDarkBtn) themeDarkBtn.addEventListener('click', () => { playSFX('click', { volume: 0.34, reverb: 0.08 }); applyThemeMode('dark'); });
 
