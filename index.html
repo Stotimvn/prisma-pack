@@ -24,10 +24,9 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&family=Unbounded:wght@600;700;800&display=swap" rel="stylesheet" /></noscript>
+  <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg" />
+  <link rel="preload" href="./ui/fonts/golos-text.ttf" as="font" type="font/ttf" crossorigin />
+  <link rel="stylesheet" href="./ui/tokens.css?v=ux-playtest" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     button, a, [role="button"] { touch-action: manipulation; }
@@ -37,7 +36,7 @@
       min-height: 100dvh;
       background: #dfe7f5;
       color: #0b0f1a;
-      font-family: 'Golos Text', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: var(--ui-font);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
@@ -244,7 +243,7 @@
       transform: translate(-50%, -50%) scale(0.88);
       z-index: 0;
       pointer-events: none;
-      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-family: var(--ui-font);
       font-size: clamp(38px, 9vw, 112px);
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -756,7 +755,7 @@
       -webkit-backdrop-filter: blur(16px);
       padding: 0 11px;
       border-radius: 11px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 12.5px;
       font-weight: 700;
       color: var(--ink);
@@ -831,7 +830,7 @@
     .sound-pct {
       min-width: 34px;
       text-align: right;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 700;
       color: var(--ink-2);
@@ -921,7 +920,7 @@
       gap: 12px;
     }
     .modal-title {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 15px;
       font-weight: 700;
       color: var(--ink);
@@ -979,7 +978,7 @@
     }
     .daily-countdown-bar.show { display: flex; }
     .daily-countdown-time {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-weight: 700;
       color: var(--ink);
       font-variant-numeric: tabular-nums;
@@ -1027,7 +1026,7 @@
       box-shadow: 0 6px 18px rgba(245, 158, 11, 0.16);
     }
     .streak-day-num {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10px;
       font-weight: 700;
       color: var(--ink-3);
@@ -1078,7 +1077,7 @@
       filter: drop-shadow(0 3px 8px rgba(245, 158, 11, 0.28));
     }
     .streak-day-val {
-      font-family: 'Golos Text', sans-serif;
+      font-family: var(--ui-font);
       font-size: 11.5px;
       font-weight: 700;
       color: var(--ink);
@@ -1135,7 +1134,7 @@
       position: absolute;
       top: calc(100% + 3px);
       right: 4px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 9.5px;
       font-weight: 700;
       color: var(--ink-3);
@@ -1268,7 +1267,7 @@
       -webkit-backdrop-filter: blur(14px);
       padding: 6px 12px;
       border-radius: 10px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11.5px;
       font-weight: 700;
       color: var(--ink-2);
@@ -1339,7 +1338,7 @@
       pointer-events: none;
     }
     .pack-series-kicker {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.18em;
@@ -1348,7 +1347,7 @@
       text-shadow: 0 1px 10px rgba(255, 255, 255, 0.45);
     }
     .pack-series-title {
-      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-family: var(--ui-font);
       font-size: 16px;
       font-weight: 800;
       letter-spacing: 0.04em;
@@ -1364,7 +1363,7 @@
       background: rgba(15, 23, 42, 0.07);
       border: 1px solid rgba(15, 23, 42, 0.1);
       color: var(--ink-2);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10px;
       font-weight: 700;
       line-height: 1.35;
@@ -1454,7 +1453,7 @@
       border: none;
       background: transparent;
       color: var(--ink-2);
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 700;
       line-height: 1;
@@ -1520,7 +1519,7 @@
       box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      font-family: 'Golos Text', sans-serif;
+      font-family: var(--ui-font);
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.1em;
@@ -1552,7 +1551,7 @@
     }
 
     .wow-callout.style-chance {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -1588,7 +1587,7 @@
       box-shadow: 0 10px 28px rgba(124, 58, 237, 0.2);
     }
     .wow-callout.style-coin {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 15px;
       font-weight: 800;
       letter-spacing: 0.02em;
@@ -1900,7 +1899,7 @@
       border: 1px solid rgba(255, 255, 255, 0.28);
       box-shadow: 0 10px 24px rgba(11, 15, 26, 0.38);
       color: #ffffff;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 13.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -1933,7 +1932,7 @@
     }
 
     .empty-title {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 15px;
       font-weight: 700;
       color: var(--ink);
@@ -1979,17 +1978,19 @@
       align-items: center;
       gap: 16px;
       z-index: 30;
-      overflow-y: auto;
-      padding: 12px 8px 28px 8px;
+      overflow: hidden auto;
+      padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-6);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
       transform: translate3d(26px, 0, 0) scale(0.985);
       transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
                   transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
-                  visibility 0s linear 0.34s;
+                  visibility 0s;
       will-change: opacity, transform;
     }
+
+    .panel-view > * { flex-shrink: 0; min-width: 0; }
 
     .panel-view.from-left {
       transform: translate3d(-26px, 0, 0) scale(0.985);
@@ -2135,7 +2136,7 @@
       background: #dc2626;
       border: 1px solid rgba(255, 255, 255, 0.55);
       color: #ffffff;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 700;
       display: inline-flex;
@@ -2159,7 +2160,7 @@
       border-radius: 999px;
       background: #0f172a;
       color: #f8fafc;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 9px;
       font-weight: 700;
       letter-spacing: 0.05em;
@@ -2238,7 +2239,7 @@
       padding: 3px 9px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.06);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 700;
       color: var(--ink-2);
@@ -2378,7 +2379,7 @@
       color: #6d28d9;
     }
     .craft-result-q {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 20px;
       font-weight: 800;
       line-height: 1;
@@ -2446,7 +2447,7 @@
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.86);
       color: #ffffff;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10px;
       font-weight: 700;
       white-space: nowrap;
@@ -2726,7 +2727,7 @@
     .binder-slot.locked:hover { transform: none; box-shadow: none; }
 
     .locked-num {
-      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-family: var(--ui-font);
       font-size: 12px;
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -2962,7 +2963,7 @@
     .player-profile-handle {
       font-size: 12.5px;
       color: var(--ink-3);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
     }
     .player-profile-actions {
       display: flex;
@@ -2986,7 +2987,7 @@
       font-size: 15px;
       font-weight: 800;
       color: var(--ink);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
     }
     .player-stat-lbl {
       font-size: 11px;
@@ -3127,7 +3128,7 @@
 
     .shop-qty-val {
       min-width: 64px;
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 13px;
       font-weight: 700;
       color: var(--ink);
@@ -3523,7 +3524,7 @@
     .recovery-box.show { display: flex; }
 
     .recovery-code {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-family: var(--ui-font);
       font-size: 14px;
       font-weight: 700;
       color: var(--ink);
@@ -3603,7 +3604,7 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 800;
       flex-shrink: 0;
@@ -3778,7 +3779,7 @@
       white-space: nowrap;
     }
     .duel-stat-val {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 13px;
       font-weight: 700;
       color: var(--ink);
@@ -3809,7 +3810,7 @@
       gap: 10px;
     }
     .duel-h2h {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 13px;
       font-weight: 700;
       color: var(--ink);
@@ -3864,7 +3865,7 @@
     }
 
     .rating-score-main {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 13px;
       font-weight: 700;
       color: var(--ink);
@@ -4124,7 +4125,7 @@
       box-shadow: var(--shadow-sm);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 12.5px;
       font-weight: 700;
       color: var(--ink);
@@ -4258,7 +4259,7 @@
       flex-shrink: 0;
     }
     .duel-mod-tag {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 10.5px;
       font-weight: 800;
       padding: 3px 9px;
@@ -4442,7 +4443,7 @@
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.06);
       border: 1px solid rgba(15, 23, 42, 0.1);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 12px;
       font-weight: 800;
       color: var(--ink-2);
@@ -4471,7 +4472,7 @@
       min-width: 48px;
     }
     .duel-vs-text {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: clamp(18px, 4vw, 24px);
       font-weight: 800;
       color: var(--ink);
@@ -4486,7 +4487,7 @@
       min-height: 28px;
     }
     .duel-result-headline {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: clamp(14px, 3.6vw, 18px);
       font-weight: 800;
     }
@@ -4631,7 +4632,7 @@
       border-radius: 6px;
       background: rgba(11, 15, 26, 0.9);
       color: #fde047;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 9.5px;
       font-weight: 800;
     }
@@ -4663,7 +4664,7 @@
       border-radius: 999px;
       background: #ef4444;
       color: #ffffff;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10px;
       font-weight: 800;
       display: inline-flex;
@@ -4822,7 +4823,7 @@
     .notif-item-time {
       font-size: 11px;
       color: var(--ink-3);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
     }
     .notif-dot {
       width: 8px;
@@ -4940,7 +4941,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 8.5px;
       font-weight: 700;
       letter-spacing: 0.1em;
@@ -4957,7 +4958,7 @@
       flex-shrink: 0;
     }
     .focus-series-name {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 11.5px;
       font-weight: 800;
       letter-spacing: 0.03em;
@@ -5062,7 +5063,7 @@
       .focus-topbar { padding: 0 8px; }
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 880px) {
       .focus-topbar {
         top: calc(8px + env(safe-area-inset-top, 0px));
         width: calc(100vw - 16px);
@@ -5088,6 +5089,7 @@
         padding: 0;
       }
       .focus-topbar .profile-pill {
+        min-width: 0;
         height: 34px;
         padding: 2px 8px 2px 3px;
         font-size: 11.5px;
@@ -5137,10 +5139,15 @@
         height: 48px;
         padding: 2px;
         gap: 2px;
-        font-size: 9.5px;
+        font-size: var(--ui-text-xs);
         font-weight: 700;
-        border-radius: 14px;
+        border-radius: var(--ui-radius-md);
         white-space: nowrap;
+      }
+      .focus-topbar .nav-tab > span:not(.nav-badge) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.05;
       }
       .focus-topbar .nav-tab .ic {
         width: 17px;
@@ -5157,7 +5164,7 @@
       }
       .panel-view {
         inset: calc(64px + env(safe-area-inset-top, 0px)) 8px calc(78px + env(safe-area-inset-bottom, 0px)) 8px !important;
-        padding: 8px 4px 20px 4px;
+        padding: var(--ui-space-2) var(--ui-space-1) var(--ui-space-6);
       }
       .overlay-ui {
         padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)) !important;
@@ -5332,7 +5339,7 @@
       display: flex;
     }
     .profile-pane-title {
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 15px;
       font-weight: 700;
       color: var(--ink);
@@ -5526,7 +5533,7 @@
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.06);
       border: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 700;
       color: var(--ink-2);
@@ -5674,7 +5681,7 @@
       border: 1px solid rgba(255, 255, 255, 0.35);
       background: rgba(15, 23, 42, 0.88);
       color: #fff;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 12px;
       font-weight: 800;
       display: none;
@@ -5714,7 +5721,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 12px;
       font-weight: 700;
       color: #d97706;
@@ -5755,7 +5762,7 @@
       gap: 10px;
     }
     .upgrade-coins-num {
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11.5px;
       font-weight: 700;
       color: var(--ink-2);
@@ -5793,7 +5800,7 @@
       border: 1px solid var(--border);
       background: rgba(15, 23, 42, 0.05);
       color: var(--ink-2);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -5879,7 +5886,7 @@
       top: 15px;
       left: 50%;
       transform: translateX(-50%);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10px;
       font-weight: 700;
       color: var(--ink-3);
@@ -5943,7 +5950,7 @@
       pointer-events: none;
     }
     .upgrade-chance-val {
-      font-family: 'Unbounded', 'Onest', sans-serif;
+      font-family: var(--ui-font);
       font-size: 30px;
       font-weight: 800;
       color: #d97706;
@@ -6093,7 +6100,7 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 9.5px;
       font-weight: 700;
       color: var(--ink-2);
@@ -6154,7 +6161,7 @@
       .upgrade-item-name { font-size: 13px; }
     }
     @media (max-width: 680px) {
-      .focus-topbar .nav-tab { font-size: 9.5px; padding: 4px 2px; gap: 2px; }
+      .focus-topbar .nav-tab { padding: var(--ui-space-1) 2px; gap: 2px; }
     }
 
     /* --- ЛИЧНОЕ МЕНЮ РАЗРАБОТЧИКА (@bigbass) --- */
@@ -6169,7 +6176,7 @@
       border: 1px solid rgba(245, 158, 11, 0.45);
       background: rgba(245, 158, 11, 0.14);
       color: #b45309;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -6203,7 +6210,7 @@
       border: 1px solid rgba(245, 158, 11, 0.5);
       background: rgba(15, 23, 42, 0.9);
       color: #fde68a;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 10px;
       font-weight: 800;
       letter-spacing: 0.04em;
@@ -6244,7 +6251,7 @@
       background: rgba(245, 158, 11, 0.1);
       border: 1px solid rgba(245, 158, 11, 0.28);
       color: var(--ink-2);
-      font-family: 'JetBrains Mono', monospace;
+      font-family: var(--ui-font);
       font-size: 11px;
       line-height: 1.5;
     }
@@ -6267,7 +6274,7 @@
     .dev-section-title {
       margin-bottom: 8px;
       color: var(--ink);
-      font-family: 'Unbounded', sans-serif;
+      font-family: var(--ui-font);
       font-size: 11px;
       font-weight: 800;
       letter-spacing: 0.04em;
@@ -6318,6 +6325,12 @@
       .dev-modal-scroll { max-height: 55vh; }
     }
   </style>
+  <link rel="stylesheet" href="./packs-preview/packs.css?v=grid-1" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=ux-playtest" />
+  <link rel="stylesheet" href="./shop-preview/shop.css" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-2" />
+  <link rel="stylesheet" href="./profile-preview/profile.css" />
+
 </head>
 <body class="auth-booting">
   <div class="bg-stage" id="bg-stage">
@@ -6364,9 +6377,9 @@
       <span class="focus-series-name" id="total-opened-count">0</span>
     </div>
 
-    <nav class="nav-tabs" id="nav-tabs">
+    <nav class="nav-tabs" id="nav-tabs" aria-label="Разделы игры">
     <div class="nav-glider" id="nav-glider"></div>
-    <button class="nav-tab active" id="tab-open">
+    <button class="nav-tab active" id="tab-open" aria-current="page">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 2.6l1.6 1.1 1.6-1.1 1.6 1.1 1.7-1.1 1.7 1.1 1.6-1.1 1.6 1.1 1.6-1.1v18.8l-1.6-1.1-1.6 1.1-1.6-1.1-1.7 1.1-1.7-1.1-1.6 1.1-1.6-1.1-1.6 1.1V2.6zm3.3 6v6.8h6.4V8.6H8.8zm3.2 1.7l-1.5 1.7 1.5 1.7 1.5-1.7-1.5-1.7z"/></svg>
       <span>Паки</span>
     </button>
@@ -6406,7 +6419,7 @@
       </div>
       <button type="button" class="secondary-btn" id="music-toggle-btn" style="height:32px;font-size:12px;justify-content:space-between;padding:0 10px;width:100%;">
         <span>Новогодняя музыка</span>
-        <span id="music-toggle-state" style="font-family:'JetBrains Mono',monospace;font-weight:700;">ВКЛ</span>
+        <span id="music-toggle-state" style="font-family: var(--ui-font);font-weight:700;">ВКЛ</span>
       </button>
     </div>
     <audio id="bg-music-audio" loop preload="none" src="./art/christmas-fireplace.mp3"></audio>
@@ -6453,7 +6466,7 @@
     </div>
     <div class="account-pill-wrap">
       <button type="button" class="dev-menu-btn" id="dev-menu-btn" style="display:none;" title="Личное меню разработчика">DEV</button>
-      <button class="profile-pill" id="tab-account">
+      <button class="profile-pill" id="tab-account" aria-label="Профиль">
         <svg class="santa-hat-svg" viewBox="0 0 28 20" fill="none" aria-hidden="true">
           <path d="M4 14C6 6 13 2 21 5C23 6 24 8 24 9C20 8 18 11 18 14H4Z" fill="#dc2626"/>
           <circle cx="24" cy="9" r="2.6" fill="#ffffff"/>
@@ -6462,7 +6475,6 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.10.2</span>
     </div>
   </div>
   </header>
@@ -6497,17 +6509,17 @@
   <div class="drop-pop-layer" id="drop-pop-layer"></div>
 
   <!-- МОДАЛКА ЕЖЕДНЕВНЫХ НАГРАД -->
-  <div class="modal-backdrop" id="daily-modal">
+  <dialog id="daily-modal" aria-labelledby="daily-modal-title">
     <div class="modal-card">
       <div class="modal-head">
-        <div class="modal-title">Ежедневные награды</div>
+        <h2 class="modal-title" id="daily-modal-title">Ежедневный дроп</h2>
         <button type="button" class="modal-close" id="daily-modal-close" aria-label="Закрыть">✕</button>
       </div>
       <div class="streak-grid" id="daily-streak-grid"></div>
       <button type="button" class="primary-btn" id="daily-claim-btn" style="font-variant-numeric:tabular-nums;">Забрать</button>
-      <div class="form-msg" id="daily-modal-msg"></div>
+      <div class="form-msg" id="daily-modal-msg" role="status"></div>
     </div>
-  </div>
+  </dialog>
 
   <!-- ЛИЧНОЕ МЕНЮ РАЗРАБОТЧИКА (@bigbass) -->
   <div class="modal-backdrop" id="dev-modal">
@@ -6651,38 +6663,30 @@
     </div>
   </div>
 
-  <div class="pack-series-header" id="pack-series-header" aria-live="polite">
-    <span class="pack-series-kicker" id="pack-series-kicker">СЕРИЯ 02</span>
-    <span class="pack-series-title" id="pack-series-title">СВАЛКА ИГРУШЕК</span>
-    <span class="pack-series-count" id="pack-series-count"></span>
-  </div>
+  <div id="pk-ui"></div>
   <button type="button" class="pack-side-arrow prev" id="series-prev-btn" aria-label="Предыдущая серия">‹</button>
   <button type="button" class="pack-side-arrow next" id="series-next-btn" aria-label="Следующая серия">›</button>
 
   <div class="overlay-ui" id="overlay-ui">
-    <div class="pity-pill" id="pity-pill">
-      <span id="pity-text">0/4 · Эпик+</span>
-      <div class="pity-bar" id="pity-bar">
-        <span class="pity-seg"></span>
-        <span class="pity-seg"></span>
-        <span class="pity-seg"></span>
-        <span class="pity-seg"></span>
-      </div>
-    </div>
-    <div class="batch-selector" id="batch-selector" style="display:none;">
-      <button type="button" class="batch-btn active" data-count="1">×1</button>
-      <button type="button" class="batch-btn" data-count="2">×2</button>
-      <button type="button" class="batch-btn" data-count="3">×3</button>
-    </div>
-    <div class="hint-pill" id="main-hint">Нажмите на пак</div>
-
     <div class="reveal-dock" id="reveal-dock">
       <button class="action-btn" id="reset-btn">
         <span id="reset-btn-label">Ещё пак</span>
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </button>
+      <button type="button" class="pk-secondary" id="pk-batch-summary" hidden>Итоги открытия</button>
     </div>
   </div>
+
+  <dialog id="pk-summary-dialog" class="pk-summary" aria-labelledby="pk-summary-heading">
+    <form method="dialog"><button type="submit" class="pk-secondary" aria-label="Закрыть итоги">×</button></form>
+    <h2 id="pk-summary-heading">Итоги открытия</h2>
+    <p id="pk-summary-note"></p>
+    <ul id="pk-summary-list"></ul>
+    <div class="pk-summary-actions">
+      <button type="button" class="pk-secondary" id="pk-summary-packs">К пакам</button>
+      <button type="button" class="pk-secondary" id="pk-summary-album">В альбом</button>
+    </div>
+  </dialog>
 
   <!-- МОДАЛКА ПОДАРКА ДУБЛИКАТА ДРУГУ (1 РАЗ В ДЕНЬ) -->
   <div class="modal-backdrop" id="gift-modal">
@@ -6734,25 +6738,7 @@
   </div>
 
   <section class="panel-view" id="collection-view">
-    <div class="album-header">
-      <div class="album-sort-group" id="album-sort-group">
-        <button type="button" class="album-pill-btn active" data-sort="newest">Новые</button>
-        <button type="button" class="album-pill-btn" data-sort="rarity">Редкие</button>
-        <button type="button" class="album-pill-btn" data-sort="dups">Дубликаты</button>
-        <button type="button" class="album-pill-btn" data-sort="all">Все</button>
-      </div>
-      <div class="album-sort-group" id="album-series-group">
-        <button type="button" class="album-pill-btn active" data-aseries="all">Все серии</button>
-        <button type="button" class="album-pill-btn" data-aseries="s1">Серия 01</button>
-        <button type="button" class="album-pill-btn" data-aseries="s2">Серия 02</button>
-      </div>
-      <div class="album-right-group">
-        <span class="album-dup-summary" id="album-dup-summary">Дубликаты: 0</span>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tradeup-controls"></div>
-      </div>
-    </div>
-    <div class="collection-grid" id="collection-grid"></div>
-    <div class="collection-empty" id="collection-empty" style="display:none;"></div>
+    <div id="album-preview"></div>
   </section>
 
   <section class="panel-view" id="shop-view">
@@ -6858,112 +6844,6 @@
 
   <!-- ВКЛАДКА АККАУНТА / НАСТРОЙКИ ПРОФИЛЯ -->
   <section class="panel-view" id="upgrade-view">
-    <div class="upgrade-shell">
-      <div class="upgrade-top-meta">
-        <span class="upgrade-pill" id="upgrade-rating-pill" title="Очки за успешные рискованные апгрейды">Рейтинг: 0</span>
-      </div>
-
-      <div class="upgrade-arena">
-        <div class="upg-showcase-card" id="upg-source-card">
-          <button type="button" class="upg-clear-btn" id="upg-source-clear" title="Убрать все карты">×</button>
-          <div class="upgrade-slot-box" id="upgrade-source-slot">
-            <div class="upgrade-slot-empty">Выбери карты<br>снизу</div>
-          </div>
-          <div class="upgrade-slot-meta">
-            <div class="upgrade-slot-name" id="upgrade-source-name">Твои карты</div>
-            <div class="upgrade-slot-val" id="upgrade-source-val"></div>
-          </div>
-          <div class="upgrade-coins-box">
-            <div class="upgrade-coins-row">
-              <span>+Баланс</span>
-              <span id="upgrade-coins-val">+0</span>
-            </div>
-            <div class="upgrade-coins-track-row">
-              <span class="upgrade-coins-num">0</span>
-              <input type="range" class="upgrade-coins-slider" id="upgrade-coins-slider" min="0" max="0" step="10" value="0" />
-              <span class="upgrade-coins-num" id="upgrade-coins-max">+0</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="upg-center-col">
-          <div class="upgrade-wheel-wrap">
-            <span class="upgrade-wheel-100">100%</span>
-            <svg class="upgrade-wheel-svg" viewBox="0 0 240 240">
-              <defs>
-                <linearGradient id="upgGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#fde047" />
-                  <stop offset="55%" stop-color="#f59e0b" />
-                  <stop offset="100%" stop-color="#ea580c" />
-                </linearGradient>
-              </defs>
-              <circle class="upgrade-wheel-outer-ticks" cx="120" cy="120" r="108"></circle>
-              <path class="upgrade-wheel-arc-outer" id="upgrade-wheel-arc-outer-left" d="M120 228 A108 108 0 0 1 120 12" />
-              <path class="upgrade-wheel-arc-outer" id="upgrade-wheel-arc-outer-right" d="M120 228 A108 108 0 0 0 120 12" />
-              <circle class="upgrade-wheel-track" cx="120" cy="120" r="88"></circle>
-              <path class="upgrade-wheel-arc" id="upgrade-wheel-arc-left" d="M120 208 A88 88 0 0 1 120 32" />
-              <path class="upgrade-wheel-arc" id="upgrade-wheel-arc-right" d="M120 208 A88 88 0 0 0 120 32" />
-            </svg>
-            <div class="upgrade-wheel-needle-ring" id="upgrade-wheel-needle">
-              <div class="upgrade-wheel-needle"></div>
-            </div>
-            <div class="upgrade-wheel-center">
-              <svg class="upgrade-wheel-chevron" viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l8 8h-5v8H9v-8H4l8-8z"/></svg>
-              <div class="upgrade-chance-val" id="upgrade-chance-val">0%</div>
-              <div class="upgrade-chance-sub" id="upgrade-chance-sub">Шанс успеха</div>
-            </div>
-            <button type="button" class="upgrade-cashback-btn" id="upgrade-cashback-btn" hidden>Забрать кэшбэк</button>
-          </div>
-
-          <button type="button" class="upgrade-cta-btn" id="upgrade-go-btn" disabled>Выбери карту и цель</button>
-          <div class="upgrade-result-banner" id="upgrade-result-banner"></div>
-        </div>
-
-        <div class="upg-showcase-card" id="upg-target-card">
-          <button type="button" class="upg-clear-btn" id="upg-target-clear" title="Убрать цель">×</button>
-          <div class="upgrade-slot-box" id="upgrade-target-slot">
-            <div class="upgrade-slot-empty">Выбери цель<br>снизу</div>
-          </div>
-          <div class="upgrade-slot-meta">
-            <div class="upgrade-slot-name" id="upgrade-target-name">Цель</div>
-            <div class="upgrade-slot-val" id="upgrade-target-val"></div>
-          </div>
-          <div class="upg-presets-row" id="upg-presets-row">
-            <label for="upg-chance-slider">Желаемый шанс <strong id="upg-chance-choice">35%</strong></label>
-            <input id="upg-chance-slider" type="range" min="1" max="80" value="35" aria-label="Желаемый шанс апгрейда" />
-          </div>
-        </div>
-      </div>
-
-      <div class="upgrade-pickers">
-        <div class="upgrade-picker-panel">
-          <div class="upgrade-picker-head">
-            <div class="upgrade-picker-title">Твои карты · до 6</div>
-            <span class="upgrade-pill gold-val" id="upgrade-owned-total"><span class="upg-coin-dot"></span> 0/6</span>
-          </div>
-          <div class="upgrade-picker-grid" id="upgrade-owned-grid"></div>
-        </div>
-
-        <div class="upgrade-picker-panel">
-          <div class="upgrade-picker-head">
-            <div class="upgrade-picker-title">Выбери цель</div>
-            <div class="sub-tabs upg-filter-tabs" id="upgrade-target-var-tabs">
-              <button type="button" class="sub-tab active" data-uvar="normal">Обычн.</button>
-              <button type="button" class="sub-tab" data-uvar="chrome">Хром</button>
-              <button type="button" class="sub-tab" data-uvar="gold">Золото</button>
-            </div>
-          </div>
-          <div class="sub-tabs upg-filter-tabs" id="upgrade-target-rarity-tabs">
-            <button type="button" class="sub-tab active" data-urarity="all">Все</button>
-            <button type="button" class="sub-tab" data-urarity="common">Обычн.</button>
-            <button type="button" class="sub-tab" data-urarity="rare">Редк.</button>
-            <button type="button" class="sub-tab" data-urarity="epic">Эпич.</button>
-            <button type="button" class="sub-tab" data-urarity="legendary">Лег.</button>
-          </div>
-          <div class="upgrade-picker-grid" id="upgrade-targets-grid"></div>
-        </div>
-      </div>
-    </div>
   </section>
 
   <section class="panel-view" id="account-view">
@@ -7189,6 +7069,11 @@
   </div>
 
   <script type="module">
+    import { createShop } from './shop-preview/shop.js?v=host-art';
+    import { mountAlbum } from './album-preview/album.js?v=host-art';
+    import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-2';
+    import { upgradeCopy } from './upgrader-preview/copy.js?v=ux-playtest';
+    import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-1';
     import * as THREE from './vendor/three.module.js?v=1';
 
     // --- ЛИЧНЫЙ РЕЖИМ РАЗРАБОТЧИКА (@bigbass) ---
@@ -7305,6 +7190,15 @@
       packsCount = getTotalPackInventoryCount();
       return add;
     }
+    const packsUI = document.getElementById('pk-ui');
+    renderPackControls(packsUI);
+    const packStage = packsUI.querySelector('.pk-stage');
+    packStage.append(document.getElementById('series-prev-btn'), document.getElementById('series-next-btn'));
+    let packStageBounds;
+    const measurePackStage = () => {
+      if (!packsUI.querySelector('#pk-console').hidden) packStageBounds = packStage.getBoundingClientRect();
+    };
+    new ResizeObserver(measurePackStage).observe(packStage);
     const packSeriesKickerEl = document.getElementById('pack-series-kicker');
     const packSeriesTitleEl = document.getElementById('pack-series-title');
     const packSeriesCountEl = document.getElementById('pack-series-count');
@@ -7314,8 +7208,8 @@
       if (packSeriesTitleEl) packSeriesTitleEl.textContent = cfg.name;
       if (packSeriesCountEl) {
         const count = getPackInventoryCount(activePackSeries);
-        packSeriesCountEl.textContent = `Осталось: ${count} шт.`;
-        packSeriesCountEl.style.display = count > 0 ? '' : 'none';
+        packSeriesCountEl.textContent = `В серии: ${count}`;
+
       }
       // Таймер бесплатных паков всегда заряжает только новую серию (Серия 02)
       const timerCfg = SERIES_CONFIG[FREE_TIMER_SERIES];
@@ -7603,8 +7497,6 @@
     const tabUpgrade = document.getElementById('tab-upgrade');
     const tabAccount = document.getElementById('tab-account');
     const collectionView = document.getElementById('collection-view');
-    const collectionGrid = document.getElementById('collection-grid');
-    const collectionEmpty = document.getElementById('collection-empty');
     const shopView = document.getElementById('shop-view');
     const shopGrid = document.getElementById('shop-grid');
     const friendsView = document.getElementById('friends-view');
@@ -7629,6 +7521,11 @@
     const navGlider = document.getElementById('nav-glider');
     const batchSelector = document.getElementById('batch-selector');
     const resetBtn = document.getElementById('reset-btn');
+    const packConsole = document.getElementById('pk-console');
+    const packOdds = document.getElementById('pk-odds');
+    const openPackBtn = document.getElementById('pk-open');
+    const summaryBtn = document.getElementById('pk-batch-summary');
+    const summaryDialog = document.getElementById('pk-summary-dialog');
     const resetBtnLabel = document.getElementById('reset-btn-label');
     const tabCollectionCount = document.getElementById('tab-collection-count');
     const tabFriendsCount = document.getElementById('tab-friends-count');
@@ -8656,6 +8553,8 @@
       return 6.8;
     };
 
+    const getPackCamZ = () => getBaseCamZ() + (window.innerWidth <= 850 ? 2.45 : 0);
+
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: !isMobileViewport(),
@@ -8669,7 +8568,7 @@
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 30);
-    camera.position.set(0, 0.04, getBaseCamZ());
+    camera.position.set(0, 0.04, getPackCamZ());
 
     // Длинные мягкие линейные световые полосы вместо круглых ламп ->
     // на карточке и фольге идут благородные диагональные блики, а не кружок от лампочки!
@@ -9018,12 +8917,12 @@
       g.shadowBlur = 14;
       g.shadowOffsetY = 3;
       g.fillStyle = '#ffffff';
-      g.font = "800 28px 'Unbounded', 'Onest', sans-serif";
+      g.font = "800 28px 'Golos Text', sans-serif";
       g.fillText(card.name, 34, 72, 365);
 
       g.textAlign = 'right';
       g.fillStyle = card.accent;
-      g.font = "700 18px 'JetBrains Mono', monospace";
+      g.font = "700 18px 'Golos Text', sans-serif";
       const baseVibeMatch = String(card.stat || '100').match(/\d+/);
       const baseVibeVal = baseVibeMatch ? Number(baseVibeMatch[0]) : 100;
       const varExtra = card.variant === 'gold' ? 125 : (card.variant === 'chrome' ? 65 : 0);
@@ -9040,11 +8939,11 @@
       g.shadowColor = 'rgba(0, 0, 0, 0.7)';
       g.shadowBlur = 8;
       g.fillStyle = '#ffffff';
-      g.font = "700 20px 'Onest', sans-serif";
+      g.font = "700 20px 'Golos Text', sans-serif";
       g.fillText(mv[0], 60, 541, 456);
 
       g.fillStyle = '#e2e8f0';
-      g.font = "500 15.5px 'Onest', sans-serif";
+      g.font = "500 15.5px 'Golos Text', sans-serif";
       const usedLines = wrapCanvasText(g, mv[2], 36, 572, 486, 21, 2);
 
       // 5. Шутка / лорный текст с тонкой акцентной чертой слева
@@ -9053,25 +8952,25 @@
       g.fillRect(36, jokeY - 12, 3, 38);
 
       g.fillStyle = 'rgba(226, 232, 240, 0.86)';
-      g.font = "italic 500 14px 'Onest', sans-serif";
+      g.font = "italic 500 14px 'Golos Text', sans-serif";
       wrapCanvasText(g, card.joke || '', 49, jokeY + 2, 470, 19, 2);
       g.restore();
 
       // 6. Нижний ряд: звёзды + аккуратная подпись кейса «Мусор Дроп» + Float слева, косая лента редкости справа
       const starsCount = card.stars || 1;
       g.fillStyle = card.tier === 'common' ? '#cbd5e1' : card.accent;
-      g.font = "700 18px 'Onest', sans-serif";
+      g.font = "700 18px 'Golos Text', sans-serif";
       g.fillText('★'.repeat(starsCount), 36, 742);
 
       g.fillStyle = 'rgba(255, 255, 255, 0.72)';
-      g.font = "500 12px 'Onest', sans-serif";
+      g.font = "500 12px 'Golos Text', sans-serif";
       const footerLeftX = 36 + starsCount * 20 + 8;
       g.fillText('Мусор Дроп', footerLeftX, 740);
 
       if (typeof card.floatVal === 'number') {
         const isIdeal = card.floatVal <= 0.05;
         g.fillStyle = isIdeal ? '#6ee7b7' : 'rgba(226, 232, 240, 0.72)';
-        g.font = "700 11.5px 'JetBrains Mono', monospace";
+        g.font = "700 11.5px 'Golos Text', sans-serif";
         g.fillText(`· ${card.floatVal.toFixed(3)}`, footerLeftX + 78, 740);
       }
 
@@ -9098,7 +8997,7 @@
         drawRoundedRect(g, 396, 86, 128, 28, 14);
         g.fill();
         g.fillStyle = '#0f172a';
-        g.font = "800 12px 'Unbounded', 'Onest', sans-serif";
+        g.font = "800 12px 'Golos Text', sans-serif";
         g.textAlign = 'center';
         g.fillText(card.variant === 'gold' ? '★ ЗОЛОТО' : '✦ ХРОМ', 460, 105);
         g.restore();
@@ -9134,7 +9033,7 @@
       g.stroke();
 
       g.fillStyle = card.tier === 'legendary' || card.tier === 'common' ? '#0f172a' : '#ffffff';
-      g.font = "800 13px 'Unbounded', 'Onest', sans-serif";
+      g.font = "800 13px 'Golos Text', sans-serif";
       g.textAlign = 'center';
       g.fillText(card.rarity, 425, 738, 176);
       g.restore();
@@ -9507,7 +9406,7 @@
         }
         g.fillStyle = bg; g.fillRect(0, 0, 560, 784);
         g.fillStyle = isS2 ? '#fde68a' : '#e2e8f0';
-        g.font = "800 24px 'Unbounded', 'Onest', sans-serif";
+        g.font = "800 24px 'Golos Text', sans-serif";
         g.textAlign = 'center';
         g.fillText(isS2 ? 'СВАЛКА ИГРУШЕК' : 'МУСОР ДРОП', 280, 460);
       }
@@ -10717,23 +10616,17 @@
     }
 
     function updatePityUI() {
-      const clamped = Math.min(4, Math.max(0, pityCount));
-      if (pityBar) {
-        pityBar.querySelectorAll('.pity-seg').forEach((seg, idx) => {
-          seg.classList.toggle('lit', idx < clamped);
-        });
-      }
-      if (clamped >= 4) {
-        pityText.textContent = 'Гарант Эпик+';
-        pityPill.classList.add('hot');
-      } else {
-        pityText.textContent = `${clamped}/4 · Эпик+`;
-        pityPill.classList.remove('hot');
-      }
+      const progress = Math.min(4, Math.max(0, pityCount));
+      pityBar.querySelectorAll('.pity-seg').forEach((seg, idx) => seg.classList.toggle('lit', idx < progress));
+      pityBar.setAttribute('aria-valuenow', String(progress));
+      pityText.textContent = `${progress} / 4`;
+      pityPill.classList.toggle('hot', progress === 4);
+      document.getElementById('pk-pity-note').textContent = progress === 4
+        ? 'Следующий пак даст эпическую или легендарную карту.'
+        : `Эпическая или легендарная карта сбрасывает шкалу.`;
+      updatePackOdds(packsUI, progress);
       pityPill.style.display = stage === 'pack' ? 'flex' : 'none';
-      if (bgStage) {
-        bgStage.classList.remove('pity-1', 'pity-2', 'pity-3', 'pity-4');
-      }
+      if (bgStage) bgStage.classList.remove('pity-1', 'pity-2', 'pity-3', 'pity-4');
     }
 
     let recentPullIds = [];
@@ -10861,18 +10754,16 @@
         tier = r < 0.20 ? 'legendary' : 'epic';
       } else {
         // Баланс в стиле CS2/gacha: 58% Обычная, 27% Редкая, 11% Эпик, 4% Лега (+ Soft Pity на 4-м паке)
-        const legChance = pityAtRoll === 3 ? 0.08 : 0.04;
-        const epicChance = pityAtRoll === 3 ? 0.24 : 0.11;
-        const rareChance = 0.27;
-        if (r < legChance) tier = 'legendary';
-        else if (r < legChance + epicChance) tier = 'epic';
-        else if (r < legChance + epicChance + rareChance) tier = 'rare';
+        const { legendary, epic, rare } = packTierWeights(pityAtRoll);
+        if (r < legendary) tier = 'legendary';
+        else if (r < legendary + epic) tier = 'epic';
+        else if (r < legendary + epic + rare) tier = 'rare';
       }
 
       // 8% шанс на редкий «апгрейд в полёте» (Fake-out), если выпала Обычная/Редкая
-      if (!isGold && (tier === 'common' || tier === 'rare') && Math.random() < 0.08) {
+      if (!isGold && (tier === 'common' || tier === 'rare') && Math.random() < bonusUpgrade.chance) {
         pendingFakeout = true;
-        tier = Math.random() < 0.22 ? 'legendary' : 'epic';
+        tier = Math.random() < bonusUpgrade.legendaryShare ? 'legendary' : 'epic';
       }
 
       const seriesDeck = activePackSeries === 's2'
@@ -10883,51 +10774,56 @@
       return rollCardModifiers(pickCardFromPool(pool, tier, ownedCards));
     }
 
-    let selectedOpenCount = 1;
+    const PACK_ALBUM_CAPACITY = 300;
+    let packQuantityMode = '1';
     let pendingBatch = [];
     let batchIndex = 0;
 
-    function updateBatchSelectorUI() {
-      const showSeriesHeader = stage === 'pack' && activeTabMode === 'open';
-      const availableSeries = SERIES_ORDER.filter((id) => getPackInventoryCount(id) > 0);
-      const showSeriesArrows = showSeriesHeader && availableSeries.length > 1;
-      const headerEl = document.getElementById('pack-series-header');
-      if (headerEl) headerEl.classList.toggle('hidden', !showSeriesHeader);
-      if (seriesPrevBtn) seriesPrevBtn.classList.toggle('hidden', !showSeriesArrows);
-      if (seriesNextBtn) seriesNextBtn.classList.toggle('hidden', !showSeriesArrows);
-      if (!batchSelector) return;
-      const activeSeriesPacks = getPackInventoryCount(activePackSeries);
-      const maxBatch = Math.min(3, Math.max(1, activeSeriesPacks));
-      if (selectedOpenCount > maxBatch) selectedOpenCount = maxBatch;
-      if (stage !== 'pack' || activeSeriesPacks < 2) {
-        batchSelector.style.display = 'none';
-        return;
-      }
-      batchSelector.style.display = 'inline-flex';
-      batchSelector.querySelectorAll('.batch-btn').forEach((btn) => {
-        const cnt = Number(btn.dataset.count || 1);
-        btn.style.display = cnt <= maxBatch ? 'inline-flex' : 'none';
-        btn.classList.toggle('active', cnt === selectedOpenCount);
-      });
-      if (mainHint && !mainHint.classList.contains('hidden')) {
-        mainHint.textContent = selectedOpenCount > 1 ? `Откроется ${selectedOpenCount} пака` : 'Нажмите на пак';
-      }
+    function getMaxPackBatch() {
+      const capacity = Math.max(0, PACK_ALBUM_CAPACITY - pulledCards.length);
+      return Math.min(getPackInventoryCount(activePackSeries), capacity);
     }
 
-    if (batchSelector) {
-      batchSelector.addEventListener('pointerdown', (e) => e.stopPropagation());
-      batchSelector.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const btn = e.target.closest('.batch-btn');
-        if (!btn) return;
-        const cnt = Number(btn.dataset.count || 1);
-        const maxBatch = Math.min(3, Math.max(1, getPackInventoryCount(activePackSeries)));
-        if (cnt < 1 || cnt > maxBatch) return;
-        selectedOpenCount = cnt;
-        playSFX('click', { volume: 0.36, reverb: 0.1 });
-        updateBatchSelectorUI();
-      });
+    function getSelectedPackCount() {
+      const max = getMaxPackBatch();
+      return packQuantityMode === 'max' ? max : Math.min(Number(packQuantityMode), max);
     }
+
+    function updateBatchSelectorUI() {
+      const visible = stage === 'pack' && activeTabMode === 'open';
+      const hasMultipleSeries = SERIES_ORDER.filter((id) => getPackInventoryCount(id) > 0).length > 1;
+      packConsole.hidden = !visible;
+      if (visible) measurePackStage();
+      packOdds.hidden = !visible;
+      seriesPrevBtn.classList.toggle('hidden', !visible || !hasMultipleSeries);
+      seriesNextBtn.classList.toggle('hidden', !visible || !hasMultipleSeries);
+      seriesPrevBtn.disabled = seriesNextBtn.disabled = !visible || !hasMultipleSeries;
+      if (!visible) return;
+      const max = getMaxPackBatch();
+      if (packQuantityMode !== 'max' && Number(packQuantityMode) > max) packQuantityMode = '1';
+      const count = getSelectedPackCount();
+      batchSelector.style.display = 'grid';
+      batchSelector.querySelectorAll('.batch-btn').forEach((button) => {
+        const amount = button.dataset.count;
+        const selected = count > 0 && amount === packQuantityMode;
+        button.disabled = max === 0 || (amount !== 'max' && Number(amount) > max);
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      });
+      mainHint.classList.remove('hidden');
+      mainHint.textContent = max === 0 ? 'Нет свободных мест в альбоме.' : 'Можно нажать и на пачку.';
+      openPackBtn.disabled = count === 0;
+      openPackBtn.textContent = count > 1 ? `Открыть паки · ×${count}` : 'Открыть пак';
+    }
+
+    batchSelector.addEventListener('click', (event) => {
+      const button = event.target.closest('.batch-btn');
+      if (!button || button.disabled || stage !== 'pack') return;
+      packQuantityMode = button.dataset.count;
+      playSFX('click', { volume: 0.36, reverb: 0.1 });
+      updateBatchSelectorUI();
+    });
+    openPackBtn.addEventListener('click', startTapPackOpening);
 
     function preparePackPreview(isGold = false) {
       pendingCard = rollCardWeighted(isGold);
@@ -10944,11 +10840,12 @@
       }
       hideRevealCallouts();
       pendingBatch = [];
+      summaryBtn.hidden = true;
       batchIndex = 0;
       flipping = false;
       revealDock.classList.remove('visible');
       setBgTheme(isGold ? 'legendary' : 'pack');
-      camTargetZ = getBaseCamZ();
+      camTargetZ = getPackCamZ();
 
       if (!isGold && getPackInventoryCount(activePackSeries) <= 0) {
         stage = 'empty';
@@ -10997,6 +10894,11 @@
     let packIdleAfterDrag = 0;
     let cardIdleAfterDrag = 0;
 
+    const packPointer = new THREE.Vector2();
+    const packRay = new THREE.Raycaster();
+    const packBounds = new THREE.Box3();
+    const capBounds = new THREE.Box3();
+
     canvas.addEventListener('pointerdown', (e) => {
       if (
         collectionView.classList.contains('active') ||
@@ -11010,6 +10912,11 @@
       dragDist = 0;
 
       if (stage === 'pack') {
+        if (!packGroup.visible || e.button !== 0 || activeTabMode !== 'open') return;
+        packPointer.set(e.clientX / window.innerWidth * 2 - 1, 1 - e.clientY / window.innerHeight * 2);
+        packRay.setFromCamera(packPointer, camera);
+        packBounds.setFromObject(packBodyMesh).union(capBounds.setFromObject(topCapMesh));
+        if (!packRay.ray.intersectsBox(packBounds)) return;
         mode = 'rotate_pack';
         pVelX = 0; pVelY = 0;
         packIdleAfterDrag = 0;
@@ -11054,16 +10961,20 @@
       mode = null;
     });
 
+    window.addEventListener('pointercancel', () => { mode = null; });
+
     // Открытие пакета одним тапом: единая музыкальная фраза (поп -> интрига-свип -> разрыв -> карта)
     function startTapPackOpening() {
-      if (document.body.classList.contains('auth-booting') || activeDuelId || inventoryChangeInFlight) return;
+      if (stage !== 'pack' || activeTabMode !== 'open' || document.body.classList.contains('auth-booting')
+          || activeDuelId || inventoryChangeInFlight || getSelectedPackCount() === 0) return;
       if (packPreviewPity !== pityCount) preparePackPreview();
       stage = 'auto_opening';
+      updateBatchSelectorUI();
       autoOpenElapsed = 0;
       mainHint.classList.add('hidden');
       pityPill.style.display = 'none';
       if (batchSelector) batchSelector.style.display = 'none';
-      camTargetZ = getBaseCamZ() - 0.6;
+      camTargetZ = getPackCamZ() - 0.6;
       godRaysGroup.visible = true;
       godRaysLife = 0;
       triggerHaptic(14);
@@ -11245,9 +11156,8 @@
       let error = 'Не удалось подтвердить открытие. Попробуйте ещё раз';
       const opening = await commitInventoryChange(() => {
         if (stage !== 'saving_pack') return null;
-        const count = Math.min(selectedOpenCount, getPackInventoryCount(), 3);
-        if (count <= 0) return null;
-        if (currentUser && !devModeActive && pulledCards.length + count > 300) {
+        const count = getSelectedPackCount();
+        if (count <= 0) {
           error = 'В альбоме не хватает места для карт из этих паков';
           return null;
         }
@@ -11263,6 +11173,7 @@
       }
 
       // Сохранение не зависит от последовательного показа анимаций.
+      if (packQuantityMode === 'max') packQuantityMode = '1';
       pendingBatch = opening.reveals;
       batchIndex = 0;
       pendingCard = pendingBatch[0].card;
@@ -11345,6 +11256,7 @@
       } else {
         resetBtnLabel.textContent = packsCount > 0 ? `Ещё пак · ${packsCount}` : 'Далее';
       }
+      summaryBtn.hidden = pendingBatch.length < 2;
       revealDock.classList.add('visible');
       setBgTheme(pendingCard.variant === 'gold' ? 'legendary' : pendingCard.tier);
 
@@ -11477,17 +11389,26 @@
         camera.position.y += (0.04 - camera.position.y) * 0.1;
       }
 
-      const PACK_BASE_Y = 0.16;
+      const worldHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+      const worldPerPixel = worldHeight / window.innerHeight;
+      const packCenterX = packStageBounds ? packStageBounds.left + packStageBounds.width / 2 : window.innerWidth / 2;
+      const packCenterY = packStageBounds ? packStageBounds.top + packStageBounds.height / 2 : window.innerHeight / 2;
+      const packBaseX = (packCenterX - window.innerWidth / 2) * worldPerPixel;
+      const PACK_BASE_Y = (window.innerHeight / 2 - packCenterY) * worldPerPixel + 0.04;
+      const packFit = packStageBounds
+        ? Math.min(1, Math.max(1, packStageBounds.height - 24) * worldPerPixel / 3.45, Math.max(1, packStageBounds.width - 92) * worldPerPixel / 1.9)
+        : 1;
       if (stage === 'pack') {
         // Плавный влёт нового пакетика с чистым воздухом над нижней панелью
         if (packEntryT < 1) {
           packEntryT = Math.min(1, packEntryT + 0.045);
           const ease = 1 - Math.pow(1 - packEntryT, 3);
-          packGroup.position.set(0, PACK_BASE_Y + (1 - ease) * 1.4, (1 - ease) * -1.0);
-          const sc = 0.88 + ease * 0.12;
+          packGroup.position.set(packBaseX, PACK_BASE_Y + (1 - ease) * 1.4, (1 - ease) * -1.0);
+          const sc = (0.88 + ease * 0.12) * packFit;
           packGroup.scale.set(sc, sc, sc);
         } else {
-          packGroup.position.set(0, PACK_BASE_Y, 0);
+          packGroup.position.set(packBaseX, PACK_BASE_Y, 0);
+          packGroup.scale.setScalar(packFit);
         }
 
         // Натуральное переливание света по фольге + автовозврат к лицевой стороне через 2.5с после осмотра
@@ -11713,7 +11634,10 @@
       camera.updateProjectionMatrix();
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, getMaxPixelRatio()));
       renderer.setSize(window.innerWidth, window.innerHeight);
-      if (stage === 'pack') camTargetZ = getBaseCamZ();
+      if (stage === 'pack') {
+        camTargetZ = getPackCamZ();
+        camera.position.z = camTargetZ;
+      }
     });
 
     // --- ВКЛАДКИ, КОЛЛЕКЦИЯ, МАГАЗИН, АККАУНТ И ДРУЗЬЯ ---
@@ -12026,14 +11950,6 @@
       if (sync) syncProgressToCloud(dropEvent);
     }
 
-    let shopQty = 1;
-    let shopSlideIdx = 0;
-    const SHOP_SERIES = [
-      { id: 's1', img: './art/pack-front.jpg?v=2', alt: 'Серия 01', locked: false },
-      { id: 's2', img: './art/pack-front-s2.jpg?v=3', alt: 'Свалка помойных игрушек · Серия 02', locked: false },
-      { id: 's3', img: './art/pack-front-s3.jpg?v=3', back: './art/pack-back-s3.jpg?v=1', alt: 'Желтый снег · Серия 03', locked: true },
-      { id: 's4', img: './art/pack-front-s4.jpg?v=1', alt: 'Серия 04', locked: true }
-    ];
     let shopDom = null;
 
     async function buyPacks(series, quantity) {
@@ -12050,159 +11966,29 @@
       });
     }
 
-    function updateShopActionSlot() {
-      if (!shopDom) return;
-      const totalPrice = shopQty * PACK_PRICE;
-      const canAfford = coins >= totalPrice;
-      const activeSeries = SHOP_SERIES[shopSlideIdx] || SHOP_SERIES[0];
-      const actionSlot = shopDom.actionSlot;
-
-      if (activeSeries.locked) {
-        actionSlot.innerHTML = `
-          <div class="shop-soon-pill">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            <span>Скоро</span>
-          </div>
-        `;
-      } else {
-        actionSlot.innerHTML = `
-          <div class="shop-dock">
-            <div class="shop-qty-row">
-              <button type="button" class="shop-qty-btn" id="shop-qty-minus" ${shopQty <= 1 ? 'disabled' : ''}>−</button>
-              <div class="shop-qty-val" id="shop-qty-val">${shopQty} шт.</div>
-              <button type="button" class="shop-qty-btn" id="shop-qty-plus" ${shopQty >= 50 ? 'disabled' : ''}>+</button>
-            </div>
-            <button type="button" class="shop-buy-btn" id="shop-buy-btn" ${canAfford ? '' : 'disabled'}>
-              <span>Купить</span>
-              ${SVG_COIN}
-              <span>${totalPrice}</span>
-            </button>
-          </div>
-        `;
-        actionSlot.querySelector('#shop-qty-minus').addEventListener('click', () => {
-          if (shopQty <= 1) return;
-          shopQty--;
-          playSFX('click', { volume: 0.34, reverb: 0.08, pitchShift: -0.08 });
-          updateShopActionSlot();
-        });
-        actionSlot.querySelector('#shop-qty-plus').addEventListener('click', () => {
-          if (shopQty >= 50) return;
-          shopQty++;
-          playSFX('click', { volume: 0.34, reverb: 0.08, pitchShift: 0.08 });
-          updateShopActionSlot();
-        });
-        actionSlot.querySelector('#shop-buy-btn').addEventListener('click', async () => {
-          if (inventoryChangeInFlight) return;
-          const purchase = await buyPacks(activeSeries.id, shopQty);
-          if (!purchase) return spawnCoinToast('Покупка не подтверждена', packsPill);
-          shopQty = 1;
-          setActivePackSeries(activeSeries.id);
-          playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
-          renderShop();
-          popStatPill(packsPill);
-          popStatPill(coinsPill);
-          spawnCoinToast(`+${purchase.bought}`, packsPill);
-          if (stage === 'empty') preparePack();
-          else updateBatchSelectorUI();
-        });
-      }
-    }
-
-    function updateShopCoverflowState() {
-      if (!shopDom) return;
-      shopDom.prevBtn.disabled = shopSlideIdx <= 0;
-      shopDom.nextBtn.disabled = shopSlideIdx >= SHOP_SERIES.length - 1;
-      shopDom.cards.forEach((cardEl, idx) => {
-        const diff = idx - shopSlideIdx;
-        cardEl.classList.remove('is-center', 'is-left', 'is-right', 'is-far-left', 'is-far-right');
-        const cls = diff === 0
-          ? 'is-center'
-          : (diff === 1 ? 'is-right' : (diff === -1 ? 'is-left' : (diff > 1 ? 'is-far-right' : 'is-far-left')));
-        cardEl.classList.add(cls);
-      });
-      updateShopActionSlot();
-    }
-
     function renderShop() {
       if (!shopDom) {
-        shopGrid.innerHTML = '';
-        const shell = document.createElement('div');
-        shell.className = 'shop-carousel-shell';
-
-        const prevBtn = document.createElement('button');
-        prevBtn.type = 'button';
-        prevBtn.className = 'shop-nav-btn prev';
-        prevBtn.setAttribute('aria-label', 'Назад');
-        prevBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>';
-
-        const nextBtn = document.createElement('button');
-        nextBtn.type = 'button';
-        nextBtn.className = 'shop-nav-btn next';
-        nextBtn.setAttribute('aria-label', 'Вперёд');
-        nextBtn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
-
-        const coverflow = document.createElement('div');
-        coverflow.className = 'shop-coverflow';
-
-        const goSlide = (nextIdx) => {
-          const clamped = Math.max(0, Math.min(SHOP_SERIES.length - 1, nextIdx));
-          if (clamped === shopSlideIdx) return;
-          shopSlideIdx = clamped;
-          playSFX('click', { volume: 0.3, reverb: 0.08, pitchShift: clamped > 0 ? 0.04 : -0.04 });
-          updateShopCoverflowState();
-        };
-
-        const cards = SHOP_SERIES.map((series, idx) => {
-          const cardEl = document.createElement('div');
-          cardEl.className = 'shop-cf-card';
-          cardEl.innerHTML = `
-            <div class="shop-pack-wrap${series.locked ? ' secret-pack' : ''}">
-              <div class="shop-pack-preview${series.locked ? ' secret-preview' : ''}">
-                <img src="${series.img}" alt="${series.alt}" title="${series.alt}" draggable="false" />
-              </div>
-            </div>
-            <div class="shop-pack-shadow"></div>
-          `;
-          cardEl.addEventListener('click', () => {
-            if (idx !== shopSlideIdx) goSlide(idx);
-          });
-          coverflow.appendChild(cardEl);
-          return cardEl;
-        });
-
-        prevBtn.addEventListener('click', () => goSlide(shopSlideIdx - 1));
-        nextBtn.addEventListener('click', () => goSlide(shopSlideIdx + 1));
-
-        let swipeStartX = 0;
-        coverflow.addEventListener('touchstart', (e) => {
-          if (e.touches && e.touches.length === 1) swipeStartX = e.touches[0].clientX;
-        }, { passive: true });
-        coverflow.addEventListener('touchend', (e) => {
-          if (!e.changedTouches || !e.changedTouches.length) return;
-          const dx = e.changedTouches[0].clientX - swipeStartX;
-          if (Math.abs(dx) > 40) {
-            if (dx < 0) goSlide(shopSlideIdx + 1);
-            else goSlide(shopSlideIdx - 1);
+        shopDom = createShop(shopGrid, {
+          unitPrice: PACK_PRICE,
+          coinIcon: SVG_COIN,
+          readBalance: () => coins,
+          readCapacity: () => 999 - getTotalPackInventoryCount(),
+          purchase: async (series, quantity) => {
+            const result = await buyPacks(series, quantity);
+            if (!result) return null;
+            setActivePackSeries(series);
+            playSFX('shop', { volume: 0.55, lpFreq: 4000, reverb: 0.45 });
+            popStatPill(packsPill);
+            popStatPill(coinsPill);
+            if (stage === 'empty') preparePack();
+            else updateBatchSelectorUI();
+            return result;
           }
-        }, { passive: true });
-
-        shell.appendChild(prevBtn);
-        shell.appendChild(coverflow);
-        shell.appendChild(nextBtn);
-
-        const actionSlot = document.createElement('div');
-        actionSlot.className = 'shop-action-slot';
-
-        shopGrid.appendChild(shell);
-        shopGrid.appendChild(actionSlot);
-        shopDom = { prevBtn, nextBtn, cards, actionSlot };
+        });
       }
-      updateShopCoverflowState();
+      shopDom.update();
     }
 
-    const albumDupSummary = document.getElementById('album-dup-summary');
-    const tradeupControls = document.getElementById('tradeup-controls');
-    const albumSortGroup = document.getElementById('album-sort-group');
 
     const craftModal = document.getElementById('craft-modal');
     const craftModalClose = document.getElementById('craft-modal-close');
@@ -12211,7 +11997,6 @@
     const craftConfirmBtn = document.getElementById('craft-confirm-btn');
     const craftLimitBadge = document.getElementById('craft-limit-badge');
 
-    let albumSort = 'newest'; // 'newest' | 'rarity' | 'dups'
 
     const TIER_RANK = { legendary: 4, epic: 3, rare: 2, common: 1 };
     // Крафт только до Эпической, стоит монеты и ограничен 2 попытками в день (защита от абуза)
@@ -12235,19 +12020,6 @@
 
     let craftSlots = []; // до 3 объектов { cardId, tier, name, previewUrl }
     let craftFusing = false;
-
-    if (albumSortGroup) {
-      albumSortGroup.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-sort]');
-        if (!btn) return;
-        const nextSort = btn.dataset.sort;
-        if (nextSort === albumSort) return;
-        albumSort = nextSort;
-        albumSortGroup.querySelectorAll('[data-sort]').forEach((b) => b.classList.toggle('active', b.dataset.sort === albumSort));
-        playSFX('click', { volume: 0.28, reverb: 0.08 });
-        renderCollection();
-      });
-    }
 
     function getSpareDupMap() {
       const byId = new Map();
@@ -12679,244 +12451,50 @@
       }
     }
 
-    let deleteMode = false;
-    let albumSeriesFilter = 'all';
-    const albumSeriesGroup = document.getElementById('album-series-group');
-    if (albumSeriesGroup) {
-      albumSeriesGroup.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-aseries]');
-        if (!btn) return;
-        albumSeriesFilter = btn.dataset.aseries || 'all';
-        albumSeriesGroup.querySelectorAll('[data-aseries]').forEach((b) => b.classList.toggle('active', b === btn));
-        playSFX('click', { volume: 0.32, reverb: 0.08 });
-        renderCollection();
-      });
-    }
-    const deleteSelected = new Map(); // cardId -> количество копий к удалению
+    let albumPreview = null;
 
-    function getTotalDeleteSelected() {
-      let sum = 0;
-      deleteSelected.forEach((v) => { sum += v; });
-      return sum;
-    }
-
-    async function executeAlbumDelete() {
-      if (getTotalDeleteSelected() === 0 || inventoryChangeInFlight) return;
-      const selection = [...deleteSelected];
-      const result = await commitInventoryChange(() => {
+    async function removeAlbumCopies(selection) {
+      if (!selection.length || inventoryChangeInFlight) return null;
+      return commitInventoryChange(() => {
         const removed = new Set();
-        for (const [cardId, count] of selection) {
-          const copies = pulledCards.filter((card) => card.id === cardId)
+        for (const [id, count] of selection) {
+          const copies = pulledCards.filter((card) => card.id === id)
             .sort((a, b) => compareCardCopies(b, a));
-          if (copies.length < count) return null;
+          if (!Number.isInteger(count) || count < 1 || count > copies.length) return null;
           copies.slice(0, count).forEach((card) => removed.add(card.uid));
         }
         return { cards: pulledCards.filter((card) => !removed.has(card.uid)) };
       });
-      if (!result) return spawnCoinToast('Удаление не подтверждено', packsPill);
-      deleteMode = false;
-      deleteSelected.clear();
-      playSFX('click', { volume: 0.34, reverb: 0.1, pitchShift: -0.1 });
-      renderCollection();
     }
 
     function renderCollection() {
       collectionDirty = false;
       tabCollectionCount.textContent = pulledCards.length;
-      collectionGrid.innerHTML = '';
-      collectionEmpty.style.display = 'none';
-
-      // Группируем открытые карты по ID и запоминаем индекс самого свежего выпадения
-      const byId = new Map();
-      const newestIdxById = new Map();
-      pulledCards.forEach((item, idx) => {
-        if (!byId.has(item.id)) byId.set(item.id, []);
-        byId.get(item.id).push(item);
-        if (!newestIdxById.has(item.id)) newestIdxById.set(item.id, idx);
-      });
-
-      // Считаем свободные дубликаты
-      const spareDupCounts = { common: 0, rare: 0 };
-      let totalSparesAll = 0;
-      CARDS_DECK.forEach((d) => {
-        const owned = byId.get(d.id)?.length || 0;
-        const spares = Math.max(0, owned - 1);
-        totalSparesAll += spares;
-        if (spareDupCounts[d.tier] !== undefined) spareDupCounts[d.tier] += spares;
-      });
-      if (albumDupSummary) albumDupSummary.textContent = `Дубликаты: ${totalSparesAll}`;
-      const canCraftAny = spareDupCounts.common >= 3 || spareDupCounts.rare >= 3;
-
-      if (pulledCards.length === 0) {
-        deleteMode = false;
-        deleteSelected.clear();
-      }
-
-      // Кнопки управления сверху Альбома («Крафт» + отдельная красная кнопка «Удалить»)
-      tradeupControls.innerHTML = '';
-      if (!deleteMode) {
-        const craftBtn = document.createElement('button');
-        craftBtn.type = 'button';
-        craftBtn.className = `tradeup-btn${canCraftAny ? ' ready' : ''}`;
-        craftBtn.innerHTML = `${SVG_CRAFT_CARDS}<span>Крафт</span>`;
-        craftBtn.addEventListener('click', openCraftModal);
-        tradeupControls.appendChild(craftBtn);
-
-        if (pulledCards.length > 0) {
-          const delModeBtn = document.createElement('button');
-          delModeBtn.type = 'button';
-          delModeBtn.className = 'album-delete-btn';
-          delModeBtn.textContent = 'Удалить';
-          delModeBtn.addEventListener('click', () => {
-            deleteMode = true;
-            deleteSelected.clear();
-            playSFX('click', { volume: 0.3, reverb: 0.08 });
-            renderCollection();
-          });
-          tradeupControls.appendChild(delModeBtn);
-        }
-      } else {
-        const selTotal = getTotalDeleteSelected();
-        const confirmDelBtn = document.createElement('button');
-        confirmDelBtn.type = 'button';
-        confirmDelBtn.className = 'album-delete-btn solid';
-        confirmDelBtn.disabled = selTotal === 0;
-        confirmDelBtn.textContent = selTotal > 0 ? `Удалить (${selTotal})` : 'Выбери карты';
-        confirmDelBtn.addEventListener('click', executeAlbumDelete);
-
-        const cancelDelBtn = document.createElement('button');
-        cancelDelBtn.type = 'button';
-        cancelDelBtn.className = 'secondary-btn';
-        cancelDelBtn.style.cssText = 'height:34px;padding:0 13px;font-size:12.5px;border-radius:999px;';
-        cancelDelBtn.textContent = 'Отмена';
-        cancelDelBtn.addEventListener('click', () => {
-          deleteMode = false;
-          deleteSelected.clear();
-          playSFX('click', { volume: 0.28, reverb: 0.08 });
-          renderCollection();
+      if (!albumPreview) {
+        albumPreview = mountAlbum(document.getElementById('album-preview'), {
+          deck: CARDS_DECK,
+          getCards: () => pulledCards,
+          usePreviewArt: false,
+          getCardFallback: getCardPreviewUrl,
+          getSeries: getCardSeries,
+          getArt: (card) => ART_URLS[card.artKey],
+          best: getBestCopy,
+          isPinned: (id) => showcaseIds.includes(id),
+          isShielded: (id) => duelLockedIds.includes(id),
+          togglePin: toggleShowcasePin,
+          toggleShield: toggleDuelLock,
+          openPacks: () => switchTab('open'),
+          openCraft: openCraftModal,
+          inspect: inspectFromCollection,
+          remove: removeAlbumCopies
         });
-
-        tradeupControls.appendChild(confirmDelBtn);
-        tradeupControls.appendChild(cancelDelBtn);
       }
-
-      // Показываем открытые карты игрока или весь каталог во вкладке «Все», с фильтром по серии
-      let list = CARDS_DECK.map((deckItem, catalogIdx) => {
-        const ownedList = byId.get(deckItem.id) || [];
-        return {
-          deckItem,
-          catalogIdx,
-          ownedList,
-          count: ownedList.length,
-          newestIdx: newestIdxById.has(deckItem.id) ? newestIdxById.get(deckItem.id) : 999999
-        };
-      });
-      if (albumSeriesFilter !== 'all') {
-        list = list.filter((x) => getCardSeries(x.deckItem) === albumSeriesFilter);
-      }
-      if (albumSort !== 'all') {
-        list = list.filter((x) => x.count > 0);
-      }
-
-      if (albumSort === 'newest') {
-        list.sort((a, b) => (a.newestIdx !== b.newestIdx ? a.newestIdx - b.newestIdx : a.catalogIdx - b.catalogIdx));
-      } else if (albumSort === 'rarity') {
-        list.sort((a, b) => {
-          const ra = TIER_RANK[a.deckItem.tier] || 0;
-          const rb = TIER_RANK[b.deckItem.tier] || 0;
-          if (rb !== ra) return rb - ra;
-          return a.newestIdx - b.newestIdx;
-        });
-      } else if (albumSort === 'dups') {
-        list.sort((a, b) => {
-          if (b.count !== a.count) return b.count - a.count;
-          return (TIER_RANK[b.deckItem.tier] || 0) - (TIER_RANK[a.deckItem.tier] || 0);
-        });
-      } else if (albumSort === 'all') {
-        list.sort((a, b) => a.catalogIdx - b.catalogIdx);
-      }
-
-      if (list.length === 0) {
-        collectionEmpty.style.display = 'block';
-        if (pulledCards.length === 0) {
-          collectionEmpty.innerHTML = '<strong>Альбом пока пуст</strong><br>Открой первый пак, и карты появятся здесь.<br><button type="button" class="action-btn" id="album-open-pack">Перейти к пакам →</button>';
-          collectionEmpty.querySelector('#album-open-pack')?.addEventListener('click', () => switchTab('open'));
-        } else {
-          collectionEmpty.textContent = 'По выбранному фильтру карт нет. Попробуй другую серию или сортировку.';
-        }
-        return;
-      }
-
-      list.forEach(({ deckItem, ownedList, newestIdx }) => {
-        const el = document.createElement('div');
-        if (ownedList.length === 0) {
-          el.className = 'binder-slot locked';
-          el.innerHTML = `${SVG_LOCK}<div class="locked-num">${deckItem.id}</div><div class="locked-tier">${deckItem.rarity}</div>`;
-          collectionGrid.appendChild(el);
-          return;
-        }
-        const selDel = deleteSelected.get(deckItem.id) || 0;
-        el.className = 'binder-slot';
-        if (deleteMode && selDel > 0) el.classList.add('delete-active');
-        else if (!deleteMode && albumSort === 'dups' && ownedList.length === 1) el.classList.add('dimmed-single');
-
-        const bestCopy = getBestCopy(ownedList) || deckItem;
-        const isPinned = showcaseIds.includes(deckItem.id);
-        const isDuelLocked = duelLockedIds.includes(deckItem.id);
-        const isRecentNew = !deleteMode && albumSort === 'newest' && newestIdx < 3;
-
-        let variantBadgeHtml = '';
-        if (bestCopy.variant === 'gold') {
-          variantBadgeHtml = `<span class="binder-variant-tag gold">★ ЗОЛОТО</span>`;
-        } else if (bestCopy.variant === 'chrome') {
-          variantBadgeHtml = `<span class="binder-variant-tag chrome">✦ ХРОМ</span>`;
-        } else if (typeof bestCopy.floatVal === 'number' && bestCopy.floatVal <= 0.05) {
-          variantBadgeHtml = `<span class="binder-variant-tag ideal">${bestCopy.floatVal.toFixed(3)}</span>`;
-        }
-
-        const delBadgeHtml = deleteMode
-          ? (selDel > 0
-              ? `<span class="delete-pick-badge">−${selDel}${ownedList.length > 1 ? ` / ${ownedList.length}` : ''}</span>`
-              : `<span class="delete-pick-badge idle">Выбрать</span>`)
-          : '';
-
-        const shieldSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`;
-
-        el.innerHTML = `
-          <img class="binder-card-img" alt="${deckItem.name}" loading="lazy" />
-          ${isRecentNew ? `<span class="binder-new-dot">НОВАЯ</span>` : ''}
-          ${!deleteMode ? `<button class="binder-pin-btn ${isPinned ? 'pinned' : ''}" type="button" title="${isPinned ? 'Убрать с витрины' : 'На витрину профиля'}">★</button>` : ''}
-          ${!deleteMode ? `<button class="binder-shield-btn ${isDuelLocked ? 'locked-duel' : ''}" type="button" title="${isDuelLocked ? 'Защищена от дуэли (нажми, чтобы снять)' : 'Защитить от дуэли (не попадёт в руку)'}">${shieldSvg}</button>` : ''}
-          ${ownedList.length > 1 ? `<span class="binder-qty">×${ownedList.length}</span>` : ''}
-          ${!deleteMode ? variantBadgeHtml : delBadgeHtml}
-        `;
-
-        if (!deleteMode) {
-          el.querySelector('.binder-pin-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleShowcasePin(deckItem.id);
-          });
-          el.querySelector('.binder-shield-btn').addEventListener('click', (e) => {
-            e.stopPropagation();
-            toggleDuelLock(deckItem.id);
-          });
-          el.addEventListener('click', () => inspectFromCollection(bestCopy));
-        } else {
-          el.addEventListener('click', () => {
-            const nextVal = selDel < ownedList.length ? selDel + 1 : 0;
-            if (nextVal === 0) deleteSelected.delete(deckItem.id);
-            else deleteSelected.set(deckItem.id, nextVal);
-            playSFX('click', { volume: 0.3, reverb: 0.08, pitchShift: nextVal > 0 ? 0.04 : -0.06 });
-            renderCollection();
-          });
-        }
-        collectionGrid.appendChild(el);
-        observeCardPreview(el.querySelector('.binder-card-img'), bestCopy);
-      });
+      albumPreview.update();
     }
 
     function inspectFromCollection(item) {
       pendingBatch = [];
+      summaryBtn.hidden = true;
       batchIndex = 0;
       switchTab('open');
       pendingCard = item;
@@ -12984,13 +12562,12 @@
       const goingLeft = nextIdx < prevIdx;
       activeTabMode = m;
 
-      tabOpen.classList.toggle('active', m === 'open');
-      tabCollection.classList.toggle('active', m === 'collection');
-      tabShop.classList.toggle('active', m === 'shop');
-      tabFriends.classList.toggle('active', m === 'friends');
-      tabDuels.classList.toggle('active', m === 'duels');
-      if (tabUpgrade) tabUpgrade.classList.toggle('active', m === 'upgrade');
-      tabAccount.classList.toggle('active', m === 'account');
+      for (const [mode, button] of Object.entries({ ...NAV_TAB_MAP, account: tabAccount })) {
+        const active = m === mode;
+        button.classList.toggle('active', active);
+        if (active) button.setAttribute('aria-current', 'page');
+        else button.removeAttribute('aria-current');
+      }
       updateNavGlider();
 
       const viewMap = {
@@ -13263,7 +12840,7 @@
     }
 
     function updateDailyCountdownTick() {
-      if (!dailyModal.classList.contains('open')) {
+      if (!dailyModal.open) {
         stopDailyCountdown();
         return;
       }
@@ -13298,7 +12875,8 @@
     function updateDailyUI() {
       const disp = getEffectiveDisplayStreak();
       const claimable = canClaimDailyToday();
-      dailyStreakCountEl.textContent = String(disp);
+      dailyStreakCountEl.textContent = claimable ? 'Дроп' : String(disp);
+      dailyStreakBtn.setAttribute('aria-label', claimable ? 'Ежедневная награда доступна' : 'Ежедневные награды');
       dailyStreakBtn.classList.toggle('claimable', claimable);
     }
 
@@ -13316,9 +12894,10 @@
 
         let visualHtml = '';
         let valText = '';
+        if (isToday) cell.setAttribute('aria-current', 'date');
         if (r.day === 7) {
           visualHtml = `<div class="streak-visual"><img class="streak-mini-pack gold-glow" src="${dailyPackImg}" alt="Пак" /></div>`;
-          valText = 'Эпик+';
+          valText = 'Пак с гарантией Эпик+';
         } else if (r.packs >= 2) {
           visualHtml = `<div class="streak-visual"><div class="streak-pack-fan"><img src="${dailyPackImg}" alt="" /><img src="${dailyPackImg}" alt="" /></div></div>`;
           valText = `${r.packs} пака`;
@@ -13327,7 +12906,7 @@
           valText = '1 пак';
         } else {
           visualHtml = `<div class="streak-visual streak-coin-icon">${SVG_COIN}</div>`;
-          valText = `${r.coins} монет`;
+          valText = `${r.coins} жетонов`;
         }
 
         const doneBadge = isDone ? '<span class="streak-done-mark">✓</span>' : '';
@@ -13337,7 +12916,7 @@
             ${visualHtml}
             <div style="text-align:left;display:flex;flex-direction:column;gap:2px;">
               <div class="streak-day-num">День 7</div>
-              <div class="streak-day-val" style="color:#b45309;font-size:14px;">${valText}</div>
+              <div class="streak-day-val streak-seven-value">${valText}</div>
             </div>
           `;
         } else {
@@ -13356,7 +12935,7 @@
 
       stopDailyCountdown();
       if (claimable) {
-        dailyClaimBtn.textContent = 'Забрать';
+        dailyClaimBtn.textContent = 'Забрать награду';
       } else {
         dailyClaimBtn.textContent = `Следующая через ${formatMsToHMS(getMsUntilNextDailyReset())}`;
         dailyCountdownTimer = setInterval(updateDailyCountdownTick, 1000);
@@ -13366,10 +12945,13 @@
     dailyStreakBtn.addEventListener('click', () => {
       playSFX('click', { volume: 0.36, reverb: 0.1 });
       renderDailyModal();
-      dailyModal.classList.add('open');
+      dailyModal.showModal();
     });
-    dailyModalClose.addEventListener('click', () => { stopDailyCountdown(); dailyModal.classList.remove('open'); });
-    dailyModal.addEventListener('click', (e) => { if (e.target === dailyModal) { stopDailyCountdown(); dailyModal.classList.remove('open'); } });
+    dailyModalClose.addEventListener('click', () => dailyModal.close());
+    dailyModal.addEventListener('click', (event) => {
+      if (event.target === dailyModal) dailyModal.close();
+    });
+    dailyModal.addEventListener('close', stopDailyCountdown);
 
     dailyClaimBtn.addEventListener('click', async () => {
       if (stage === 'saving_pack' || inventoryChangeInFlight || !canClaimDailyToday()) return;
@@ -13446,7 +13028,10 @@
       }
       if (stage === 'empty' && packsCount > 0) preparePack();
       else updateBatchSelectorUI();
-      dailyModalMsg.textContent = `Получено: ${reward?.label || '+1 пак'}!`;
+      const rewardLabel = reward?.guaranteeEpic ? 'пак с гарантией Эпик+'
+        : reward?.coins ? `${reward.coins} жетонов` : reward?.label || '+1 пак';
+      dailyModalMsg.textContent = `Получено: ${rewardLabel}.`;
+      if (dailyModal.open) dailyModalClose.focus({ preventScroll: true });
       dailyModalMsg.className = 'form-msg ok';
     });
 
@@ -13454,17 +13039,17 @@
     syncPassiveRefill(true);
 
     function maybeAutoOpenDailyModal() {
-      if (!canClaimDailyToday()) return;
-      if (dailyModal.classList.contains('open')) return;
+      if (['#packs', '#profile'].includes(location.hash) || ['shop', 'friends', 'collection', 'upgrade', 'duels', 'account'].includes(activeTabMode) || !canClaimDailyToday()) return;
+      if (dailyModal.open) return;
       if (typeof activeDuelId !== 'undefined' && activeDuelId) return;
-      if (document.querySelector('.modal-backdrop.open, .duel-overlay.open')) return;
+      if (document.querySelector('dialog[open], .modal-backdrop.open, .duel-overlay.open')) return;
       const todayKey = getTodayUtcStr(0);
       try {
         if (sessionStorage.getItem('prisma_daily_prompted') === todayKey) return;
         sessionStorage.setItem('prisma_daily_prompted', todayKey);
       } catch {}
       renderDailyModal();
-      dailyModal.classList.add('open');
+      dailyModal.showModal();
     }
     setInterval(() => {
       updateDailyUI();
@@ -13507,6 +13092,7 @@
       );
     })();
 
+    renderUpgradeLayout(upgradeView);
     const upgSourceCardBox = document.getElementById('upg-source-card');
     const upgTargetCardBox = document.getElementById('upg-target-card');
     const upgSourceClearBtn = document.getElementById('upg-source-clear');
@@ -13519,7 +13105,7 @@
     const upgTargetVal = document.getElementById('upgrade-target-val');
     const upgCoinsSlider = document.getElementById('upgrade-coins-slider');
     const upgCoinsVal = document.getElementById('upgrade-coins-val');
-    const upgCoinsMax = document.getElementById('upgrade-coins-max');
+    const upgCoinSteps = [...upgradeView.querySelectorAll('[data-coin-step]')];
     const upgWheelArcs = ['upgrade-wheel-arc-left', 'upgrade-wheel-arc-right'].map((id) => document.getElementById(id));
     const upgWheelOuterArcs = ['upgrade-wheel-arc-outer-left', 'upgrade-wheel-arc-outer-right'].map((id) => document.getElementById(id));
     const upgWheelNeedle = document.getElementById('upgrade-wheel-needle');
@@ -13529,12 +13115,11 @@
     const upgGoBtn = document.getElementById('upgrade-go-btn');
     const upgResultBanner = document.getElementById('upgrade-result-banner');
     const upgOwnedGrid = document.getElementById('upgrade-owned-grid');
-    const upgOwnedTotal = document.getElementById('upgrade-owned-total');
     const upgTargetsGrid = document.getElementById('upgrade-targets-grid');
     const upgTargetVarTabs = document.getElementById('upgrade-target-var-tabs');
     const upgTargetRarityTabs = document.getElementById('upgrade-target-rarity-tabs');
     const upgRatingPill = document.getElementById('upgrade-rating-pill');
-    const upgPresetsRow = document.getElementById('upg-presets-row');
+    const upgTargetSort = document.getElementById('upgrade-target-sort');
     const upgChanceSlider = document.getElementById('upg-chance-slider');
     const upgChanceChoice = document.getElementById('upg-chance-choice');
 
@@ -13545,6 +13130,8 @@
     let upgAddedCoins = 0;
     let upgSpinning = false;
     let upgNeedleAngle = 0;
+    let upgLastChance = null;
+    let upgStakeMarkup = '';
 
     function formatUpgradeValue(value) {
       return Number(value || 0).toLocaleString('ru-RU');
@@ -13561,10 +13148,14 @@
 
     function syncUpgradeFilterTabs() {
       upgTargetVarTabs?.querySelectorAll('[data-uvar]').forEach((btn) => {
-        btn.classList.toggle('active', (btn.dataset.uvar || 'normal') === upgTargetVariant);
+        const active = btn.dataset.uvar === upgTargetVariant;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
       upgTargetRarityTabs?.querySelectorAll('[data-urarity]').forEach((btn) => {
-        btn.classList.toggle('active', (btn.dataset.urarity || 'all') === upgTargetRarity);
+        const active = btn.dataset.urarity === upgTargetRarity;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
       });
     }
 
@@ -13616,38 +13207,28 @@
       if (upgRatingPill) upgRatingPill.textContent = `Рейтинг: ${st.rating}`;
       syncUpgradeFilterTabs();
 
-      if (sources.length) {
-        const lead = sources
-          .slice()
-          .sort((a, b) => getCardUpgradeValue(b) - getCardUpgradeValue(a))[0];
-        const col = lead.variant === 'gold' ? '#fbbf24' : (lead.color || '#38bdf8');
-        const isMulti = sources.length > 1;
-        upgSourceCardBox?.classList.add('has-card');
-        upgSourceCardBox?.style.setProperty('--panel-glow', col);
-        upgSourceCardBox?.style.setProperty('--panel-glow-soft', `${col}26`);
-        upgSourceSlot.classList.add('filled');
-        upgSourceSlot.classList.toggle('upg-source-multi', isMulti);
-        upgSourceSlot.style.setProperty('--slot-glow', col);
-        upgSourceSlot.style.gridTemplateColumns = isMulti
-          ? `repeat(${Math.min(sources.length, 5)}, minmax(0, 1fr))`
-          : '';
-        const sourceImages = isMulti
-          ? sources.map((card) => `<img src="${getCardPreviewUrl(card)}" alt="${card.name}" />`).join('')
-          : `<img src="${getCardPreviewUrl(lead)}" alt="${lead.name}" />`;
-        upgSourceSlot.innerHTML = `${sourceImages}<span class="upg-source-count show">${sources.length}</span>`;
-        upgSourceName.textContent = 'Твои карты';
-        upgSourceName.title = sources.map((c) => c.name).join(', ');
-        upgSourceVal.innerHTML = `<span class="upg-coin-dot"></span> ${formatUpgradeValue(srcVal)} монет`;
-      } else {
-        upgSourceCardBox?.classList.remove('has-card');
-        upgSourceCardBox?.style.removeProperty('--panel-glow');
-        upgSourceCardBox?.style.removeProperty('--panel-glow-soft');
-        upgSourceSlot.classList.remove('filled', 'upg-source-multi');
-        upgSourceSlot.style.gridTemplateColumns = '';
-        upgSourceSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери карты<br>снизу</div>`;
-        upgSourceName.textContent = 'Твои карты';
-        upgSourceName.removeAttribute('title');
-        upgSourceVal.innerHTML = '';
+      const lead = sources.reduce((best, card) =>
+        !best || getCardUpgradeValue(card) > getCardUpgradeValue(best) ? card : best, null);
+      const col = lead?.variant === 'gold' ? '#fbbf24' : (lead?.color || '#6783a8');
+      upgSourceCardBox.classList.toggle('has-card', Boolean(lead));
+      upgSourceCardBox.style.setProperty('--panel-glow', col);
+      const availableStakes = Math.max(0, Math.min(UPGRADE_MAX_CARDS, pulledCards.length - 1));
+      upgSourceVal.textContent = `${sources.length}/${availableStakes} · ${formatUpgradeValue(srcVal)}`;
+      upgSourceVal.setAttribute('aria-label', `Карт в ставке: ${sources.length} из ${availableStakes}. Стоимость: ${formatUpgradeValue(srcVal)} жетонов.`);
+      upgSourceName.textContent = upgradeCopy.source;
+      upgSourceName.title = sources.map((card) => card.name).join(', ');
+      const addSlot = sources.length < Math.min(UPGRADE_MAX_CARDS, pulledCards.length - 1) || sources.length === 0;
+      const markup = sources.map((card, index) => `
+        <div class="up-preview-stake-card">
+          <img src="${getCardPreviewUrl(card)}" alt="${card.name}">
+          <button type="button" data-remove-stake="${index}" aria-label="Убрать карту ${card.name}" ${upgSpinning ? 'disabled' : ''}>×</button>
+        </div>`).join('') + (addSlot ? `
+          <button type="button" class="up-preview-add${sources.length ? '' : ' is-empty'}" data-up-jump="owned" aria-label="${upgradeCopy.sourceAdd}" ${upgSpinning ? 'disabled' : ''}>
+            <span aria-hidden="true">+</span>${sources.length ? '' : upgradeCopy.sourceEmpty}
+          </button>` : '');
+      if (upgStakeMarkup !== markup) {
+        upgStakeMarkup = markup;
+        upgSourceSlot.innerHTML = markup;
       }
 
       if (tgtDeck) {
@@ -13668,8 +13249,8 @@
         upgTargetCardBox?.style.removeProperty('--panel-glow');
         upgTargetCardBox?.style.removeProperty('--panel-glow-soft');
         upgTargetSlot.classList.remove('filled');
-        upgTargetSlot.innerHTML = `<div class="upgrade-slot-empty">Выбери цель<br>снизу</div>`;
-        upgTargetName.textContent = 'Цель';
+        upgTargetSlot.innerHTML = `<button type="button" class="up-preview-add" data-up-jump="targets" ${upgSpinning ? 'disabled' : ''}><span aria-hidden="true">+</span>${upgradeCopy.targetEmpty}</button>`;
+        upgTargetName.textContent = '';
         upgTargetVal.innerHTML = '';
       }
 
@@ -13678,7 +13259,7 @@
       if (sources.length && tgtDeck) {
         const tgtVal = getCardUpgradeValue(tgtDeck, targetVariant);
         const maxNeeded = Math.max(0, Math.ceil((tgtVal * 0.87) - srcVal));
-        maxAdd = Math.min(coins, Math.floor(maxNeeded / 10) * 10);
+        maxAdd = Math.floor(Math.min(coins, maxNeeded) / 10) * 10;
       }
       if (upgAddedCoins > maxAdd) upgAddedCoins = maxAdd;
       if (upgCoinsSlider) {
@@ -13687,16 +13268,23 @@
         upgCoinsSlider.disabled = upgSpinning || maxAdd <= 0;
       }
       if (upgCoinsVal) upgCoinsVal.textContent = `+${upgAddedCoins}`;
-      if (upgCoinsMax) upgCoinsMax.textContent = `+${maxAdd}`;
+      upgCoinSteps.forEach((button) => {
+        button.disabled = upgSpinning || (Number(button.dataset.coinStep) < 0 ? upgAddedCoins <= 0 : upgAddedCoins >= maxAdd);
+      });
+      upgCoinsSlider.style.setProperty('--up-progress', `${maxAdd ? upgAddedCoins / maxAdd * 100 : 0}%`);
+      upgChanceSlider.style.setProperty('--up-progress', `${(Number(upgChanceSlider.value) - 1) / 79 * 100}%`);
+      upgTargetSort.disabled = upgSpinning;
 
       if (upgChanceSlider) upgChanceSlider.disabled = upgSpinning || !sources.length;
 
       const chance = computeUpgradeChance();
       const chanceText = chance > 0 ? (Number.isInteger(chance) ? `${chance}%` : `${chance.toFixed(1)}%`) : '0%';
-      if (upgChanceVal) upgChanceVal.textContent = chanceText;
-      if (upgChanceSub) upgChanceSub.textContent = chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : 'Шанс успеха';
-      const innerLength = UPGRADE_CIRCUMFERENCE * chance / 200;
-      const outerLength = UPGRADE_OUTER_CIRC * chance / 200;
+      const shownChance = upgLastChance ?? chance;
+      if (upgChanceVal) upgChanceVal.textContent = `${shownChance}%`;
+      if (upgChanceSub) upgChanceSub.textContent = upgLastChance !== null
+        ? upgradeCopy.previousChance : !sources.length || !tgtDeck ? 'Выбери ставку и цель' : chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : upgradeCopy.actualChance;
+      const innerLength = UPGRADE_CIRCUMFERENCE * shownChance / 200;
+      const outerLength = UPGRADE_OUTER_CIRC * shownChance / 200;
       upgWheelArcs.forEach((arc) => {
         arc.style.strokeDasharray = `${innerLength.toFixed(2)} ${UPGRADE_CIRCUMFERENCE.toFixed(2)}`;
       });
@@ -13710,7 +13298,8 @@
           upgGoBtn.textContent = 'Крутим...';
         } else if (!sources.length || !tgtDeck || chance <= 0) {
           upgGoBtn.disabled = true;
-          upgGoBtn.textContent = 'Выбери карты и цель';
+          upgGoBtn.textContent = !sources.length && !tgtDeck ? 'Выбери карты и цель'
+            : !sources.length ? 'Добавь карты в ставку' : 'Выбери цель';
         } else if (chance < UPGRADE_MIN_CHANCE) {
           upgGoBtn.disabled = true;
           upgGoBtn.textContent = 'Нужно больше карт · мин. 1%';
@@ -13722,7 +13311,7 @@
     }
 
     function renderUpgradeView() {
-      if (!upgOwnedGrid || !upgTargetsGrid) return;
+      if (upgSpinning || !upgOwnedGrid || !upgTargetsGrid) return;
       upgradeDirty = false;
       const availableUids = new Set(pulledCards.map((c) => String(c.uid)));
       upgSelectedSourceUids = upgSelectedSourceUids.filter((uid) => availableUids.has(String(uid)));
@@ -13734,13 +13323,14 @@
       const selectedCards = sortedOwned.filter((card) => selectedSet.has(String(card.uid)));
       const selectedValue = selectedCards.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
       const maxSelectable = Math.max(0, Math.min(UPGRADE_MAX_CARDS, pulledCards.length - 1));
-      if (upgOwnedTotal) {
-        upgOwnedTotal.innerHTML = `<span class="upg-coin-dot"></span> ${selectedCards.length}/${maxSelectable} · ${formatUpgradeValue(selectedValue)}`;
-      }
+      const focusedOwned = document.activeElement?.dataset.upSource;
+      const focusedTarget = document.activeElement?.dataset.upTarget;
+      const ownedScroll = upgOwnedGrid.scrollTop;
+      const targetScroll = upgTargetsGrid.scrollTop;
       upgOwnedGrid.innerHTML = '';
 
       if (sortedOwned.length === 0) {
-        upgOwnedGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">В альбоме пока нет карт.</div>`;
+        upgOwnedGrid.innerHTML = `<div class="up-preview-empty">В альбоме пока нет карт.</div>`;
       } else {
         const frag = document.createDocumentFragment();
         sortedOwned.forEach((card) => {
@@ -13755,9 +13345,12 @@
           btn.style.setProperty('--item-border', borderCol);
           btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : isLastCard ? 'Последнюю карту нельзя поставить на апгрейд' : `${card.name} (${formatUpgradeValue(val)} монет)`;
           btn.__previewCard = card;
+          btn.dataset.upSource = String(card.uid);
+          btn.setAttribute('aria-pressed', String(isSelected));
+          btn.disabled = isLocked || isLastCard;
           btn.innerHTML = `
             <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(val)}</div>
-            <img alt="${card.name}" loading="lazy" />
+            <img alt="" loading="lazy" />
             ${isLocked ? '<span class="upgrade-item-tag">🛡</span>' : isLastCard ? '<span class="upgrade-item-tag">Последняя</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}
             <div class="upgrade-item-name">${card.name}</div>
           `;
@@ -13780,8 +13373,7 @@
                 upgSelectedSourceUids.push(uid);
               }
               upgAddedCoins = 0;
-              upgResultBanner.className = 'upgrade-result-banner';
-              upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
+              clearUpgradeOutcome();
               renderUpgradeView();
             });
           }
@@ -13802,12 +13394,16 @@
       const targets = CARDS_DECK
         .filter((d) => upgTargetRarity === 'all' || d.tier === upgTargetRarity)
         .filter((d) => getCardUpgradeValue(d, upgTargetVariant) > srcVal)
-        .sort((a, b) => getCardUpgradeValue(a, upgTargetVariant) - getCardUpgradeValue(b, upgTargetVariant));
+        .sort((a, b) => {
+          const difference = getCardUpgradeValue(a, upgTargetVariant) - getCardUpgradeValue(b, upgTargetVariant);
+          if (upgTargetSort.value === 'name') return a.name.localeCompare(b.name, 'ru');
+          return upgTargetSort.value === 'descending' ? -difference : difference;
+        });
 
       upgTargetsGrid.innerHTML = '';
       if (!targets.length) {
         const anyAbove = CARDS_DECK.some((d) => getCardUpgradeValue(d, upgTargetVariant) > srcVal);
-        upgTargetsGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--ink-3);font-size:12px;text-align:center;padding:20px 8px;">${anyAbove ? 'Нет целей по этому фильтру. Добавь карты или смени фильтр.' : 'Выше по цене целей больше нет.'}</div>`;
+        upgTargetsGrid.innerHTML = `<div class="up-preview-empty">${anyAbove ? 'Нет целей с таким фильтром. Измени редкость или оформление.' : 'Подходящих целей дороже ставки нет. Уменьши ставку или смени оформление.'}</div>`;
       } else {
         const frag = document.createDocumentFragment();
         targets.forEach((deckItem) => {
@@ -13820,19 +13416,23 @@
           btn.style.setProperty('--item-border', borderCol);
           btn.title = `${deckItem.name} · ${formatUpgradeValue(tVal)} монет`;
           btn.__previewCard = previewCard;
+          btn.dataset.upTarget = deckItem.id;
+          btn.setAttribute('aria-pressed', String(deckItem.id === upgSelectedTargetId));
           btn.innerHTML = `
             <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(tVal)}</div>
-            <img alt="${deckItem.name}" loading="lazy" />
+            <img alt="" loading="lazy" />
             ${upgTargetVariant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (upgTargetVariant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : '')}
             <div class="upgrade-item-name">${deckItem.name}</div>
           `;
           btn.addEventListener('click', () => {
             if (upgSpinning) return;
             playSFX('click', { volume: 0.32, reverb: 0.08 });
+            btn.closest('dialog').close();
             upgSelectedTargetId = deckItem.id;
-            upgResultBanner.className = 'upgrade-result-banner';
-            upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
+            upgAddedCoins = 0;
+            clearUpgradeOutcome();
             renderUpgradeView();
+            upgradeView.querySelector('.up-change-target').focus({ preventScroll: true });
           });
           frag.appendChild(btn);
         });
@@ -13842,8 +13442,47 @@
         });
       }
 
+      upgOwnedGrid.scrollTop = ownedScroll;
+      upgTargetsGrid.scrollTop = targetScroll;
       updateUpgradeWheelUI();
+      const focus = focusedOwned
+        ? [...upgOwnedGrid.querySelectorAll('[data-up-source]')].find((button) => button.dataset.upSource === focusedOwned)
+        : focusedTarget && [...upgTargetsGrid.querySelectorAll('[data-up-target]')].find((button) => button.dataset.upTarget === focusedTarget);
+      focus?.focus({ preventScroll: true });
     }
+
+    function clearUpgradeOutcome() {
+      upgLastChance = null;
+      upgResultBanner.className = 'upgrade-result-banner';
+    }
+
+    upgradeView.addEventListener('click', (event) => {
+      const button = event.target.closest('button');
+      if (!button || upgSpinning) return;
+      if (button.dataset.upJump) {
+        const picker = document.getElementById(`up-picker-${button.dataset.upJump}`);
+        if (!picker.open) picker.showModal();
+      }
+      if (button.dataset.removeStake !== undefined) {
+        const card = getSelectedUpgradeSources()[Number(button.dataset.removeStake)];
+        if (!card) return;
+        upgSelectedSourceUids = upgSelectedSourceUids.filter((uid) => uid !== String(card.uid));
+        upgAddedCoins = 0;
+        clearUpgradeOutcome();
+        renderUpgradeView();
+        upgSourceSlot.querySelector('[data-remove-stake], [data-up-jump]')?.focus({ preventScroll: true });
+      }
+      if (button.dataset.coinStep) {
+        const step = Number(button.dataset.coinStep) * Number(upgCoinsSlider.step);
+        upgCoinsSlider.value = String(Number(upgCoinsSlider.value) + step);
+        upgCoinsSlider.dispatchEvent(new Event('input'));
+      }
+    });
+
+    upgTargetSort.addEventListener('change', () => {
+      upgTargetsGrid.scrollTop = 0;
+      renderUpgradeView();
+    });
 
     if (upgSourceClearBtn) {
       upgSourceClearBtn.addEventListener('click', () => {
@@ -13851,8 +13490,7 @@
         playSFX('click', { volume: 0.28, reverb: 0.06 });
         upgSelectedSourceUids = [];
         upgAddedCoins = 0;
-        upgResultBanner.className = 'upgrade-result-banner';
-        upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
+        clearUpgradeOutcome();
         renderUpgradeView();
       });
     }
@@ -13862,7 +13500,7 @@
         playSFX('click', { volume: 0.28, reverb: 0.06 });
         upgSelectedTargetId = null;
         upgAddedCoins = 0;
-        upgPresetsRow?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
+        clearUpgradeOutcome();
         renderUpgradeView();
       });
     }
@@ -13872,9 +13510,11 @@
         if (upgSpinning) return;
         const btn = e.target.closest('[data-uvar]');
         if (!btn) return;
+        upgTargetsGrid.scrollTop = 0;
         upgTargetVariant = btn.dataset.uvar || 'normal';
         upgSelectedTargetId = null;
         upgAddedCoins = 0;
+        clearUpgradeOutcome();
         playSFX('click', { volume: 0.3, reverb: 0.08 });
         renderUpgradeView();
       });
@@ -13885,9 +13525,11 @@
         if (upgSpinning) return;
         const btn = e.target.closest('[data-urarity]');
         if (!btn) return;
+        upgTargetsGrid.scrollTop = 0;
         upgTargetRarity = btn.dataset.urarity || 'all';
         upgSelectedTargetId = null;
         upgAddedCoins = 0;
+        clearUpgradeOutcome();
         playSFX('click', { volume: 0.3, reverb: 0.08 });
         renderUpgradeView();
       });
@@ -14038,6 +13680,7 @@
           upgSelectedSourceUids = [];
           upgSelectedTargetId = null;
           upgAddedCoins = 0;
+          upgLastChance = chance;
           upgSpinning = false;
           renderUpgradeView();
         }
@@ -14054,8 +13697,11 @@
       const m = mode === 'dark' ? 'dark' : 'light';
       document.documentElement.setAttribute('data-theme', m);
       localStorage.setItem('prisma_theme', m);
-      if (themeLightBtn) themeLightBtn.classList.toggle('active', m === 'light');
-      if (themeDarkBtn) themeDarkBtn.classList.toggle('active', m === 'dark');
+      [[themeLightBtn, 'light'], [themeDarkBtn, 'dark']].forEach(([button, mode]) => {
+        if (!button) return;
+        button.classList.toggle('active', m === mode);
+        button.setAttribute('aria-pressed', String(m === mode));
+      });
     }
     applyThemeMode(localStorage.getItem('prisma_theme') || 'dark');
     if (themeLightBtn) themeLightBtn.addEventListener('click', () => { playSFX('click', { volume: 0.34, reverb: 0.08 }); applyThemeMode('light'); });
@@ -14262,6 +13908,31 @@
     }
     document.getElementById('go-shop-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
     document.getElementById('friends-go-login-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('account'); });
+    summaryBtn.addEventListener('click', () => {
+      if (stage !== 'card_front' || pendingBatch.length < 2) return;
+      const list = document.getElementById('pk-summary-list');
+      const total = pendingBatch.reduce((sum, entry) => sum + (entry.reward || 0), 0);
+      document.getElementById('pk-summary-note').textContent = `Карт получено: ${pendingBatch.length} · За дубликаты: +${total} жетонов.`;
+      list.replaceChildren(...pendingBatch.map(({ card }) => {
+        const row = document.createElement('li');
+        const tier = document.createElement('small');
+        row.dataset.tier = card.tier;
+        tier.textContent = rarityLabels[card.tier];
+        row.append(card.name, tier);
+        return row;
+      }));
+      summaryDialog.showModal();
+    });
+    document.getElementById('pk-summary-packs').addEventListener('click', () => {
+      summaryDialog.close();
+      preparePack();
+    });
+    document.getElementById('pk-summary-album').addEventListener('click', () => {
+      summaryDialog.close();
+      preparePack();
+      switchTab('collection');
+    });
+
     resetBtn.addEventListener('click', () => {
       if (flipping) return;
       playSFX('click', { volume: 0.42, reverb: 0.12 });
@@ -15697,7 +15368,7 @@
       localStorage.removeItem('prisma_daily_streak');
       localStorage.removeItem('prisma_last_daily');
       if (typeof updateDailyUI === 'function') updateDailyUI();
-      if (dailyModal) dailyModal.classList.remove('open');
+      if (dailyModal.open) dailyModal.close();
     }
 
     function resetDevPackTimer() {

@@ -1,0 +1,315 @@
+const seriesOptions = [
+  ['all', 'Все серии'], ['s1', 'Серия 01'], ['s2', 'Серия 02']
+];
+const categoryOptions = [
+  ['all', 'Все карты'], ['new', 'Новые'], ['rare', 'Редкие и выше'], ['dups', 'Дубликаты'], ['catalog', 'Каталог']
+];
+const artLayer = new Map(['#023', '#010', '#017', '#005', '#025', '#027', '#007', '#024'].map(
+  (id, i) => [id, new URL(`./art/card-${i + 1}.png`, import.meta.url).href]
+));
+const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[char]));
+
+const checkbox = (attrs) => `<input type="checkbox" ${attrs}>`;
+
+export function mountAlbum(root, game) {
+  let series = 'all';
+  let category = 'all';
+  let groups = new Map();
+  let visible = [];
+  let recent = new Set();
+  let drawKey = '';
+  const selected = new Set();
+  let busy = false;
+  let opener;
+
+  root.innerHTML = `
+    <aside class="ap-sidebar">
+      <h1>Альбом <span class="ap-count" data-total aria-label="Всего экземпляров"></span></h1>
+      <details class="ap-filter" open><summary>Серии</summary><div data-series></div></details>
+      <details class="ap-filter" open><summary>Категория</summary><div data-category></div></details>
+      <div class="ap-mobile-filters">
+        <label>Серия<select aria-label="Серия" data-select-series></select></label>
+        <label>Категория<select aria-label="Категория" data-select-category></select></label>
+      </div>
+    </aside>
+    <section class="ap-content" aria-label="Карты альбома">
+      <div class="ap-toolbar">
+        <label class="ap-selection">${checkbox('data-select-all aria-label="Выбрать все видимые карты"')}<span data-selected aria-live="polite">Выбрано: 0</span></label>
+        <span class="ap-duplicates" data-duplicates></span>
+        <button type="button" class="ap-button" data-craft>Крафт</button>
+        <button type="button" class="ap-button ap-danger" data-delete disabled>Удалить</button>
+      </div>
+      <p class="ap-status" role="status"></p>
+      <div class="ap-grid"></div>
+      <div class="ap-empty" hidden></div>
+    </section>
+    <dialog class="ap-dialog" aria-labelledby="ap-dialog-title">
+      <div class="ap-dialog-head">
+        <h2 id="ap-dialog-title"></h2>
+        <button type="button" class="ap-button ap-close" data-close aria-label="Закрыть">×</button>
+      </div>
+      <div data-dialog-body></div>
+    </dialog>
+  `;
+
+  const find = (query) => root.querySelector(query);
+  const dialog = find('.ap-dialog');
+  const grid = find('.ap-grid');
+  const status = find('.ap-status');
+
+  function syncSelection() {
+    const ownedVisible = visible.filter((card) => groups.has(card.id));
+    const checked = ownedVisible.filter((card) => selected.has(card.id)).length;
+    const all = find('[data-select-all]');
+    all.disabled = ownedVisible.length === 0;
+    all.checked = checked > 0 && checked === ownedVisible.length;
+    all.indeterminate = checked > 0 && checked < ownedVisible.length;
+    find('[data-selected]').textContent = `Выбрано: ${selected.size}`;
+    find('[data-delete]').disabled = !selected.size || busy;
+    grid.querySelectorAll('[data-card-select]').forEach((input) => {
+      input.checked = selected.has(input.dataset.cardSelect);
+      input.closest('.ap-card').classList.toggle('is-selected', input.checked);
+    });
+  }
+
+  function renderFilters(key, options, counts, value) {
+    const host = find(`[data-${key}]`);
+    const select = find(`[data-select-${key}]`);
+    if (!host.children.length) {
+      host.innerHTML = options.map(([id, name]) => `<button type="button" data-filter="${key}" data-value="${id}">${name} <span></span></button>`).join('');
+      select.innerHTML = options.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
+    }
+    host.querySelectorAll('button').forEach((button) => {
+      button.setAttribute('aria-pressed', String(button.dataset.value === value));
+      button.querySelector('span').textContent = counts[button.dataset.value];
+    });
+    options.forEach(([id, name], i) => { select.options[i].textContent = `${name} · ${counts[id]} видов`; });
+    select.value = value;
+  }
+
+  function cardArt(card, lazy = false) {
+    const original = game.getArt(card);
+    const preview = game.usePreviewArt === false ? undefined : artLayer.get(card.id);
+    const source = preview || original || game.getCardFallback?.(card);
+    if (!source) return '';
+    const fallback = preview && original ? ` data-fallback="${escape(original)}"` : '';
+    return `<img src="${escape(source)}" alt="" decoding="async"${lazy ? ' loading="lazy"' : ''}${fallback}>`;
+  }
+
+  root.addEventListener('error', ({ target }) => {
+    if (!(target instanceof HTMLImageElement) || !target.closest('.ap-card-art, .ap-detail')) return;
+    if (target.dataset.fallback) {
+      const url = target.dataset.fallback;
+      delete target.dataset.fallback;
+      target.src = url;
+    } else {
+      target.remove();
+    }
+  }, true);
+
+  function tile(card) {
+    const stack = groups.get(card.id);
+    if (!stack) return `<article class="ap-card ap-locked" data-tier="${card.tier}"><strong>${escape(card.name)}</strong><span>Не открыта</span><span>${escape(card.rarity)}</span></article>`;
+    const best = game.best(stack);
+    return `<article class="ap-card" data-tier="${card.tier}" data-variant="${best.variant || 'normal'}">
+      <button type="button" class="ap-card-open" data-inspect="${card.id}" aria-label="Открыть карту «${escape(card.name)}»">
+        <div class="ap-card-art"><span aria-hidden="true">✦</span>${cardArt(card, true)}</div>
+        <span class="ap-card-top">
+          ${recent.has(card.id) ? '<small>НОВАЯ</small>' : ''}
+          <strong>${escape(card.name)}</strong>
+          <span class="ap-stat">${escape(card.stat.replace('VIBE', 'СИЛА'))}</span>
+        </span>
+        ${stack.length > 1 ? `<span class="ap-stack">×${stack.length}</span>` : ''}
+        <span class="ap-card-bottom">
+          <span class="ap-move">${escape(card.move1[0])}</span>
+          <span class="ap-description">Описание карты ↗</span>
+          <span class="ap-card-tags">
+            <span aria-label="${card.stars} звёзд">${best.variant === 'gold' ? '★ ЗОЛОТО' : best.variant === 'chrome' ? '✦ ХРОМ' : '★'.repeat(card.stars)}</span>
+            <span>${escape(card.rarity)}</span>
+          </span>
+        </span>
+      </button>
+      ${checkbox(`class="ap-card-select" data-card-select="${card.id}" aria-label="Выбрать карту «${escape(card.name)}»"`)}
+    </article>`;
+  }
+
+  function update() {
+    const cards = game.getCards();
+    groups = new Map();
+    cards.forEach((card) => {
+      if (!groups.has(card.id)) groups.set(card.id, []);
+      groups.get(card.id).push(card);
+    });
+    recent = new Set([...groups.keys()].slice(0, 5));
+    for (const id of selected) {
+      if (!groups.has(id)) selected.delete(id);
+    }
+
+    const owned = [...groups.values()].map((copies) => copies[0]);
+    const inSeries = (card) => series === 'all' || game.getSeries(card) === series;
+    const filtered = owned.filter(inSeries);
+    const available = {
+      all: filtered,
+      new: filtered.filter((card) => recent.has(card.id)),
+      rare: filtered.filter((card) => card.tier !== 'common'),
+      dups: filtered.filter((card) => groups.get(card.id).length > 1),
+      catalog: game.deck.filter(inSeries)
+    };
+    visible = available[category];
+    renderFilters('series', seriesOptions, {
+      all: owned.length,
+      s1: owned.filter((card) => game.getSeries(card) === 's1').length,
+      s2: owned.filter((card) => game.getSeries(card) === 's2').length
+    }, series);
+    renderFilters('category', categoryOptions, Object.fromEntries(
+      categoryOptions.map(([id]) => [id, available[id].length])
+    ), category);
+    const total = find('[data-total]');
+    total.textContent = `${cards.length} экз.`;
+    total.setAttribute('aria-label', `Всего экземпляров: ${cards.length}`);
+    find('[data-duplicates]').textContent = `Лишние копии: ${cards.length - groups.size}`;
+    const key = JSON.stringify([series, category, cards.map((c) => [c.id, c.uid, c.variant])]);
+    if (key !== drawKey) {
+      drawKey = key;
+      grid.innerHTML = visible.map(tile).join('');
+      const empty = find('.ap-empty');
+      empty.hidden = visible.length > 0;
+      empty.innerHTML = cards.length
+        ? 'Здесь пока нет карточек по выбранным фильтрам. <button type="button" class="ap-button" data-reset>Сбросить фильтры</button>'
+        : 'Альбом пока пуст. <button type="button" class="ap-button" data-packs>Открыть паки</button>';
+    }
+    syncSelection();
+  }
+
+  function setFilter(key, value) {
+    if (key === 'series') series = value;
+    else category = value;
+    status.textContent = '';
+    update();
+  }
+
+  function openCard(id, trigger) {
+    const copies = groups.get(id);
+    if (!copies) return;
+    const item = game.best(copies);
+    opener = trigger;
+    find('#ap-dialog-title').textContent = item.name;
+    find('[data-dialog-body]').innerHTML = `
+      <div class="ap-detail">
+        ${cardArt(item)}
+        <div>
+          <p>${escape(item.rarity)} · ${escape(item.stat.replace('VIBE', 'СИЛА'))} · ×${copies.length}</p>
+          <p><strong>${escape(item.move1[0])}</strong><br>${escape(item.move1[2])}</p>
+          <div class="ap-dialog-actions">
+            <button type="button" class="ap-button" data-pin="${id}"></button>
+            <button type="button" class="ap-button" data-shield="${id}"></button>
+            <button type="button" class="ap-button" data-3d="${id}">Посмотреть в 3D</button>
+          </div>
+        </div>
+      </div>`;
+    const pin = find('[data-pin]');
+    const shield = find('[data-shield]');
+    const sync = () => {
+      pin.textContent = game.isPinned(id) ? 'Убрать с витрины' : 'На витрину';
+      shield.textContent = game.isShielded(id) ? 'Снять защиту' : 'Защитить от дуэли';
+    };
+    pin.addEventListener('click', () => { game.togglePin(id); sync(); });
+    shield.addEventListener('click', () => { game.toggleShield(id); sync(); });
+    sync();
+    dialog.showModal();
+  }
+
+  function openDelete(trigger) {
+    if (!selected.size) return;
+    opener = trigger;
+    find('#ap-dialog-title').textContent = 'Удалить карты?';
+    const rows = [...selected].map((id) => {
+      const copies = groups.get(id);
+      return `<label class="ap-delete-row">${escape(copies[0].name)}
+        <input type="number" data-delete-count="${id}" aria-label="Сколько удалить — ${escape(copies[0].name)}" min="1" max="${copies.length}" value="1" required>
+      </label>`;
+    }).join('');
+    find('[data-dialog-body]').innerHTML = `
+      <form class="ap-delete-form"><p>Будут удалены копии с наименьшей ценностью.</p>
+        <div class="ap-delete-list">${rows}</div><p class="ap-delete-error" role="status"></p>
+        <div class="ap-dialog-actions">
+          <button type="button" class="ap-button" data-close>Отмена</button>
+          <button type="submit" class="ap-button ap-danger">Удалить</button>
+        </div>
+      </form>`;
+    dialog.showModal();
+  }
+
+  dialog.addEventListener('cancel', (event) => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('close', () => {
+    if (opener?.isConnected && !opener.disabled) opener.focus();
+    else find('[data-craft]').focus();
+    opener = null;
+  });
+
+  root.addEventListener('submit', async (event) => {
+    if (!event.target.matches('.ap-delete-form')) return;
+    event.preventDefault();
+    if (busy) return;
+    const form = event.target;
+    const counts = [...form.querySelectorAll('[data-delete-count]')].map(
+      (input) => [input.dataset.deleteCount, input.valueAsNumber]
+    );
+    busy = true;
+    form.querySelectorAll('button, input').forEach((control) => { control.disabled = true; });
+    let result;
+    try { result = await game.remove(counts); } catch { /* Leave the selection intact for a retry. */ }
+    busy = false;
+    if (!result) {
+      form.querySelector('.ap-delete-error').textContent = 'Не удалось удалить карты. Обнови выбор и попробуй ещё раз.';
+      form.querySelectorAll('button, input').forEach((control) => { control.disabled = false; });
+      return;
+    }
+    selected.clear();
+    status.textContent = `Удалено: ${counts.reduce((sum, [, n]) => sum + n, 0)}.`;
+    dialog.close();
+    update();
+  });
+
+  root.addEventListener('change', (event) => {
+    const input = event.target;
+    if (input.matches('[data-select-series]')) setFilter('series', input.value);
+    if (input.matches('[data-select-category]')) setFilter('category', input.value);
+    if (input.matches('[data-select-all]')) {
+      visible.filter((card) => groups.has(card.id)).forEach(({ id }) => {
+        if (input.checked) selected.add(id);
+        else selected.delete(id);
+      });
+      syncSelection();
+    }
+    if (input.dataset.cardSelect) {
+      if (input.checked) selected.add(input.dataset.cardSelect);
+      else selected.delete(input.dataset.cardSelect);
+      syncSelection();
+    }
+  });
+
+  root.addEventListener('click', (event) => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const data = button.dataset;
+    if (data.filter) setFilter(data.filter, data.value);
+    if (data.inspect) openCard(data.inspect, button);
+    if (data.close !== undefined && !busy) dialog.close();
+    if (data.craft !== undefined) game.openCraft();
+    if (data.delete !== undefined) openDelete(button);
+    if (data.packs !== undefined) game.openPacks();
+    if (data.reset !== undefined) {
+      series = 'all';
+      setFilter('category', 'all');
+    }
+    if (data['3d']) {
+      const copy = game.best(groups.get(data['3d']) || []);
+      dialog.close();
+      if (copy) game.inspect(copy);
+    }
+  });
+  return { update };
+}
