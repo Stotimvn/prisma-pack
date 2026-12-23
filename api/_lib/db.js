@@ -199,6 +199,48 @@ export async function ensureSchema() {
   await sql`
     CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications (user_id, is_read, created_at DESC)
   `;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_coin_reason TEXT`;
+  await sql`
+    CREATE TABLE IF NOT EXISTS coin_history (
+      id BIGSERIAL PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      delta INTEGER NOT NULL,
+      balance_before INTEGER NOT NULL,
+      balance_after INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      operation_id TEXT,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS idx_coin_history_user_time ON coin_history (user_id, id DESC)`;
+  await sql`
+    CREATE OR REPLACE FUNCTION record_coin_change() RETURNS trigger AS $$
+    BEGIN
+      IF TG_OP = 'INSERT' THEN
+        IF NEW.coins <> 0 THEN
+          INSERT INTO coin_history (user_id, delta, balance_before, balance_after, reason, operation_id)
+          VALUES (NEW.id, NEW.coins, 0, NEW.coins, COALESCE(NEW.last_coin_reason, 'registration'), NEW.last_progress_operation);
+        END IF;
+      ELSIF NEW.coins IS DISTINCT FROM OLD.coins THEN
+        INSERT INTO coin_history (user_id, delta, balance_before, balance_after, reason, operation_id)
+        VALUES (NEW.id, NEW.coins - OLD.coins, OLD.coins, NEW.coins,
+          COALESCE(NEW.last_coin_reason,
+            CASE WHEN NEW.packs_count > OLD.packs_count THEN 'pack_purchase_or_reward'
+                 WHEN NEW.cards_json IS DISTINCT FROM OLD.cards_json THEN 'cards_changed'
+                 ELSE 'other' END), NEW.last_progress_operation);
+      END IF;
+      RETURN NEW;
+    END;
+    $$ LANGUAGE plpgsql
+  `;
+  await sql`
+    DO $$ BEGIN
+      IF NOT EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'trg_coin_history') THEN
+        CREATE TRIGGER trg_coin_history AFTER INSERT OR UPDATE OF coins ON users
+          FOR EACH ROW EXECUTE FUNCTION record_coin_change();
+      END IF;
+    END $$
+  `;
   _schemaReady = true;
 }
 

@@ -172,6 +172,7 @@ export default async function handler(req, res) {
         SET packs_count = ${nextPacks},
             pack_inventory_json = ${JSON.stringify(nextInventory)}::jsonb,
             coins = ${nextCoins},
+            last_coin_reason = 'daily_reward',
             daily_streak = ${nextStreak},
             last_daily_claim = ${today},
             pity_count = CASE WHEN ${Boolean(reward.guaranteeEpic)} THEN 4 ELSE pity_count END,

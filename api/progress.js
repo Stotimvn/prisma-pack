@@ -25,6 +25,8 @@ export default async function handler(req, res) {
       : -1;
     const operationId = typeof body.operationId === 'string' && body.operationId.length <= 64
       ? body.operationId : null;
+    const operationType = ['pack_open', 'pack_purchase', 'craft', 'upgrade', 'sync']
+      .includes(body.operationType) ? body.operationType : 'unknown';
     const sql = getSql();
     const alreadySaved = (state) => operationId && state?.last_progress_operation === operationId
       && Number(state.progress_version) === baseVersion + 1;
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
     const nextTotalOpened = Math.max(Number(user.total_opened) || 0, totalOpened || 0, cards.length);
     const updated = await sql`
       UPDATE users
-      SET coins = ${coins}, packs_count = ${nextPacks},
+      SET coins = ${coins}, last_coin_reason = ${operationType}, packs_count = ${nextPacks},
           pack_inventory_json = ${JSON.stringify(nextInventory)}::jsonb,
           packs_refill_at = ${nextRefillIso},
           cards_json = ${JSON.stringify(cards)}::jsonb,

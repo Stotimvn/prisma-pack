@@ -110,6 +110,7 @@ export default async function handler(req, res) {
           SET packs_count = i.s1 + i.s2,
               pack_inventory_json = jsonb_build_object('s1', i.s1, 's2', i.s2),
               coins = LEAST(999999, u.coins + 60),
+              last_coin_reason = 'referral_reward',
               referral_count = u.referral_count + 1,
               progress_version = u.progress_version + 1
           FROM reward_inventory i WHERE u.id = i.id

@@ -6443,7 +6443,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
-      <span class="site-version-tag" id="site-version-tag">v4.9.1</span>
+      <span class="site-version-tag" id="site-version-tag">v4.10.0</span>
     </div>
   </div>
   </header>
@@ -6500,6 +6500,14 @@
       <div class="dev-modal-sub">
         Доступ только для <b>@bigbass</b>. Песочница использует отдельные монеты, паки и карточки.
         Личный прогресс и сервер не меняются.
+      </div>
+      <div class="dev-section">
+        <div class="dev-section-title">История жетонов игрока</div>
+        <div class="dev-row">
+          <input class="field-input" id="coin-history-username" placeholder="Ник игрока" maxlength="21" />
+          <button type="button" class="secondary-btn dev-btn" id="coin-history-load">Показать</button>
+        </div>
+        <div id="coin-history-result" style="max-height:220px;overflow:auto;font-size:12px;white-space:pre-wrap;"></div>
       </div>
 
       <div class="dev-enter-panel" id="dev-enter-panel">
@@ -11199,6 +11207,7 @@
         nextPity = entry.tier === 'epic' || entry.tier === 'legendary' ? 0 : Math.min(4, nextPity + 1);
       }
       return {
+        operationType: 'pack_open',
         cards,
         reveals,
         coins: nextCoins,
@@ -11763,6 +11772,7 @@
       const cards = state.cards ?? pulledCards;
       const inventory = state.packInventory ?? packInventory;
       return {
+        operationType: state.operationType || 'sync',
         coins: state.coins ?? coins,
         packsCount: PACK_SERIES_IDS.reduce((sum, id) => sum + inventory[id], 0),
         packInventory: inventory,
@@ -12012,6 +12022,7 @@
         if (bought <= 0 || coins < cost) return null;
         return {
           bought,
+          operationType: 'pack_purchase',
           coins: coins - cost,
           packInventory: { ...packInventory, [series]: getPackInventoryCount(series) + bought }
         };
@@ -12413,6 +12424,7 @@
         const dropEvent = getDropEvent(card);
         return {
           card, reveal, cards: [card, ...cards],
+          operationType: 'craft',
           coins: coins - craftCost + reveal.reward,
           craftUsage: { day: getTodayUtcStr(0), count: used + 1 },
           openedCount: 1,
@@ -13923,6 +13935,7 @@
           return {
             cards: [...(card ? [card] : []), ...(cashbackCard ? [cashbackCard] : []), ...remaining],
             coins: coins - upgAddedCoins,
+            operationType: 'upgrade',
             upgradeRating: getUpgradeDailyState().rating + ratingGain,
             chance, isWin, card, ratingGain, sourceCount, cashbackCard,
             dropEvents: dropEvent ? [dropEvent] : []
@@ -15417,6 +15430,21 @@
     const devSandboxPanel = document.getElementById('dev-sandbox-panel');
     const devSandboxSummary = document.getElementById('dev-sandbox-summary');
     const devMenuMsg = document.getElementById('dev-menu-msg');
+    document.getElementById('coin-history-load')?.addEventListener('click', async () => {
+      const output = document.getElementById('coin-history-result');
+      const username = document.getElementById('coin-history-username')?.value.trim();
+      output.textContent = 'Загрузка…';
+      try {
+        const response = await fetch(`/api/coin-history?username=${encodeURIComponent(username)}`, { cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Ошибка загрузки');
+        const labels = { registration: 'Регистрация', referral_reward: 'Реферал', daily_reward: 'Ежедневная награда', pack_open: 'Открытие пака', pack_purchase: 'Покупка паков', craft: 'Крафт', upgrade: 'Апгрейд', admin_grant: 'Выдача администратором', sync: 'Синхронизация', other: 'Другое' };
+        output.textContent = `@${data.username} · сейчас ${data.currentBalance} жетонов\n` +
+          (data.entries.length ? data.entries.map((item) =>
+            `${new Date(item.created_at).toLocaleString('ru-RU')} · ${labels[item.reason] || item.reason} · ${item.delta > 0 ? '+' : ''}${item.delta} · ${item.balance_before} → ${item.balance_after}`
+          ).join('\n') : 'Записей пока нет');
+      } catch (error) { output.textContent = error.message || 'Не удалось загрузить историю'; }
+    });
     const devCardSelect = document.getElementById('dev-card-select');
     const devForceCardSelect = document.getElementById('dev-force-card-select');
     const devCardVariant = document.getElementById('dev-card-variant');
