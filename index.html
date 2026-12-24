@@ -27,6 +27,7 @@
   <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg" />
   <link rel="preload" href="./ui/fonts/golos-text.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="stylesheet" href="./ui/tokens.css?v=ux-playtest" />
+  <link rel="stylesheet" href="./ui/social.css?v=live-1" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     button, a, [role="button"] { touch-action: manipulation; }
@@ -6754,18 +6755,24 @@
     </div>
 
     <div class="friends-hub-grid" id="friends-main" style="display:none;">
+      <header class="fp-heading">
+        <h1>Друзья</h1><p>Добавляй друзей, приглашай в игру и следи за их коллекциями</p>
+      </header>
       <div class="friends-hub-col">
-        <div class="glass-box">
-          <div class="settings-section-title">Добавить / Пригласить</div>
-          <div style="display:flex; gap:8px;">
-            <input class="field-input" id="friend-username-input" placeholder="@логин" />
+        <div class="glass-box fp-invite">
+          <img class="fp-invite-art" src="./ui/friends-invite.png" alt="">
+          <div>
+          <h2 class="settings-section-title">Добавить / пригласить</h2>
+          <div class="fp-add-row">
+            <input class="field-input" id="friend-username-input" aria-label="Логин игрока" placeholder="@логин" />
             <button class="primary-btn" id="add-friend-btn" style="width:auto; white-space:nowrap; padding:0 16px;">Добавить</button>
           </div>
           <button type="button" class="hub-invite-btn" id="copy-ref-btn" title="Друг получит +2 пака и +50 жетонов, а ты +2 пака и +60 жетонов">
             <svg class="ic" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <span>Инвайт · +2 пака</span>
           </button>
-          <div class="form-msg" id="friend-msg"></div>
+          <div class="form-msg" id="friend-msg" role="status"></div>
+          </div>
         </div>
 
         <div class="glass-box">
@@ -6811,34 +6818,48 @@
       <button type="button" class="primary-btn" style="max-width:200px;" onclick="document.getElementById('tab-account').click()">Войти</button>
     </div>
 
-    <div class="duel-hub-wrap" id="duels-hub-wrap" style="display:none;">
-      <div class="duel-stats-bar" id="duel-stats-bar">
-        <div class="duel-stat-item">Побед: <span class="duel-stat-val gold" id="duel-stat-wins">0</span></div>
-        <div class="duel-stat-item">Винрейт: <span class="duel-stat-val gold" id="duel-stat-wr">0%</span></div>
-        <div class="duel-stat-item">Серия: <span class="duel-stat-val gold" id="duel-stat-streak">🔥0</span></div>
-        <div class="duel-stat-item">Забрано карт: <span class="duel-stat-val purple" id="duel-stat-cards">0</span></div>
-      </div>
-
-      <div class="friends-hub-grid">
-        <div class="friends-hub-col">
-          <div class="glass-box">
-            <div class="hub-card-head">
-              <div class="settings-section-title" style="margin:0;">Вызвать на дуэль</div>
-              <button type="button" class="secondary-btn" id="duels-go-friends-btn" style="height:30px;padding:0 10px;font-size:11.5px;">+ Друг</button>
+    <div id="duels-preview" hidden>
+      <header class="dp-heading">
+        <div class="dp-title"><img src="./ui/duels-art/swords.png" alt=""><div><h1>Дуэли</h1><p>Сражайся с друзьями и следи за результатами</p></div></div>
+        <dl class="dp-stats">
+          <div><img src="./ui/duels-art/cup.png" alt=""><dt>Побед</dt><dd id="duel-stat-wins">0</dd></div>
+          <div><img src="./ui/duels-art/chart.png" alt=""><dt>Винрейт</dt><dd id="duel-stat-wr">0%</dd></div>
+          <div><img src="./ui/duels-art/streak.png" alt=""><dt>Серия</dt><dd id="duel-stat-streak">0</dd></div>
+          <div><img src="./ui/duels-art/cards.png" alt=""><dt>Забрано карт</dt><dd id="duel-stat-cards">0</dd></div>
+        </dl>
+      </header>
+      <div class="dp-layout">
+        <div class="dp-left">
+          <section class="dp-panel">
+            <div class="dp-panel-head"><h2>Вызвать на дуэль</h2>
+              <button type="button" class="dp-button dp-accent" id="duels-go-friends-btn">Пригласить друга</button>
             </div>
-            <div id="duels-friends-list" style="width:100%; display:flex; flex-direction:column; gap:10px;"></div>
-          </div>
+            <ul class="dp-opponents" id="duels-friends-list"></ul>
+            <div class="form-msg" id="duels-action-msg" role="status" hidden></div>
+          </section>
+          <section class="dp-panel">
+            <div class="dp-panel-head"><h2>Последние дуэли</h2><button type="button" class="dp-button dp-accent" id="duels-history-all" disabled>История →</button></div>
+            <div class="dp-history" id="duels-history"></div>
+          </section>
         </div>
-
-        <div class="friends-hub-col">
-          <div class="glass-box">
-            <div class="hub-card-head">
-              <div class="settings-section-title" style="margin:0;">Топ дуэлянтов</div>
+        <section class="dp-panel dp-leader">
+          <div class="dp-panel-head"><h2><img src="./ui/duels-art/cup.png" alt=""> Топ дуэлянтов</h2>
+            <div class="dp-periods" role="group" aria-label="Период рейтинга">
+              <button type="button" class="dp-button" data-duel-period="week" aria-pressed="true">Неделя</button>
+              <button type="button" class="dp-button" data-duel-period="month" aria-pressed="false">Месяц</button>
+              <button type="button" class="dp-button" data-duel-period="all" aria-pressed="false">Всё время</button>
             </div>
-            <div id="duels-top-list" class="hub-list"></div>
           </div>
-        </div>
+          <ol class="dp-ranking" id="duels-top-list"></ol>
+          <button type="button" class="dp-button dp-accent dp-wide" id="duels-ranking-all" hidden>Показать рейтинг →</button>
+        </section>
       </div>
+      <dialog class="dp-dialog" id="duels-detail-dialog" aria-labelledby="duels-detail-heading">
+        <div class="dp-panel-head"><h2 id="duels-detail-heading"></h2>
+          <form method="dialog"><button class="dp-button dp-close" aria-label="Закрыть">×</button></form>
+        </div>
+        <div id="duels-detail-body"></div>
+      </dialog>
     </div>
   </section>
 
@@ -7074,6 +7095,7 @@
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-2';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=ux-playtest';
     import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-1';
+    import { createDuelDashboard } from './ui/duels.js?v=live-1';
     import * as THREE from './vendor/three.module.js?v=1';
 
     // --- ЛИЧНЫЙ РЕЖИМ РАЗРАБОТЧИКА (@bigbass) ---
@@ -8074,7 +8096,6 @@
     let collectionDirty = true;
     let upgradeDirty = true;
     let friendsLoadedAt = 0;
-    let duelsLoadedAt = 0;
 
     function invalidateCardViews() {
       collectionDirty = true;
@@ -12613,7 +12634,7 @@
       }
       if (m === 'shop') renderShop();
       if (m === 'friends' && Date.now() - friendsLoadedAt > 5000) loadFriends();
-      if (m === 'duels' && Date.now() - duelsLoadedAt > 5000) loadDuelsView();
+      if (m === 'duels') loadDuelsView();
       if (m === 'upgrade') {
         preloadAllCardArt();
         if (upgradeDirty && typeof renderUpgradeView === 'function') renderUpgradeView();
@@ -13742,169 +13763,27 @@
       return html;
     }
 
-    function skelOppCardsHtml(count = 3) {
-      let html = '';
-      for (let i = 0; i < count; i++) {
-        const w1 = 45 + ((i * 17) % 25);
-        html += `<div class="skel-opp-card"><div class="skel-row" style="padding:0;"><div class="skel-row-left"><div class="skel skel-circle"></div><div class="skel-lines"><div class="skel skel-line" style="width:${w1}%"></div><div class="skel skel-line sm" style="width:30%"></div></div></div><div class="skel" style="width:42px;height:24px;border-radius:999px;"></div></div><div class="skel skel-btn-bar"></div></div>`;
-      }
-      return html;
-    }
-
     function skelCardsGridHtml(count = 6) {
       let html = '';
       for (let i = 0; i < count; i++) html += '<div class="skel skel-card-slot"></div>';
       return html;
     }
 
+    const duelDashboard = createDuelDashboard(document.getElementById('duels-preview'), {
+      getUser: () => currentUser,
+      requestDuel: startDuelInvite,
+      openProfile: (username) => {
+        switchTab('friends');
+        openFriendCards(username);
+      },
+      renderAvatar: renderAvatarContent,
+      pluralWins,
+      escape: escapeHtml
+    });
+
     async function loadDuelsView() {
-      const authNotice = document.getElementById('duels-auth-notice');
-      const hubWrap = document.getElementById('duels-hub-wrap');
-      const listEl = document.getElementById('duels-friends-list');
-      const topEl = document.getElementById('duels-top-list');
-      if (!listEl || !topEl) return;
-
-      if (!currentUser) {
-        if (authNotice) authNotice.style.display = 'flex';
-        if (hubWrap) hubWrap.style.display = 'none';
-        return;
-      }
-      if (authNotice) authNotice.style.display = 'none';
-      if (hubWrap) hubWrap.style.display = 'flex';
-
-      listEl.innerHTML = skelOppCardsHtml(2);
-      topEl.innerHTML = skelRowsHtml(4, 0);
-
-      try {
-        const [friendsRes, statsRes] = await Promise.all([
-          fetch('/api/friends', { cache: 'no-store' }),
-          fetch('/api/duel?mode=stats', { cache: 'no-store' })
-        ]);
-        const friendsData = await friendsRes.json();
-        const statsData = statsRes.ok ? await statsRes.json() : {};
-
-        const myStats = statsData.myStats || { wins: 0, winrate: 0, streak: 0, cardsWon: 0 };
-        const h2h = statsData.h2h || {};
-        const topDuelists = Array.isArray(statsData.topDuelists) ? statsData.topDuelists : [];
-
-        const winsEl = document.getElementById('duel-stat-wins');
-        const wrEl = document.getElementById('duel-stat-wr');
-        const stEl = document.getElementById('duel-stat-streak');
-        const cardsEl = document.getElementById('duel-stat-cards');
-        if (winsEl) winsEl.textContent = String(myStats.wins || 0);
-        if (wrEl) wrEl.textContent = `${myStats.winrate || 0}%`;
-        if (stEl) stEl.textContent = `🔥${myStats.streak || 0}`;
-        if (cardsEl) cardsEl.textContent = String(myStats.cardsWon || 0);
-
-        const friends = Array.isArray(friendsData.friends) ? friendsData.friends : [];
-        listEl.innerHTML = '';
-        if (!friends.length) {
-          listEl.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--ink-3);padding:14px;">Пока нет друзей. Добавь друга во вкладке «Друзья».</div>';
-        } else {
-          friends.forEach((f) => {
-            const card = document.createElement('div');
-            card.className = 'duel-opp-card';
-
-            const top = document.createElement('div');
-            top.className = 'duel-opp-top';
-
-            const info = document.createElement('div');
-            info.className = 'friend-info';
-            info.style.cursor = 'pointer';
-            info.title = 'Открыть профиль';
-            info.addEventListener('click', () => {
-              playSFX('click', { volume: 0.34, reverb: 0.08 });
-              switchTab('friends');
-              openFriendCards(f.username);
-            });
-
-            const av = document.createElement('div');
-            av.className = 'avatar-circle';
-            av.style.width = '38px'; av.style.height = '38px'; av.style.fontSize = '19px';
-            renderAvatarContent(av, f.avatar);
-
-            const meta = document.createElement('div');
-            meta.className = 'friend-meta';
-            meta.innerHTML = `<div class="friend-name">@${f.username}</div><div class="friend-sub"><span>${f.cardsCount || 0} карт</span></div>`;
-
-            info.appendChild(av);
-            info.appendChild(meta);
-
-            const rec = h2h[f.id] || { myWins: 0, oppWins: 0 };
-            const scoreBadge = document.createElement('div');
-            scoreBadge.className = 'duel-h2h';
-            scoreBadge.title = 'Личный счёт раундов';
-            scoreBadge.textContent = `${rec.myWins}:${rec.oppWins}`;
-
-            top.appendChild(info);
-            top.appendChild(scoreBadge);
-
-            const duelBtn = document.createElement('button');
-            duelBtn.type = 'button';
-            duelBtn.className = 'duel-cta-btn';
-            duelBtn.textContent = '⚔ Дуэль';
-            duelBtn.addEventListener('click', () => startDuelInvite(f));
-
-            card.appendChild(top);
-            card.appendChild(duelBtn);
-            listEl.appendChild(card);
-          });
-        }
-
-        topEl.innerHTML = '';
-        if (!topDuelists.length) {
-          topEl.innerHTML = '<div style="text-align:center;font-size:12.5px;color:var(--ink-3);padding:14px;">Пока нет завершённых дуэлей</div>';
-        } else {
-          topDuelists.forEach((p) => {
-            const isMe = currentUser && currentUser.username === p.username;
-            const row = document.createElement('div');
-            row.className = `hub-row${isMe ? ' rating-me' : ''}`;
-            row.style.cursor = 'pointer';
-            row.title = 'Открыть профиль игрока';
-            row.addEventListener('click', () => {
-              playSFX('click', { volume: 0.34, reverb: 0.08 });
-              switchTab('friends');
-              openFriendCards(p.username);
-            });
-
-            const info = document.createElement('div');
-            info.className = 'friend-info';
-
-            const rank = document.createElement('div');
-            rank.className = `rank-badge${p.rank <= 3 ? ` r${p.rank}` : ''}`;
-            rank.textContent = `${p.rank}`;
-
-            const av = document.createElement('div');
-            av.className = 'avatar-circle';
-            av.style.width = '36px'; av.style.height = '36px'; av.style.fontSize = '18px';
-            renderAvatarContent(av, p.avatar);
-
-            const meta = document.createElement('div');
-            meta.className = 'friend-meta';
-            const meBadge = isMe ? '<span style="font-size:10px;font-weight:700;color:#6366f1;margin-left:5px;">Вы</span>' : '';
-            meta.innerHTML = `<div class="friend-name">@${p.username}${meBadge}</div><div class="friend-sub"><span>${pluralWins(p.wins)}</span></div>`;
-
-            info.appendChild(rank);
-            info.appendChild(av);
-            info.appendChild(meta);
-            row.appendChild(info);
-
-            if (p.streak > 0) {
-              const streakPill = document.createElement('span');
-              streakPill.className = 'duel-streak-pill';
-              streakPill.title = 'Текущая серия побед';
-              streakPill.textContent = `🔥${p.streak}`;
-              row.appendChild(streakPill);
-            }
-
-            topEl.appendChild(row);
-          });
-        }
-        duelsLoadedAt = Date.now();
-      } catch {
-        listEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Не удалось загрузить дуэли</div>';
-        topEl.innerHTML = '<div style="color:var(--ink-3);font-size:12.5px;text-align:center;padding:12px;">Рейтинг недоступен</div>';
-      }
+      document.getElementById('duels-auth-notice').style.display = currentUser ? 'none' : 'flex';
+      await duelDashboard.load();
     }
     document.getElementById('go-shop-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('shop'); });
     document.getElementById('friends-go-login-btn').addEventListener('click', () => { playSFX('click', { volume: 0.42, reverb: 0.1 }); switchTab('account'); });
@@ -14144,7 +14023,6 @@
         lastSessionRefreshAt = Date.now();
         if (accountChanged) {
           friendsLoadedAt = 0;
-          duelsLoadedAt = 0;
         }
         invalidateCardViews();
         coins = Number(user.coins) || 0;
@@ -14224,7 +14102,6 @@
         syncPackSceneForInventory(true);
         lastSessionRefreshAt = 0;
         friendsLoadedAt = 0;
-        duelsLoadedAt = 0;
         invalidateCardViews();
         hudAccountLabel.textContent = 'Войти';
         renderAvatarContent(hudAvatar, guestAvatar);
@@ -14550,10 +14427,11 @@
     function createFriendRow(person, rightButtons, onClickInfo) {
       const row = document.createElement('div');
       row.className = 'hub-row';
-      const info = document.createElement('div');
+      const info = document.createElement(onClickInfo ? 'button' : 'div');
       info.className = 'friend-info';
       if (onClickInfo) {
-        info.style.cursor = 'pointer';
+        info.type = 'button';
+        info.classList.add('friend-profile-link');
         info.title = 'Открыть профиль и альбом';
         info.addEventListener('click', onClickInfo);
       }
@@ -14564,7 +14442,7 @@
       const meta = document.createElement('div');
       meta.className = 'friend-meta';
       const sub = person.cardsCount !== undefined ? `<span>${person.cardsCount} карт</span>` : '';
-      meta.innerHTML = `<div class="friend-name">@${person.username}</div>${sub ? `<div class="friend-sub">${sub}</div>` : ''}`;
+      meta.innerHTML = `<div class="friend-name">@${escapeHtml(person.username)}</div>${sub ? `<div class="friend-sub">${sub}</div>` : ''}`;
       info.appendChild(av);
       info.appendChild(meta);
       const btns = document.createElement('div');
@@ -14874,12 +14752,14 @@
           });
         }
         friendsLoadedAt = Date.now();
-        // Список друзей влияет и на вкладку дуэлей — пусть она обновится при следующем входе.
-        duelsLoadedAt = 0;
       } catch {
         friendsListEl.innerHTML = '<div style="color:#dc2626;font-size:12.5px;text-align:center;">Не удалось загрузить друзей</div>';
       }
     }
+
+    document.getElementById('friend-username-input').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && !event.isComposing) document.getElementById('add-friend-btn').click();
+    });
 
     document.getElementById('add-friend-btn').addEventListener('click', async () => {
       friendMsg.textContent = '';
@@ -15663,7 +15543,6 @@
       pulledCards = duel.myCards.map(hydrateCardForDuel).filter(Boolean);
       saveCollection(null, { sync: false });
       if (upgradeView?.classList.contains('active')) renderUpgradeView();
-      duelsLoadedAt = 0;
     }
 
     function renderDuelHand(duel) {
@@ -16137,7 +16016,6 @@
         }).catch(() => {});
       }
       refreshSessionFromServer();
-      duelsLoadedAt = 0;
       if (duelsView?.classList.contains('active')) loadDuelsView();
     }
 
@@ -16148,11 +16026,18 @@
 
     async function startDuelInvite(friend) {
       if (!currentUser) return;
+      const message = duelsView.classList.contains('active') ? document.getElementById('duels-action-msg') : friendMsg;
+      message.textContent = '';
+      if (message !== friendMsg) message.hidden = true;
+      const showError = (text) => {
+        message.textContent = text;
+        message.classList.add('error');
+        message.hidden = false;
+      };
       const lockedSet = new Set(duelLockedIds || []);
       const unlockedCount = pulledCards.filter((c) => c && !lockedSet.has(String(c.id))).length;
       if (unlockedCount < 3) {
-        friendMsg.textContent = 'Для дуэли нужно минимум 3 незащищённые карты (без 🛡)';
-        friendMsg.classList.add('error');
+        showError('Для дуэли нужно минимум 3 незащищённые карты (без 🛡)');
         return;
       }
       playSFX('click', { volume: 0.4, reverb: 0.12 });
@@ -16165,14 +16050,12 @@
         });
         const data = await res.json();
         if (!res.ok) {
-          friendMsg.textContent = data.error || 'Не удалось вызвать на дуэль';
-          friendMsg.classList.add('error');
+          showError(data.error || 'Не удалось вызвать на дуэль');
           return;
         }
         openDuelArena(data.duel);
       } catch {
-        friendMsg.textContent = 'Нет связи с сервером';
-        friendMsg.classList.add('error');
+        showError('Нет связи с сервером');
       }
     }
 

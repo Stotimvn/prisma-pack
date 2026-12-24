@@ -234,10 +234,11 @@ export default async function handler(req, res) {
       const duelId = req.query?.id ? Number(req.query.id) : 0;
 
       if (mode === 'stats') {
+        res.setHeader('Cache-Control', 'private, no-store');
         const [duelRows, userRows] = await Promise.all([
           sql`
             SELECT p1_id, p2_id, p1_score, p2_score, winner_id, match_winner_id,
-                   stake_transferred, format, updated_at
+                   stake_transferred, format, status, updated_at
             FROM duels
             WHERE (format = 'three_cards' AND status = 'resolved' AND is_match_over = TRUE AND match_winner_id IS NOT NULL)
                OR (format <> 'three_cards' AND (p1_score > 0 OR p2_score > 0))
@@ -251,6 +252,9 @@ export default async function handler(req, res) {
         ]);
 
         const userMap = new Map(userRows.map((u) => [Number(u.id), u]));
+        const period = String(req.query?.period || 'all');
+        const windowDays = period === 'week' ? 7 : period === 'month' ? 30 : 0;
+        const cutoff = windowDays ? Date.now() - windowDays * 86400000 : -Infinity;
         const statsByUser = new Map();
         const getStat = (uid) => {
           const id = Number(uid);
@@ -262,6 +266,8 @@ export default async function handler(req, res) {
 
         const h2h = {};
         const meId = Number(user.id);
+        const history = [];
+        const periodStats = new Map();
 
         for (const d of duelRows) {
           const p1 = Number(d.p1_id);
@@ -307,8 +313,29 @@ export default async function handler(req, res) {
             }
           }
 
+          if (windowDays && new Date(d.updated_at).getTime() >= cutoff) {
+            const wins1 = isThreeCards ? Number(wId === p1) : Number(d.p1_score) || 0;
+            const wins2 = isThreeCards ? Number(wId === p2) : Number(d.p2_score) || 0;
+            for (const [id, wins, losses] of [[p1, wins1, wins2], [p2, wins2, wins1]]) {
+              const entry = periodStats.get(id) || { wins: 0, losses: 0 };
+              entry.wins += wins;
+              entry.losses += losses;
+              periodStats.set(id, entry);
+            }
+          }
+
           if (p1 === meId || p2 === meId) {
             const oppId = p1 === meId ? p2 : p1;
+            if (history.length < 100 && d.status === 'resolved') {
+              const meFirst = p1 === meId;
+              history.push({
+                opponent: userMap.get(oppId)?.username ?? null,
+                score: [Number(meFirst ? d.p1_score : d.p2_score) || 0, Number(meFirst ? d.p2_score : d.p1_score) || 0],
+                result: wId ? (wId === meId ? 'win' : 'loss') : 'draw',
+                cardDelta: isThreeCards && d.stake_transferred ? (wId === meId ? 1 : -1) : 0,
+                playedAt: d.updated_at
+              });
+            }
             if (!h2h[oppId]) h2h[oppId] = { myWins: 0, oppWins: 0 };
             if (isThreeCards) {
               if (wId === meId) h2h[oppId].myWins += 1;
@@ -330,7 +357,7 @@ export default async function handler(req, res) {
           cardsWon: myStat.cardsWon
         };
 
-        const topDuelists = Array.from(statsByUser.entries())
+        const topDuelists = Array.from((windowDays ? periodStats : statsByUser).entries())
           .map(([uid, st]) => {
             const u = userMap.get(uid);
             if (!u || st.wins <= 0) return null;
@@ -343,15 +370,15 @@ export default async function handler(req, res) {
               wins: st.wins,
               losses: st.losses,
               winrate: total > 0 ? Math.round((st.wins / total) * 100) : 0,
-              streak: st.streak
+              streak: statsByUser.get(uid)?.streak || 0
             };
           })
           .filter(Boolean)
           .sort((a, b) => (b.wins - a.wins) || (b.winrate - a.winrate) || (b.streak - a.streak))
-          .slice(0, 10)
+          .slice(0, 50)
           .map((item, idx) => ({ ...item, rank: idx + 1 }));
 
-        return res.status(200).json({ myStats, h2h, topDuelists });
+        return res.status(200).json({ myStats, h2h, topDuelists, history });
       }
 
       if (mode === 'invites') {
