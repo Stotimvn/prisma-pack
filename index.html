@@ -9,6 +9,12 @@
     (function () {
       try {
         document.documentElement.setAttribute('data-theme', localStorage.getItem('prisma_theme') || 'dark');
+        if (new URLSearchParams(location.search).has('pack-layout')) {
+          document.documentElement.dataset.packLayout = 'local';
+        }
+        if (new URLSearchParams(location.search).has('upgrade-layout')) {
+          document.documentElement.dataset.upgradeLayout = 'local';
+        }
         var series = localStorage.getItem('prisma_pack_series') === 's1' ? 's1' : 's2';
         var urls = series === 's1'
           ? ['./art/pack-front.jpg?v=2', './art/pack-back.jpg?v=2']
@@ -6326,11 +6332,25 @@
       .dev-modal-scroll { max-height: 55vh; }
     }
   </style>
-  <link rel="stylesheet" href="./packs-preview/packs.css?v=grid-1" />
+  <link rel="stylesheet" href="./packs-preview/packs.css?v=grid-2" />
   <link rel="stylesheet" href="./album-preview/album.css?v=ux-playtest" />
   <link rel="stylesheet" href="./shop-preview/shop.css" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-2" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-4" />
   <link rel="stylesheet" href="./profile-preview/profile.css" />
+  <script>
+    if (document.documentElement.dataset.packLayout === 'local') {
+      var localPackStyles = document.createElement('link');
+      localPackStyles.rel = 'stylesheet';
+      localPackStyles.href = './local-preview/packs-local.css?v=2';
+      document.head.appendChild(localPackStyles);
+    }
+    if (document.documentElement.dataset.upgradeLayout === 'local') {
+      var localUpgradeStyles = document.createElement('link');
+      localUpgradeStyles.rel = 'stylesheet';
+      localUpgradeStyles.href = './local-preview/upgrader-local.css?v=1';
+      document.head.appendChild(localUpgradeStyles);
+    }
+  </script>
 
 </head>
 <body class="auth-booting">
@@ -7092,9 +7112,9 @@
   <script type="module">
     import { createShop } from './shop-preview/shop.js?v=host-art';
     import { mountAlbum } from './album-preview/album.js?v=host-art';
-    import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-2';
+    import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-4';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=ux-playtest';
-    import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-1';
+    import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-2';
     import { createDuelDashboard } from './ui/duels.js?v=live-1';
     import * as THREE from './vendor/three.module.js?v=1';
 
@@ -10638,13 +10658,18 @@
 
     function updatePityUI() {
       const progress = Math.min(4, Math.max(0, pityCount));
-      pityBar.querySelectorAll('.pity-seg').forEach((seg, idx) => seg.classList.toggle('lit', idx < progress));
-      pityBar.setAttribute('aria-valuenow', String(progress));
-      pityText.textContent = `${progress} / 4`;
+      const litSegs = progress === 4 ? 5 : progress;
+      const remaining = 5 - progress;
+      pityBar.querySelectorAll('.pity-seg').forEach((seg, idx) => seg.classList.toggle('lit', idx < litSegs));
+      pityBar.setAttribute('aria-valuenow', String(litSegs));
       pityPill.classList.toggle('hot', progress === 4);
-      document.getElementById('pk-pity-note').textContent = progress === 4
-        ? 'Следующий пак даст эпическую или легендарную карту.'
-        : `Эпическая или легендарная карта сбрасывает шкалу.`;
+      const packWord = remaining === 1 ? 'пак' : (remaining >= 2 && remaining <= 4 ? 'пака' : 'паков');
+      const noteEl = document.getElementById('pk-pity-note');
+      if (noteEl) {
+        noteEl.innerHTML = progress === 4
+          ? '<strong id="pity-text">Эпик+</strong> на следующем'
+          : `<strong id="pity-text">Эпик+</strong> через ${remaining} ${packWord}`;
+      }
       updatePackOdds(packsUI, progress);
       pityPill.style.display = stage === 'pack' ? 'flex' : 'none';
       if (bgStage) bgStage.classList.remove('pity-1', 'pity-2', 'pity-3', 'pity-4');
@@ -10834,7 +10859,7 @@
       mainHint.classList.remove('hidden');
       mainHint.textContent = max === 0 ? 'Нет свободных мест в альбоме.' : 'Можно нажать и на пачку.';
       openPackBtn.disabled = count === 0;
-      openPackBtn.textContent = count > 1 ? `Открыть паки · ×${count}` : 'Открыть пак';
+      openPackBtn.textContent = count > 1 ? `Открыть (${count})` : 'Открыть пак';
     }
 
     batchSelector.addEventListener('click', (event) => {
@@ -13091,7 +13116,7 @@
     const UPGRADE_MAX_CARDS = 6;
     const UPGRADE_MIN_CHANCE = 1;
     const UPGRADE_CIRCUMFERENCE = 2 * Math.PI * 88;
-    const UPGRADE_OUTER_CIRC = 2 * Math.PI * 108;
+    const UPGRADE_OUTER_CIRC = 2 * Math.PI * 106;
 
     function getUpgradeVibe(card) {
       const match = String(card?.stat || '').match(/\d+/);
@@ -13139,6 +13164,8 @@
     const upgTargetsGrid = document.getElementById('upgrade-targets-grid');
     const upgTargetVarTabs = document.getElementById('upgrade-target-var-tabs');
     const upgTargetRarityTabs = document.getElementById('upgrade-target-rarity-tabs');
+    const upgOwnedRarityTabs = document.getElementById('upgrade-owned-rarity-tabs');
+    const upgTargetPresets = document.getElementById('upg-target-presets');
     const upgRatingPill = document.getElementById('upgrade-rating-pill');
     const upgTargetSort = document.getElementById('upgrade-target-sort');
     const upgChanceSlider = document.getElementById('upg-chance-slider');
@@ -13148,6 +13175,7 @@
     let upgSelectedTargetId = null;
     let upgTargetVariant = 'normal';
     let upgTargetRarity = 'all';
+    let upgOwnedRarity = 'all';
     let upgAddedCoins = 0;
     let upgSpinning = false;
     let upgNeedleAngle = 0;
@@ -13175,6 +13203,11 @@
       });
       upgTargetRarityTabs?.querySelectorAll('[data-urarity]').forEach((btn) => {
         const active = btn.dataset.urarity === upgTargetRarity;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-pressed', String(active));
+      });
+      upgOwnedRarityTabs?.querySelectorAll('[data-uorarity]').forEach((btn) => {
+        const active = btn.dataset.uorarity === upgOwnedRarity;
         btn.classList.toggle('active', active);
         btn.setAttribute('aria-pressed', String(active));
       });
@@ -13225,7 +13258,7 @@
       const srcVal = sources.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
       const st = getUpgradeDailyState();
 
-      if (upgRatingPill) upgRatingPill.textContent = `Рейтинг: ${st.rating}`;
+      if (upgRatingPill) upgRatingPill.textContent = `★ Рейтинг: ${st.rating}`;
       syncUpgradeFilterTabs();
 
       const lead = sources.reduce((best, card) =>
@@ -13233,20 +13266,22 @@
       const col = lead?.variant === 'gold' ? '#fbbf24' : (lead?.color || '#6783a8');
       upgSourceCardBox.classList.toggle('has-card', Boolean(lead));
       upgSourceCardBox.style.setProperty('--panel-glow', col);
-      const availableStakes = Math.max(0, Math.min(UPGRADE_MAX_CARDS, pulledCards.length - 1));
-      upgSourceVal.textContent = `${sources.length}/${availableStakes} · ${formatUpgradeValue(srcVal)}`;
-      upgSourceVal.setAttribute('aria-label', `Карт в ставке: ${sources.length} из ${availableStakes}. Стоимость: ${formatUpgradeValue(srcVal)} жетонов.`);
+      upgSourceVal.textContent = sources.length ? `${sources.length} / ${UPGRADE_MAX_CARDS} · ${formatUpgradeValue(srcVal)}` : `0 / ${UPGRADE_MAX_CARDS}`;
+      upgSourceVal.setAttribute('aria-label', `Карт в ставке: ${sources.length} из ${UPGRADE_MAX_CARDS}. Стоимость: ${formatUpgradeValue(srcVal)} жетонов.`);
       upgSourceName.textContent = upgradeCopy.source;
       upgSourceName.title = sources.map((card) => card.name).join(', ');
-      const addSlot = sources.length < Math.min(UPGRADE_MAX_CARDS, pulledCards.length - 1) || sources.length === 0;
-      const markup = sources.map((card, index) => `
+      const emptySlotsCount = Math.max(0, UPGRADE_MAX_CARDS - sources.length);
+      const filledMarkup = sources.map((card, index) => `
         <div class="up-preview-stake-card">
           <img src="${getCardPreviewUrl(card)}" alt="${card.name}">
+          <span class="up-stake-mini-price">${formatUpgradeValue(getCardUpgradeValue(card))}</span>
           <button type="button" data-remove-stake="${index}" aria-label="Убрать карту ${card.name}" ${upgSpinning ? 'disabled' : ''}>×</button>
-        </div>`).join('') + (addSlot ? `
-          <button type="button" class="up-preview-add${sources.length ? '' : ' is-empty'}" data-up-jump="owned" aria-label="${upgradeCopy.sourceAdd}" ${upgSpinning ? 'disabled' : ''}>
-            <span aria-hidden="true">+</span>${sources.length ? '' : upgradeCopy.sourceEmpty}
-          </button>` : '');
+        </div>`).join('');
+      const emptyMarkup = Array.from({ length: emptySlotsCount }, () => `
+        <button type="button" class="up-stake-slot-empty" data-up-jump="owned" aria-label="${upgradeCopy.sourceAdd}" ${upgSpinning ? 'disabled' : ''}>
+          <span aria-hidden="true">+</span>Выбрать<br>карту
+        </button>`).join('');
+      const markup = filledMarkup + emptyMarkup;
       if (upgStakeMarkup !== markup) {
         upgStakeMarkup = markup;
         upgSourceSlot.innerHTML = markup;
@@ -13287,23 +13322,29 @@
         upgCoinsSlider.max = String(maxAdd);
         upgCoinsSlider.value = String(upgAddedCoins);
         upgCoinsSlider.disabled = upgSpinning || maxAdd <= 0;
+        upgCoinsSlider.style.setProperty('--up-progress', `${maxAdd ? upgAddedCoins / maxAdd * 100 : 0}%`);
       }
       if (upgCoinsVal) upgCoinsVal.textContent = `+${upgAddedCoins}`;
       upgCoinSteps.forEach((button) => {
         button.disabled = upgSpinning || (Number(button.dataset.coinStep) < 0 ? upgAddedCoins <= 0 : upgAddedCoins >= maxAdd);
       });
-      upgCoinsSlider.style.setProperty('--up-progress', `${maxAdd ? upgAddedCoins / maxAdd * 100 : 0}%`);
-      upgChanceSlider.style.setProperty('--up-progress', `${(Number(upgChanceSlider.value) - 1) / 79 * 100}%`);
-      upgTargetSort.disabled = upgSpinning;
-
-      if (upgChanceSlider) upgChanceSlider.disabled = upgSpinning || !sources.length;
+      if (upgChanceSlider) {
+        upgChanceSlider.style.setProperty('--up-progress', `${(Number(upgChanceSlider.value) - 1) / 79 * 100}%`);
+        upgChanceSlider.disabled = upgSpinning || !sources.length;
+      }
+      if (upgTargetSort) upgTargetSort.disabled = upgSpinning;
+      if (upgTargetPresets) {
+        upgTargetPresets.querySelectorAll('.upg-preset-btn').forEach((b) => {
+          b.disabled = upgSpinning || !sources.length;
+        });
+      }
 
       const chance = computeUpgradeChance();
       const chanceText = chance > 0 ? (Number.isInteger(chance) ? `${chance}%` : `${chance.toFixed(1)}%`) : '0%';
       const shownChance = upgLastChance ?? chance;
-      if (upgChanceVal) upgChanceVal.textContent = `${shownChance}%`;
+      if (upgChanceVal) upgChanceVal.textContent = shownChance > 0 ? `${shownChance}%` : '0 %';
       if (upgChanceSub) upgChanceSub.textContent = upgLastChance !== null
-        ? upgradeCopy.previousChance : !sources.length || !tgtDeck ? 'Выбери ставку и цель' : chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : upgradeCopy.actualChance;
+        ? upgradeCopy.previousChance : !sources.length || !tgtDeck ? 'Шанс успеха' : chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : 'Шанс успеха';
       const innerLength = UPGRADE_CIRCUMFERENCE * shownChance / 200;
       const outerLength = UPGRADE_OUTER_CIRC * shownChance / 200;
       upgWheelArcs.forEach((arc) => {
@@ -13319,14 +13360,13 @@
           upgGoBtn.textContent = 'Крутим...';
         } else if (!sources.length || !tgtDeck || chance <= 0) {
           upgGoBtn.disabled = true;
-          upgGoBtn.textContent = !sources.length && !tgtDeck ? 'Выбери карты и цель'
-            : !sources.length ? 'Добавь карты в ставку' : 'Выбери цель';
+          upgGoBtn.textContent = 'Апгрейд';
         } else if (chance < UPGRADE_MIN_CHANCE) {
           upgGoBtn.disabled = true;
-          upgGoBtn.textContent = 'Нужно больше карт · мин. 1%';
+          upgGoBtn.textContent = 'Мин. 1%';
         } else {
           upgGoBtn.disabled = false;
-          upgGoBtn.textContent = `Апгрейд · ${chanceText}${upgAddedCoins ? ` · −${upgAddedCoins} жетонов` : ''}`;
+          upgGoBtn.textContent = `Апгрейд · ${chanceText}`;
         }
       }
     }
@@ -13339,9 +13379,10 @@
       if (!upgSelectedSourceUids.length) upgAddedCoins = 0;
 
       const lockedSet = new Set(duelLockedIds || []);
-      const sortedOwned = [...pulledCards].sort((a, b) => getCardUpgradeValue(a) - getCardUpgradeValue(b));
+      const allSortedOwned = [...pulledCards].sort((a, b) => getCardUpgradeValue(a) - getCardUpgradeValue(b));
+      const sortedOwned = allSortedOwned.filter((c) => upgOwnedRarity === 'all' || c.tier === upgOwnedRarity);
       const selectedSet = new Set(upgSelectedSourceUids.map(String));
-      const selectedCards = sortedOwned.filter((card) => selectedSet.has(String(card.uid)));
+      const selectedCards = allSortedOwned.filter((card) => selectedSet.has(String(card.uid)));
       const selectedValue = selectedCards.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
       const maxSelectable = Math.max(0, Math.min(UPGRADE_MAX_CARDS, pulledCards.length - 1));
       const focusedOwned = document.activeElement?.dataset.upSource;
@@ -13351,12 +13392,12 @@
       upgOwnedGrid.innerHTML = '';
 
       if (sortedOwned.length === 0) {
-        upgOwnedGrid.innerHTML = `<div class="up-preview-empty">В альбоме пока нет карт.</div>`;
+        upgOwnedGrid.innerHTML = `<div class="up-preview-empty">${allSortedOwned.length ? 'Нет карт этой редкости.' : 'В альбоме пока нет карт.'}</div>`;
       } else {
         const frag = document.createDocumentFragment();
         sortedOwned.forEach((card) => {
           const isLocked = lockedSet.has(card.id);
-          const isLastCard = sortedOwned.length === 1;
+          const isLastCard = allSortedOwned.length === 1;
           const isSelected = selectedSet.has(String(card.uid));
           const val = getCardUpgradeValue(card);
           const borderCol = card.variant === 'gold' ? 'rgba(251,191,36,0.55)' : `${card.color || '#38bdf8'}66`;
@@ -13448,12 +13489,11 @@
           btn.addEventListener('click', () => {
             if (upgSpinning) return;
             playSFX('click', { volume: 0.32, reverb: 0.08 });
-            btn.closest('dialog').close();
             upgSelectedTargetId = deckItem.id;
             upgAddedCoins = 0;
+            upgTargetPresets?.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.remove('active'));
             clearUpgradeOutcome();
             renderUpgradeView();
-            upgradeView.querySelector('.up-change-target').focus({ preventScroll: true });
           });
           frag.appendChild(btn);
         });
@@ -13481,8 +13521,9 @@
       const button = event.target.closest('button');
       if (!button || upgSpinning) return;
       if (button.dataset.upJump) {
-        const picker = document.getElementById(`up-picker-${button.dataset.upJump}`);
-        if (!picker.open) picker.showModal();
+        const list = upgradeView.querySelector(button.dataset.upJump === 'owned' ? '.up-owned-panel' : '.up-target-panel');
+        list?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        list?.querySelector('.upgrade-item:not(:disabled), .sub-tab')?.focus({ preventScroll: true });
       }
       if (button.dataset.removeStake !== undefined) {
         const card = getSelectedUpgradeSources()[Number(button.dataset.removeStake)];
@@ -13538,6 +13579,55 @@
         clearUpgradeOutcome();
         playSFX('click', { volume: 0.3, reverb: 0.08 });
         renderUpgradeView();
+      });
+    }
+
+    if (upgOwnedRarityTabs) {
+      upgOwnedRarityTabs.addEventListener('click', (e) => {
+        if (upgSpinning) return;
+        const btn = e.target.closest('[data-uorarity]');
+        if (!btn) return;
+        upgOwnedGrid.scrollTop = 0;
+        upgOwnedRarity = btn.dataset.uorarity || 'all';
+        playSFX('click', { volume: 0.3, reverb: 0.08 });
+        renderUpgradeView();
+      });
+    }
+
+    if (upgTargetPresets) {
+      upgTargetPresets.addEventListener('click', (e) => {
+        if (upgSpinning) return;
+        const btn = e.target.closest('.upg-preset-btn');
+        if (!btn || btn.disabled) return;
+        const srcVal = getUpgradeSourceValue();
+        if (!srcVal) return;
+        const mult = btn.dataset.upMult ? Number(btn.dataset.upMult) : null;
+        const pct = btn.dataset.upPct ? Number(btn.dataset.upPct) : null;
+        const desiredVal = mult ? (srcVal * mult) : (pct ? (srcVal * 92 / pct) : srcVal * 2);
+
+        let best = null;
+        let bestDiff = Infinity;
+        for (const variant of [upgTargetVariant, 'normal', 'chrome', 'gold']) {
+          for (const d of CARDS_DECK) {
+            const tv = getCardUpgradeValue(d, variant);
+            if (tv <= srcVal) continue;
+            const diff = Math.abs(tv - desiredVal);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              best = { id: d.id, variant };
+            }
+          }
+          if (best && variant === upgTargetVariant) break;
+        }
+        if (best) {
+          upgTargetVariant = best.variant;
+          upgSelectedTargetId = best.id;
+          upgAddedCoins = 0;
+          clearUpgradeOutcome();
+          upgTargetPresets.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          playSFX('click', { volume: 0.34, reverb: 0.08 });
+          renderUpgradeView();
+        }
       });
     }
 
@@ -13638,14 +13728,14 @@
 
         const userId = currentUser?.id;
         const { chance, isWin, card, ratingGain, sourceCount, cashbackCard } = result;
+        // Дуга растёт симметрично от верха (0°/360°), поэтому выигрыш — вокруг 0°, проигрыш — вне зоны дуги
         const winHalfDeg = (chance / 100) * 180;
         const nearMiss = !isWin && Math.random() < 0.28;
         const stopDeg = isWin
-          ? 180 + (Math.random() * 2 - 1) * winHalfDeg * 0.85
-          : nearMiss ? 180 + (Math.random() < 0.5 ? -1 : 1) * (winHalfDeg + 2 + Math.random() * 4)
-            : (Math.random() < 0.5
-              ? Math.random() * (180 - winHalfDeg - 7)
-              : 180 + winHalfDeg + 7 + Math.random() * (173 - winHalfDeg));
+          ? (((Math.random() * 2 - 1) * winHalfDeg * 0.85) + 360) % 360
+          : nearMiss
+            ? (((Math.random() < 0.5 ? -1 : 1) * (winHalfDeg + 2 + Math.random() * 4)) + 360) % 360
+            : (winHalfDeg + 7 + Math.random() * Math.max(10, 346 - winHalfDeg * 2));
 
         const startAngle = upgNeedleAngle;
         const spins = 6 * 360;
