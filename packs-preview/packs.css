@@ -11,6 +11,25 @@
   outline-offset: 2px;
 }
 
+/* Layer 0b — Stage area for 3D pack & side arrows */
+.pk-stage {
+  position: fixed;
+  z-index: 16;
+  top: 84px;
+  bottom: 24px;
+  left: clamp(16px, 3vw, 48px);
+  right: calc(min(440px, 36vw) + clamp(16px, 5vw, 84px) + 24px);
+  pointer-events: none;
+}
+.pk-stage .pack-side-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.pk-stage .pack-side-arrow.prev { left: max(12px, calc(50% - 220px)); right: auto; }
+.pk-stage .pack-side-arrow.next { right: max(12px, calc(50% - 220px)); left: auto; }
+
 /* Layer 1 — ModalCard (компактный корпус #0D1320) */
 #pk-console {
   position: fixed;
@@ -254,13 +273,20 @@
 .pk-summary-actions { display: flex; justify-content: flex-end; gap: 7px; }
 
 @media (min-width: 881px) and (max-width: 1180px) {
+  .pk-stage { left: 16px; right: calc(min(390px, 44vw) + 28px); }
   #pk-console { right: 16px; width: min(390px, 44vw); min-width: 0; padding: 16px; }
   #pk-console .pack-series-title { font-size: 15px; }
   .pk-pity .pity-seg { width: 18px; }
-  .pack-side-arrow.next { right: calc(min(390px, 44vw) + 26px); }
-  .pack-side-arrow.prev { left: 16px; }
+  .pk-stage .pack-side-arrow.prev { left: max(8px, calc(50% - 170px)); }
+  .pk-stage .pack-side-arrow.next { right: max(8px, calc(50% - 170px)); }
 }
 @media (max-width: 880px) {
+  .pk-stage {
+    top: 72px;
+    bottom: calc(325px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+  }
   #pk-console {
     top: auto;
     bottom: calc(82px + env(safe-area-inset-bottom, 0px));
@@ -279,7 +305,7 @@
   .pk-pity .pity-seg { width: 16px; height: 6px; }
   #pk-console .batch-btn { height: 36px; font-size: 12.5px; }
   .pk-open { height: 42px; font-size: 14px; }
-  .pack-side-arrow { top: 30%; }
-  .pack-side-arrow.prev { left: 12px; }
-  .pack-side-arrow.next { right: 12px; }
+  .pk-stage .pack-side-arrow { top: 50%; }
+  .pk-stage .pack-side-arrow.prev { left: 10px; }
+  .pk-stage .pack-side-arrow.next { right: 10px; }
 }
