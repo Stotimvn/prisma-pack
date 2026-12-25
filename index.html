@@ -11034,6 +11034,9 @@
 
     window.addEventListener('pointercancel', () => { mode = null; });
 
+    let pendingOpeningPromise = null;
+    let pendingOpeningError = 'Не удалось подтвердить открытие. Попробуйте ещё раз';
+
     // Открытие пакета одним тапом: единая музыкальная фраза (поп -> интрига-свип -> разрыв -> карта)
     function startTapPackOpening() {
       if (stage !== 'pack' || activeTabMode !== 'open' || document.body.classList.contains('auth-booting')
@@ -11055,6 +11058,28 @@
       playSFX('click', { volume: 0.42, reverb: 0.14 });
       playSFX('intrigue', { volume: 0.46, lpFreq: 3400, reverb: 0.45, delay: 0.04, pitchShift: pityCount >= 4 ? 0.05 : 0 });
       playSFX('tear', { volume: 0.56, lpFreq: 3800, reverb: 0.26, delay: 0.12 });
+
+      // Запускаем сохранение на сервер параллельно с анимацией вскрытия, чтобы не было замирания перед вылетом карты
+      pendingOpeningError = 'Не удалось подтвердить открытие. Попробуйте ещё раз';
+      const openUserId = currentUser?.id;
+      pendingOpeningPromise = commitInventoryChange(() => {
+        if (stage !== 'auto_opening' && stage !== 'saving_pack') return null;
+        const count = getSelectedPackCount();
+        if (count <= 0) {
+          pendingOpeningError = 'В альбоме не хватает места для карт из этих паков';
+          return null;
+        }
+        if (!pendingCard || packPreviewPity !== pityCount
+            || (!devModeActive && getCardSeries(pendingCard) !== activePackSeries)) preparePackPreview();
+        return buildPackOpening(count);
+      }).then((opening) => {
+        if (opening?.reveals?.[0]?.card && currentUser?.id === openUserId) {
+          requestAnimationFrame(() => {
+            try { getCachedCardTextures(opening.reveals[0].card); } catch {}
+          });
+        }
+        return opening;
+      });
     }
 
     // Кэш текстур карточек (объявлен выше у ART_IMAGES; лимит 36 записей для экономии GPU)
@@ -11224,22 +11249,25 @@
     async function triggerPackOpen() {
       const userId = currentUser?.id;
       stage = 'saving_pack';
-      let error = 'Не удалось подтвердить открытие. Попробуйте ещё раз';
-      const opening = await commitInventoryChange(() => {
-        if (stage !== 'saving_pack') return null;
-        const count = getSelectedPackCount();
-        if (count <= 0) {
-          error = 'В альбоме не хватает места для карт из этих паков';
-          return null;
-        }
-        if (!pendingCard || packPreviewPity !== pityCount
-            || (!devModeActive && getCardSeries(pendingCard) !== activePackSeries)) preparePackPreview();
-        return buildPackOpening(count);
-      });
+      const inflight = pendingOpeningPromise;
+      pendingOpeningPromise = null;
+      const opening = inflight
+        ? await inflight
+        : await commitInventoryChange(() => {
+            if (stage !== 'saving_pack') return null;
+            const count = getSelectedPackCount();
+            if (count <= 0) {
+              pendingOpeningError = 'В альбоме не хватает места для карт из этих паков';
+              return null;
+            }
+            if (!pendingCard || packPreviewPity !== pityCount
+                || (!devModeActive && getCardSeries(pendingCard) !== activePackSeries)) preparePackPreview();
+            return buildPackOpening(count);
+          });
       if (stage !== 'saving_pack' || currentUser?.id !== userId) return;
       if (!opening) {
         preparePack();
-        mainHint.textContent = error;
+        mainHint.textContent = pendingOpeningError;
         return;
       }
 
@@ -11556,6 +11584,13 @@
             triggerPackOpen();
           }
         }
+      } else if (stage === 'saving_pack') {
+        const isHigh = pendingCard?.tier === 'epic' || pendingCard?.tier === 'legendary';
+        const trem = (Math.random() - 0.5) * (isHigh ? 0.032 : 0.012);
+        packGroup.position.x += (0 - packGroup.position.x) * 0.25;
+        packGroup.position.y += (0.04 - packGroup.position.y) * 0.25;
+        packGroup.rotation.set(pRotX, pRotY, trem);
+        seamGlowMat.opacity = 0.72 + Math.sin(t * 16) * 0.16;
       } else if (stage === 'emerging' || stage === 'card_back' || stage === 'card_front') {
         if (topCapFlying) {
           if (visualTear < 1.15) {
