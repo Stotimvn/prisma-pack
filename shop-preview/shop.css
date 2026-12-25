@@ -124,7 +124,7 @@
 @media (max-width: 560px) {
   #shop-grid.shop-preview { padding: 11px; border-radius: var(--ui-radius-lg); }
   .store-header { align-items: flex-start; gap: 6px; }
-  .store-hero { min-height: 155px; padding: 11px 34px; grid-template-columns: minmax(0, 1fr) 80px; }
+  .store-hero { min-height: 150px; padding: 12px 42px; grid-template-columns: minmax(0, 1fr) 74px; gap: 8px; }
   .store-hero h2 { font-size: clamp(15px, 4.6vw, 23px); }
   .store-hero p { font-size: var(--ui-text-xs); margin-bottom: 8px; }
   .store-hero-art { height: 90px; }

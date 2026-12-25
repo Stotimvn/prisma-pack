@@ -93,7 +93,13 @@ export function mountAlbum(root, game) {
       button.setAttribute('aria-pressed', String(button.dataset.value === value));
       button.querySelector('span').textContent = counts[button.dataset.value];
     });
-    options.forEach(([id, name], i) => { select.options[i].textContent = `${name} · ${counts[id]} видов`; });
+    const pluralVid = (n) => {
+      const m10 = n % 10, m100 = n % 100;
+      if (m10 === 1 && m100 !== 11) return 'вид';
+      if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'вида';
+      return 'видов';
+    };
+    options.forEach(([id, name], i) => { select.options[i].textContent = `${name} · ${counts[id]} ${pluralVid(counts[id])}`; });
     select.value = value;
   }
 
@@ -121,6 +127,8 @@ export function mountAlbum(root, game) {
     const stack = groups.get(card.id);
     if (!stack) return `<article class="ap-card ap-locked" data-tier="${card.tier}"><strong>${escape(card.name)}</strong><span>Не открыта</span><span>${escape(card.rarity)}</span></article>`;
     const best = game.best(stack);
+    const pinned = game.isPinned?.(card.id);
+    const shielded = game.isShielded?.(card.id);
     return `<article class="ap-card" data-tier="${card.tier}" data-variant="${best.variant || 'normal'}">
       <button type="button" class="ap-card-open" data-inspect="${card.id}" aria-label="Открыть карту «${escape(card.name)}»">
         <div class="ap-card-art"><span aria-hidden="true">✦</span>${cardArt(card, true)}</div>
@@ -130,9 +138,10 @@ export function mountAlbum(root, game) {
           <span class="ap-stat">${escape(card.stat.replace('VIBE', 'СИЛА'))}</span>
         </span>
         ${stack.length > 1 ? `<span class="ap-stack">×${stack.length}</span>` : ''}
+        ${(pinned || shielded) ? `<span class="ap-card-flags" aria-hidden="true">${pinned ? '<span class="ap-flag-pill is-pin" title="На витрине">★</span>' : ''}${shielded ? '<span class="ap-flag-pill is-shield" title="Защищена от дуэли">🛡</span>' : ''}</span>` : ''}
         <span class="ap-card-bottom">
           <span class="ap-move">${escape(card.move1[0])}</span>
-          <span class="ap-description">Описание карты ↗</span>
+          <span class="ap-description">Нажми для действий</span>
           <span class="ap-card-tags">
             <span aria-label="${card.stars} звёзд">${best.variant === 'gold' ? '★ ЗОЛОТО' : best.variant === 'chrome' ? '✦ ХРОМ' : '★'.repeat(card.stars)}</span>
             <span>${escape(card.rarity)}</span>
@@ -221,8 +230,8 @@ export function mountAlbum(root, game) {
       pin.textContent = game.isPinned(id) ? 'Убрать с витрины' : 'На витрину';
       shield.textContent = game.isShielded(id) ? 'Снять защиту' : 'Защитить от дуэли';
     };
-    pin.addEventListener('click', () => { game.togglePin(id); sync(); });
-    shield.addEventListener('click', () => { game.toggleShield(id); sync(); });
+    pin.addEventListener('click', () => { game.togglePin(id); sync(); update(); });
+    shield.addEventListener('click', () => { game.toggleShield(id); sync(); update(); });
     popover.querySelector('[data-pop-close]').addEventListener('click', closePopover);
     sync();
 
@@ -334,6 +343,7 @@ export function mountAlbum(root, game) {
     }
   });
   grid.addEventListener('scroll', closePopover, { passive: true });
+  root.closest('.panel-view')?.addEventListener('scroll', closePopover, { passive: true });
   document.addEventListener('pointerdown', (event) => {
     if (popover.hidden) return;
     if (popover.contains(event.target) || event.target.closest('.ap-card-open')) return;

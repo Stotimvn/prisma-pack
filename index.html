@@ -5174,8 +5174,9 @@
         white-space: nowrap;
       }
       .focus-topbar .nav-tab > span:not(.nav-badge) {
-        white-space: normal;
-        overflow-wrap: anywhere;
+        white-space: nowrap;
+        font-size: 9.5px;
+        letter-spacing: -0.02em;
         line-height: 1.05;
       }
       .focus-topbar .nav-tab .ic {
@@ -6354,9 +6355,9 @@
       .dev-modal-scroll { max-height: 55vh; }
     }
   </style>
-  <link rel="stylesheet" href="./packs-preview/packs.css?v=grid-3" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=shell-1" />
-  <link rel="stylesheet" href="./shop-preview/shop.css?v=scroll-1" />
+  <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-2" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-2" />
+  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-2" />
   <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-5" />
   <link rel="stylesheet" href="./profile-preview/profile.css" />
   <script>
@@ -6768,7 +6769,7 @@
       <div class="modal-head">
         <div style="display:flex;align-items:center;gap:8px;">
           <div class="modal-title">Крафт</div>
-          <span class="craft-limit-badge" id="craft-limit-badge">2 / 2</span>
+          <span class="craft-limit-badge" id="craft-limit-badge">10 / 10</span>
         </div>
         <button type="button" class="modal-close" id="craft-modal-close" aria-label="Закрыть">✕</button>
       </div>
@@ -7132,10 +7133,10 @@
   </div>
 
   <script type="module">
-    import { createShop } from './shop-preview/shop.js?v=host-art';
-    import { mountAlbum } from './album-preview/album.js?v=sticky-1';
+    import { createShop } from './shop-preview/shop.js?v=shell-2';
+    import { mountAlbum } from './album-preview/album.js?v=shell-2';
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-4';
-    import { upgradeCopy } from './upgrader-preview/copy.js?v=ux-playtest';
+    import { upgradeCopy } from './upgrader-preview/copy.js?v=shell-2';
     import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-2';
     import { createDuelDashboard } from './ui/duels.js?v=live-1';
     import * as THREE from './vendor/three.module.js?v=1';
@@ -11978,6 +11979,7 @@
         if (typeof data.globalOpenedPacks === 'number') {
           applyGlobalOpenedPacks(data.globalOpenedPacks);
         }
+        const prevCoins = coins;
         currentUser = { ...currentUser, ...data.user };
         if (typeof data.user.pityCount === 'number') setPityCount(data.user.pityCount);
 
@@ -11986,6 +11988,7 @@
         syncPackSceneForInventory();
         tabCollectionCount.textContent = pulledCards.length;
         renderProfileShowcase();
+        if (shopView?.classList.contains('active')) renderShop();
         const viewDataChanged = cardsChanged
           || prevShowcase !== JSON.stringify(showcaseIds)
           || prevLocks !== JSON.stringify(duelLockedIds);
@@ -11993,6 +11996,9 @@
           invalidateCardViews();
           if (collectionView.classList.contains('active')) renderCollection();
           if (upgradeView?.classList.contains('active') && typeof renderUpgradeView === 'function') renderUpgradeView();
+        } else if (prevCoins !== coins) {
+          upgradeDirty = true;
+          if (upgradeView?.classList.contains('active') && typeof updateUpgradeWheelUI === 'function') updateUpgradeWheelUI();
         }
       } catch {}
       finally { isSessionRefreshing = false; }
@@ -12571,7 +12577,9 @@
       albumPreview.update();
     }
 
+    let inspectReturnTab = null;
     function inspectFromCollection(item) {
+      inspectReturnTab = activeTabMode !== 'open' ? activeTabMode : null;
       pendingBatch = [];
       summaryBtn.hidden = true;
       batchIndex = 0;
@@ -12599,7 +12607,11 @@
       if (batchSelector) batchSelector.style.display = 'none';
       showRevealCallouts(item, { isNew: false });
       spawnDropCallouts(item, { isNew: false });
-      resetBtnLabel.textContent = packsCount > 0 ? `К пакам · ${packsCount}` : 'К пакам';
+      resetBtnLabel.textContent = inspectReturnTab === 'collection'
+        ? 'Назад в альбом'
+        : inspectReturnTab
+          ? 'Назад'
+          : (packsCount > 0 ? `К пакам · ${packsCount}` : 'К пакам');
       revealDock.classList.add('visible');
     }
 
@@ -12632,6 +12644,9 @@
       if (devModeActive && devOwnerVerified && m === 'account') {
         openDevMenu();
         return;
+      }
+      if (m === 'account' && typeof setAuthMode === 'function') {
+        setAuthMode('login');
       }
       document.getElementById('sound-popover')?.classList.remove('open');
       document.getElementById('notif-popover')?.classList.remove('open');
@@ -13073,6 +13088,7 @@
           else if (typeof data.user.packsCount === 'number') applyPackInventory(null, data.user.packsCount);
           dailyStreak = data.user.dailyStreak;
           lastDailyClaim = data.user.lastDailyClaim;
+          if (typeof data.user.pityCount === 'number') setPityCount(data.user.pityCount);
           reward = data.reward;
         } catch {
           if (currentUser?.id !== userId) return;
@@ -13941,7 +13957,10 @@
       if (pendingBatch.length > 1 && batchIndex < pendingBatch.length - 1) {
         showNextBatchCard();
       } else {
+        const ret = inspectReturnTab;
+        inspectReturnTab = null;
         preparePack();
+        if (ret && ret !== 'open') switchTab(ret);
       }
     });
 
@@ -14444,14 +14463,30 @@
       packInventory = normalizePackInventory(null, 3);
       packsCount = getTotalPackInventoryCount();
       pulledCards = [];
+      showcaseIds = [];
+      duelLockedIds = [];
+      totalOpenedCount = 0;
+      dailyStreak = 0;
+      lastDailyClaim = '';
+      refillAnchorMs = 0;
+      upgSelectedTargetId = null;
+      upgLastChance = 0;
+      if (typeof upgSelectedStakeUids !== 'undefined' && upgSelectedStakeUids?.clear) upgSelectedStakeUids.clear();
       localStorage.removeItem('prisma_coins');
       localStorage.removeItem('prisma_pulled_cards');
+      localStorage.removeItem('prisma_showcase');
+      localStorage.removeItem('prisma_duel_locked');
+      localStorage.removeItem('prisma_total_opened');
+      localStorage.removeItem('prisma_daily_streak');
+      localStorage.removeItem('prisma_last_daily');
+      localStorage.removeItem('prisma_refill_anchor');
       savePackInventoryLocal();
       coinsCountEl.textContent = coins;
       packsCountEl.textContent = packsCount;
       renderShop();
       renderCollection();
       applyLoggedInUser(null);
+      if (typeof renderUpgradeView === 'function') renderUpgradeView();
       playSFX('click', { volume: 0.4, reverb: 0.1 });
     });
 
@@ -15039,7 +15074,7 @@
             duelBtn.className = 'primary-btn';
             duelBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
             duelBtn.textContent = '⚔ Дуэль';
-            duelBtn.addEventListener('click', () => openDuelSetupModal(f.username));
+            duelBtn.addEventListener('click', () => startDuelInvite(f));
 
             const giftBtn = document.createElement('button');
             giftBtn.type = 'button';
@@ -16106,7 +16141,7 @@
         const data = await res.json();
         if (data.duel) {
           renderDuelArena(data.duel);
-          if (data.duel.status === 'declined' || data.duel.status === 'cancelled') {
+          if (data.duel.status === 'declined' || data.duel.status === 'cancelled' || data.duel.isMatchOver) {
             stopDuelPoll();
           }
         }
@@ -16199,13 +16234,17 @@
         }
         duelSurrenderArmedUntil = 0;
         const idToSurrender = activeDuelData.id;
+        duelExitBtn.disabled = true;
+        try {
+          await fetch('/api/duel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({ action: 'surrender', duelId: idToSurrender })
+          });
+        } catch {}
+        duelExitBtn.disabled = false;
         closeDuelArena(false);
-        fetch('/api/duel', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          keepalive: true,
-          body: JSON.stringify({ action: 'surrender', duelId: idToSurrender })
-        }).catch(() => {});
         return;
       }
       const shouldCancel = activeDuelData && activeDuelData.status === 'pending';
@@ -16290,8 +16329,14 @@
             if (!duelPollTimer) duelPollTimer = setInterval(pollActiveDuel, 1200);
           } else {
             duelResultBox.innerHTML = `<div class="duel-result-note" style="color:#f87171;">${data.error || 'Не удалось начать раунд'}</div>`;
+            duelActionBtn.disabled = false;
+            duelActionBtn.textContent = 'Следующий раунд';
           }
-        } catch {}
+        } catch {
+          duelResultBox.innerHTML = '<div class="duel-result-note" style="color:#f87171;">Ошибка сети — попробуй ещё раз</div>';
+          duelActionBtn.disabled = false;
+          duelActionBtn.textContent = 'Следующий раунд';
+        }
       }
     });
 
@@ -16468,10 +16513,16 @@
         if (cardToInspect) inspectFromCollection(cardToInspect);
         else switchTab('collection');
       } else if (n.type === 'duel_invite' || n.type === 'duel_accept' || n.type === 'duel_result' || n.type === 'duel_rematch') {
-        if (n.meta?.duelId && typeof openDuelModalById === 'function') {
-          openDuelModalById(n.meta.duelId);
+        if (n.meta?.duelId) {
+          fetch(`/api/duel?id=${encodeURIComponent(n.meta.duelId)}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((d) => {
+              if (d?.duel) openDuelArena(d.duel);
+              else switchTab('duels');
+            })
+            .catch(() => switchTab('duels'));
         } else {
-          switchTab('friends');
+          switchTab('duels');
         }
       } else if (n.type === 'friend_request' || n.type === 'friend_accept') {
         switchTab('friends');

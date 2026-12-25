@@ -168,7 +168,9 @@ export function createShop(root, { unitPrice, coinIcon, readBalance, readCapacit
         return;
       }
       dialog.close();
-      status.textContent = `${selected.name} · паков добавлено: ${result.bought}.`;
+      status.innerHTML = `${selected.name} · паков добавлено: ${result.bought}. <button type="button" class="store-button is-primary" style="margin-left:8px;min-height:28px;padding:3px 12px;font-size:12px;" data-go-packs>Открыть паки →</button>`;
+    } else if (control.dataset.goPacks !== undefined) {
+      document.getElementById('tab-open')?.click();
     }
   });
   sort.addEventListener('change', renderCatalog);

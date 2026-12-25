@@ -196,7 +196,8 @@ export default async function handler(req, res) {
       return res.status(200).json({
         user: sanitizeUser(updated[0]),
         reward,
-        streak: nextStreak
+        streak: nextStreak,
+        serverGameDay: today
       });
     }
 

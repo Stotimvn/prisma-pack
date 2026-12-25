@@ -13,6 +13,7 @@ import {
   readJsonBody,
   createNotification,
   getGlobalOpenedPacks,
+  getRequestGameDayString,
   normalizePackInventory,
   normalizePityCount,
   normalizeUpgradeRating,
@@ -31,8 +32,8 @@ export default async function handler(req, res) {
         getAuthUser(req),
         getGlobalOpenedPacks(sql)
       ]);
-      if (!user) return res.status(200).json({ user: null, globalOpenedPacks });
-      return res.status(200).json({ user: sanitizeUser(user), globalOpenedPacks });
+      if (!user) return res.status(200).json({ user: null, globalOpenedPacks, serverGameDay: getRequestGameDayString(req, 0) });
+      return res.status(200).json({ user: sanitizeUser(user), globalOpenedPacks, serverGameDay: getRequestGameDayString(req, 0) });
     }
 
     if (req.method !== 'POST') {
@@ -151,7 +152,7 @@ export default async function handler(req, res) {
       }
 
       const rows = await sql`
-        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, progress_version, pity_count, upgrade_rating, craft_usage_json, created_at
+        SELECT id, username, nickname, avatar, password_hash, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_cooldowns_json, duel_locked_ids_json, total_opened, packs_refill_at, progress_version, pity_count, upgrade_rating, craft_usage_json, created_at
         FROM users WHERE username = ${rawUsername} LIMIT 1
       `;
       const user = rows[0];
@@ -161,7 +162,7 @@ export default async function handler(req, res) {
 
       await createSession(user.id, res, req);
       const globalOpenedPacks = await getGlobalOpenedPacks(sql);
-      return res.status(200).json({ user: sanitizeUser(user), globalOpenedPacks });
+      return res.status(200).json({ user: sanitizeUser(user), globalOpenedPacks, serverGameDay: getRequestGameDayString(req, 0) });
     }
 
     if (action === 'logout') {
@@ -207,11 +208,11 @@ export default async function handler(req, res) {
       await createSession(user.id, res, req);
 
       const updated = await sql`
-        SELECT id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_locked_ids_json, total_opened, packs_refill_at, progress_version, pity_count, upgrade_rating, craft_usage_json, created_at
+        SELECT id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json, showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json, referral_count, duel_cooldowns_json, duel_locked_ids_json, total_opened, packs_refill_at, progress_version, pity_count, upgrade_rating, craft_usage_json, created_at
         FROM users WHERE id = ${user.id} LIMIT 1
       `;
       const globalOpenedPacks = await getGlobalOpenedPacks(sql);
-      return res.status(200).json({ user: sanitizeUser(updated[0]), recoveryCode: nextRecoveryCode, globalOpenedPacks });
+      return res.status(200).json({ user: sanitizeUser(updated[0]), recoveryCode: nextRecoveryCode, globalOpenedPacks, serverGameDay: getRequestGameDayString(req, 0) });
     }
 
     return res.status(400).json({ error: 'Неизвестное действие' });

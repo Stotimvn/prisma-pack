@@ -663,11 +663,12 @@ export async function getAuthUser(req, retryRefill = true) {
   if (!u) return null;
 
   // Серверное накопление бесплатных паков в оффлайне (до 3 штук, +1 каждые 10 мин)
+  // Выполняем только на GET-запросах, чтобы не ломать progress_version на мутирующих POST-запросах
   let packInventory = normalizePackInventory(u.pack_inventory_json, Number(u.packs_count) || 0);
   let curPacks = packInventoryTotal(packInventory);
   u.packs_count = curPacks;
   u.pack_inventory_json = packInventory;
-  if (curPacks < FREE_PACK_STACK_MAX) {
+  if (req.method === 'GET' && curPacks < FREE_PACK_STACK_MAX) {
     const now = Date.now();
     const anchorMs = u.packs_refill_at ? new Date(u.packs_refill_at).getTime() : 0;
     if (!anchorMs || anchorMs > now) {

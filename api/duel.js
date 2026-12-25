@@ -231,7 +231,8 @@ export default async function handler(req, res) {
 
     if (req.method === 'GET') {
       const mode = req.query?.mode ? String(req.query.mode) : '';
-      const duelId = req.query?.id ? Number(req.query.id) : 0;
+      const rawId = req.query?.id ? Number(req.query.id) : 0;
+      const duelId = Number.isInteger(rawId) && rawId > 0 ? rawId : 0;
 
       if (mode === 'stats') {
         res.setHeader('Cache-Control', 'private, no-store');
@@ -522,7 +523,8 @@ export default async function handler(req, res) {
       }
 
       if (action === 'accept') {
-        const duelId = Number(body.duelId);
+        const rawDuelId = Number(body.duelId);
+        const duelId = Number.isInteger(rawDuelId) && rawDuelId > 0 ? rawDuelId : 0;
         if (!duelId) return res.status(400).json({ error: 'Неверный ID дуэли' });
 
         const preBundle = await fetchDuelWithUsers(sql, duelId);
@@ -530,15 +532,34 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Приглашение уже устарело или отменено' });
         }
 
-        const p1Unlocked = filterUnlockedDuelCards(preBundle.p1.cards_json, preBundle.p1.duel_locked_ids_json);
-        const p2Unlocked = filterUnlockedDuelCards(preBundle.p2.cards_json, preBundle.p2.duel_locked_ids_json);
+        // Исключаем карты, уже стоящие в ставках других активных дуэлей игроков
+        const activeStakeRows = await sql`
+          SELECT p1_id, p2_id, p1_stake_uid, p2_stake_uid
+          FROM duels
+          WHERE NOT is_match_over AND status IN ('active', 'resolved', 'resolving')
+            AND (p1_id = ${preBundle.p1.id} OR p2_id = ${preBundle.p1.id}
+              OR p1_id = ${preBundle.p2.id} OR p2_id = ${preBundle.p2.id})
+        `;
+        const stakedUidsFor = (uid) => new Set(
+          activeStakeRows.flatMap((r) => [
+            Number(r.p1_id) === Number(uid) ? r.p1_stake_uid : null,
+            Number(r.p2_id) === Number(uid) ? r.p2_stake_uid : null
+          ]).filter(Boolean)
+        );
+        const p1Staked = stakedUidsFor(preBundle.p1.id);
+        const p2Staked = stakedUidsFor(preBundle.p2.id);
+        const p1Pool = (Array.isArray(preBundle.p1.cards_json) ? preBundle.p1.cards_json : []).filter((c) => !p1Staked.has(c?.uid));
+        const p2Pool = (Array.isArray(preBundle.p2.cards_json) ? preBundle.p2.cards_json : []).filter((c) => !p2Staked.has(c?.uid));
+
+        const p1Unlocked = filterUnlockedDuelCards(p1Pool, preBundle.p1.duel_locked_ids_json);
+        const p2Unlocked = filterUnlockedDuelCards(p2Pool, preBundle.p2.duel_locked_ids_json);
         if (p1Unlocked.length < 3 || p2Unlocked.length < 3) {
           return res.status(400).json({ error: 'У одного из игроков меньше 3 незащищённых карт для дуэли' });
         }
 
         // Раздаём обоим по 3 случайные незащищённые карты со сбалансированной суммарной силой ~600
-        const p1Dealt = dealBalancedDuelHand(preBundle.p1.cards_json, 600, 3, preBundle.p1.duel_locked_ids_json);
-        const p2Dealt = dealBalancedDuelHand(preBundle.p2.cards_json, 600, 3, preBundle.p2.duel_locked_ids_json);
+        const p1Dealt = dealBalancedDuelHand(p1Pool, 600, 3, preBundle.p1.duel_locked_ids_json);
+        const p2Dealt = dealBalancedDuelHand(p2Pool, 600, 3, preBundle.p2.duel_locked_ids_json);
 
         const updated = await sql`
           UPDATE duels
@@ -802,6 +823,21 @@ export default async function handler(req, res) {
           const winnerId = p1Committed ? Number(duel.p1_id) : Number(duel.p2_id);
           const p1Score = Number(duel.p1_score || 0) + Number(p1Committed);
           const p2Score = Number(duel.p2_score || 0) + Number(p2Committed);
+          // Списываем 1 случайную карту с руки проспавшего игрока, чтобы размер рук оставался равным
+          const afkHand = [...(Array.isArray(p1Committed ? duel.p2_hand_json : duel.p1_hand_json)
+            ? (p1Committed ? duel.p2_hand_json : duel.p1_hand_json)
+            : [])];
+          if (afkHand.length > 0) {
+            const dropIdx = Math.floor(Math.random() * afkHand.length);
+            afkHand.splice(dropIdx, 1);
+            if (p1Committed) {
+              await sql`UPDATE duels SET p2_hand_json = ${JSON.stringify(afkHand)}::jsonb WHERE id = ${duelId}`;
+              duel.p2_hand_json = afkHand;
+            } else {
+              await sql`UPDATE duels SET p1_hand_json = ${JSON.stringify(afkHand)}::jsonb WHERE id = ${duelId}`;
+              duel.p1_hand_json = afkHand;
+            }
+          }
           await settleDuel(sql, duel, {
             winnerId, matchWinnerId: p1Score >= 2 || p2Score >= 2 ? winnerId : null,
             p1Score, p2Score, note: 'Победа в раунде по таймеру'

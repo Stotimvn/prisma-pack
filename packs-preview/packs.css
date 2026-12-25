@@ -15,7 +15,7 @@
 .pk-stage {
   position: fixed;
   z-index: 16;
-  top: 84px;
+  top: 90px;
   bottom: 24px;
   left: clamp(16px, 3vw, 48px);
   right: calc(min(440px, 36vw) + clamp(16px, 5vw, 84px) + 24px);
