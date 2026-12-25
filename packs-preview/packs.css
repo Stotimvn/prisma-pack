@@ -47,6 +47,12 @@
   border: 1px solid rgba(148, 163, 184, 0.16);
   background: #0D1320;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+#pk-console.is-leaving {
+  transform: translateX(calc(100% + 64px));
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Layer 2 — HeaderRow */
@@ -299,6 +305,9 @@
     margin: 0 auto;
     padding: 14px;
     gap: 10px;
+  }
+  #pk-console.is-leaving {
+    transform: translateY(calc(100% + 64px));
   }
   #pk-console .pack-series-title { font-size: 14.5px; }
   .pk-pity { padding: 8px 10px; }

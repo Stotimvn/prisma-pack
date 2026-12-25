@@ -32,8 +32,8 @@
   </script>
   <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg" />
   <link rel="preload" href="./ui/fonts/golos-text.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="stylesheet" href="./ui/tokens.css?v=ux-playtest" />
-  <link rel="stylesheet" href="./ui/social.css?v=live-1" />
+  <link rel="stylesheet" href="./ui/tokens.css?v=shell-1" />
+  <link rel="stylesheet" href="./ui/social.css?v=shell-1" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     button, a, [role="button"] { touch-action: manipulation; }
@@ -1978,7 +1978,7 @@
     .panel-view {
       position: fixed;
       inset: 72px 16px 20px 16px;
-      max-width: 1480px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -2751,9 +2751,31 @@
 
     /* --- МАГАЗИН (R6 SIEGE COVERFLOW-КАРУСЕЛЬ: ВСЕ ПАКЕТЫ ВИДНЫ СРАЗУ, БЕЗ СКРОЛЛА НА WINDOWS) --- */
     #shop-view {
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-top: 6px;
+      padding-bottom: 24px;
+    }
+
+    #album-view {
       overflow: hidden;
-      padding-top: 4px;
-      padding-bottom: 8px;
+      padding-bottom: 12px;
+    }
+    #album-view > #album-preview {
+      flex: 1 1 0;
+      height: 100%;
+      max-height: 100%;
+    }
+    @media (max-width: 760px) {
+      #album-view {
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+      #album-view > #album-preview {
+        flex: 0 0 auto;
+        height: auto;
+        max-height: none;
+      }
     }
 
     .shop-grid {
@@ -6332,10 +6354,10 @@
       .dev-modal-scroll { max-height: 55vh; }
     }
   </style>
-  <link rel="stylesheet" href="./packs-preview/packs.css?v=grid-2" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=ux-playtest" />
-  <link rel="stylesheet" href="./shop-preview/shop.css" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-4" />
+  <link rel="stylesheet" href="./packs-preview/packs.css?v=grid-3" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-1" />
+  <link rel="stylesheet" href="./shop-preview/shop.css?v=scroll-1" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-5" />
   <link rel="stylesheet" href="./profile-preview/profile.css" />
   <script>
     if (document.documentElement.dataset.packLayout === 'local') {
@@ -7111,7 +7133,7 @@
 
   <script type="module">
     import { createShop } from './shop-preview/shop.js?v=host-art';
-    import { mountAlbum } from './album-preview/album.js?v=host-art';
+    import { mountAlbum } from './album-preview/album.js?v=sticky-1';
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-4';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=ux-playtest';
     import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-2';
@@ -10837,8 +10859,10 @@
 
     function updateBatchSelectorUI() {
       const visible = stage === 'pack' && activeTabMode === 'open';
+      const leaving = stage === 'auto_opening' && activeTabMode === 'open';
       const hasMultipleSeries = SERIES_ORDER.filter((id) => getPackInventoryCount(id) > 0).length > 1;
-      packConsole.hidden = !visible;
+      packConsole.classList.toggle('is-leaving', leaving);
+      packConsole.hidden = !visible && !leaving;
       if (visible) measurePackStage();
       packOdds.hidden = !visible;
       seriesPrevBtn.classList.toggle('hidden', !visible || !hasMultipleSeries);
@@ -11481,24 +11505,33 @@
         pRotX += (0.04 - pRotX) * 0.18;
         pRotY += (0 - pRotY) * 0.18;
         const isHigh = pendingCard.tier === 'epic' || pendingCard.tier === 'legendary';
+        const centerScale = Math.min(1, Math.max(packFit, 0.88));
+        packGroup.position.x += (0 - packGroup.position.x) * 0.22;
 
         if (autoOpenElapsed < 0.28) {
           const k = autoOpenElapsed / 0.28;
           const easeIn = k * k;
           const trem = (Math.random() - 0.5) * k * (isHigh ? 0.055 : 0.024);
           packGroup.rotation.set(pRotX - easeIn * 0.08, pRotY, trem);
-          packGroup.position.y = PACK_BASE_Y - easeIn * 0.15;
-          // Мягкий «вдох» (squash & stretch) перед разрывом фольги
-          packGroup.scale.set(1 + easeIn * 0.045, 1 - easeIn * 0.05, 1);
+          packGroup.position.y += ((0.04 - easeIn * 0.12) - packGroup.position.y) * 0.22;
+          // Мягкий «вдох» (squash & stretch) и плавный выход в центр перед разрывом фольги
+          const tx = (1 + easeIn * 0.045) * centerScale;
+          const ty = (1 - easeIn * 0.05) * centerScale;
+          packGroup.scale.set(
+            packGroup.scale.x + (tx - packGroup.scale.x) * 0.25,
+            packGroup.scale.y + (ty - packGroup.scale.y) * 0.25,
+            packGroup.scale.z + (centerScale - packGroup.scale.z) * 0.25
+          );
           seamGlowMat.opacity = k * 0.6;
         } else {
           const p = Math.min(1, (autoOpenElapsed - 0.28) / 0.54);
           const easeTear = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          packGroup.position.y += (0.04 - packGroup.position.y) * 0.25;
           // Плавный возврат масштаба в упругий натяг
           packGroup.scale.set(
-            packGroup.scale.x + (1 - packGroup.scale.x) * 0.22,
-            packGroup.scale.y + (1.02 - packGroup.scale.y) * 0.22,
-            1
+            packGroup.scale.x + (centerScale - packGroup.scale.x) * 0.22,
+            packGroup.scale.y + (centerScale * 1.02 - packGroup.scale.y) * 0.22,
+            centerScale
           );
           visualTear = easeTear;
           deformFoilTear(visualTear, t);

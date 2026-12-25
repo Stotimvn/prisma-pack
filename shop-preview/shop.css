@@ -33,10 +33,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
   align-items: center;
-  min-height: 200px;
+  min-height: 172px;
   isolation: isolate;
-  margin-top: 16px;
-  padding: 19px clamp(48px, 8vw, 105px);
+  margin-top: 12px;
+  padding: 14px clamp(48px, 8vw, 105px);
   overflow: hidden;
   border: 1px solid #39435a;
   border-radius: var(--ui-radius-lg);
@@ -47,7 +47,7 @@
 .store-hero-copy { z-index: 1; min-width: 0; }
 .store-hero h2 { font-size: clamp(19px, 3vw, 31px); line-height: 1.1; letter-spacing: -.03em; text-wrap: balance; }
 .store-hero p { font-size: var(--ui-text-sm); line-height: 1.4; margin: 7px 0 14px; color: #e0e7f3; }
-.store-hero-art { position: relative; height: 160px; pointer-events: none; }
+.store-hero-art { position: relative; height: 138px; pointer-events: none; }
 .store-hero-art img { position: absolute; top: 50%; left: 50%; width: clamp(67px, 10.2vw, 125px); transform: translate(-50%, -50%); filter: drop-shadow(0 10px 12px #0009); }
 .store-hero-art img:nth-child(1) { transform: translate(-99%, -44%) rotate(-16deg) scale(.9); }
 .store-hero-art img:nth-child(2) { transform: translate(-3%, -44%) rotate(15deg) scale(.9); }
@@ -86,8 +86,8 @@
   grid-template-columns: minmax(70px, .72fr) minmax(0, 1fr);
   align-items: center;
   gap: clamp(7px, 1vw, 15px);
-  min-height: 194px;
-  padding: clamp(9px, 1.4vw, 16px);
+  min-height: 170px;
+  padding: clamp(9px, 1.3vw, 15px);
   background: linear-gradient(135deg, var(--shop-card), #101826);
   border: 1px solid var(--shop-border);
   border-radius: var(--ui-radius-md);

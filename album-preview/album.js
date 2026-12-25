@@ -52,12 +52,20 @@ export function mountAlbum(root, game) {
       </div>
       <div data-dialog-body></div>
     </dialog>
+    <div class="ap-card-popover" id="ap-card-popover" role="dialog" aria-label="Действия с картой" hidden></div>
   `;
 
   const find = (query) => root.querySelector(query);
   const dialog = find('.ap-dialog');
+  const popover = find('#ap-card-popover');
   const grid = find('.ap-grid');
   const status = find('.ap-status');
+
+  function closePopover() {
+    if (!popover || popover.hidden) return;
+    popover.hidden = true;
+    popover.innerHTML = '';
+  }
 
   function syncSelection() {
     const ownedVisible = visible.filter((card) => groups.has(card.id));
@@ -195,30 +203,43 @@ export function mountAlbum(root, game) {
     if (!copies) return;
     const item = game.best(copies);
     opener = trigger;
-    find('#ap-dialog-title').textContent = item.name;
-    find('[data-dialog-body]').innerHTML = `
-      <div class="ap-detail">
-        ${cardArt(item)}
-        <div>
-          <p>${escape(item.rarity)} · ${escape(item.stat.replace('VIBE', 'СИЛА'))} · ×${copies.length}</p>
-          <p><strong>${escape(item.move1[0])}</strong><br>${escape(item.move1[2])}</p>
-          <div class="ap-dialog-actions">
-            <button type="button" class="ap-button" data-pin="${id}"></button>
-            <button type="button" class="ap-button" data-shield="${id}"></button>
-            <button type="button" class="ap-button" data-3d="${id}">Посмотреть в 3D</button>
-          </div>
-        </div>
+    popover.innerHTML = `
+      <div class="ap-pop-head">
+        <strong>${escape(item.name)}</strong>
+        <button type="button" class="ap-pop-close" data-pop-close aria-label="Закрыть">×</button>
+      </div>
+      <div class="ap-pop-meta">${escape(item.rarity)} · ${escape(item.stat.replace('VIBE', 'СИЛА'))} · ×${copies.length}</div>
+      <div class="ap-pop-desc"><strong>${escape(item.move1[0])}</strong><br>${escape(item.move1[2])}</div>
+      <div class="ap-pop-actions">
+        <button type="button" class="ap-button" data-pin="${id}"></button>
+        <button type="button" class="ap-button" data-shield="${id}"></button>
+        <button type="button" class="ap-button" data-3d="${id}">Посмотреть в 3D</button>
       </div>`;
-    const pin = find('[data-pin]');
-    const shield = find('[data-shield]');
+    const pin = popover.querySelector('[data-pin]');
+    const shield = popover.querySelector('[data-shield]');
     const sync = () => {
       pin.textContent = game.isPinned(id) ? 'Убрать с витрины' : 'На витрину';
       shield.textContent = game.isShielded(id) ? 'Снять защиту' : 'Защитить от дуэли';
     };
     pin.addEventListener('click', () => { game.togglePin(id); sync(); });
     shield.addEventListener('click', () => { game.toggleShield(id); sync(); });
+    popover.querySelector('[data-pop-close]').addEventListener('click', closePopover);
     sync();
-    dialog.showModal();
+
+    popover.hidden = false;
+    const rect = trigger.getBoundingClientRect();
+    const popRect = popover.getBoundingClientRect();
+    const pad = 12;
+    let left = rect.right + 10;
+    if (left + popRect.width > window.innerWidth - pad) {
+      left = rect.left - popRect.width - 10;
+    }
+    if (left < pad) {
+      left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, rect.left + (rect.width - popRect.width) / 2));
+    }
+    const top = Math.max(76, Math.min(window.innerHeight - popRect.height - pad, rect.top));
+    popover.style.left = `${Math.round(left)}px`;
+    popover.style.top = `${Math.round(top)}px`;
   }
 
   function openDelete(trigger) {
@@ -307,9 +328,19 @@ export function mountAlbum(root, game) {
     }
     if (data['3d']) {
       const copy = game.best(groups.get(data['3d']) || []);
-      dialog.close();
+      closePopover();
+      if (dialog.open) dialog.close();
       if (copy) game.inspect(copy);
     }
+  });
+  grid.addEventListener('scroll', closePopover, { passive: true });
+  document.addEventListener('pointerdown', (event) => {
+    if (popover.hidden) return;
+    if (popover.contains(event.target) || event.target.closest('.ap-card-open')) return;
+    closePopover();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closePopover();
   });
   return { update };
 }

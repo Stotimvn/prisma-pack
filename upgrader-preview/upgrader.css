@@ -109,7 +109,7 @@
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  min-height: 296px;
+  min-height: 326px;
 }
 .up-preview .upg-showcase-card.has-card {
   border-color: var(--panel-glow, rgba(251, 191, 36, 0.55));
@@ -166,14 +166,17 @@
 .up-stake-grid-6 {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  padding: 14px 16px 16px;
+  gap: 12px;
+  padding: 14px 18px 18px;
   flex: 1;
   align-content: center;
+  width: 100%;
 }
 .up-stake-slot-empty {
-  aspect-ratio: 63 / 82;
-  border-radius: 11px;
+  width: 100%;
+  aspect-ratio: 63 / 86;
+  min-height: 112px;
+  border-radius: 12px;
   border: 1.5px dashed rgba(148, 163, 184, 0.25);
   background: rgba(255, 255, 255, 0.025);
   color: #94a3b8;
@@ -198,8 +201,10 @@
 .up-stake-slot-empty span { font-size: 20px; font-weight: 400; line-height: 1; opacity: 0.7; }
 .up-preview-stake-card {
   position: relative;
-  aspect-ratio: 63 / 82;
-  border-radius: 11px;
+  width: 100%;
+  aspect-ratio: 63 / 86;
+  min-height: 112px;
+  border-radius: 12px;
   border: 1px solid rgba(251, 191, 36, 0.45);
   background: #0d1524;
   overflow: hidden;
@@ -268,7 +273,7 @@
   padding: 16px;
 }
 .up-preview #upgrade-target-slot {
-  width: 124px;
+  width: 144px;
   aspect-ratio: 63 / 88;
   border-radius: 13px;
   border: 1.5px dashed rgba(245, 158, 11, 0.65);
