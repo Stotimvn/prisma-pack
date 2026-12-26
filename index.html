@@ -10500,8 +10500,8 @@
               hCol = coldPal * (0.12 + mirrorBand * 0.56 + glareSpot * 0.18) * textGuard + coldPal * (border * 0.75 + edgeGlow * 0.14);
             }
 
-            hCol *= fMask * uLabStrength * 0.65;
-            gl_FragColor = vec4(hCol, clamp(length(hCol) * 0.85, 0.0, 0.88));
+            hCol *= fMask * uLabStrength * 0.92;
+            gl_FragColor = vec4(hCol, 1.0);
             return;
           }
 
@@ -10546,6 +10546,90 @@
     const cardHoloMesh = new THREE.Mesh(createNormalizedFaceGeo(cardShape, cardW, cardH), cardHoloMat);
     cardHoloMesh.position.z = 0.022;
     cardGroup.add(cardHoloMesh);
+
+    // Слой поношенности из Лаборатории (линейные царапины GGX + матовые затёртости поверх карты)
+    const cardWearMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uWear: cardHoloUniforms.uWear,
+        uSeed: cardHoloUniforms.uSeed,
+        uTilt: cardHoloUniforms.uTilt
+      },
+      transparent: true,
+      depthWrite: false,
+      vertexShader: `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform float uWear;
+        uniform float uSeed;
+        uniform vec2 uTilt;
+        varying vec2 vUv;
+
+        float hash12_w(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
+        }
+        float noise_w(vec2 p) {
+          vec2 i = floor(p); vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash12_w(i), hash12_w(i + vec2(1.0, 0.0)), u.x),
+                     mix(hash12_w(i + vec2(0.0, 1.0)), hash12_w(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+
+        void main() {
+          if (uWear <= 0.01) discard;
+          vec2 p = vUv * vec2(1.0, 1.39);
+          float sVal = 0.0;
+          vec2 sTan = vec2(1.0, 0.0);
+
+          // 14 линейных микро-царапин (без круговых), вспыхивающих под углом света
+          for (int i = 0; i < 14; i++) {
+            float fi = float(i) + uSeed * 31.0;
+            float thresh = float(i) / 14.0;
+            if (uWear < thresh * 0.85) continue;
+            vec2 a = vec2(0.08 + 0.84 * hash12_w(vec2(fi, 1.7)), 0.06 + 0.88 * hash12_w(vec2(fi, 3.1))) * vec2(1.0, 1.39);
+            float ang = hash12_w(vec2(fi, 5.3)) * 6.28318;
+            float len = 0.12 + 0.34 * hash12_w(vec2(fi, 7.9));
+            vec2 dir = vec2(cos(ang), sin(ang));
+            vec2 b = a + dir * len;
+            vec2 pa = p - a, ba = b - a;
+            float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+            float dist = length(pa - ba * h);
+            float w = 0.0012 + 0.0016 * uWear;
+            float line = smoothstep(w, w * 0.15, dist) * (0.4 + 0.6 * sin(h * 3.14159));
+            if (line > sVal) {
+              sVal = line;
+              sTan = dir;
+            }
+          }
+
+          // Затёртости и матовая потрёпанность
+          float scuff = noise_w(vUv * vec2(6.5, 9.0) + uSeed * 11.3) * 0.65 + noise_w(vUv * vec2(18.0, 25.0)) * 0.35;
+          float edgeDist = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
+          float edgeWear = (1.0 - smoothstep(0.0, 0.12, edgeDist)) * 0.35;
+          float scuffMask = smoothstep(0.75 - uWear * 0.55, 0.98 - uWear * 0.35, scuff + edgeWear) * uWear * 0.52;
+
+          // Анизотропный блик царапин от наклона карты
+          vec2 lightVec = normalize(vec2(0.55 - uTilt.x * 1.4, 0.65 - uTilt.y * 1.4));
+          float aniso = pow(1.0 - abs(dot(sTan, lightVec)), 6.0);
+          float glint = sVal * (0.35 + 1.45 * aniso);
+
+          vec3 col = mix(vec3(0.76, 0.74, 0.70), vec3(1.0, 0.99, 0.95), clamp(glint * 1.2, 0.0, 1.0));
+          float alpha = clamp(scuffMask + glint * 0.85, 0.0, 0.88);
+          if (alpha < 0.01) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `
+    });
+    const cardWearMesh = new THREE.Mesh(createNormalizedFaceGeo(cardShape, cardW, cardH), cardWearMat);
+    cardWearMesh.position.z = 0.024;
+    cardWearMesh.visible = false;
+    cardGroup.add(cardWearMesh);
 
     // 3D-слой «выхода за рамку» чуть впереди лицевой стороны для Epic / Legendary
     const cardPopoutMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 1, depthWrite: false });
@@ -10719,6 +10803,7 @@
       cardHoloUniforms.uLabMode.value = s3Recipe ? s3Recipe.holoMode : -1.0;
       cardHoloUniforms.uLabStrength.value = s3Recipe ? s3Recipe.holoStrength : 1.0;
       cardHoloMesh.visible = s3Recipe ? (s3Recipe.holoMode >= 0) : (tierNum >= 2);
+      cardWearMesh.visible = cardHoloUniforms.uWear.value > 0.01;
       nyFrameMesh.visible = Boolean(s3Recipe?.nyFrame);
       fx3dSnowGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 1);
       fx3dChampagneGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 3);
@@ -11953,6 +12038,7 @@
         const frontFacing = Math.max(0, Math.cos(cRotY));
         const spinBoost = Math.min(1, (Math.abs(cVelY) + Math.abs(cVelX)) * 18);
         cardHoloMesh.visible = (cardHoloUniforms.uLabMode.value >= 0 || (cardHoloUniforms.uLabMode.value < -0.5 && cardHoloUniforms.uTier.value > 0)) && frontFacing > 0.08;
+        cardWearMesh.visible = cardHoloUniforms.uWear.value > 0.01 && frontFacing > 0.08;
         cardPopoutMesh.visible = (pendingCard && !isNo3dPatternCard(pendingCard) && getCardSeries(pendingCard) !== 's3' && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary')) && frontFacing > 0.08;
 
         if (fx3dSnowGroup.visible) {
