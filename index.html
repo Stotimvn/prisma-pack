@@ -7582,7 +7582,7 @@
       s3_12: './art/s3_12.jpg?v=1',
       cardback: './art/card-back.jpg',
       cardback_s2: './art/card-back-s2.jpg?v=1',
-      cardback_s3: './art/card-back-s3.jpg?v=1'
+      cardback_s3: './art/card-back-s3.jpg?v=2'
     };
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
@@ -9122,7 +9122,9 @@
       g.fillStyle = 'rgba(255, 255, 255, 0.72)';
       g.font = "500 12px 'Golos Text', sans-serif";
       const footerLeftX = 36 + starsCount * 20 + 8;
-      g.fillText('Мусор Дроп', footerLeftX, 740);
+      const cardSeriesFooter = getCardSeries(card);
+      const seriesFooterName = cardSeriesFooter === 's3' ? 'Жёлтый Снег' : (cardSeriesFooter === 's2' ? 'Свалка Игрушек' : 'Мусор Дроп');
+      g.fillText(seriesFooterName, footerLeftX, 740);
 
       if (typeof card.floatVal === 'number') {
         const isIdeal = card.floatVal <= 0.05;
@@ -10377,7 +10379,9 @@
       uTier: { value: 0 }, // 0=common/rare (без блёсток), 2=epic, 3=legendary
       uWear: { value: 0 },
       uSeed: { value: 0.17 },
-      uNo3dPattern: { value: 0.0 }
+      uNo3dPattern: { value: 0.0 },
+      uLabMode: { value: -1.0 },
+      uLabStrength: { value: 1.0 }
     };
     const cardHoloMat = new THREE.ShaderMaterial({
       uniforms: cardHoloUniforms,
@@ -10398,6 +10402,8 @@
         uniform float uWear;
         uniform float uSeed;
         uniform float uNo3dPattern;
+        uniform float uLabMode;
+        uniform float uLabStrength;
         varying vec2 vUv;
 
         vec3 rainbow(float t) {
@@ -10408,6 +10414,12 @@
           p = fract(p * vec2(123.34, 456.21) + uSeed * 13.7);
           p += dot(p, p + 45.32);
           return fract(p.x * p.y);
+        }
+
+        float hash12_lab(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.x + p3.y) * p3.z);
         }
 
         // Органические проплешины облезания блёсток и фольги при износе (Voronoi + зерно)
@@ -10431,11 +10443,69 @@
         }
 
         void main() {
-          if (uTier < 1.5) discard;
-
           vec2 uv = vUv;
           float fMask = foilMask(uv);
           if (fMask < 0.02) discard;
+
+          if (uLabMode > -0.5) {
+            vec2 edge = min(uv, 1.0 - uv);
+            float border = 1.0 - smoothstep(0.016, 0.036, min(edge.x, edge.y * 1.39));
+            vec2 glarePos = vec2(0.5 - uTilt.x * 0.65, 0.5 - uTilt.y * 0.65);
+            float dGlare = length((uv - glarePos) * vec2(1.0, 1.35));
+            float glareSpot = exp(-dGlare * dGlare * 4.2);
+            float textGuard = mix(0.42, 1.0, smoothstep(0.10, 0.34, uv.y));
+            vec3 hCol = vec3(0.0);
+
+            if (uLabMode < 2.5) {
+              // 2: VMAX Diagonal
+              float diagA = uv.x * 0.75 + uv.y * 0.66 + uTilt.x * 0.95 + uTilt.y * 0.55;
+              float bands = pow(0.5 + 0.5 * sin(diagA * 28.0), 4.0);
+              vec3 rb = rainbow(diagA * 0.95 + 0.1);
+              hCol = rb * (0.14 + bands * 0.52 + glareSpot * 0.25) * textGuard + rb * border * 0.60;
+            } else if (uLabMode < 4.5) {
+              // 4: VSTAR Cosmos
+              vec2 p = (uv - 0.5) * vec2(1.0, 1.39);
+              float swirl = sin(length(p) * 14.0 - uTilt.x * 4.0 + atan(p.y, p.x) * 2.0);
+              vec2 s1 = uv * vec2(44.0, 62.0) + uTilt * 3.8;
+              float starDot = smoothstep(0.32, 0.04, length(fract(s1) - 0.5));
+              float stars = pow(hash12_lab(floor(s1)), 15.0) * starDot * (0.55 + 1.45 * glareSpot);
+              vec3 cosCol = mix(vec3(0.32, 0.55, 0.95), rainbow(swirl * 0.22 + uTilt.x * 0.9), 0.55);
+              hCol = cosCol * (0.12 + 0.30 * (0.5 + 0.5 * swirl) + glareSpot * 0.22) * textGuard + vec3(0.92, 0.96, 1.0) * (stars * 1.15 * textGuard + border * 0.55);
+            } else if (uLabMode < 9.5) {
+              // 9: Halo Wave Foil
+              float wave = sin(uv.y * 18.0 + sin(uv.x * 10.0) * 1.4 + uTilt.x * 5.0 + uTime * 0.8);
+              float sheen = pow(0.5 + 0.5 * wave, 4.0);
+              vec3 wCol = mix(vec3(0.36, 0.82, 1.0), vec3(0.84, 0.45, 1.0), 0.5 + 0.5 * cos(uv.x * 4.0 + uTilt.x * 2.0));
+              hCol = wCol * (0.14 + sheen * 0.52 + glareSpot * 0.20) * textGuard + wCol * border * 0.58;
+            } else if (uLabMode < 13.5) {
+              // 13: Chrome Refractor
+              float curve = uv.x * 0.85 + sin(uv.y * 3.14159) * 0.22 + uTilt.x * 1.15 + uTilt.y * 0.35;
+              vec3 refr = rainbow(curve * 0.75);
+              float mirrorBand = exp(-pow(fract(curve * 0.65 + 0.5) - 0.5, 2.0) * 14.0);
+              hCol = refr * (0.14 + mirrorBand * 0.56 + glareSpot * 0.16) * textGuard + refr * border * 0.55;
+            } else if (uLabMode < 16.5) {
+              // 16: Crimson Gold
+              float phase = uv.x * 1.35 + uv.y * 0.95 + uTilt.x * 1.4 - uTilt.y * 0.9 + uTime * 0.22;
+              float sheen = pow(max(0.0, sin(phase * 3.14159)), 6.0);
+              float bevel = smoothstep(0.016, 0.042, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.042, 0.068, min(edge.x, edge.y * 1.39)));
+              vec3 crimGold = mix(vec3(0.92, 0.20, 0.32), vec3(1.0, 0.82, 0.32), smoothstep(0.15, 0.85, sheen + 0.35 * sin(phase * 1.5) + 0.35));
+              hCol = crimGold * (0.12 + sheen * 0.48) * textGuard + vec3(1.0, 0.84, 0.38) * (bevel * (0.45 + 0.65 * sheen) + border * 0.75);
+            } else {
+              // 17: Glacier Chrome
+              float curve = uv.x * 0.88 + sin(uv.y * 3.14159) * 0.20 + uTilt.x * 1.2 + uTilt.y * 0.35 + uTime * 0.14;
+              float mirrorBand = exp(-pow(fract(curve * 0.7 + 0.5) - 0.5, 2.0) * 16.0);
+              float edgeGlow = pow(1.0 - smoothstep(0.0, 0.24, min(edge.x, edge.y * 1.39)), 2.0);
+              vec3 coldPal = mix(vec3(0.76, 0.91, 1.0), vec3(0.96, 0.98, 1.0), mirrorBand);
+              coldPal = mix(coldPal, vec3(0.68, 0.78, 1.0), edgeGlow * 0.55);
+              hCol = coldPal * (0.12 + mirrorBand * 0.56 + glareSpot * 0.18) * textGuard + coldPal * (border * 0.75 + edgeGlow * 0.14);
+            }
+
+            hCol *= fMask * uLabStrength * 0.65;
+            gl_FragColor = vec4(hCol, clamp(length(hCol) * 0.85, 0.0, 0.88));
+            return;
+          }
+
+          if (uTier < 1.5) discard;
 
           // Маска внешней рамки (для особо яркого перелива радужной каймы!)
           float edgeDist = min(min(uv.x, 1.0 - uv.x), min(uv.y, 1.0 - uv.y));
@@ -10546,6 +10616,88 @@
     cornerFlareSprite.scale.set(0.95, 0.95, 1);
     cardGroup.add(cornerFlareSprite);
 
+    // Новогодняя 3D-рамка и 3D-эффекты из Лаборатории для Серии 03
+    const nyFrameTex = new THREE.TextureLoader().load('./art/ny-frame.png?v=1');
+    nyFrameTex.colorSpace = THREE.SRGBColorSpace;
+    const nyFrameMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(cardW * 1.20, cardH * 1.20),
+      new THREE.MeshBasicMaterial({ map: nyFrameTex, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide })
+    );
+    nyFrameMesh.position.z = -0.022;
+    nyFrameMesh.visible = false;
+    cardGroup.add(nyFrameMesh);
+
+    function createSoftGlowSpriteTex() {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      const r = g.createRadialGradient(64, 64, 1, 64, 64, 60);
+      r.addColorStop(0, 'rgba(255,255,255,1)');
+      r.addColorStop(0.28, 'rgba(255,255,255,0.65)');
+      r.addColorStop(0.65, 'rgba(255,255,255,0.14)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+    const softGlowSpriteTex = createSoftGlowSpriteTex();
+
+    // 3D Снегопад (fx3dMode === 1)
+    const fx3dSnowGroup = new THREE.Group();
+    const fx3dSnowItems = [];
+    for (let i = 0; i < 24; i++) {
+      const mat = new THREE.SpriteMaterial({
+        map: softGlowSpriteTex, color: i % 3 === 0 ? 0xe0f2fe : 0xffffff,
+        transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const sp = new THREE.Sprite(mat);
+      const baseX = ((i * 0.37) % 1) * 2.3 - 1.15;
+      const startY = ((i * 0.61) % 1) * 3.0 - 1.5;
+      const z = 0.06 + (i % 3) * 0.08;
+      const size = 0.055 + (i % 3) * 0.025;
+      sp.position.set(baseX, startY, z);
+      sp.scale.set(size, size, 1);
+      fx3dSnowGroup.add(sp);
+      fx3dSnowItems.push({ sp, mat, baseX, startY, speed: 0.18 + (i % 4) * 0.06, sway: 0.07 + (i % 3) * 0.04, ph: i * 1.13 });
+    }
+    fx3dSnowGroup.visible = false;
+    cardGroup.add(fx3dSnowGroup);
+
+    // 3D Искры шампанского (fx3dMode === 3)
+    const fx3dChampagneGroup = new THREE.Group();
+    const fx3dChampagneItems = [];
+    for (let i = 0; i < 24; i++) {
+      const col = i % 3 === 0 ? 0xfef08a : (i % 3 === 1 ? 0xfbbf24 : 0xfed7aa);
+      const mat = new THREE.SpriteMaterial({
+        map: i % 4 === 0 ? starFlareTex : softGlowSpriteTex, color: col,
+        transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const sp = new THREE.Sprite(mat);
+      const baseX = ((i * 0.43) % 1) * 2.2 - 1.1;
+      const startY = ((i * 0.71) % 1) * 2.9 - 1.45;
+      const z = 0.06 + (i % 4) * 0.05;
+      const size = i % 4 === 0 ? 0.18 : (0.06 + (i % 3) * 0.028);
+      sp.position.set(baseX, startY, z);
+      sp.scale.set(size, size, 1);
+      fx3dChampagneGroup.add(sp);
+      fx3dChampagneItems.push({ sp, mat, baseX, startY, size, speed: 0.22 + (i % 5) * 0.06, ph: i * 1.27 });
+    }
+    fx3dChampagneGroup.visible = false;
+    cardGroup.add(fx3dChampagneGroup);
+
+    const SERIES_03_LAB_RECIPES = {
+      '#028': { holoMode: 16, holoStrength: 1.45, nyFrame: true, fx3dMode: 3, fx3dStrength: 1.6 },
+      '#029': { holoMode: -1, holoStrength: 1.0,  nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#030': { holoMode: 4,  holoStrength: 1.45, nyFrame: true, fx3dMode: 0, fx3dStrength: 1.6 },
+      '#031': { holoMode: -1, holoStrength: 1.0,  nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#032': { holoMode: -1, holoStrength: 1.0,  nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#033': { holoMode: -1, holoStrength: 1.0,  nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#034': { holoMode: -1, holoStrength: 1.0,  nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#035': { holoMode: 2,  holoStrength: 0.85, nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#036': { holoMode: 9,  holoStrength: 0.85, nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#037': { holoMode: 17, holoStrength: 0.85, nyFrame: true, fx3dMode: 1, fx3dStrength: 1.0 },
+      '#038': { holoMode: -1, holoStrength: 1.0,  nyFrame: true, fx3dMode: -1, fx3dStrength: 1.0 },
+      '#039': { holoMode: 13, holoStrength: 0.85, nyFrame: true, fx3dMode: 1, fx3dStrength: 1.0 }
+    };
+
     function isNo3dPatternCard(card) {
       if (!card) return false;
       return card.variant === 'gold' || card.variant === 'chrome';
@@ -10558,14 +10710,25 @@
       const fv = typeof card.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.15;
       const w = Math.pow(fv, 0.75);
       const no3dPatterns = isNo3dPatternCard(card);
+      const s3Recipe = (!no3dPatterns && getCardSeries(card) === 's3') ? SERIES_03_LAB_RECIPES[card.id] : null;
 
       cardHoloUniforms.uTier.value = tierNum;
       cardHoloUniforms.uWear.value = fv <= 0.07 ? 0.0 : w;
       cardHoloUniforms.uSeed.value = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
       cardHoloUniforms.uNo3dPattern.value = no3dPatterns ? 1.0 : 0.0;
-      cardHoloMesh.visible = tierNum >= 2;
+      cardHoloUniforms.uLabMode.value = s3Recipe ? s3Recipe.holoMode : -1.0;
+      cardHoloUniforms.uLabStrength.value = s3Recipe ? s3Recipe.holoStrength : 1.0;
+      cardHoloMesh.visible = s3Recipe ? (s3Recipe.holoMode >= 0) : (tierNum >= 2);
+      nyFrameMesh.visible = Boolean(s3Recipe?.nyFrame);
+      fx3dSnowGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 1);
+      fx3dChampagneGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 3);
+
       cardFloatFx.forEach(({ sprite, mat, cfg }) => {
-        sprite.visible = !no3dPatterns && tierNum >= 2 && tierNum >= cfg.minTier && fv < 0.78;
+        if (s3Recipe) {
+          sprite.visible = s3Recipe.fx3dMode === 0 && fv < 0.78;
+        } else {
+          sprite.visible = !no3dPatterns && tierNum >= 2 && tierNum >= cfg.minTier && fv < 0.78;
+        }
         if (tierNum === 3) mat.color.set(cfg.ph % 2 < 1 ? 0xfef08a : 0xbae6fd);
         else if (tierNum === 2) mat.color.set(cfg.ph % 2 < 1 ? 0xf0abfc : 0x7dd3fc);
         else mat.color.set(0xffffff);
@@ -10597,13 +10760,13 @@
         cardFrontMat.metalness = 0.48; cardFrontMat.roughness = 0.26;
         cardFrontMat.clearcoat = 0.92; cardFrontMat.iridescence = 0.88;
         cardFrontMat.iridescenceThicknessRange = [180, 540];
-        cardFrontMat.bumpMap = no3dPatterns ? null : cardEtchTex; cardFrontMat.bumpScale = 0.013;
+        cardFrontMat.bumpMap = (no3dPatterns || s3Recipe) ? null : cardEtchTex; cardFrontMat.bumpScale = 0.013;
         cardEdgeMat.color.set(0xc084fc);
       } else {
         cardFrontMat.metalness = 0.58; cardFrontMat.roughness = 0.2;
         cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = 1.0;
         cardFrontMat.iridescenceIOR = 1.65; cardFrontMat.iridescenceThicknessRange = [180, 680];
-        cardFrontMat.bumpMap = no3dPatterns ? null : cardEtchTex; cardFrontMat.bumpScale = 0.015;
+        cardFrontMat.bumpMap = (no3dPatterns || s3Recipe) ? null : cardEtchTex; cardFrontMat.bumpScale = 0.015;
         cardEdgeMat.color.set(0xfde047);
       }
 
@@ -11283,7 +11446,7 @@
 
       cardPopoutMat.map = tex.popout;
       cardPopoutMat.needsUpdate = true;
-      cardPopoutMesh.visible = !isNo3dPatternCard(card) && (card.tier === 'epic' || card.tier === 'legendary');
+      cardPopoutMesh.visible = !isNo3dPatternCard(card) && cardSeries !== 's3' && (card.tier === 'epic' || card.tier === 'legendary');
     }
 
     function getDropDetails(card, ownedCards) {
@@ -11789,8 +11952,34 @@
         cardHoloUniforms.uTilt.value.set(cRotY, cRotX);
         const frontFacing = Math.max(0, Math.cos(cRotY));
         const spinBoost = Math.min(1, (Math.abs(cVelY) + Math.abs(cVelX)) * 18);
-        cardHoloMesh.visible = cardHoloUniforms.uTier.value > 0 && frontFacing > 0.08;
-        cardPopoutMesh.visible = (pendingCard && !isNo3dPatternCard(pendingCard) && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary')) && frontFacing > 0.08;
+        cardHoloMesh.visible = (cardHoloUniforms.uLabMode.value >= 0 || (cardHoloUniforms.uLabMode.value < -0.5 && cardHoloUniforms.uTier.value > 0)) && frontFacing > 0.08;
+        cardPopoutMesh.visible = (pendingCard && !isNo3dPatternCard(pendingCard) && getCardSeries(pendingCard) !== 's3' && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary')) && frontFacing > 0.08;
+
+        if (fx3dSnowGroup.visible) {
+          for (let i = 0; i < fx3dSnowItems.length; i++) {
+            const f = fx3dSnowItems[i];
+            const rawY = f.startY - t * f.speed;
+            const y = ((((rawY + 1.5) % 3.0) + 3.0) % 3.0) - 1.5;
+            const edgeFade = Math.min(1, (1.5 - Math.abs(y)) * 2.2);
+            f.sp.position.y = y;
+            f.sp.position.x = f.baseX + Math.sin(t * 1.1 + f.ph) * f.sway;
+            f.mat.opacity = frontFacing * edgeFade * 0.72;
+          }
+        }
+        if (fx3dChampagneGroup.visible) {
+          for (let i = 0; i < fx3dChampagneItems.length; i++) {
+            const e = fx3dChampagneItems[i];
+            const rawY = e.startY + t * e.speed;
+            const y = ((((rawY + 1.45) % 2.9) + 2.9) % 2.9) - 1.45;
+            const fade = Math.min(1, (1.45 - Math.abs(y)) * 2.0);
+            const spk = 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(t * 4.2 + e.ph), 2.0);
+            e.sp.position.y = y;
+            e.sp.position.x = e.baseX + Math.sin(t * 1.6 + e.ph) * 0.07;
+            e.mat.opacity = frontFacing * fade * spk * 0.95;
+            const sc = e.size * (0.75 + 0.45 * spk);
+            e.sp.scale.set(sc, sc, 1);
+          }
+        }
 
         for (let i = 0; i < cardFloatFx.length; i++) {
           const fx = cardFloatFx[i];
