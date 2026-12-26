@@ -3,6 +3,7 @@ import {
   ensureSchema,
   getSql,
   getAuthUser,
+  getAuthUserLight,
   readJsonBody,
   pickRandomDuelModifier,
   resolveDuelRound,
@@ -206,28 +207,37 @@ async function advanceDuelIfReady(sql, bundle) {
   return fetchDuelWithUsers(sql, duel.id);
 }
 
+let _lastDuelCleanupAt = 0;
+const DUEL_CLEANUP_INTERVAL_MS = 30_000;
+
 export default async function handler(req, res) {
   try {
     await ensureSchema();
-    const user = await getAuthUser(req);
+    const user = req.method === 'GET' ? await getAuthUserLight(req) : await getAuthUser(req);
     if (!user) return res.status(401).json({ error: 'Нужно войти в профиль' });
 
     const sql = getSql();
 
-    // Чистим протухшие приглашения старше 5 минут
-    await sql`
-      UPDATE duels
-      SET status = 'cancelled', phase = 'ended', is_match_over = TRUE, updated_at = NOW()
-      WHERE status = 'pending' AND updated_at < NOW() - INTERVAL '5 minutes'
-    `;
-    await sql`
-      UPDATE duels
-      SET status = 'cancelled', phase = 'ended', is_match_over = TRUE, updated_at = NOW(),
-          result_note = 'Матч отменён из-за неактивности'
-      WHERE NOT is_match_over AND status IN ('active', 'resolved')
-        AND updated_at < NOW() - INTERVAL '15 minutes'
-        AND (phase <> 'round' OR p1_card_uid IS NULL OR p2_card_uid IS NULL OR status = 'resolved')
-    `;
+    // Чистим протухшие приглашения и зависшие матчи не чаще раза в 30с на инстанс (вместо каждого 1.2s поллинга)
+    const nowMs = Date.now();
+    if (req.method === 'POST' || nowMs - _lastDuelCleanupAt >= DUEL_CLEANUP_INTERVAL_MS) {
+      _lastDuelCleanupAt = nowMs;
+      await Promise.all([
+        sql`
+          UPDATE duels
+          SET status = 'cancelled', phase = 'ended', is_match_over = TRUE, updated_at = NOW()
+          WHERE status = 'pending' AND updated_at < NOW() - INTERVAL '5 minutes'
+        `,
+        sql`
+          UPDATE duels
+          SET status = 'cancelled', phase = 'ended', is_match_over = TRUE, updated_at = NOW(),
+              result_note = 'Матч отменён из-за неактивности'
+          WHERE NOT is_match_over AND status IN ('active', 'resolved')
+            AND updated_at < NOW() - INTERVAL '15 minutes'
+            AND (phase <> 'round' OR p1_card_uid IS NULL OR p2_card_uid IS NULL OR status = 'resolved')
+        `
+      ]);
+    }
 
     if (req.method === 'GET') {
       const mode = req.query?.mode ? String(req.query.mode) : '';
@@ -383,31 +393,32 @@ export default async function handler(req, res) {
       }
 
       if (mode === 'invites') {
-        const incomingRows = await sql`
-          SELECT d.id, d.modifier, d.created_at,
-                 u.id AS from_id, u.username AS from_username, u.nickname AS from_nickname, u.avatar AS from_avatar,
-                 jsonb_array_length(u.cards_json) AS from_cards_count
-          FROM duels d
-          JOIN users u ON u.id = d.p1_id
-          WHERE d.p2_id = ${user.id} AND d.status = 'pending'
-          ORDER BY d.created_at DESC
-          LIMIT 5
-        `;
-
-        const activeRows = await sql`
-          SELECT d.id, d.status, d.p1_id, d.p2_id, d.updated_at,
-                 u1.username AS p1_username, u1.nickname AS p1_nickname, u1.avatar AS p1_avatar,
-                 u2.username AS p2_username, u2.nickname AS p2_nickname, u2.avatar AS p2_avatar
-          FROM duels d
-          JOIN users u1 ON u1.id = d.p1_id
-          JOIN users u2 ON u2.id = d.p2_id
-          WHERE (d.p1_id = ${user.id} OR d.p2_id = ${user.id})
-            AND d.status IN ('active', 'resolving', 'pending', 'resolved')
-            AND d.is_match_over = FALSE
-            AND d.updated_at > NOW() - INTERVAL '15 minutes'
-          ORDER BY d.updated_at DESC
-          LIMIT 1
-        `;
+        const [incomingRows, activeRows] = await Promise.all([
+          sql`
+            SELECT d.id, d.modifier, d.created_at,
+                   u.id AS from_id, u.username AS from_username, u.nickname AS from_nickname, u.avatar AS from_avatar,
+                   jsonb_array_length(u.cards_json) AS from_cards_count
+            FROM duels d
+            JOIN users u ON u.id = d.p1_id
+            WHERE d.p2_id = ${user.id} AND d.status = 'pending'
+            ORDER BY d.created_at DESC
+            LIMIT 5
+          `,
+          sql`
+            SELECT d.id, d.status, d.p1_id, d.p2_id, d.updated_at,
+                   u1.username AS p1_username, u1.nickname AS p1_nickname, u1.avatar AS p1_avatar,
+                   u2.username AS p2_username, u2.nickname AS p2_nickname, u2.avatar AS p2_avatar
+            FROM duels d
+            JOIN users u1 ON u1.id = d.p1_id
+            JOIN users u2 ON u2.id = d.p2_id
+            WHERE (d.p1_id = ${user.id} OR d.p2_id = ${user.id})
+              AND d.status IN ('active', 'pending', 'resolved')
+              AND d.is_match_over = FALSE
+              AND d.updated_at > NOW() - INTERVAL '15 minutes'
+            ORDER BY d.updated_at DESC
+            LIMIT 1
+          `
+        ]);
 
         const act = activeRows[0] || null;
         let activeDuelOpp = null;

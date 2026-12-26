@@ -1,32 +1,33 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUserLight, readJsonBody } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
     await ensureSchema();
-    const user = await getAuthUser(req);
+    const user = await getAuthUserLight(req);
     if (!user) return res.status(401).json({ error: 'Нужно войти в профиль' });
 
     const sql = getSql();
 
     if (req.method === 'GET') {
-      const rows = await sql`
-        SELECT n.id, n.type, n.title, n.body, n.meta_json, n.is_read, n.created_at,
-               u.username AS actor_username, u.nickname AS actor_nickname, u.avatar AS actor_avatar
-        FROM notifications n
-        LEFT JOIN users u ON u.id = n.actor_id
-        WHERE n.user_id = ${user.id}
-          AND n.type NOT IN ('duel_result', 'duel_decline', 'duel_rematch')
-        ORDER BY n.created_at DESC
-        LIMIT 30
-      `;
-
-      const unreadRows = await sql`
-        SELECT COUNT(*)::int AS cnt
-        FROM notifications
-        WHERE user_id = ${user.id}
-          AND is_read = FALSE
-          AND type NOT IN ('duel_result', 'duel_decline', 'duel_rematch')
-      `;
+      const [rows, unreadRows] = await Promise.all([
+        sql`
+          SELECT n.id, n.type, n.title, n.body, n.meta_json, n.is_read, n.created_at,
+                 u.username AS actor_username, u.nickname AS actor_nickname, u.avatar AS actor_avatar
+          FROM notifications n
+          LEFT JOIN users u ON u.id = n.actor_id
+          WHERE n.user_id = ${user.id}
+            AND n.type NOT IN ('duel_result', 'duel_decline', 'duel_rematch')
+          ORDER BY n.created_at DESC
+          LIMIT 30
+        `,
+        sql`
+          SELECT COUNT(*)::int AS cnt
+          FROM notifications
+          WHERE user_id = ${user.id}
+            AND is_read = FALSE
+            AND type NOT IN ('duel_result', 'duel_decline', 'duel_rematch')
+        `
+      ]);
 
       return res.status(200).json({
         unreadCount: Number(unreadRows[0]?.cnt || 0),
@@ -73,7 +74,9 @@ export default async function handler(req, res) {
         const unreadRows = await sql`
           SELECT COUNT(*)::int AS cnt
           FROM notifications
-          WHERE user_id = ${user.id} AND is_read = FALSE
+          WHERE user_id = ${user.id}
+            AND is_read = FALSE
+            AND type NOT IN ('duel_result', 'duel_decline', 'duel_rematch')
         `;
         return res.status(200).json({ ok: true, unreadCount: Number(unreadRows[0]?.cnt || 0) });
       }

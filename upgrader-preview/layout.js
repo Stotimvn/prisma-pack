@@ -1,4 +1,4 @@
-import { upgradeCopy as copy } from './copy.js?v=ux-playtest';
+import { upgradeCopy as copy } from './copy.js?v=shell-2';
 
 export function renderUpgradeLayout(root) {
   root.innerHTML = `

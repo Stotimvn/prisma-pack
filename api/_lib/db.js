@@ -3,6 +3,7 @@ import { neon } from '@neondatabase/serverless';
 
 let _sql = null;
 let _schemaReady = false;
+let _schemaPromise = null;
 
 export function getSql() {
   if (!_sql) {
@@ -15,7 +16,9 @@ export function getSql() {
 
 export async function ensureSchema() {
   if (_schemaReady) return;
-  const sql = getSql();
+  if (_schemaPromise) return _schemaPromise;
+  _schemaPromise = (async () => {
+    const sql = getSql();
   await sql`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -241,7 +244,17 @@ export async function ensureSchema() {
       END IF;
     END $$
   `;
+  await Promise.all([
+    sql`CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions (user_id)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_friendships_friend_status ON friendships (friend_id, status)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_duels_status_updated ON duels (status, updated_at DESC)`
+  ]);
   _schemaReady = true;
+  })().catch((err) => {
+    _schemaPromise = null;
+    throw err;
+  });
+  return _schemaPromise;
 }
 
 export const CARD_BASE_STATS = {
@@ -375,8 +388,6 @@ export function resolveDuelRound(p1Card, p2Card, modifier = 'classic') {
 
   return { p1Power, p2Power, outcome, note };
 }
-
-export const computeCardDuelPower = computeCardBasePower;
 
 export function filterUnlockedDuelCards(cards, lockedIds = []) {
   const allValid = (Array.isArray(cards) ? cards : []).filter((c) => c && c.uid != null);
@@ -722,7 +733,7 @@ export async function getAuthUser(req, retryRefill = true) {
         }
       }
     }
-  } else if (u.packs_refill_at) {
+  } else if (req.method === 'GET' && u.packs_refill_at) {
     await sql`
       UPDATE users SET packs_refill_at = NULL
       WHERE id = ${u.id}
@@ -735,9 +746,25 @@ export async function getAuthUser(req, retryRefill = true) {
   return u;
 }
 
+export async function getAuthUserLight(req) {
+  await ensureSchema();
+  const cookies = parseCookies(req);
+  const token = cookies.prisma_session;
+  if (!token) return null;
+  const sql = getSql();
+  const tokenHash = hashToken(token);
+  const rows = await sql`
+    SELECT u.id, u.username, u.nickname
+    FROM sessions s
+    JOIN users u ON u.id = s.user_id
+    WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
+    LIMIT 1
+  `;
+  return rows[0] || null;
+}
+
 export const GIFT_LIMIT_COUNT = 5;
 export const GIFT_WINDOW_MS = 3 * 24 * 60 * 60 * 1000;
-export const DUEL_CARD_COOLDOWN_MS = 3 * 60 * 1000;
 
 export function getActiveDuelCooldowns(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};

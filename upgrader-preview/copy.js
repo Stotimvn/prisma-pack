@@ -1,4 +1,4 @@
-// Local preview copy. The layout is in layout.js and upgrader.css.
+// Copy for the Upgrader view. Layout is in layout.js and upgrader.css.
 export const upgradeCopy = {
   title: 'Апгрейд',
   subtitle: 'Поставь карты, чтобы получить более ценную.',
@@ -9,11 +9,7 @@ export const upgradeCopy = {
   targetHint: 'Карта, которую хочешь получить.',
   targetEmpty: 'Выбрать цель',
   sourceAdd: 'Добавить карту в ставку',
-  sourceEmpty: 'Выбрать карты',
-  actualChance: 'Фактический шанс',
   previousChance: 'Шанс последней попытки',
-  desiredChance: 'Подобрать цель',
-  extraCoins: 'Жетоны к ставке',
   helpSteps: [
     'Выбери от одной до шести карт в левую панель «Ставка». В твоём альбоме должна остаться хотя бы одна карта.',
     'Выбери более дорогую цель в панели справа или нажми быстрый пресет (X2, X4, X8, 35%, 55%, 75%) для автоподбора.',

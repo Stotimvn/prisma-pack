@@ -60,33 +60,31 @@ export default async function handler(req, res) {
         });
       }
 
-      // Принятые друзья
-      const friends = await sql`
-        SELECT u.id, u.username, u.nickname, u.avatar,
-               jsonb_array_length(u.cards_json) AS cards_count
-        FROM friendships f
-        JOIN users u ON u.id = f.friend_id
-        WHERE f.user_id = ${user.id} AND f.status = 'accepted'
-        ORDER BY f.created_at DESC
-      `;
-
-      // Входящие заявки в друзья
-      const incoming = await sql`
-        SELECT u.id, u.username, u.nickname, u.avatar
-        FROM friendships f
-        JOIN users u ON u.id = f.user_id
-        WHERE f.friend_id = ${user.id} AND f.status = 'pending'
-        ORDER BY f.created_at DESC
-      `;
-
-      // Исходящие заявки
-      const outgoing = await sql`
-        SELECT u.id, u.username, u.nickname, u.avatar
-        FROM friendships f
-        JOIN users u ON u.id = f.friend_id
-        WHERE f.user_id = ${user.id} AND f.status = 'pending'
-        ORDER BY f.created_at DESC
-      `;
+      // Принятые друзья, входящие и исходящие заявки — параллельно
+      const [friends, incoming, outgoing] = await Promise.all([
+        sql`
+          SELECT u.id, u.username, u.nickname, u.avatar,
+                 jsonb_array_length(u.cards_json) AS cards_count
+          FROM friendships f
+          JOIN users u ON u.id = f.friend_id
+          WHERE f.user_id = ${user.id} AND f.status = 'accepted'
+          ORDER BY f.created_at DESC
+        `,
+        sql`
+          SELECT u.id, u.username, u.nickname, u.avatar
+          FROM friendships f
+          JOIN users u ON u.id = f.user_id
+          WHERE f.friend_id = ${user.id} AND f.status = 'pending'
+          ORDER BY f.created_at DESC
+        `,
+        sql`
+          SELECT u.id, u.username, u.nickname, u.avatar
+          FROM friendships f
+          JOIN users u ON u.id = f.friend_id
+          WHERE f.user_id = ${user.id} AND f.status = 'pending'
+          ORDER BY f.created_at DESC
+        `
+      ]);
 
       const mapRow = (r) => ({
         id: r.id,

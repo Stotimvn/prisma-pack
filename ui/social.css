@@ -96,13 +96,6 @@
 .dp-dialog .dp-panel-head { flex-wrap: nowrap; }
 .dp-close { width: 34px; padding: 0; font-size: 18px; }
 .dp-dialog p { margin-bottom: 10px !important; color: var(--dp-muted); font-size: 13px; line-height: 1.4; }
-.dp-dialog .dp-match-count { font-size: 20px; font-weight: 800; color: var(--dp-text); }
-.dp-fight-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin-bottom: 10px; }
-.dp-fight-card { display: grid; align-content: start; gap: 5px; min-width: 0; padding: 5px; border: 1px solid #68729c; border-radius: 9px; background: #282d49; color: #f8f8ff; font: inherit; font-size: 12px; cursor: pointer; }
-.dp-fight-card:hover { border-color: #dad3ff; }
-.dp-fight-card img { width: 100%; border-radius: 5px; max-height: 110px; aspect-ratio: 3 / 2; object-fit: cover; }
-.dp-fight-card strong { overflow-wrap: anywhere; }
-.dp-rounds { font-size: 12px; padding-bottom: 8px; }
 .dp-empty { color: var(--dp-muted); font-size: 13px; }
 @media (max-width: 980px) {
   .dp-heading { align-items: flex-start; flex-direction: column; gap: 10px; }
@@ -187,8 +180,6 @@
 #duels-preview .dp-history:not(.dp-expanded) .dp-history-row { cursor: default; }
 #duels-preview .dp-history-row time { overflow-wrap: anywhere; }
 #duels-preview .dp-expanded { max-height: 60vh; overflow: auto; }
-#duels-preview .dp-ranked-open { margin-left: auto; }
-#duels-preview .dp-status:empty { display: none; }
 @media (max-width: 550px) {
   #duels-preview .dp-history-row { grid-template-columns: minmax(0,1fr) 28px auto; }
   #duels-preview .dp-history-row time { grid-column: 2 / -1; }

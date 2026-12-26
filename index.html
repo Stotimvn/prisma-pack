@@ -192,10 +192,11 @@
       -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 38%, transparent 64%);
       transition: opacity 0.7s ease;
       animation: spinSunburst 36s linear infinite;
+      animation-play-state: paused;
     }
 
-    .bg-stage.theme-epic .bg-sunburst { opacity: 0.36; }
-    .bg-stage.theme-legendary .bg-sunburst { opacity: 0.62; }
+    .bg-stage.theme-epic .bg-sunburst { opacity: 0.36; animation-play-state: running; }
+    .bg-stage.theme-legendary .bg-sunburst { opacity: 0.62; animation-play-state: running; }
 
     @keyframes spinSunburst {
       from { transform: translate(-50%, -50%) rotate(0deg); }
@@ -2757,26 +2758,6 @@
       padding-bottom: 24px;
     }
 
-    #album-view {
-      overflow: hidden;
-      padding-bottom: 12px;
-    }
-    #album-view > #album-preview {
-      flex: 1 1 0;
-      height: 100%;
-      max-height: 100%;
-    }
-    @media (max-width: 760px) {
-      #album-view {
-        overflow-y: auto;
-        overflow-x: hidden;
-      }
-      #album-view > #album-preview {
-        flex: 0 0 auto;
-        height: auto;
-        max-height: none;
-      }
-    }
 
     .shop-grid {
       width: 100%;
@@ -2790,413 +2771,9 @@
       gap: 14px;
     }
 
-    .shop-carousel-shell {
-      position: relative;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .shop-coverflow {
-      position: relative;
-      width: 100%;
-      height: clamp(335px, 50dvh, 415px);
-      perspective: 1100px;
-      overflow: visible;
-      touch-action: pan-y;
-    }
-
-    .shop-cf-card {
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-                  opacity 0.28s ease,
-                  filter 0.28s ease;
-      will-change: transform, opacity;
-      user-select: none;
-    }
-
-    .shop-cf-card.is-center {
-      transform: translate(-50%, -50%) scale(1) rotateY(0deg);
-      opacity: 1;
-      z-index: 10;
-      cursor: default;
-    }
-
-    .shop-cf-card.is-right {
-      transform: translate(-50%, -50%) translateX(clamp(138px, 31vw, 224px)) scale(0.76) rotateY(-14deg);
-      opacity: 0.52;
-      z-index: 5;
-      filter: saturate(0.75) brightness(0.92);
-      cursor: pointer;
-    }
-
-    .shop-cf-card.is-left {
-      transform: translate(-50%, -50%) translateX(calc(-1 * clamp(138px, 31vw, 224px))) scale(0.76) rotateY(14deg);
-      opacity: 0.52;
-      z-index: 5;
-      filter: saturate(0.75) brightness(0.92);
-      cursor: pointer;
-    }
-
-    .shop-cf-card.is-right:hover,
-    .shop-cf-card.is-left:hover {
-      opacity: 0.78;
-    }
-
-    .shop-cf-card.is-far-left {
-      transform: translate(-50%, -50%) translateX(calc(-1 * clamp(210px, 50vw, 350px))) scale(0.56) rotateY(20deg);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .shop-cf-card.is-far-right {
-      transform: translate(-50%, -50%) translateX(clamp(210px, 50vw, 350px)) scale(0.56) rotateY(-20deg);
-      opacity: 0;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .shop-nav-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid rgba(15, 23, 42, 0.1);
-      background: rgba(255, 255, 255, 0.84);
-      color: var(--ink);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: var(--shadow-sm);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: transform 0.14s ease, opacity 0.16s ease, background 0.16s ease;
-      z-index: 14;
-    }
-    .shop-nav-btn.prev { left: 8px; }
-    .shop-nav-btn.next { right: 8px; }
-    .shop-nav-btn:hover:not(:disabled) {
-      background: #ffffff;
-      transform: translateY(-50%) scale(1.06);
-    }
-    .shop-nav-btn:active:not(:disabled) { transform: translateY(-50%) scale(0.94); }
-    .shop-nav-btn:disabled {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .shop-pack-wrap.secret-pack {
-      position: relative;
-    }
-
-    .shop-pack-preview.secret-preview {
-      background: #64748b;
-    }
-
-    .shop-action-slot {
-      min-height: 58px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .shop-soon-pill {
-      height: 44px;
-      padding: 0 26px;
-      border-radius: 999px;
-      background: var(--surface-strong);
-      border: 1px solid rgba(15, 23, 42, 0.1);
-      box-shadow: var(--shadow-sm);
-      color: var(--ink-2);
-      font-size: 14px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
     @keyframes shopPackFloat {
       0%, 100% { transform: translateY(0) rotate(-0.6deg); }
       50% { transform: translateY(-8px) rotate(0.6deg); }
-    }
-
-    .shop-pack-wrap {
-      position: relative;
-      animation: shopPackFloat 4.6s ease-in-out infinite;
-      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .shop-pack-wrap:hover {
-      animation-play-state: paused;
-      transform: translateY(-6px) scale(1.03);
-    }
-
-    .shop-pack-shadow {
-      width: 156px;
-      height: 18px;
-      margin: 8px auto 0;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.26) 0%, rgba(15, 23, 42, 0.09) 56%, transparent 78%);
-      filter: blur(5px);
-      pointer-events: none;
-    }
-
-    .player-profile-card {
-      width: 100%;
-      background: var(--surface-strong);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      box-shadow: var(--shadow-sm);
-    }
-    .player-profile-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .player-profile-user {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-    .player-profile-meta {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-    .player-profile-name {
-      font-size: 16px;
-      font-weight: 800;
-      color: var(--ink);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .player-profile-handle {
-      font-size: 12.5px;
-      color: var(--ink-3);
-      font-family: var(--ui-font);
-    }
-    .player-profile-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .player-profile-stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-    .player-stat-box {
-      background: rgba(15, 23, 42, 0.035);
-      border: 1px solid rgba(15, 23, 42, 0.06);
-      border-radius: 12px;
-      padding: 8px 10px;
-      text-align: center;
-    }
-    .player-stat-val {
-      font-size: 15px;
-      font-weight: 800;
-      color: var(--ink);
-      font-family: var(--ui-font);
-    }
-    .player-stat-lbl {
-      font-size: 11px;
-      color: var(--ink-3);
-      margin-top: 2px;
-    }
-    .player-profile-showcase {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 120px));
-      gap: 10px;
-      align-items: stretch;
-    }
-    .player-showcase-thumb {
-      width: 100%;
-      aspect-ratio: 63 / 88;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1.5px solid var(--border);
-      background: #0f172a;
-      box-shadow: var(--shadow-sm);
-      cursor: pointer;
-      transition: transform 0.15s ease;
-    }
-    .player-showcase-thumb:hover {
-      transform: translateY(-2px);
-    }
-    .player-showcase-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    @media (max-width: 520px) {
-      .player-profile-stats {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .player-profile-showcase {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-      }
-    }
-
-    .shop-pack-preview {
-      position: relative;
-      width: clamp(166px, 38vw, 202px);
-      aspect-ratio: 2 / 3.1;
-      overflow: hidden;
-      background: #0b0f19;
-      clip-path: polygon(
-        0% 1.8%, 4% 0%, 8% 1.8%, 12% 0%, 16% 1.8%, 20% 0%, 24% 1.8%, 28% 0%, 32% 1.8%, 36% 0%, 40% 1.8%, 44% 0%, 48% 1.8%, 52% 0%, 56% 1.8%, 60% 0%, 64% 1.8%, 68% 0%, 72% 1.8%, 76% 0%, 80% 1.8%, 84% 0%, 88% 1.8%, 92% 0%, 96% 1.8%, 100% 0%,
-        100% 98.2%, 96% 100%, 92% 98.2%, 88% 100%, 84% 98.2%, 80% 100%, 76% 98.2%, 72% 100%, 68% 98.2%, 64% 100%, 60% 98.2%, 56% 100%, 52% 98.2%, 48% 100%, 44% 98.2%, 40% 100%, 36% 98.2%, 32% 100%, 28% 98.2%, 24% 100%, 20% 98.2%, 16% 100%, 12% 98.2%, 8% 100%, 4% 98.2%, 0% 100%
-      );
-    }
-
-    .shop-dock {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 6px;
-      border-radius: 16px;
-      background: var(--surface-strong);
-      border: 1px solid rgba(11, 15, 26, 0.14);
-      box-shadow: var(--shadow-md);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-    }
-
-    .empty-actions > button { white-space: nowrap; }
-
-    @media (max-width: 720px) {
-      .shop-pack-preview { width: 174px; }
-      .shop-dock { flex-wrap: wrap; justify-content: center; }
-    }
-
-    .shop-pack-preview::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      background:
-        linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.14) 38%, rgba(255, 255, 255, 0.03) 48%, transparent 62%),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 0%, transparent 6%, transparent 94%, rgba(0, 0, 0, 0.35) 100%);
-      z-index: 2;
-    }
-
-    .shop-pack-preview::after {
-      content: '';
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: 0;
-      bottom: 0;
-      pointer-events: none;
-      background:
-        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.1) 0 2px, rgba(0, 0, 0, 0.28) 2px 4px);
-      -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 4.2%, transparent 4.8%, transparent 95.4%, #000 96%, #000 100%);
-      mask-image: linear-gradient(to bottom, #000 0%, #000 4.2%, transparent 4.8%, transparent 95.4%, #000 96%, #000 100%);
-      z-index: 3;
-    }
-
-    .shop-pack-preview img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .shop-qty-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.05);
-      border: 1px solid rgba(15, 23, 42, 0.08);
-    }
-
-    .shop-qty-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: none;
-      background: #ffffff;
-      color: var(--ink);
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
-      transition: transform 0.1s ease, opacity 0.15s ease;
-    }
-
-    .shop-qty-btn:active:not(:disabled) { transform: scale(0.92); }
-    .shop-qty-btn:disabled { opacity: 0.4; cursor: default; }
-
-    .shop-qty-val {
-      min-width: 64px;
-      font-family: var(--ui-font);
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--ink);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .shop-buy-btn {
-      width: auto;
-      min-width: 148px;
-      height: 42px;
-      padding: 0 22px;
-      border-radius: 999px;
-      border: none;
-      background: var(--accent);
-      color: #ffffff;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-      transition: background 0.15s ease, transform 0.1s ease;
-    }
-
-    .shop-item.featured .shop-buy-btn {
-      background: linear-gradient(135deg, #d97706, #f59e0b);
-    }
-
-    .shop-buy-btn:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); }
-    .shop-buy-btn:active:not(:disabled) { transform: scale(0.97); }
-
-    .shop-buy-btn:disabled,
-    .shop-item.featured .shop-buy-btn:disabled {
-      background: rgba(15, 23, 42, 0.07);
-      color: #94a3b8;
-      cursor: not-allowed;
     }
 
     /* --- НАСТРОЙКИ, ПРОФИЛЬ И ДРУЗЬЯ (8PX СЕТКА, СЕКЦИИ) --- */
@@ -4879,31 +4456,6 @@
     .profile-pill {
       position: relative;
     }
-    .snow-cap-svg {
-      position: absolute;
-      pointer-events: none;
-      z-index: 12;
-      filter: drop-shadow(0 2px 3px rgba(148, 184, 224, 0.38));
-    }
-    .nav-snow-left {
-      top: -6px;
-      left: 0;
-      width: 112px;
-      height: 20px;
-    }
-    .nav-snow-right {
-      top: -6px;
-      right: 0;
-      width: 118px;
-      height: 30px;
-    }
-    .hud-snow-cap {
-      top: -5px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 86%;
-      height: 11px;
-    }
     .santa-hat-svg {
       position: absolute;
       top: -8px;
@@ -4916,9 +4468,6 @@
       filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.18));
     }
     @media (max-width: 720px) {
-      .nav-snow-left { width: 82px; height: 16px; top: -5px; }
-      .nav-snow-right { width: 86px; height: 24px; top: -5px; }
-      .hud-snow-cap { height: 9px; top: -4px; }
       .santa-hat-svg { width: 19px; height: 14px; top: -7px; left: 7px; }
     }
 
@@ -6401,9 +5950,6 @@
       <linearGradient id="flameG" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
         <stop stop-color="#fde047"/><stop offset="0.48" stop-color="#fb923c"/><stop offset="1" stop-color="#ea580c"/>
       </linearGradient>
-      <linearGradient id="flameCoreG" x1="12" y1="10" x2="12" y2="20" gradientUnits="userSpaceOnUse">
-        <stop stop-color="#fffbeb"/><stop offset="1" stop-color="#fde047"/>
-      </linearGradient>
       <linearGradient id="hudPackG" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
         <stop stop-color="#475569"/><stop offset="0.35" stop-color="#0f172a"/><stop offset="0.68" stop-color="#334155"/><stop offset="1" stop-color="#0b0f1a"/>
       </linearGradient>
@@ -7587,6 +7133,15 @@
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
     const cardTextureCache = new Map();
+    function disposeCardTextureEntry(entry) {
+      entry?.front?.dispose?.();
+      entry?.roughness?.dispose?.();
+      entry?.popout?.dispose?.();
+    }
+    function clearCardTextureCache() {
+      for (const entry of cardTextureCache.values()) disposeCardTextureEntry(entry);
+      cardTextureCache.clear();
+    }
     let friendCardsArtRefreshTimer = null;
     function loadArtImage(key, url) {
       if (ART_IMAGES[key]) return;
@@ -7598,7 +7153,10 @@
           const prefix = `${match.id}_`;
           if (typeof cardTextureCache !== 'undefined') {
             for (const k of Array.from(cardTextureCache.keys())) {
-              if (k === match.id || k.startsWith(prefix)) cardTextureCache.delete(k);
+              if (k === match.id || k.startsWith(prefix)) {
+                disposeCardTextureEntry(cardTextureCache.get(k));
+                cardTextureCache.delete(k);
+              }
             }
           }
           for (const k of Array.from(cardPreviewCache.keys())) {
@@ -7612,7 +7170,7 @@
           if (key === 'cardback') sharedCardBackTexS1 = null;
           if (key === 'cardback_s2') sharedCardBackTexS2 = null;
           if (key === 'cardback_s3') sharedCardBackTexS3 = null;
-          cardTextureCache.clear();
+          clearCardTextureCache();
           if (typeof stage !== 'undefined' && stage === 'card_front' && typeof pendingCard !== 'undefined' && pendingCard) {
             applyCardTextures(pendingCard);
           }
@@ -7674,7 +7232,6 @@
     const revealDock = document.getElementById('reveal-dock');
     const dropPopLayer = document.getElementById('drop-pop-layer');
     const pityPill = document.getElementById('pity-pill');
-    const pityText = document.getElementById('pity-text');
     const pityBar = document.getElementById('pity-bar');
     const navGlider = document.getElementById('nav-glider');
     const batchSelector = document.getElementById('batch-selector');
@@ -8279,12 +7836,10 @@
 
     // --- ПРОФЕССИОНАЛЬНЫЙ САУНД-ДВИЖОК (WARM EQ + STEREO REVERB TAIL + COMPRESSOR + ADSR) ---
     const SOUND_FILES = {
-      crinkle: './sounds/pack-crinkle.mp3',
       intrigue: './sounds/pack-intrigue.mp3',
       tear: './sounds/pack-tear.mp3?v=3',
       flip: './sounds/card-flip.mp3?v=2',
       click: './sounds/ui-click.mp3?v=2',
-      coin: './sounds/coin-clink.mp3',
       shop: './sounds/shop-marimba.mp3',
       common: './sounds/reveal-common.mp3?v=2',
       common2: './sounds/reveal-common-2.mp3?v=2',
@@ -9913,13 +9468,6 @@
     const cardRoughTex = createCardImperfectionRoughnessMap();
     const cardEtchTex = createCardEtchBumpTexture();
 
-    const chromeSideMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf1f5f9, metalness: 0.9, roughness: 0.16,
-      clearcoat: 0.65, clearcoatRoughness: 0.16, iridescence: 0.65, iridescenceIOR: 1.45,
-      envMapIntensity: 1.55,
-      bumpMap: foilBumpTex, bumpScale: 0.014
-    });
-
     const packWrapTex = createPackWrapTexture(createPackFrontTexture(), createPackBackTexture());
     const packWrapMat = new THREE.MeshPhysicalMaterial({
       map: packWrapTex,
@@ -10145,6 +9693,16 @@
         bodyMap.anisotropy = maxAniso;
         const bodyPBR = buildPackPBRMapsFromCanvas(bodyC);
 
+        const disposeMatTextures = (mat) => {
+          const seen = new Set();
+          for (const tex of [mat.map, mat.emissiveMap, mat.metalnessMap, mat.roughnessMap]) {
+            if (tex && !seen.has(tex)) {
+              seen.add(tex);
+              tex.dispose?.();
+            }
+          }
+        };
+        disposeMatTextures(packWrapMat);
         packWrapMat.map = bodyMap;
         packWrapMat.emissiveMap = bodyPBR.emissiveMap;
         packWrapMat.emissiveIntensity = 0.56;
@@ -10179,6 +9737,7 @@
         capMap.anisotropy = maxAniso;
         const capPBR = buildPackPBRMapsFromCanvas(capC);
 
+        disposeMatTextures(topCapMat);
         topCapMat.map = capMap;
         topCapMat.emissiveMap = capPBR.emissiveMap;
         topCapMat.emissiveIntensity = 0.56;
@@ -10700,12 +10259,21 @@
     cornerFlareSprite.scale.set(0.95, 0.95, 1);
     cardGroup.add(cornerFlareSprite);
 
-    // Новогодняя 3D-рамка и 3D-эффекты из Лаборатории для Серии 03
-    const nyFrameTex = new THREE.TextureLoader().load('./art/ny-frame.png?v=1');
-    nyFrameTex.colorSpace = THREE.SRGBColorSpace;
+    // Новогодняя 3D-рамка (lazy-load 2.84 MB текстуры только когда реально открыта карта Серии 03)
+    const nyFrameMat = new THREE.MeshBasicMaterial({ map: null, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide });
+    let nyFrameTexLoading = false;
+    function ensureNyFrameTexture() {
+      if (nyFrameMat.map || nyFrameTexLoading) return;
+      nyFrameTexLoading = true;
+      new THREE.TextureLoader().load('./art/ny-frame.png?v=1', (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        nyFrameMat.map = tex;
+        nyFrameMat.needsUpdate = true;
+      });
+    }
     const nyFrameMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(cardW * 1.20, cardH * 1.20),
-      new THREE.MeshBasicMaterial({ map: nyFrameTex, transparent: true, alphaTest: 0.04, depthWrite: false, side: THREE.DoubleSide })
+      nyFrameMat
     );
     nyFrameMesh.position.z = -0.022;
     nyFrameMesh.visible = false;
@@ -10804,7 +10372,9 @@
       cardHoloUniforms.uLabStrength.value = s3Recipe ? s3Recipe.holoStrength : 1.0;
       cardHoloMesh.visible = s3Recipe ? (s3Recipe.holoMode >= 0) : (tierNum >= 2);
       cardWearMesh.visible = cardHoloUniforms.uWear.value > 0.01;
-      nyFrameMesh.visible = Boolean(s3Recipe?.nyFrame);
+      const showNyFrame = Boolean(s3Recipe?.nyFrame);
+      if (showNyFrame) ensureNyFrameTexture();
+      nyFrameMesh.visible = showNyFrame;
       fx3dSnowGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 1);
       fx3dChampagneGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 3);
 
@@ -11091,15 +10661,6 @@
         }
       }
       return pool[pool.length - 1];
-    }
-
-    function getFloatGrade(floatVal) {
-      if (typeof floatVal !== 'number') return 'НОРМ';
-      if (floatVal <= 0.05) return 'ИДЕАЛ';
-      if (floatVal <= 0.20) return 'СВЕЖАК';
-      if (floatVal <= 0.55) return 'НОРМ';
-      if (floatVal <= 0.85) return 'ПОТЁРТАЯ';
-      return 'ИЗ ПОМОЙКИ';
     }
 
     function rollCardModifiers(baseCard) {
@@ -11478,7 +11039,13 @@
         const tex = getCachedCardTextures(card);
         if (tex.front && tex.front.image && typeof tex.front.image.toDataURL === 'function') {
           url = tex.front.image.toDataURL('image/jpeg', 0.85);
-          if (artReady) cardPreviewCache.set(pKey, url);
+          if (artReady) {
+            if (cardPreviewCache.size >= 120) {
+              const oldestPreviewKey = cardPreviewCache.keys().next().value;
+              cardPreviewCache.delete(oldestPreviewKey);
+            }
+            cardPreviewCache.set(pKey, url);
+          }
         }
       }
       return url || '';
@@ -11803,7 +11370,10 @@
     let rafId = null;
 
     function isRenderActive() {
-      return !document.hidden && activeTabMode === 'open';
+      if (document.hidden || activeTabMode !== 'open') return false;
+      if (document.body.classList.contains('auth-booting')) return false;
+      if (typeof duelOverlay !== 'undefined' && duelOverlay && duelOverlay.classList.contains('open')) return false;
+      return true;
     }
 
     function ensureRenderLoop() {
@@ -12123,16 +11693,21 @@
     }
     ensureRenderLoop();
 
+    let resizeRafId = 0;
     window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, getMaxPixelRatio()));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      if (stage === 'pack') {
-        camTargetZ = getPackCamZ();
-        camera.position.z = camTargetZ;
-      }
-    });
+      if (resizeRafId) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = 0;
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, getMaxPixelRatio()));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        if (stage === 'pack') {
+          camTargetZ = getPackCamZ();
+          camera.position.z = camTargetZ;
+        }
+      });
+    }, { passive: true });
 
     // --- ВКЛАДКИ, КОЛЛЕКЦИЯ, МАГАЗИН, АККАУНТ И ДРУЗЬЯ ---
     let currentUser = null;
@@ -12758,9 +12333,6 @@
 
     if (craftConfirmBtn) craftConfirmBtn.addEventListener('click', executeCustomCraft);
 
-    const SVG_CRAFT_CARDS = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="6.5" width="9" height="13" rx="1.8" transform="rotate(-8 8 13)"/><rect x="11" y="4.5" width="9.5" height="13.5" rx="1.8" fill="currentColor" fill-opacity="0.18"/><path d="M15.8 9.2v4M13.8 11.2h4"/></svg>';
-
-    const SVG_SWAP = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
     const SVG_X = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
     const SVG_LOCK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 
@@ -13297,7 +12869,7 @@
     }
 
     // Периодическая проверка накопленных бесплатных паков (раз в 30 сек и при возврате на вкладку)
-    setInterval(() => { syncPassiveRefill(false); }, 30000);
+    setInterval(() => { if (!document.hidden) syncPassiveRefill(false); }, 30000);
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) syncPassiveRefill(false);
     });
@@ -13568,6 +13140,7 @@
       dailyModal.showModal();
     }
     setInterval(() => {
+      if (document.hidden) return;
       updateDailyUI();
       if (canClaimDailyToday()) maybeAutoOpenDailyModal();
     }, 15000);
@@ -13619,9 +13192,6 @@
     const upgTargetSlot = document.getElementById('upgrade-target-slot');
     const upgTargetName = document.getElementById('upgrade-target-name');
     const upgTargetVal = document.getElementById('upgrade-target-val');
-    const upgCoinsSlider = document.getElementById('upgrade-coins-slider');
-    const upgCoinsVal = document.getElementById('upgrade-coins-val');
-    const upgCoinSteps = [...upgradeView.querySelectorAll('[data-coin-step]')];
     const upgWheelArcs = ['upgrade-wheel-arc-left', 'upgrade-wheel-arc-right'].map((id) => document.getElementById(id));
     const upgWheelOuterArcs = ['upgrade-wheel-arc-outer-left', 'upgrade-wheel-arc-outer-right'].map((id) => document.getElementById(id));
     const upgWheelNeedle = document.getElementById('upgrade-wheel-needle');
@@ -13638,8 +13208,6 @@
     const upgTargetPresets = document.getElementById('upg-target-presets');
     const upgRatingPill = document.getElementById('upgrade-rating-pill');
     const upgTargetSort = document.getElementById('upgrade-target-sort');
-    const upgChanceSlider = document.getElementById('upg-chance-slider');
-    const upgChanceChoice = document.getElementById('upg-chance-choice');
 
     let upgSelectedSourceUids = [];
     let upgSelectedTargetId = null;
@@ -13788,20 +13356,6 @@
         maxAdd = Math.floor(Math.min(coins, maxNeeded) / 10) * 10;
       }
       if (upgAddedCoins > maxAdd) upgAddedCoins = maxAdd;
-      if (upgCoinsSlider) {
-        upgCoinsSlider.max = String(maxAdd);
-        upgCoinsSlider.value = String(upgAddedCoins);
-        upgCoinsSlider.disabled = upgSpinning || maxAdd <= 0;
-        upgCoinsSlider.style.setProperty('--up-progress', `${maxAdd ? upgAddedCoins / maxAdd * 100 : 0}%`);
-      }
-      if (upgCoinsVal) upgCoinsVal.textContent = `+${upgAddedCoins}`;
-      upgCoinSteps.forEach((button) => {
-        button.disabled = upgSpinning || (Number(button.dataset.coinStep) < 0 ? upgAddedCoins <= 0 : upgAddedCoins >= maxAdd);
-      });
-      if (upgChanceSlider) {
-        upgChanceSlider.style.setProperty('--up-progress', `${(Number(upgChanceSlider.value) - 1) / 79 * 100}%`);
-        upgChanceSlider.disabled = upgSpinning || !sources.length;
-      }
       if (upgTargetSort) upgTargetSort.disabled = upgSpinning;
       if (upgTargetPresets) {
         upgTargetPresets.querySelectorAll('.upg-preset-btn').forEach((b) => {
@@ -14005,11 +13559,6 @@
         renderUpgradeView();
         upgSourceSlot.querySelector('[data-remove-stake], [data-up-jump]')?.focus({ preventScroll: true });
       }
-      if (button.dataset.coinStep) {
-        const step = Number(button.dataset.coinStep) * Number(upgCoinsSlider.step);
-        upgCoinsSlider.value = String(Number(upgCoinsSlider.value) + step);
-        upgCoinsSlider.dispatchEvent(new Event('input'));
-      }
     });
 
     upgTargetSort.addEventListener('change', () => {
@@ -14114,37 +13663,6 @@
         clearUpgradeOutcome();
         playSFX('click', { volume: 0.3, reverb: 0.08 });
         renderUpgradeView();
-      });
-    }
-
-    if (upgChanceSlider) {
-      upgChanceSlider.addEventListener('input', () => {
-        if (upgSpinning) return;
-        const desired = Number(upgChanceSlider.value);
-        upgChanceChoice.textContent = `${desired}%`;
-        const sources = getSelectedUpgradeSources();
-        if (!sources.length) return;
-        const sourceValue = sources.reduce((sum, card) => sum + getCardUpgradeValue(card), 0);
-        const desiredTargetValue = sourceValue * 92 / desired;
-        const candidates = CARDS_DECK
-          .filter((card) => upgTargetRarity === 'all' || card.tier === upgTargetRarity)
-          .filter((card) => getCardUpgradeValue(card, upgTargetVariant) > sourceValue);
-        const best = candidates.reduce((winner, card) =>
-          !winner || Math.abs(getCardUpgradeValue(card, upgTargetVariant) - desiredTargetValue)
-            < Math.abs(getCardUpgradeValue(winner, upgTargetVariant) - desiredTargetValue) ? card : winner, null);
-        if (!best) return;
-        upgSelectedTargetId = best.id;
-        const needed = Math.max(0, Math.ceil(getCardUpgradeValue(best, upgTargetVariant) * desired / 92 - sourceValue));
-        upgAddedCoins = Math.min(coins, Math.ceil(needed / 10) * 10);
-        renderUpgradeView();
-      });
-    }
-
-    if (upgCoinsSlider) {
-      upgCoinsSlider.addEventListener('input', () => {
-        if (upgSpinning) return;
-        upgAddedCoins = Math.max(0, Math.min(coins, Number(upgCoinsSlider.value) || 0));
-        updateUpgradeWheelUI();
       });
     }
 
@@ -16019,6 +15537,7 @@
         console.error('session check failed:', err);
       } finally {
         document.body.classList.remove('auth-booting');
+        ensureRenderLoop();
         if (!devModeActive) setTimeout(() => { maybeAutoOpenDailyModal(); }, 450);
       }
     }
@@ -16031,7 +15550,7 @@
     // Как только веб-шрифты (Onest, Unbounded, JetBrains Mono) загрузятся — перерисовываем текстуры карт и альбом
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
-        cardTextureCache.clear();
+        clearCardTextureCache();
         cardPreviewCache.clear();
         if (stage === 'card_front' && pendingCard) applyCardTextures(pendingCard);
         if (collectionView.classList.contains('active')) renderCollection();
@@ -16554,26 +16073,40 @@
       }
     }
 
+    let duelPollInFlight = false;
+    let duelLastRenderSig = '';
     async function pollActiveDuel() {
-      if (!activeDuelId || document.hidden) return;
+      if (!activeDuelId || document.hidden || duelPollInFlight) return;
       if (activeDuelData) updateDuelTimerUI(activeDuelData);
+      duelPollInFlight = true;
       try {
         const res = await fetch(`/api/duel?id=${activeDuelId}`);
         if (!res.ok) return;
         const data = await res.json();
         if (data.duel) {
-          renderDuelArena(data.duel);
-          if (data.duel.status === 'declined' || data.duel.status === 'cancelled' || data.duel.isMatchOver) {
+          const d = data.duel;
+          const sig = `${d.id}|${d.status}|${d.phase}|${d.roundNumber}|${d.myScore}|${d.oppScore}|${d.myCommitted}|${d.oppCommitted}|${d.myStakeReady}|${d.oppStakeReady}|${d.isMatchOver}|${d.updatedAt || ''}`;
+          if (sig !== duelLastRenderSig) {
+            duelLastRenderSig = sig;
+            renderDuelArena(d);
+          } else {
+            activeDuelData = d;
+            updateDuelTimerUI(d);
+          }
+          if (d.status === 'declined' || d.status === 'cancelled' || d.isMatchOver) {
             stopDuelPoll();
           }
         }
-      } catch {}
+      } catch {} finally {
+        duelPollInFlight = false;
+      }
     }
 
     function openDuelArena(duel) {
       activeDuelId = duel.id;
       duelSelectedUid = null;
       duelLastResolvedKey = '';
+      duelLastRenderSig = '';
       duelInviteBanner.classList.remove('show');
       currentPendingInvite = null;
       renderDuelArena(duel);
@@ -16587,7 +16120,9 @@
       activeDuelId = null;
       activeDuelData = null;
       duelSelectedUid = null;
+      duelLastRenderSig = '';
       duelOverlay.classList.remove('open');
+      ensureRenderLoop();
       if (cancelRemote && idToCancel) {
         fetch('/api/duel', {
           method: 'POST',
@@ -16831,8 +16366,10 @@
       }).catch(() => {});
     });
 
+    let duelInvitesPollInFlight = false;
     async function pollIncomingDuelInvites() {
-      if (!currentUser || activeDuelId || document.hidden) return;
+      if (!currentUser || activeDuelId || document.hidden || duelInvitesPollInFlight) return;
+      duelInvitesPollInFlight = true;
       try {
         const res = await fetch('/api/duel?mode=invites');
         if (!res.ok) return;
@@ -16849,7 +16386,7 @@
             lastNotifiedInviteId = inv.id;
             playSFX('duelInvite', { volume: 0.32, reverb: 0.3 });
           }
-        } else if (data.activeDuelId && (['active', 'resolved', 'resolving'].includes(data.activeDuelStatus) || (data.activeDuelStatus === 'pending' && data.activeDuelIsChallenger))) {
+        } else if (data.activeDuelId && (['active', 'resolved'].includes(data.activeDuelStatus) || (data.activeDuelStatus === 'pending' && data.activeDuelIsChallenger))) {
           const opp = data.activeDuelOpponent || {};
           currentPendingInvite = { id: data.activeDuelId, isResume: true };
           renderAvatarContent(duelInvAvatar, opp.avatar || '⚔');
@@ -16863,7 +16400,9 @@
           currentPendingInvite = null;
           duelInviteBanner.classList.remove('show');
         }
-      } catch {}
+      } catch {} finally {
+        duelInvitesPollInFlight = false;
+      }
     }
 
     duelInvitePollTimer = setInterval(pollIncomingDuelInvites, 5000);

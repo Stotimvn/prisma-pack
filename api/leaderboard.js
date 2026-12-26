@@ -9,7 +9,7 @@ export default async function handler(req, res) {
     await ensureSchema();
     const sql = getSql();
 
-    const [rows, feedRows] = await Promise.all([
+    const [rows, feedRows, globalOpenedPacks] = await Promise.all([
       sql`
         SELECT id, username, nickname, avatar, cards_json, showcase_json, daily_streak
         FROM users
@@ -21,7 +21,8 @@ export default async function handler(req, res) {
         JOIN users u ON u.id = e.user_id
         ORDER BY e.id DESC
         LIMIT 15
-      `
+      `,
+      getGlobalOpenedPacks(sql)
     ]);
 
     const ranked = rows
@@ -79,7 +80,6 @@ export default async function handler(req, res) {
       createdAt: f.created_at
     }));
 
-    const globalOpenedPacks = await getGlobalOpenedPacks(sql);
     return res.status(200).json({ leaderboard: ranked, feed, globalOpenedPacks });
   } catch (err) {
     console.error('Leaderboard API error:', err);

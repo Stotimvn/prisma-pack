@@ -348,12 +348,6 @@ export function mountAlbum(root, game) {
       series = 'all';
       setFilter('category', 'all');
     }
-    if (data['3d']) {
-      const copy = game.best(groups.get(data['3d']) || []);
-      closePopover();
-      if (dialog.open) dialog.close();
-      if (copy) game.inspect(copy);
-    }
   });
   grid.addEventListener('scroll', () => {
     if (Date.now() - popOpenedAt < 260 && Math.abs(grid.scrollTop - popScrollTop) < 28) return;
