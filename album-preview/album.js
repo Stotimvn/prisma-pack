@@ -237,6 +237,12 @@ export function mountAlbum(root, game) {
     };
     pin.addEventListener('click', () => { game.togglePin(id); sync(); update(); });
     shield.addEventListener('click', () => { game.toggleShield(id); sync(); update(); });
+    popover.querySelector('[data-3d]').addEventListener('click', () => {
+      const copy = game.best(groups.get(id) || []);
+      closePopover();
+      if (dialog.open) dialog.close();
+      if (copy) game.inspect(copy);
+    });
     popover.querySelector('[data-pop-close]').addEventListener('click', closePopover);
     sync();
 

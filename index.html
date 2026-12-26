@@ -12356,6 +12356,7 @@
         const nt = NEXT_TIER[d.tier];
         if (!nt) return false;
         const dSeries = getCardSeries(d);
+        if (!SERIES_ORDER.includes(dSeries)) return false;
         const hasHigherInSeries = CARDS_DECK.some((c) => c.tier === nt && getCardSeries(c) === dSeries);
         if (!hasHigherInSeries) return false;
         const spares = Math.max(0, (byId.get(d.id)?.length || 0) - 1);
@@ -12412,6 +12413,7 @@
       if (craftSlots.length !== 3 || craftFusing || inventoryChangeInFlight) return;
       const fromTier = craftSlots[0].tier;
       const fromSeries = craftSlots[0].series || 's1';
+      if (!SERIES_ORDER.includes(fromSeries)) return;
       const toTier = NEXT_TIER[fromTier];
       const pool = CARDS_DECK.filter((card) => card.tier === toTier && getCardSeries(card) === fromSeries);
       const craftCost = CRAFT_COST[fromTier];
