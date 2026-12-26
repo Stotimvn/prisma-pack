@@ -10548,7 +10548,7 @@
 
     function isNo3dPatternCard(card) {
       if (!card) return false;
-      return getCardSeries(card) === 's3' || card.variant === 'gold' || card.variant === 'chrome';
+      return card.variant === 'gold' || card.variant === 'chrome';
     }
 
     function applyCardRarityFinish(card) {
