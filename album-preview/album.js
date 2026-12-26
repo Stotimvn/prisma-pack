@@ -1,5 +1,5 @@
 const seriesOptions = [
-  ['all', 'Все серии'], ['s1', 'Серия 01'], ['s2', 'Серия 02'], ['s3', 'Серия 03']
+  ['all', 'Все серии'], ['s1', 'Серия 01'], ['s2', 'Серия 02']
 ];
 const categoryOptions = [
   ['all', 'Все карты'], ['new', 'Новые'], ['rare', 'Редкие и выше'], ['dups', 'Дубликаты'], ['catalog', 'Каталог']
@@ -177,14 +177,13 @@ export function mountAlbum(root, game) {
       new: filtered.filter((card) => recent.has(card.id)),
       rare: filtered.filter((card) => card.tier !== 'common'),
       dups: filtered.filter((card) => groups.get(card.id).length > 1),
-      catalog: game.deck.filter(inSeries)
+      catalog: game.deck.filter((card) => game.getSeries(card) !== 's3' && inSeries(card))
     };
     visible = available[category];
     renderFilters('series', seriesOptions, {
       all: owned.length,
       s1: owned.filter((card) => game.getSeries(card) === 's1').length,
-      s2: owned.filter((card) => game.getSeries(card) === 's2').length,
-      s3: owned.filter((card) => game.getSeries(card) === 's3').length
+      s2: owned.filter((card) => game.getSeries(card) === 's2').length
     }, series);
     renderFilters('category', categoryOptions, Object.fromEntries(
       categoryOptions.map(([id]) => [id, available[id].length])

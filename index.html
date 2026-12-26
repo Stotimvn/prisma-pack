@@ -7174,8 +7174,8 @@
       s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', back: './art/pack-back-s2.jpg?v=1', isSeries2: true },
       s3: { code: 'СЕРИЯ 03', name: 'ЖЁЛТЫЙ СНЕГ', front: './art/pack-front-s3.jpg?v=3', back: './art/pack-back-s3.jpg?v=1', isSeries2: false, isSeries3: true }
     };
-    const SERIES_ORDER = ['s1', 's2', 's3'];
-    const FREE_TIMER_SERIES = 's3';
+    const SERIES_ORDER = ['s1', 's2'];
+    const FREE_TIMER_SERIES = 's2';
     const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
     const SERIES_03_IDS = new Set(['#028', '#029', '#030', '#031', '#032', '#033', '#034', '#035', '#036', '#037', '#038', '#039']);
     function getCardSeries(card) {
@@ -7185,7 +7185,7 @@
       return 's1';
     }
     const storedPackSeries = localStorage.getItem('prisma_pack_series');
-    let activePackSeries = SERIES_CONFIG[storedPackSeries] ? storedPackSeries : 's3';
+    let activePackSeries = storedPackSeries === 's1' ? 's1' : 's2';
 
     const PACK_SERIES_IDS = Object.keys(SERIES_CONFIG);
     function normalizePackInventory(raw, fallbackTotal = 0) {
@@ -13647,6 +13647,7 @@
         upgSelectedTargetId = null;
       }
       const targets = CARDS_DECK
+        .filter((d) => SERIES_ORDER.includes(getCardSeries(d)))
         .filter((d) => upgTargetRarity === 'all' || d.tier === upgTargetRarity)
         .filter((d) => getCardUpgradeValue(d, upgTargetVariant) > srcVal)
         .sort((a, b) => {
@@ -13898,7 +13899,7 @@
           const cashbackEligible = !isWin && sourceCount > 0 &&
             [...pulledCards].filter((item) => sourceUids.has(String(item.uid)))
               .some((item) => getCardUpgradeValue(item) >= 370);
-          const cashbackPool = CARDS_DECK.filter((item) => item.tier === (Math.random() < 0.22 ? 'rare' : 'common'));
+          const cashbackPool = CARDS_DECK.filter((item) => SERIES_ORDER.includes(getCardSeries(item)) && item.tier === (Math.random() < 0.22 ? 'rare' : 'common'));
           const cashbackCard = cashbackEligible
             ? createCardEntry(rollCardModifiers(cashbackPool[Math.floor(Math.random() * cashbackPool.length)])) : null;
           const dropEvent = card && getDropEvent(card);

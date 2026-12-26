@@ -586,7 +586,7 @@ export async function createSession(userId, res, req) {
 
 export const FREE_PACK_STACK_MAX = 3;
 export const FREE_PACK_INTERVAL_MS = 10 * 60 * 1000;
-export const FREE_TIMER_SERIES = 's3';
+export const FREE_TIMER_SERIES = 's2';
 export const PACK_SERIES_IDS = ['s1', 's2', 's3'];
 
 export function normalizePityCount(value) {
