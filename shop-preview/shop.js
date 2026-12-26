@@ -1,7 +1,7 @@
 const catalog = [
   { id: 's1', number: 1, name: 'Мусор Дроп', tag: 'Серия 01', description: 'Базовый пак с картами первой серии.', image: './art/pack-front.jpg?v=2', glow: '#523e66' },
   { id: 's2', number: 2, name: 'Свалка помойных игрушек', tag: 'Серия 02', description: 'Коллекция игрушек с картами второй серии.', image: './art/pack-front-s2.jpg?v=3', glow: '#704331' },
-  { id: 's3', number: 3, name: 'Желтый снег', tag: 'Серия 03', description: 'Серия пока закрыта.', image: './art/pack-front-s3.jpg?v=3', glow: '#385878', locked: true },
+  { id: 's3', number: 3, name: 'Желтый снег', tag: 'Серия 03', description: 'Зимняя коллекция из 12 отмороженных карт.', image: './art/pack-front-s3.jpg?v=3', glow: '#385878' },
   { id: 's4', number: 4, name: 'Серия 04', tag: 'Серия 04', description: 'Серия пока закрыта.', image: './art/pack-front-s4.jpg?v=1', glow: '#385878', locked: true }
 ];
 

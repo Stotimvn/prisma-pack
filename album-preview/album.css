@@ -190,6 +190,7 @@
 }
 
 /* Плавающее мини-окно действий рядом с карточкой */
+.ap-card-popover[hidden] { display: none !important; }
 .ap-card-popover {
   position: fixed;
   z-index: 60;

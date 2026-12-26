@@ -271,7 +271,19 @@ export const CARD_BASE_STATS = {
   '#024': { vibe: 340, tier: 'legendary', name: 'Тварь из Подарка' },
   '#025': { vibe: 235, tier: 'epic', name: 'Гном-Скуф с Айфоном' },
   '#026': { vibe: 160, tier: 'rare', name: 'Тост за Обнуление' },
-  '#027': { vibe: 250, tier: 'epic', name: 'Мешок в Ахуе' }
+  '#027': { vibe: 250, tier: 'epic', name: 'Мешок в Ахуе' },
+  '#028': { vibe: 350, tier: 'legendary', name: 'Жёлтый Снег Детектив' },
+  '#029': { vibe: 85, tier: 'common', name: 'Водяной из Сугроба' },
+  '#030': { vibe: 360, tier: 'legendary', name: 'Батюшка с Вантузом' },
+  '#031': { vibe: 155, tier: 'rare', name: 'Очко в -45°C' },
+  '#032': { vibe: 80, tier: 'common', name: 'Винда в Очках' },
+  '#033': { vibe: 165, tier: 'rare', name: 'Секс-Инструктор Мороза' },
+  '#034': { vibe: 75, tier: 'common', name: 'Зато Не Жарко' },
+  '#035': { vibe: 150, tier: 'rare', name: 'Кружка-Сожительница' },
+  '#036': { vibe: 160, tier: 'rare', name: 'Орущий в Замёрзший Микро' },
+  '#037': { vibe: 240, tier: 'epic', name: 'Ждун Сортирной Маршрутки' },
+  '#038': { vibe: 170, tier: 'rare', name: 'Хранитель Рулона' },
+  '#039': { vibe: 255, tier: 'epic', name: 'Отмороженный Дед Инсайд' }
 };
 
 export const DUEL_MODIFIERS = [
@@ -574,8 +586,8 @@ export async function createSession(userId, res, req) {
 
 export const FREE_PACK_STACK_MAX = 3;
 export const FREE_PACK_INTERVAL_MS = 10 * 60 * 1000;
-export const FREE_TIMER_SERIES = 's2';
-export const PACK_SERIES_IDS = ['s1', 's2'];
+export const FREE_TIMER_SERIES = 's3';
+export const PACK_SERIES_IDS = ['s1', 's2', 's3'];
 
 export function normalizePityCount(value) {
   return Math.max(0, Math.min(4, Math.floor(Number(value) || 0)));

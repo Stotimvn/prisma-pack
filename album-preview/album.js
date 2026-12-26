@@ -1,5 +1,5 @@
 const seriesOptions = [
-  ['all', 'Все серии'], ['s1', 'Серия 01'], ['s2', 'Серия 02']
+  ['all', 'Все серии'], ['s1', 'Серия 01'], ['s2', 'Серия 02'], ['s3', 'Серия 03']
 ];
 const categoryOptions = [
   ['all', 'Все карты'], ['new', 'Новые'], ['rare', 'Редкие и выше'], ['dups', 'Дубликаты'], ['catalog', 'Каталог']
@@ -58,8 +58,13 @@ export function mountAlbum(root, game) {
   const find = (query) => root.querySelector(query);
   const dialog = find('.ap-dialog');
   const popover = find('#ap-card-popover');
+  if (popover && popover.parentElement !== document.body) {
+    document.body.appendChild(popover);
+  }
   const grid = find('.ap-grid');
   const status = find('.ap-status');
+  let popOpenedAt = 0;
+  let popScrollTop = 0;
 
   function closePopover() {
     if (!popover || popover.hidden) return;
@@ -178,7 +183,8 @@ export function mountAlbum(root, game) {
     renderFilters('series', seriesOptions, {
       all: owned.length,
       s1: owned.filter((card) => game.getSeries(card) === 's1').length,
-      s2: owned.filter((card) => game.getSeries(card) === 's2').length
+      s2: owned.filter((card) => game.getSeries(card) === 's2').length,
+      s3: owned.filter((card) => game.getSeries(card) === 's3').length
     }, series);
     renderFilters('category', categoryOptions, Object.fromEntries(
       categoryOptions.map(([id]) => [id, available[id].length])
@@ -187,7 +193,7 @@ export function mountAlbum(root, game) {
     total.textContent = `${cards.length} экз.`;
     total.setAttribute('aria-label', `Всего экземпляров: ${cards.length}`);
     find('[data-duplicates]').textContent = `Лишние копии: ${cards.length - groups.size}`;
-    const key = JSON.stringify([series, category, cards.map((c) => [c.id, c.uid, c.variant])]);
+    const key = JSON.stringify([series, category, cards.map((c) => [c.id, c.uid, c.variant, !!game.isShielded?.(c.id), !!game.isPinned?.(c.id)])]);
     if (key !== drawKey) {
       drawKey = key;
       grid.innerHTML = visible.map(tile).join('');
@@ -236,6 +242,8 @@ export function mountAlbum(root, game) {
     sync();
 
     popover.hidden = false;
+    popOpenedAt = Date.now();
+    popScrollTop = grid.scrollTop;
     const rect = trigger.getBoundingClientRect();
     const popRect = popover.getBoundingClientRect();
     const pad = 12;
@@ -342,7 +350,10 @@ export function mountAlbum(root, game) {
       if (copy) game.inspect(copy);
     }
   });
-  grid.addEventListener('scroll', closePopover, { passive: true });
+  grid.addEventListener('scroll', () => {
+    if (Date.now() - popOpenedAt < 260 && Math.abs(grid.scrollTop - popScrollTop) < 28) return;
+    closePopover();
+  }, { passive: true });
   root.closest('.panel-view')?.addEventListener('scroll', closePopover, { passive: true });
   document.addEventListener('pointerdown', (event) => {
     if (popover.hidden) return;

@@ -7171,15 +7171,21 @@
     // Текущая активная серия паков (переключается при покупке серии в магазине)
     const SERIES_CONFIG = {
       s1: { code: 'СЕРИЯ 01', name: 'МУСОР ДРОП', front: './art/pack-front.jpg?v=2', back: './art/pack-back.jpg?v=2', isSeries2: false },
-      s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', back: './art/pack-back-s2.jpg?v=1', isSeries2: true }
+      s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', back: './art/pack-back-s2.jpg?v=1', isSeries2: true },
+      s3: { code: 'СЕРИЯ 03', name: 'ЖЁЛТЫЙ СНЕГ', front: './art/pack-front-s3.jpg?v=3', back: './art/pack-back-s3.jpg?v=1', isSeries2: false, isSeries3: true }
     };
-    const SERIES_ORDER = ['s1', 's2'];
-    const FREE_TIMER_SERIES = 's2';
+    const SERIES_ORDER = ['s1', 's2', 's3'];
+    const FREE_TIMER_SERIES = 's3';
     const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
+    const SERIES_03_IDS = new Set(['#028', '#029', '#030', '#031', '#032', '#033', '#034', '#035', '#036', '#037', '#038', '#039']);
     function getCardSeries(card) {
-      return card && SERIES_02_IDS.has(card.id) ? 's2' : 's1';
+      if (!card) return 's1';
+      if (SERIES_03_IDS.has(card.id)) return 's3';
+      if (SERIES_02_IDS.has(card.id)) return 's2';
+      return 's1';
     }
-    let activePackSeries = localStorage.getItem('prisma_pack_series') === 's1' ? 's1' : 's2';
+    const storedPackSeries = localStorage.getItem('prisma_pack_series');
+    let activePackSeries = SERIES_CONFIG[storedPackSeries] ? storedPackSeries : 's3';
 
     const PACK_SERIES_IDS = Object.keys(SERIES_CONFIG);
     function normalizePackInventory(raw, fallbackTotal = 0) {
@@ -7449,6 +7455,78 @@
         name: 'Мешок в Ахуе', stat: 'VIBE 250', artKey: 'ny_sackboy',
         move1: ['Крик под ёлкой', '180', 'Уронил ёлку, запутался в гирлянде и осознал, что 2 января на работу.'],
         joke: '«То самое лицо, когда проснулся 1 января и открыл историю переводов в банке.»'
+      },
+      {
+        id: '#028', tier: 'legendary', rarity: 'ЛЕГЕНДАРНАЯ', stars: 4, color: '#fbbf24', accent: '#fef08a',
+        name: 'Жёлтый Снег Детектив', stat: 'VIBE 350', artKey: 's3_01',
+        move1: ['Дегустация сугроба', '230', 'Присел в трусах на -30°C, чтобы показать, где Бобик оставил лимонад.'],
+        joke: '«Мама говорила не есть жёлтый снег, но экспертиза в сугробе сама себя не проведёт.»'
+      },
+      {
+        id: '#029', tier: 'common', rarity: 'ОБЫЧНАЯ', stars: 1, color: '#94a3b8', accent: '#cbd5e1',
+        name: 'Водяной из Сугроба', stat: 'VIBE 85', artKey: 's3_02',
+        move1: ['Тяга через лёд', '40', 'Забил бутылку снегом и парит прямо на стриме, пока микрофон покрывается инеем.'],
+        joke: '«Снеговик на заднем фоне уже охуел от этого запаха бомж-лаборатории.»'
+      },
+      {
+        id: '#030', tier: 'legendary', rarity: 'ЛЕГЕНДАРНАЯ', stars: 4, color: '#fbbf24', accent: '#e9d5ff',
+        name: 'Батюшка с Вантузом', stat: 'VIBE 360', artKey: 's3_03',
+        move1: ['Засор в 00:01', '240', 'Вышел из новогоднего толчка с фиолетовым ебалом, чтобы пробить оливьешный тромб.'],
+        joke: '«Ободок унитаза в мишуре — единственное украшение, которое он успел повесить до поноса.»'
+      },
+      {
+        id: '#031', tier: 'rare', rarity: 'РЕДКАЯ', stars: 2, color: '#38bdf8', accent: '#bae6fd',
+        name: 'Очко в -45°C', stat: 'VIBE 155', artKey: 's3_04',
+        move1: ['Сосулька на жопе', '155', 'Сходил в деревянный сортир на улице и примёрз капюшоном к бубенцам.'],
+        joke: '«Зато в туалете освежитель не нужен — всё говно замерзает ещё в полёте.»'
+      },
+      {
+        id: '#032', tier: 'common', rarity: 'ОБЫЧНАЯ', stars: 1, color: '#94a3b8', accent: '#e2e8f0',
+        name: 'Винда в Очках', stat: 'VIBE 80', artKey: 's3_05',
+        move1: ['Иней на соплях', '35', 'Пялится в монитор на морозе так близко, что на линзах отражается папка с говном.'],
+        joke: '«Забыл закрыть форточку и 12 часов фармил, пока сопли не превратились в сосульки.»'
+      },
+      {
+        id: '#033', tier: 'rare', rarity: 'РЕДКАЯ', stars: 2, color: '#38bdf8', accent: '#fecaca',
+        name: 'Секс-Инструктор Мороза', stat: 'VIBE 165', artKey: 's3_06',
+        move1: ['Бицепс в -40°C', '165', 'Выскочил во двор в одной майке доказать, что он альфа, но соски уже звенят как колокольчики.'],
+        joke: '«Инструктирует только правую руку, зато круглый год и без выходных.»'
+      },
+      {
+        id: '#034', tier: 'common', rarity: 'ОБЫЧНАЯ', stars: 1, color: '#94a3b8', accent: '#cbd5e1',
+        name: 'Зато Не Жарко', stat: 'VIBE 75', artKey: 's3_07',
+        move1: ['Улыбка сквозь обморожение', '35', 'Стоит по пояс в говне и снегу с ебалом победителя, пока яйца звенят на ветру.'],
+        joke: '«Отвалились два пальца на ногах, но в целом погодка свежая, бодрит.»'
+      },
+      {
+        id: '#035', tier: 'rare', rarity: 'РЕДКАЯ', stars: 2, color: '#38bdf8', accent: '#fecdd3',
+        name: 'Кружка-Сожительница', stat: 'VIBE 150', artKey: 's3_08',
+        move1: ['Глоток с какашкой', '150', 'Нарисовал рожу на кружке, чтобы было с кем чокнуться, пока в ней замерзает вчерашний дошик.'],
+        joke: '«Единственная баба в его жизни, которая не уходит, даже когда он пердит под одеялом.»'
+      },
+      {
+        id: '#036', tier: 'rare', rarity: 'РЕДКАЯ', stars: 2, color: '#38bdf8', accent: '#a5f3fc',
+        name: 'Орущий в Замёрзший Микро', stat: 'VIBE 160', artKey: 's3_09',
+        move1: ['Слюни в сосульку', '160', 'Пытается докричаться до тиммейтов на морозе, но весь его рейд-ор замерзает на поп-фильтре.'],
+        joke: '«Орал в микрофон так, что у соседа с балкона отвалился весь прошлогодний снег.»'
+      },
+      {
+        id: '#037', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#a855f7', accent: '#cbd5e1',
+        name: 'Ждун Сортирной Маршрутки', stat: 'VIBE 240', artKey: 's3_10',
+        move1: ['Взгляд после горохового', '175', 'Стоит на остановке уже третий час с полным мочевым пузырём, а автобуса нет.'],
+        joke: '«Терпит так сильно, что от его напряжения в радиусе 50 метров тает лёд.»'
+      },
+      {
+        id: '#038', tier: 'rare', rarity: 'РЕДКАЯ', stars: 2, color: '#38bdf8', accent: '#fef9c3',
+        name: 'Хранитель Рулона', stat: 'VIBE 170', artKey: 's3_11',
+        move1: ['Двухслойный дар богов', '170', 'Нёс этот священный рулон через пургу в ушанке, когда в сельском толчке кончилась газета.'],
+        joke: '«Единственный подарок на Новый год, который реально спасёт твою жопу 1 января.»'
+      },
+      {
+        id: '#039', tier: 'epic', rarity: 'ЭПИЧЕСКАЯ', stars: 3, color: '#a855f7', accent: '#bae6fd',
+        name: 'Отмороженный Дед Инсайд', stat: 'VIBE 255', artKey: 's3_12',
+        move1: ['Выдох перегаром', '185', 'Стоит в сугробе с лицом «зачем я проснулся», пока сосульки растут прямо из подбородка.'],
+        joke: '«С Новым годом, блять. Пойду посру и обратно в спячку до мая.»'
       }
     ];
 
@@ -7490,8 +7568,21 @@
       ny_tiny_couch: './art/ny_tiny_couch.jpg?v=1',
       ny_toast: './art/ny_toast.jpg?v=1',
       ny_sackboy: './art/ny_sackboy.jpg?v=1',
+      s3_01: './art/s3_01.jpg?v=1',
+      s3_02: './art/s3_02.jpg?v=1',
+      s3_03: './art/s3_03.jpg?v=1',
+      s3_04: './art/s3_04.jpg?v=1',
+      s3_05: './art/s3_05.jpg?v=1',
+      s3_06: './art/s3_06.jpg?v=1',
+      s3_07: './art/s3_07.jpg?v=1',
+      s3_08: './art/s3_08.jpg?v=1',
+      s3_09: './art/s3_09.jpg?v=1',
+      s3_10: './art/s3_10.jpg?v=1',
+      s3_11: './art/s3_11.jpg?v=1',
+      s3_12: './art/s3_12.jpg?v=1',
       cardback: './art/card-back.jpg',
-      cardback_s2: './art/card-back-s2.jpg?v=1'
+      cardback_s2: './art/card-back-s2.jpg?v=1',
+      cardback_s3: './art/card-back-s3.jpg?v=1'
     };
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
@@ -7517,9 +7608,10 @@
             applyCardTextures(pendingCard);
           }
         }
-        if ((key === 'cardback' || key === 'cardback_s2') && typeof cardTextureCache !== 'undefined') {
+        if ((key === 'cardback' || key === 'cardback_s2' || key === 'cardback_s3') && typeof cardTextureCache !== 'undefined') {
           if (key === 'cardback') sharedCardBackTexS1 = null;
           if (key === 'cardback_s2') sharedCardBackTexS2 = null;
+          if (key === 'cardback_s3') sharedCardBackTexS3 = null;
           cardTextureCache.clear();
           if (typeof stage !== 'undefined' && stage === 'card_front' && typeof pendingCard !== 'undefined' && pendingCard) {
             applyCardTextures(pendingCard);
@@ -7537,11 +7629,12 @@
     // Сначала грузим рубашки карт обеих серий, а арты карточек — при открытии альбома/профиля
     loadArtImage('cardback', ART_URLS.cardback);
     loadArtImage('cardback_s2', ART_URLS.cardback_s2);
+    loadArtImage('cardback_s3', ART_URLS.cardback_s3);
     let artBgPreloaded = false;
     function preloadAllCardArt() {
       if (artBgPreloaded) return;
       artBgPreloaded = true;
-      const entries = Object.entries(ART_URLS).filter(([key]) => key !== 'cardback' && key !== 'cardback_s2');
+      const entries = Object.entries(ART_URLS).filter(([key]) => key !== 'cardback' && key !== 'cardback_s2' && key !== 'cardback_s3');
       let idx = 0;
       const step = () => {
         if (idx >= entries.length) return;
@@ -9449,37 +9542,43 @@
 
     let sharedCardBackTexS1 = null;
     let sharedCardBackTexS2 = null;
+    let sharedCardBackTexS3 = null;
     function getSharedCardBackTexture(series = 's1') {
       const isS2 = series === 's2';
+      const isS3 = series === 's3';
+      if (isS3 && sharedCardBackTexS3) return sharedCardBackTexS3;
       if (isS2 && sharedCardBackTexS2) return sharedCardBackTexS2;
-      if (!isS2 && sharedCardBackTexS1) return sharedCardBackTexS1;
+      if (!isS2 && !isS3 && sharedCardBackTexS1) return sharedCardBackTexS1;
 
       const c = document.createElement('canvas');
       c.width = 560; c.height = 784;
       const g = c.getContext('2d');
 
-      const backImg = isS2 ? ART_IMAGES.cardback_s2 : ART_IMAGES.cardback;
+      const backImg = isS3 ? ART_IMAGES.cardback_s3 : (isS2 ? ART_IMAGES.cardback_s2 : ART_IMAGES.cardback);
       if (backImg && backImg.complete && backImg.naturalWidth > 0) {
         g.drawImage(backImg, 0, 0, 560, 784);
       } else {
         const bg = g.createRadialGradient(280, 392, 20, 280, 392, 460);
-        if (isS2) {
+        if (isS3) {
+          bg.addColorStop(0, '#1e3a5f'); bg.addColorStop(1, '#091526');
+        } else if (isS2) {
           bg.addColorStop(0, '#7f1d1d'); bg.addColorStop(1, '#3b0712');
         } else {
           bg.addColorStop(0, '#1e293b'); bg.addColorStop(1, '#090b10');
         }
         g.fillStyle = bg; g.fillRect(0, 0, 560, 784);
-        g.fillStyle = isS2 ? '#fde68a' : '#e2e8f0';
+        g.fillStyle = (isS2 || isS3) ? '#fde68a' : '#e2e8f0';
         g.font = "800 24px 'Golos Text', sans-serif";
         g.textAlign = 'center';
-        g.fillText(isS2 ? 'СВАЛКА ИГРУШЕК' : 'МУСОР ДРОП', 280, 460);
+        g.fillText(isS3 ? 'ЖЁЛТЫЙ СНЕГ' : (isS2 ? 'СВАЛКА ИГРУШЕК' : 'МУСОР ДРОП'), 280, 460);
       }
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.anisotropy = 8;
       if (backImg && backImg.complete && backImg.naturalWidth > 0) {
-        if (isS2) sharedCardBackTexS2 = tex;
+        if (isS3) sharedCardBackTexS3 = tex;
+        else if (isS2) sharedCardBackTexS2 = tex;
         else sharedCardBackTexS1 = tex;
         const srcData = g.getImageData(0, 0, 560, 784).data;
         const metC = document.createElement('canvas');
@@ -10277,7 +10376,8 @@
       uTilt: { value: new THREE.Vector2(0, 0) },
       uTier: { value: 0 }, // 0=common/rare (без блёсток), 2=epic, 3=legendary
       uWear: { value: 0 },
-      uSeed: { value: 0.17 }
+      uSeed: { value: 0.17 },
+      uNo3dPattern: { value: 0.0 }
     };
     const cardHoloMat = new THREE.ShaderMaterial({
       uniforms: cardHoloUniforms,
@@ -10297,6 +10397,7 @@
         uniform float uTier;
         uniform float uWear;
         uniform float uSeed;
+        uniform float uNo3dPattern;
         varying vec2 vUv;
 
         vec3 rainbow(float t) {
@@ -10344,11 +10445,11 @@
           float phase = uv.x * 1.4 + uv.y * 0.9 + uTilt.x * 1.45 - uTilt.y * 0.95 + uTime * 0.28;
           float sheen = pow(max(0.0, sin(phase * 3.14159)), 6.0);
 
-          // Тонкая призматическая волна без квадратных/пиксельных бликов
+          // Тонкая призматическая волна (отключается для новых карт, золота и хрома)
           vec2 gUv = uv * vec2(22.0, 31.0);
           float triA = abs(fract(gUv.x + gUv.y * 0.5) - 0.5);
           float triB = abs(fract(gUv.x - gUv.y * 0.5) - 0.5);
-          float prismGrid = smoothstep(0.42, 0.5, max(triA, triB));
+          float prismGrid = smoothstep(0.42, 0.5, max(triA, triB)) * (1.0 - uNo3dPattern);
 
           vec3 col = vec3(0.0);
           float alpha = 0.0;
@@ -10445,19 +10546,26 @@
     cornerFlareSprite.scale.set(0.95, 0.95, 1);
     cardGroup.add(cornerFlareSprite);
 
+    function isNo3dPatternCard(card) {
+      if (!card) return false;
+      return getCardSeries(card) === 's3' || card.variant === 'gold' || card.variant === 'chrome';
+    }
+
     function applyCardRarityFinish(card) {
       // Обычные и Редкие без голографии и блёсток — только чистый картон / глянец; блёстки начинаются с Эпика!
       const baseTierNum = card.tier === 'legendary' ? 3 : (card.tier === 'epic' ? 2 : 0);
       const tierNum = card.variant === 'gold' ? 3 : (card.variant === 'chrome' ? Math.max(baseTierNum, 2) : baseTierNum);
       const fv = typeof card.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.15;
       const w = Math.pow(fv, 0.75);
+      const no3dPatterns = isNo3dPatternCard(card);
 
       cardHoloUniforms.uTier.value = tierNum;
       cardHoloUniforms.uWear.value = fv <= 0.07 ? 0.0 : w;
       cardHoloUniforms.uSeed.value = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
+      cardHoloUniforms.uNo3dPattern.value = no3dPatterns ? 1.0 : 0.0;
       cardHoloMesh.visible = tierNum >= 2;
       cardFloatFx.forEach(({ sprite, mat, cfg }) => {
-        sprite.visible = tierNum >= 2 && tierNum >= cfg.minTier && fv < 0.78;
+        sprite.visible = !no3dPatterns && tierNum >= 2 && tierNum >= cfg.minTier && fv < 0.78;
         if (tierNum === 3) mat.color.set(cfg.ph % 2 < 1 ? 0xfef08a : 0xbae6fd);
         else if (tierNum === 2) mat.color.set(cfg.ph % 2 < 1 ? 0xf0abfc : 0x7dd3fc);
         else mat.color.set(0xffffff);
@@ -10467,13 +10575,13 @@
         cardFrontMat.metalness = 0.72; cardFrontMat.roughness = 0.16;
         cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = 1.0;
         cardFrontMat.iridescenceIOR = 1.75; cardFrontMat.iridescenceThicknessRange = [180, 700];
-        cardFrontMat.bumpMap = cardEtchTex; cardFrontMat.bumpScale = 0.016;
+        cardFrontMat.bumpMap = null;
         cardEdgeMat.color.set(0xfde047);
       } else if (card.variant === 'chrome') {
         cardFrontMat.metalness = 0.66; cardFrontMat.roughness = 0.18;
         cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = 0.94;
         cardFrontMat.iridescenceIOR = 1.6; cardFrontMat.iridescenceThicknessRange = [160, 600];
-        cardFrontMat.bumpMap = cardEtchTex; cardFrontMat.bumpScale = 0.014;
+        cardFrontMat.bumpMap = null;
         cardEdgeMat.color.set(0xe2e8f0);
       } else if (card.tier === 'common') {
         // Обычная — матовый картон без блёсток и фиолетового сияния
@@ -10489,13 +10597,13 @@
         cardFrontMat.metalness = 0.48; cardFrontMat.roughness = 0.26;
         cardFrontMat.clearcoat = 0.92; cardFrontMat.iridescence = 0.88;
         cardFrontMat.iridescenceThicknessRange = [180, 540];
-        cardFrontMat.bumpMap = cardEtchTex; cardFrontMat.bumpScale = 0.013;
+        cardFrontMat.bumpMap = no3dPatterns ? null : cardEtchTex; cardFrontMat.bumpScale = 0.013;
         cardEdgeMat.color.set(0xc084fc);
       } else {
         cardFrontMat.metalness = 0.58; cardFrontMat.roughness = 0.2;
         cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = 1.0;
         cardFrontMat.iridescenceIOR = 1.65; cardFrontMat.iridescenceThicknessRange = [180, 680];
-        cardFrontMat.bumpMap = cardEtchTex; cardFrontMat.bumpScale = 0.015;
+        cardFrontMat.bumpMap = no3dPatterns ? null : cardEtchTex; cardFrontMat.bumpScale = 0.015;
         cardEdgeMat.color.set(0xfde047);
       }
 
@@ -10798,9 +10906,7 @@
         devForceNextDrop = null;
         let picked = force.cardId ? CARDS_DECK.find((card) => card.id === force.cardId) : null;
         if (!picked) {
-          const seriesDeck = activePackSeries === 's2'
-            ? CARDS_DECK.filter((card) => SERIES_02_IDS.has(card.id))
-            : CARDS_DECK.filter((card) => !SERIES_02_IDS.has(card.id));
+          const seriesDeck = CARDS_DECK.filter((card) => getCardSeries(card) === activePackSeries);
           const pool = seriesDeck.length ? seriesDeck : CARDS_DECK;
           picked = pickCardFromPool(pool, pool[0]?.tier || 'common', ownedCards);
         }
@@ -10835,9 +10941,7 @@
         tier = Math.random() < bonusUpgrade.legendaryShare ? 'legendary' : 'epic';
       }
 
-      const seriesDeck = activePackSeries === 's2'
-        ? CARDS_DECK.filter((c) => SERIES_02_IDS.has(c.id))
-        : CARDS_DECK.filter((c) => !SERIES_02_IDS.has(c.id));
+      const seriesDeck = CARDS_DECK.filter((c) => getCardSeries(c) === activePackSeries);
       let pool = seriesDeck.filter((c) => c.tier === tier);
       if (!pool.length) pool = seriesDeck;
       return rollCardModifiers(pickCardFromPool(pool, tier, ownedCards));
@@ -11172,14 +11276,14 @@
       cardBackMat.map = tex.back;
       cardBackMat.emissiveMap = tex.back?._emissiveMap || tex.back;
       if (tex.back?._metalnessMap) cardBackMat.metalnessMap = tex.back._metalnessMap;
-      const isS2Card = getCardSeries(card) === 's2';
-      cardBackMat.emissiveIntensity = isS2Card ? 0.35 : 0.52;
-      cardBackMat.iridescence = isS2Card ? 0.22 : 0.55;
+      const cardSeries = getCardSeries(card);
+      cardBackMat.emissiveIntensity = (cardSeries === 's2' || cardSeries === 's3') ? 0.35 : 0.52;
+      cardBackMat.iridescence = (cardSeries === 's2' || cardSeries === 's3') ? 0.22 : 0.55;
       cardBackMat.needsUpdate = true;
 
       cardPopoutMat.map = tex.popout;
       cardPopoutMat.needsUpdate = true;
-      cardPopoutMesh.visible = (card.tier === 'epic' || card.tier === 'legendary');
+      cardPopoutMesh.visible = !isNo3dPatternCard(card) && (card.tier === 'epic' || card.tier === 'legendary');
     }
 
     function getDropDetails(card, ownedCards) {
@@ -11686,7 +11790,7 @@
         const frontFacing = Math.max(0, Math.cos(cRotY));
         const spinBoost = Math.min(1, (Math.abs(cVelY) + Math.abs(cVelX)) * 18);
         cardHoloMesh.visible = cardHoloUniforms.uTier.value > 0 && frontFacing > 0.08;
-        cardPopoutMesh.visible = (pendingCard && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary')) && frontFacing > 0.08;
+        cardPopoutMesh.visible = (pendingCard && !isNo3dPatternCard(pendingCard) && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary')) && frontFacing > 0.08;
 
         for (let i = 0; i < cardFloatFx.length; i++) {
           const fx = cardFloatFx[i];
@@ -12535,6 +12639,34 @@
       saveShowcaseIds();
     }
 
+    async function syncDuelLocksToCloud(retryOnConflict = true) {
+      if (!currentUser) return;
+      try {
+        const r = await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update-duel-locks',
+            duelLockedIds,
+            userId: currentUser.id,
+            progressVersion: Math.max(0, Number(currentUser.progressVersion) || 0)
+          })
+        });
+        let d = null;
+        try { d = await r.json(); } catch {}
+        if (r.status === 409 && d?.user) {
+          currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
+          if (retryOnConflict) {
+            await syncDuelLocksToCloud(false);
+          }
+          return;
+        }
+        if (r.ok && d?.user && currentUser) {
+          currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
+        }
+      } catch {}
+    }
+
     function toggleDuelLock(cardId) {
       if (duelLockedIds.includes(cardId)) {
         duelLockedIds = duelLockedIds.filter((id) => id !== cardId);
@@ -12545,30 +12677,7 @@
       upgradeDirty = true;
       playSFX('click', { volume: 0.36, reverb: 0.1 });
       renderCollection();
-      if (currentUser) {
-        fetch('/api/profile', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            action: 'update-duel-locks',
-            duelLockedIds,
-            userId: currentUser.id,
-            progressVersion: Math.max(0, Number(currentUser.progressVersion) || 0)
-          })
-        })
-          .then(async (r) => {
-            let d = null;
-            try { d = await r.json(); } catch {}
-            if (r.status === 409 && d?.user) {
-              applyLoggedInUser(d.user);
-              return;
-            }
-            if (r.ok && d?.user && currentUser) {
-              currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
-            }
-          })
-          .catch(() => {});
-      }
+      syncDuelLocksToCloud(true);
     }
 
     let albumPreview = null;
