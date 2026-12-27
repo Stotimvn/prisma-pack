@@ -216,6 +216,19 @@
 .pk-open:not(:disabled):hover { background: #ffffff; }
 .pk-open:not(:disabled):active { transform: scale(0.99); }
 #pk-console .hint-pill {
+  display: block;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.35);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fecaca;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+#pk-console .hint-pill:empty,
+#pk-console .hint-pill.hidden {
   display: none;
 }
 
@@ -275,7 +288,11 @@
 #pk-summary-dialog p, #pk-summary-dialog ul { font-size: 13px; color: #94a3b8; }
 #pk-summary-dialog ul { display: grid; margin: 10px 0; padding: 0; list-style: none; max-height: 40dvh; overflow-y: auto; }
 #pk-summary-dialog li { display: flex; gap: 8px; justify-content: space-between; padding: 7px 4px; border-bottom: 1px solid rgba(148, 163, 184, 0.14); }
-#pk-summary-dialog li small { color: var(--tier, #cbd5e1); }
+#pk-summary-dialog li[data-tier="common"] { --tier: #94a3b8; }
+#pk-summary-dialog li[data-tier="rare"] { --tier: #38bdf8; }
+#pk-summary-dialog li[data-tier="epic"] { --tier: #c084fc; }
+#pk-summary-dialog li[data-tier="legendary"] { --tier: #fbbf24; }
+#pk-summary-dialog li small { color: var(--tier, #cbd5e1); font-weight: 700; }
 .pk-summary-actions { display: flex; justify-content: flex-end; gap: 7px; }
 
 @media (min-width: 881px) and (max-width: 1180px) {
@@ -309,12 +326,16 @@
   #pk-console.is-leaving {
     transform: translateY(calc(100% + 64px));
   }
-  #pk-console .pack-series-title { font-size: 14.5px; }
+  #pk-console .pack-series-header { flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; }
+  #pk-console .pack-series-title { font-size: 14.5px; order: 3; flex: 1 0 100%; text-align: center; }
   .pk-pity { padding: 8px 10px; }
   .pk-pity .pity-seg { width: 16px; height: 6px; }
-  #pk-console .batch-btn { height: 36px; font-size: 12.5px; }
-  .pk-open { height: 42px; font-size: 14px; }
+  #pk-console .batch-btn { height: 38px; font-size: 12.5px; }
+  .pk-open { height: 44px; font-size: 14px; }
   .pk-stage .pack-side-arrow { top: 50%; }
   .pk-stage .pack-side-arrow.prev { left: 10px; }
   .pk-stage .pack-side-arrow.next { right: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #pk-console { transition: none; }
 }

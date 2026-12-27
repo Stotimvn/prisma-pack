@@ -1,12 +1,9 @@
-const seriesOptions = [
+const baseSeriesOptions = [
   ['all', 'Все серии'], ['s1', 'Серия 01'], ['s2', 'Серия 02']
 ];
 const categoryOptions = [
   ['all', 'Все карты'], ['new', 'Новые'], ['rare', 'Редкие и выше'], ['dups', 'Дубликаты'], ['catalog', 'Каталог']
 ];
-const artLayer = new Map(['#023', '#010', '#017', '#005', '#025', '#027', '#007', '#024'].map(
-  (id, i) => [id, new URL(`./art/card-${i + 1}.png`, import.meta.url).href]
-));
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[char]));
@@ -66,10 +63,12 @@ export function mountAlbum(root, game) {
   let popOpenedAt = 0;
   let popScrollTop = 0;
 
-  function closePopover() {
+  function closePopover(restoreFocus = false) {
     if (!popover || popover.hidden) return;
     popover.hidden = true;
     popover.innerHTML = '';
+    if (restoreFocus && opener?.isConnected) opener.focus({ preventScroll: true });
+    opener = null;
   }
 
   function syncSelection() {
@@ -90,7 +89,7 @@ export function mountAlbum(root, game) {
   function renderFilters(key, options, counts, value) {
     const host = find(`[data-${key}]`);
     const select = find(`[data-select-${key}]`);
-    if (!host.children.length) {
+    if (host.children.length !== options.length) {
       host.innerHTML = options.map(([id, name]) => `<button type="button" data-filter="${key}" data-value="${id}">${name} <span></span></button>`).join('');
       select.innerHTML = options.map(([id, name]) => `<option value="${id}">${name}</option>`).join('');
     }
@@ -109,12 +108,9 @@ export function mountAlbum(root, game) {
   }
 
   function cardArt(card, lazy = false) {
-    const original = game.getArt(card);
-    const preview = game.usePreviewArt === false ? undefined : artLayer.get(card.id);
-    const source = preview || original || game.getCardFallback?.(card);
+    const source = game.getArt(card) || game.getCardFallback?.(card);
     if (!source) return '';
-    const fallback = preview && original ? ` data-fallback="${escape(original)}"` : '';
-    return `<img src="${escape(source)}" alt="" decoding="async"${lazy ? ' loading="lazy"' : ''}${fallback}>`;
+    return `<img src="${escape(source)}" alt="" decoding="async"${lazy ? ' loading="lazy"' : ''}>`;
   }
 
   root.addEventListener('error', ({ target }) => {
@@ -133,7 +129,13 @@ export function mountAlbum(root, game) {
     if (!stack) return `<article class="ap-card ap-locked" data-tier="${card.tier}"><strong>${escape(card.name)}</strong><span>Не открыта</span><span>${escape(card.rarity)}</span></article>`;
     const best = game.best(stack);
     const pinned = game.isPinned?.(card.id);
-    const shielded = game.isShielded?.(card.id);
+    const shieldedCount = stack.filter((c) => (game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(card.id))).length;
+    const shieldTitle = shieldedCount > 0
+      ? (stack.length > 1 && shieldedCount < stack.length
+        ? `Защищено от дуэли: ${shieldedCount} из ${stack.length}`
+        : 'Защищена от дуэли')
+      : '';
+    const shieldText = stack.length > 1 && shieldedCount < stack.length ? `🛡 ${shieldedCount}` : '🛡';
     return `<article class="ap-card" data-tier="${card.tier}" data-variant="${best.variant || 'normal'}">
       <button type="button" class="ap-card-open" data-inspect="${card.id}" aria-label="Открыть карту «${escape(card.name)}»">
         <div class="ap-card-art"><span aria-hidden="true">✦</span>${cardArt(card, true)}</div>
@@ -143,10 +145,9 @@ export function mountAlbum(root, game) {
           <span class="ap-stat">${escape(card.stat.replace('VIBE', 'СИЛА'))}</span>
         </span>
         ${stack.length > 1 ? `<span class="ap-stack">×${stack.length}</span>` : ''}
-        ${(pinned || shielded) ? `<span class="ap-card-flags" aria-hidden="true">${pinned ? '<span class="ap-flag-pill is-pin" title="На витрине">★</span>' : ''}${shielded ? '<span class="ap-flag-pill is-shield" title="Защищена от дуэли">🛡</span>' : ''}</span>` : ''}
+        ${(pinned || shieldedCount > 0) ? `<span class="ap-card-flags" aria-hidden="true">${pinned ? '<span class="ap-flag-pill is-pin" title="На витрине">★</span>' : ''}${shieldedCount > 0 ? `<span class="ap-flag-pill is-shield" title="${escape(shieldTitle)}">${shieldText}</span>` : ''}</span>` : ''}
         <span class="ap-card-bottom">
           <span class="ap-move">${escape(card.move1[0])}</span>
-          <span class="ap-description">Нажми для действий</span>
           <span class="ap-card-tags">
             <span aria-label="${card.stars} звёзд">${best.variant === 'gold' ? '★ ЗОЛОТО' : best.variant === 'chrome' ? '✦ ХРОМ' : '★'.repeat(card.stars)}</span>
             <span>${escape(card.rarity)}</span>
@@ -169,6 +170,8 @@ export function mountAlbum(root, game) {
       if (!groups.has(id)) selected.delete(id);
     }
 
+    const allowS3 = Boolean(game.allowSeries3?.());
+    const seriesOptions = allowS3 ? [...baseSeriesOptions, ['s3', 'Серия 03']] : baseSeriesOptions;
     const owned = [...groups.values()].map((copies) => copies[0]);
     const inSeries = (card) => series === 'all' || game.getSeries(card) === series;
     const filtered = owned.filter(inSeries);
@@ -177,13 +180,14 @@ export function mountAlbum(root, game) {
       new: filtered.filter((card) => recent.has(card.id)),
       rare: filtered.filter((card) => card.tier !== 'common'),
       dups: filtered.filter((card) => groups.get(card.id).length > 1),
-      catalog: game.deck.filter((card) => game.getSeries(card) !== 's3' && inSeries(card))
+      catalog: game.deck.filter((card) => (allowS3 || game.getSeries(card) !== 's3') && inSeries(card))
     };
     visible = available[category];
     renderFilters('series', seriesOptions, {
       all: owned.length,
       s1: owned.filter((card) => game.getSeries(card) === 's1').length,
-      s2: owned.filter((card) => game.getSeries(card) === 's2').length
+      s2: owned.filter((card) => game.getSeries(card) === 's2').length,
+      ...(allowS3 ? { s3: owned.filter((card) => game.getSeries(card) === 's3').length } : {})
     }, series);
     renderFilters('category', categoryOptions, Object.fromEntries(
       categoryOptions.map(([id]) => [id, available[id].length])
@@ -192,7 +196,7 @@ export function mountAlbum(root, game) {
     total.textContent = `${cards.length} экз.`;
     total.setAttribute('aria-label', `Всего экземпляров: ${cards.length}`);
     find('[data-duplicates]').textContent = `Лишние копии: ${cards.length - groups.size}`;
-    const key = JSON.stringify([series, category, cards.map((c) => [c.id, c.uid, c.variant, !!game.isShielded?.(c.id), !!game.isPinned?.(c.id)])]);
+    const key = JSON.stringify([series, category, cards.map((c) => [c.id, c.uid, c.variant, !!(game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(c.id)), !!game.isPinned?.(c.id)])]);
     if (key !== drawKey) {
       drawKey = key;
       grid.innerHTML = visible.map(tile).join('');
@@ -212,56 +216,155 @@ export function mountAlbum(root, game) {
     update();
   }
 
+  function formatCopyVariantLabel(copy) {
+    const floatText = typeof copy.floatVal === 'number' ? ` · ${copy.floatVal.toFixed(3)}` : '';
+    if (copy.variant === 'gold') return `★ Золото${floatText}`;
+    if (copy.variant === 'chrome') return `✦ Хром${floatText}`;
+    return `Обычная${floatText}`;
+  }
+
   function openCard(id, trigger) {
     const copies = groups.get(id);
-    if (!copies) return;
-    const item = game.best(copies);
+    if (!copies || !copies.length) return;
+    const sortedCopies = game.compareCopies ? [...copies].sort(game.compareCopies) : [...copies];
+    const item = sortedCopies[0];
+    const hasDups = sortedCopies.length > 1;
     opener = trigger;
     popover.innerHTML = `
       <div class="ap-pop-head">
         <strong>${escape(item.name)}</strong>
         <button type="button" class="ap-pop-close" data-pop-close aria-label="Закрыть">×</button>
       </div>
-      <div class="ap-pop-meta">${escape(item.rarity)} · ${escape(item.stat.replace('VIBE', 'СИЛА'))} · ×${copies.length}</div>
+      <div class="ap-pop-meta">${escape(item.rarity)} · ${escape(item.stat.replace('VIBE', 'СИЛА'))} · ×${sortedCopies.length}</div>
       <div class="ap-pop-desc"><strong>${escape(item.move1[0])}</strong><br>${escape(item.move1[2])}</div>
       <div class="ap-pop-actions">
         <button type="button" class="ap-button" data-pin="${id}"></button>
         <button type="button" class="ap-button" data-shield="${id}"></button>
         <button type="button" class="ap-button" data-3d="${id}">Посмотреть в 3D</button>
-      </div>`;
+      </div>
+      ${hasDups ? `
+        <details class="ap-pop-copies">
+          <summary data-copy-summary></summary>
+          <div class="ap-copy-list" data-copy-list></div>
+          <button type="button" class="ap-button ap-copy-clear" data-clear-shields hidden>Снять защиту со всех</button>
+        </details>
+      ` : ''}`;
     const pin = popover.querySelector('[data-pin]');
     const shield = popover.querySelector('[data-shield]');
+    const copySummary = popover.querySelector('[data-copy-summary]');
+    const copyListEl = popover.querySelector('[data-copy-list]');
+    const clearAllBtn = popover.querySelector('[data-clear-shields]');
+    const copiesDetails = popover.querySelector('.ap-pop-copies');
+    const isCopyLocked = (c) => Boolean(game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(id));
+
+    const positionPopover = () => {
+      const rect = trigger.getBoundingClientRect();
+      const popRect = popover.getBoundingClientRect();
+      const pad = 12;
+      const bottomPad = window.innerWidth <= 880 ? 84 : pad;
+      let left = rect.right + 10;
+      if (left + popRect.width > window.innerWidth - pad) {
+        left = rect.left - popRect.width - 10;
+      }
+      if (left < pad) {
+        left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, rect.left + (rect.width - popRect.width) / 2));
+      }
+      const top = Math.max(76, Math.min(window.innerHeight - popRect.height - bottomPad, rect.top));
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(top)}px`;
+    };
+
     const sync = () => {
       pin.textContent = game.isPinned(id) ? 'Убрать с витрины' : 'На витрину';
-      shield.textContent = game.isShielded(id) ? 'Снять защиту' : 'Защитить от дуэли';
+      const lockedFlags = sortedCopies.map(isCopyLocked);
+      const shieldedCount = lockedFlags.filter(Boolean).length;
+      const bestLocked = lockedFlags[0];
+      if (!hasDups) {
+        shield.textContent = bestLocked ? 'Снять защиту' : 'Защитить от дуэли';
+        return;
+      }
+      if (shieldedCount === sortedCopies.length) {
+        shield.textContent = '🛡 Защитить только лучшую';
+      } else if (bestLocked && shieldedCount === 1) {
+        shield.textContent = '🛡 Снять защиту с лучшей';
+      } else if (bestLocked) {
+        shield.textContent = '🛡 Оставить только лучшую';
+      } else {
+        shield.textContent = '🛡 Защитить самую дорогую';
+      }
+      if (copySummary) {
+        copySummary.textContent = `Выбрать копии (${shieldedCount}/${sortedCopies.length} под 🛡)`;
+      }
+      if (copyListEl) {
+        copyListEl.innerHTML = sortedCopies.map((copy, idx) => {
+          const locked = lockedFlags[idx];
+          const uid = copy.uid != null ? String(copy.uid) : '';
+          return `<div class="ap-copy-row">
+            <span class="ap-copy-meta">
+              <span>${escape(formatCopyVariantLabel(copy))}</span>
+              ${idx === 0 ? '<span class="ap-copy-best">лучшая</span>' : ''}
+            </span>
+            <button type="button" class="ap-copy-btn" data-copy-uid="${escape(uid)}" aria-pressed="${String(locked)}">${locked ? '🛡 Да' : 'Свободна'}</button>
+          </div>`;
+        }).join('');
+      }
+      if (clearAllBtn) clearAllBtn.hidden = shieldedCount === 0;
     };
+
     pin.addEventListener('click', () => { game.togglePin(id); sync(); update(); });
-    shield.addEventListener('click', () => { game.toggleShield(id); sync(); update(); });
+    shield.addEventListener('click', () => {
+      if (!hasDups) {
+        if (game.toggleCopyShield && item.uid != null) game.toggleCopyShield(item);
+        else game.toggleShield(id);
+      } else {
+        const lockedFlags = sortedCopies.map(isCopyLocked);
+        const shieldedCount = lockedFlags.filter(Boolean).length;
+        const bestLocked = lockedFlags[0];
+        if (bestLocked && shieldedCount === 1) {
+          game.toggleCopyShield(item);
+        } else {
+          game.protectOnlyBest(id);
+        }
+      }
+      sync();
+      update();
+    });
+    if (copyListEl) {
+      copyListEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-copy-uid]');
+        if (!btn) return;
+        const uid = btn.dataset.copyUid;
+        const copy = sortedCopies.find((c) => String(c.uid) === uid);
+        if (!copy || !game.toggleCopyShield) return;
+        game.toggleCopyShield(copy);
+        sync();
+        update();
+      });
+    }
+    if (clearAllBtn) {
+      clearAllBtn.addEventListener('click', () => {
+        game.clearShields?.(id);
+        sync();
+        update();
+      });
+    }
+    if (copiesDetails) {
+      copiesDetails.addEventListener('toggle', positionPopover);
+    }
     popover.querySelector('[data-3d]').addEventListener('click', () => {
       const copy = game.best(groups.get(id) || []);
       closePopover();
       if (dialog.open) dialog.close();
       if (copy) game.inspect(copy);
     });
-    popover.querySelector('[data-pop-close]').addEventListener('click', closePopover);
+    popover.querySelector('[data-pop-close]').addEventListener('click', () => closePopover(true));
     sync();
 
     popover.hidden = false;
     popOpenedAt = Date.now();
     popScrollTop = grid.scrollTop;
-    const rect = trigger.getBoundingClientRect();
-    const popRect = popover.getBoundingClientRect();
-    const pad = 12;
-    let left = rect.right + 10;
-    if (left + popRect.width > window.innerWidth - pad) {
-      left = rect.left - popRect.width - 10;
-    }
-    if (left < pad) {
-      left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, rect.left + (rect.width - popRect.width) / 2));
-    }
-    const top = Math.max(76, Math.min(window.innerHeight - popRect.height - pad, rect.top));
-    popover.style.left = `${Math.round(left)}px`;
-    popover.style.top = `${Math.round(top)}px`;
+    positionPopover();
+    popover.querySelector('.ap-pop-actions .ap-button, [data-pop-close]')?.focus({ preventScroll: true });
   }
 
   function openDelete(trigger) {
@@ -360,7 +463,7 @@ export function mountAlbum(root, game) {
     closePopover();
   });
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closePopover();
+    if (event.key === 'Escape' && !popover.hidden) closePopover(true);
   });
   return { update };
 }

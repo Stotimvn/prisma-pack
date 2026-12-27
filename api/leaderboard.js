@@ -1,4 +1,7 @@
 import { ensureSchema, getSql, computeCollectionScore, getGlobalOpenedPacks } from './_lib/db.js';
+import { OPEN_SERIES_ORDER, getCardSeriesById } from './_lib/economy.js';
+
+let _leaderboardCache = { data: null, at: 0 };
 
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
@@ -6,6 +9,10 @@ export default async function handler(req, res) {
   }
 
   try {
+    if (_leaderboardCache.data && Date.now() - _leaderboardCache.at < 5000) {
+      return res.status(200).json(_leaderboardCache.data);
+    }
+
     await ensureSchema();
     const sql = getSql();
 
@@ -27,9 +34,12 @@ export default async function handler(req, res) {
 
     const ranked = rows
       .map((u) => {
-        const cards = Array.isArray(u.cards_json) ? u.cards_json : [];
+        const rawCards = Array.isArray(u.cards_json) ? u.cards_json : [];
+        const cards = rawCards.filter((c) => c && OPEN_SERIES_ORDER.includes(getCardSeriesById(c.id)));
         const stats = computeCollectionScore(cards);
-        const showcase = Array.isArray(u.showcase_json) ? u.showcase_json.slice(0, 3) : [];
+        const showcase = (Array.isArray(u.showcase_json) ? u.showcase_json : [])
+          .filter((s) => s && OPEN_SERIES_ORDER.includes(getCardSeriesById(typeof s === 'string' ? s : s.id)))
+          .slice(0, 3);
         return {
           id: u.id,
           username: u.username,
@@ -67,7 +77,9 @@ export default async function handler(req, res) {
         showcase: u.showcase
       }));
 
-    const feed = feedRows.map((f) => ({
+    const feed = feedRows
+      .filter((f) => OPEN_SERIES_ORDER.includes(getCardSeriesById(f.card_id)))
+      .map((f) => ({
       id: f.id,
       username: f.username,
       nickname: f.nickname,
@@ -80,7 +92,9 @@ export default async function handler(req, res) {
       createdAt: f.created_at
     }));
 
-    return res.status(200).json({ leaderboard: ranked, feed, globalOpenedPacks });
+    const payload = { leaderboard: ranked, feed, globalOpenedPacks };
+    _leaderboardCache = { data: payload, at: Date.now() };
+    return res.status(200).json(payload);
   } catch (err) {
     console.error('Leaderboard API error:', err);
     return res.status(500).json({ error: 'Не удалось загрузить рейтинг' });

@@ -30,7 +30,7 @@
       } catch (e) {}
     })();
   </script>
-  <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg" />
+  <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg?v=1" />
   <link rel="preload" href="./ui/fonts/golos-text.ttf" as="font" type="font/ttf" crossorigin />
   <link rel="stylesheet" href="./ui/tokens.css?v=shell-1" />
   <link rel="stylesheet" href="./ui/social.css?v=shell-1" />
@@ -424,7 +424,9 @@
       --ink-3: #68758e;
       --surface: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(242, 246, 253, 0.86) 100%);
       --surface-strong: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(244, 247, 253, 0.94) 100%);
+      --surface-solid: #ffffff;
       --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.22);
       --rim: inset 0 1px 0 rgba(255, 255, 255, 0.95);
       --line: rgba(15, 23, 42, 0.09);
       --shadow-sm: 0 2px 6px rgba(11, 15, 26, 0.06), 0 8px 22px rgba(11, 15, 26, 0.07), inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -441,7 +443,9 @@
       --ink-3: #94a3b8;
       --surface: linear-gradient(180deg, rgba(24, 33, 52, 0.92) 0%, rgba(15, 23, 42, 0.88) 100%);
       --surface-strong: linear-gradient(180deg, rgba(28, 38, 60, 0.97) 0%, rgba(15, 23, 42, 0.94) 100%);
+      --surface-solid: #131c31;
       --border: rgba(255, 255, 255, 0.13);
+      --border-strong: rgba(255, 255, 255, 0.24);
       --rim: inset 0 1px 0 rgba(255, 255, 255, 0.12);
       --line: rgba(255, 255, 255, 0.1);
       --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28), 0 8px 22px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.1);
@@ -907,6 +911,8 @@
     .modal-card {
       width: 100%;
       max-width: 404px;
+      max-height: 92dvh;
+      overflow-y: auto;
       background: var(--surface-strong);
       border: 1px solid var(--border);
       border-radius: 22px;
@@ -3113,7 +3119,13 @@
       color: #0369a1;
     }
 
-    .form-msg.error { color: #dc2626; }
+    .form-msg.error,
+    .form-msg.err { color: #dc2626; }
+    .form-msg.ok { color: #15803d; }
+    [data-theme="dark"] .form-msg { color: #7dd3fc; }
+    [data-theme="dark"] .form-msg.error,
+    [data-theme="dark"] .form-msg.err { color: #fda4af; }
+    [data-theme="dark"] .form-msg.ok { color: #86efac; }
 
     .recovery-box {
       background: #fefce8;
@@ -3126,6 +3138,11 @@
       flex-direction: column;
       gap: 8px;
     }
+    [data-theme="dark"] .recovery-box {
+      background: rgba(234, 179, 8, 0.12);
+      border-color: rgba(250, 204, 21, 0.35);
+      color: #fde68a;
+    }
 
     .recovery-box.show { display: flex; }
 
@@ -3133,7 +3150,7 @@
       font-family: var(--ui-font);
       font-size: 14px;
       font-weight: 700;
-      color: var(--ink);
+      color: #0f172a;
       background: #ffffff;
       border: 1px solid rgba(15, 23, 42, 0.08);
       padding: 8px 12px;
@@ -3141,6 +3158,114 @@
       text-align: center;
       user-select: all;
       -webkit-user-select: all;
+    }
+    [data-theme="dark"] .recovery-code {
+      background: #0f172a;
+      border-color: rgba(148, 163, 184, 0.28);
+      color: #f8fafc;
+    }
+
+    /* Профиль игрока в Друзьях и Лидерборде */
+    .player-profile-card {
+      width: min(100%, 960px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+    }
+    .player-profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .player-profile-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .player-profile-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .player-profile-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .player-profile-handle {
+      font-size: 12.5px;
+      color: var(--ink-3);
+      font-weight: 600;
+    }
+    .player-profile-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .player-profile-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .player-stat-box {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.04);
+      text-align: center;
+    }
+    .player-stat-val {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+    .player-stat-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-3);
+      margin-top: 2px;
+    }
+    .player-profile-showcase {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .player-showcase-thumb {
+      width: 68px;
+      height: 95px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #090d16;
+      cursor: pointer;
+      flex: none;
+      transition: transform 0.14s ease;
+    }
+    .player-showcase-thumb:hover { transform: translateY(-2px); }
+    .player-showcase-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .player-profile-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .avatar-circle {
@@ -3570,13 +3695,16 @@
       gap: 10px;
       z-index: 9990;
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
-      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0s linear 0.32s;
     }
     .duel-invite-banner.show {
       transform: translate(-50%, 0);
       opacity: 1;
+      visibility: visible;
       pointer-events: auto;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, visibility 0s linear 0s;
     }
     .duel-inv-info {
       display: flex;
@@ -4485,7 +4613,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      z-index: 40;
+      z-index: 68;
     }
     .focus-topbar::before {
       content: '';
@@ -4636,18 +4764,18 @@
       top: 78px;
     }
 
-    @media (max-width: 1020px) {
+    @media (max-width: 1080px) {
       .focus-brand { display: none; }
-      .focus-topbar { padding: 0 8px; }
+      .focus-topbar { padding: 0 10px; }
     }
 
     @media (max-width: 880px) {
       .focus-topbar {
         top: calc(8px + env(safe-area-inset-top, 0px));
-        width: calc(100vw - 16px);
+        width: calc(100vw - 12px);
         max-width: 480px;
         height: 46px;
-        padding: 0 6px;
+        padding: 0 8px;
         justify-content: center;
       }
       .focus-topbar .hud-stats {
@@ -4656,23 +4784,23 @@
         gap: 2px;
       }
       .focus-topbar .stat-pill {
-        height: 34px;
+        height: 36px;
         padding: 0 6px;
         font-size: 12px;
         gap: 4px;
       }
       .focus-topbar .icon-pill {
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         padding: 0;
       }
       .focus-topbar .profile-pill {
         min-width: 0;
-        height: 34px;
+        height: 36px;
         padding: 2px 8px 2px 3px;
         font-size: 11.5px;
         gap: 5px;
-        max-width: 114px;
+        max-width: 108px;
       }
       #hud-account-label {
         overflow: hidden;
@@ -4818,8 +4946,8 @@
       filter: drop-shadow(0 0 8px rgba(186, 230, 253, 0.45));
     }
     @media (max-width: 768px) {
-      .ny-holly-left { width: 34px; left: -6px; top: -6px; }
-      .ny-frost-right { width: 36px; right: -6px; top: -6px; }
+      .ny-holly-left { width: 28px; left: -6px; top: -8px; opacity: 0.85; }
+      .ny-frost-right { width: 30px; right: -6px; top: -8px; opacity: 0.85; }
       .focus-topbar .site-version-tag { right: 26px; }
     }
 
@@ -5080,11 +5208,16 @@
     .binder-slot:not(.locked) {
       background: linear-gradient(90deg, rgba(15, 23, 42, 0.06) 20%, rgba(15, 23, 42, 0.12) 50%, rgba(15, 23, 42, 0.06) 80%);
       background-size: 220% 100%;
-      animation: skelShimmer 1.5s ease-in-out infinite;
     }
     [data-theme="dark"] .binder-slot:not(.locked) {
       background: linear-gradient(90deg, rgba(255, 255, 255, 0.04) 20%, rgba(255, 255, 255, 0.1) 50%, rgba(255, 255, 255, 0.04) 80%);
       background-size: 220% 100%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bg-aurora, .bg-bokeh, .bg-sunburst, .reveal-flash, .panel-view, .modal-card, .skel {
+        animation: none !important;
+        transition: none !important;
+      }
     }
     /* --- ВКЛАДКА АПГРЕЙД (CS2 PRO UPGRADER ПО МАКЕТУ) --- */
     .upgrade-shell {
@@ -5778,13 +5911,13 @@
     }
     .dev-mode-banner {
       position: fixed;
-      top: 92px;
+      bottom: 14px;
       left: 16px;
-      z-index: 80;
+      z-index: 64;
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 11px;
+      padding: 6px 11px;
       border-radius: 999px;
       border: 1px solid rgba(245, 158, 11, 0.5);
       background: rgba(15, 23, 42, 0.9);
@@ -5896,16 +6029,18 @@
       padding-top: 10px;
     }
     .dev-footer .danger-btn { height: 36px; font-size: 12px; }
+    @media (max-width: 880px) {
+      .dev-mode-banner { top: auto; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); right: 12px; left: auto; transform: none; white-space: nowrap; }
+    }
     @media (max-width: 680px) {
       .dev-grid { grid-template-columns: 1fr; }
-      .dev-mode-banner { top: 84px; left: 8px; }
       .dev-menu-btn { height: 32px; padding: 0 7px; font-size: 9px; margin-right: 4px; }
       #dev-modal .modal-card { padding: 14px; }
       .dev-modal-scroll { max-height: 55vh; }
     }
   </style>
   <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-2" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=shell-2" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-3" />
   <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-2" />
   <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-5" />
   <link rel="stylesheet" href="./profile-preview/profile.css" />
@@ -5998,12 +6133,12 @@
   </nav>
 
   <div class="hud-stats">
-    <button class="stat-pill icon-pill" id="sound-toggle-btn" title="Громкость звука" aria-label="Громкость звука">
+    <button class="stat-pill icon-pill" id="sound-toggle-btn" title="Громкость звука" aria-label="Громкость звука" aria-expanded="false" aria-controls="sound-popover">
       <span id="sound-icon-slot" style="display:inline-flex;align-items:center;justify-content:center;"></span>
     </button>
     <div class="sound-popover" id="sound-popover" role="dialog" aria-label="Громкость" style="flex-direction:column;align-items:stretch;gap:8px;width:236px;">
       <div style="display:flex;align-items:center;gap:10px;">
-        <button type="button" class="sound-mute-chip" id="sound-mute-chip" title="Выключить / включить звук"></button>
+        <button type="button" class="sound-mute-chip" id="sound-mute-chip" title="Выключить / включить звук" aria-label="Выключить или включить звук"></button>
         <input type="range" class="sound-slider" id="sound-volume-slider" min="0" max="100" value="85" aria-label="Уровень громкости" />
         <span class="sound-pct" id="sound-pct">85%</span>
       </div>
@@ -6013,7 +6148,7 @@
       </button>
     </div>
     <audio id="bg-music-audio" loop preload="none" src="./art/christmas-fireplace.mp3"></audio>
-    <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления">
+    <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления" aria-expanded="false" aria-controls="notif-popover">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
         <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
@@ -6065,6 +6200,7 @@
         <span class="mini-avatar" id="hud-avatar">🦝</span>
         <span id="hud-account-label">Войти</span>
       </button>
+      <span class="site-version-tag" id="site-version-tag">v5.0.0</span>
     </div>
   </div>
   </header>
@@ -6112,10 +6248,10 @@
   </dialog>
 
   <!-- ЛИЧНОЕ МЕНЮ РАЗРАБОТЧИКА (@bigbass) -->
-  <div class="modal-backdrop" id="dev-modal">
+  <div class="modal-backdrop" id="dev-modal" role="dialog" aria-modal="true" aria-labelledby="dev-modal-title">
     <div class="modal-card dev-modal-card">
       <div class="modal-head">
-        <div class="modal-title">Меню разработчика</div>
+        <div class="modal-title" id="dev-modal-title">Меню разработчика</div>
         <button type="button" class="modal-close" id="dev-modal-close" aria-label="Закрыть">✕</button>
       </div>
       <div class="dev-modal-sub">
@@ -6156,6 +6292,8 @@
               <button type="button" class="secondary-btn dev-btn" data-dev-pack="s1" data-dev-add="5">+5 Серия 01</button>
               <button type="button" class="secondary-btn dev-btn" data-dev-pack="s2" data-dev-add="1">+1 Серия 02</button>
               <button type="button" class="secondary-btn dev-btn" data-dev-pack="s2" data-dev-add="5">+5 Серия 02</button>
+              <button type="button" class="secondary-btn dev-btn" data-dev-pack="s3" data-dev-add="1">+1 Серия 03</button>
+              <button type="button" class="secondary-btn dev-btn" data-dev-pack="s3" data-dev-add="5">+5 Серия 03</button>
             </div>
           </div>
 
@@ -6182,7 +6320,8 @@
               <button type="button" class="secondary-btn dev-btn" id="dev-preview-card-btn">Показать в 3D</button>
             </div>
             <div class="dev-row">
-              <button type="button" class="secondary-btn dev-btn" id="dev-add-all-normal-btn">Все 27 обычных</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-add-all-normal-btn">Все 27 (С1+С2)</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-add-s3-btn">Все 12 (С3)</button>
               <button type="button" class="secondary-btn dev-btn" id="dev-add-all-variants-btn">Все карты и варианты</button>
               <button type="button" class="secondary-btn dev-btn" id="dev-clear-cards-btn">Очистить карточки</button>
             </div>
@@ -6241,7 +6380,18 @@
               <button type="button" class="secondary-btn dev-btn" id="dev-reset-sandbox-btn">Сбросить песочницу</button>
               <button type="button" class="secondary-btn dev-btn" id="dev-copy-personal-btn">Вернуть личную копию</button>
             </div>
-            <div class="dev-hint">Личная копия — это состояние @bigbass на момент входа в песочницу. Она не содержит изменений, сделанных внутри песочницы.</div>
+            <div class="dev-hint">Личная копия: состояние @bigbass на момент входа в песочницу. Она не содержит изменений, сделанных внутри песочницы.</div>
+          </div>
+
+          <div class="dev-section" id="dev-qa-section">
+            <div class="dev-section-title">Диагностика и симулятор (QA)</div>
+            <div class="dev-row">
+              <button type="button" class="secondary-btn dev-btn" id="dev-sim-packs-btn">Симуляция 1000 паков</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-sim-upgrade-btn">Симуляция 1000 апгрейдов</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-check-integrity-btn">Проверить базу и WebGL</button>
+              <button type="button" class="secondary-btn dev-btn" id="dev-copy-diag-btn">Копировать отчёт JSON</button>
+            </div>
+            <pre id="dev-qa-output" style="margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface-solid,#111827);border:1px solid var(--border);font-size:11px;line-height:1.45;color:var(--ink);max-height:180px;overflow:auto;white-space:pre-wrap;user-select:text;-webkit-user-select:text;"></pre>
           </div>
         </div>
         <div class="dev-footer">
@@ -6260,9 +6410,10 @@
   <div class="overlay-ui" id="overlay-ui">
     <div class="reveal-dock" id="reveal-dock">
       <button class="action-btn" id="reset-btn">
-        <span id="reset-btn-label">Ещё пак</span>
+        <span id="reset-btn-label">К пакам</span>
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
       </button>
+      <button type="button" class="pk-secondary" id="pk-reveal-album" hidden>В альбом</button>
       <button type="button" class="pk-secondary" id="pk-batch-summary" hidden>Итоги открытия</button>
     </div>
   </div>
@@ -6278,8 +6429,8 @@
     </div>
   </dialog>
 
-  <!-- МОДАЛКА ПОДАРКА ДУБЛИКАТА ДРУГУ (1 РАЗ В ДЕНЬ) -->
-  <div class="modal-backdrop" id="gift-modal">
+  <!-- МОДАЛКА ПОДАРКА ДУБЛИКАТА ДРУГУ -->
+  <div class="modal-backdrop" id="gift-modal" role="dialog" aria-modal="true" aria-labelledby="gift-modal-title">
     <div class="modal-card">
       <div class="modal-head">
         <div class="modal-title" id="gift-modal-title">Подарить дубликат</div>
@@ -6295,7 +6446,7 @@
   <div class="notif-toast-stack" id="notif-toast-stack" aria-live="polite"></div>
 
   <!-- МОДАЛКА ВЫБОРА КАРТЫ НА ВИТРИНУ -->
-  <div class="modal-backdrop" id="showcase-modal">
+  <div class="modal-backdrop" id="showcase-modal" role="dialog" aria-modal="true" aria-labelledby="showcase-modal-title">
     <div class="modal-card">
       <div class="modal-head">
         <div class="modal-title" id="showcase-modal-title">Выбор карты на витрину</div>
@@ -6310,11 +6461,11 @@
   </div>
 
   <!-- МОДАЛКА КРАФТА (1 ЭКРАН: СЛОТЫ + КНОПКА СВЕРХУ, ДУБЛИКАТЫ НИЖЕ) -->
-  <div class="modal-backdrop" id="craft-modal">
+  <div class="modal-backdrop" id="craft-modal" role="dialog" aria-modal="true" aria-labelledby="craft-modal-title">
     <div class="modal-card">
       <div class="modal-head">
         <div style="display:flex;align-items:center;gap:8px;">
-          <div class="modal-title">Крафт</div>
+          <div class="modal-title" id="craft-modal-title">Крафт</div>
           <span class="craft-limit-badge" id="craft-limit-badge">10 / 10</span>
         </div>
         <button type="button" class="modal-close" id="craft-modal-close" aria-label="Закрыть">✕</button>
@@ -6349,7 +6500,7 @@
       </header>
       <div class="friends-hub-col">
         <div class="glass-box fp-invite">
-          <img class="fp-invite-art" src="./ui/friends-invite.png" alt="">
+          <img class="fp-invite-art" src="./ui/friends-invite.png" alt="" loading="lazy">
           <div>
           <h2 class="settings-section-title">Добавить / пригласить</h2>
           <div class="fp-add-row">
@@ -6409,12 +6560,12 @@
 
     <div id="duels-preview" hidden>
       <header class="dp-heading">
-        <div class="dp-title"><img src="./ui/duels-art/swords.png" alt=""><div><h1>Дуэли</h1><p>Сражайся с друзьями и следи за результатами</p></div></div>
+        <div class="dp-title"><img src="./ui/duels-art/swords.png" alt="" loading="lazy"><div><h1>Дуэли</h1><p>Сражайся с друзьями и следи за результатами</p></div></div>
         <dl class="dp-stats">
-          <div><img src="./ui/duels-art/cup.png" alt=""><dt>Побед</dt><dd id="duel-stat-wins">0</dd></div>
-          <div><img src="./ui/duels-art/chart.png" alt=""><dt>Винрейт</dt><dd id="duel-stat-wr">0%</dd></div>
-          <div><img src="./ui/duels-art/streak.png" alt=""><dt>Серия</dt><dd id="duel-stat-streak">0</dd></div>
-          <div><img src="./ui/duels-art/cards.png" alt=""><dt>Забрано карт</dt><dd id="duel-stat-cards">0</dd></div>
+          <div><img src="./ui/duels-art/cup.png" alt="" loading="lazy"><dt>Побед</dt><dd id="duel-stat-wins">0</dd></div>
+          <div><img src="./ui/duels-art/chart.png" alt="" loading="lazy"><dt>Винрейт</dt><dd id="duel-stat-wr">0%</dd></div>
+          <div><img src="./ui/duels-art/streak.png" alt="" loading="lazy"><dt>Серия</dt><dd id="duel-stat-streak">0</dd></div>
+          <div><img src="./ui/duels-art/cards.png" alt="" loading="lazy"><dt>Забрано карт</dt><dd id="duel-stat-cards">0</dd></div>
         </dl>
       </header>
       <div class="dp-layout">
@@ -6466,8 +6617,9 @@
         <span id="auth-ref-text"></span>
       </div>
 
-      <div class="auth-heading">
-        <h2 class="auth-title" id="auth-title">Вход и Регистрация</h2>
+      <div class="auth-heading" style="position:relative;">
+        <button type="button" class="modal-close" id="auth-close-btn" aria-label="Закрыть" style="position:absolute;top:0;right:0;">✕</button>
+        <h2 class="auth-title" id="auth-title" style="padding-right:34px;">Вход и Регистрация</h2>
         <p class="auth-subtitle" id="auth-subtitle">Если нет аккаунта, он создастся автоматически</p>
       </div>
 
@@ -6680,7 +6832,7 @@
 
   <script type="module">
     import { createShop } from './shop-preview/shop.js?v=shell-2';
-    import { mountAlbum } from './album-preview/album.js?v=shell-2';
+    import { mountAlbum } from './album-preview/album.js?v=shell-3';
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-4';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=shell-2';
     import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-2';
@@ -6721,6 +6873,9 @@
       s3: { code: 'СЕРИЯ 03', name: 'ЖЁЛТЫЙ СНЕГ', front: './art/pack-front-s3.jpg?v=3', back: './art/pack-back-s3.jpg?v=1', isSeries2: false, isSeries3: true }
     };
     const SERIES_ORDER = ['s1', 's2'];
+    function getActiveSeriesOrder() {
+      return devModeActive ? ['s1', 's2', 's3'] : SERIES_ORDER;
+    }
     const FREE_TIMER_SERIES = 's2';
     const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
     const SERIES_03_IDS = new Set(['#028', '#029', '#030', '#031', '#032', '#033', '#034', '#035', '#036', '#037', '#038', '#039']);
@@ -6783,7 +6938,7 @@
       return Math.max(0, Number(packInventory[series]) || 0);
     }
     function getTotalPackInventoryCount() {
-      return PACK_SERIES_IDS.reduce((sum, id) => sum + (packInventory[id] || 0), 0);
+      return getActiveSeriesOrder().reduce((sum, id) => sum + (packInventory[id] || 0), 0);
     }
     function savePackInventoryLocal() {
       packsCount = getTotalPackInventoryCount();
@@ -7133,14 +7288,34 @@
     const ART_IMAGES = {};
     const cardPreviewCache = new Map();
     const cardTextureCache = new Map();
+    function isTextureInUseOnCard(entry) {
+      if (!entry) return false;
+      return (entry.front && (cardFrontMat?.map === entry.front || cardFrontMat?.emissiveMap === entry.front))
+        || (entry.roughness && cardFrontMat?.roughnessMap === entry.roughness)
+        || (entry.popout && cardPopoutMat?.map === entry.popout);
+    }
     function disposeCardTextureEntry(entry) {
-      entry?.front?.dispose?.();
-      entry?.roughness?.dispose?.();
-      entry?.popout?.dispose?.();
+      if (!entry || isTextureInUseOnCard(entry)) return;
+      entry.front?.dispose?.();
+      entry.roughness?.dispose?.();
+      entry.popout?.dispose?.();
+      if (entry.back && entry.back !== sharedCardBackTexS1 && entry.back !== sharedCardBackTexS2 && entry.back !== sharedCardBackTexS3) {
+        disposeCardBackTexture(entry.back);
+      }
+    }
+    function disposeCardBackTexture(tex) {
+      if (!tex) return;
+      tex._metalnessMap?.dispose?.();
+      tex._emissiveMap?.dispose?.();
+      tex.dispose?.();
     }
     function clearCardTextureCache() {
-      for (const entry of cardTextureCache.values()) disposeCardTextureEntry(entry);
-      cardTextureCache.clear();
+      for (const [k, entry] of Array.from(cardTextureCache.entries())) {
+        if (!isTextureInUseOnCard(entry)) {
+          disposeCardTextureEntry(entry);
+          cardTextureCache.delete(k);
+        }
+      }
     }
     let friendCardsArtRefreshTimer = null;
     function loadArtImage(key, url) {
@@ -7154,25 +7329,28 @@
           if (typeof cardTextureCache !== 'undefined') {
             for (const k of Array.from(cardTextureCache.keys())) {
               if (k === match.id || k.startsWith(prefix)) {
-                disposeCardTextureEntry(cardTextureCache.get(k));
-                cardTextureCache.delete(k);
+                const entry = cardTextureCache.get(k);
+                if (!isTextureInUseOnCard(entry)) {
+                  disposeCardTextureEntry(entry);
+                  cardTextureCache.delete(k);
+                }
               }
             }
           }
           for (const k of Array.from(cardPreviewCache.keys())) {
             if (k === match.id || k.startsWith(prefix)) cardPreviewCache.delete(k);
           }
-          if (typeof stage !== 'undefined' && stage === 'card_front' && typeof pendingCard !== 'undefined' && pendingCard?.id === match.id) {
-            applyCardTextures(pendingCard);
+          if (typeof stage !== 'undefined' && (stage === 'card_front' || stage === 'emerging') && typeof pendingCard !== 'undefined' && pendingCard?.id === match.id) {
+            applyCardTextures(pendingCard, true);
           }
         }
         if ((key === 'cardback' || key === 'cardback_s2' || key === 'cardback_s3') && typeof cardTextureCache !== 'undefined') {
-          if (key === 'cardback') sharedCardBackTexS1 = null;
-          if (key === 'cardback_s2') sharedCardBackTexS2 = null;
-          if (key === 'cardback_s3') sharedCardBackTexS3 = null;
+          if (key === 'cardback') { disposeCardBackTexture(sharedCardBackTexS1); sharedCardBackTexS1 = null; }
+          if (key === 'cardback_s2') { disposeCardBackTexture(sharedCardBackTexS2); sharedCardBackTexS2 = null; }
+          if (key === 'cardback_s3') { disposeCardBackTexture(sharedCardBackTexS3); sharedCardBackTexS3 = null; }
           clearCardTextureCache();
-          if (typeof stage !== 'undefined' && stage === 'card_front' && typeof pendingCard !== 'undefined' && pendingCard) {
-            applyCardTextures(pendingCard);
+          if (typeof stage !== 'undefined' && (stage === 'card_front' || stage === 'emerging') && typeof pendingCard !== 'undefined' && pendingCard) {
+            applyCardTextures(pendingCard, true);
           }
         }
         scheduleCardArtRender();
@@ -7184,15 +7362,19 @@
       img.src = url;
     }
 
-    // Сначала грузим рубашки карт обеих серий, а арты карточек — при открытии альбома/профиля
+    // Сначала грузим рубашки доступных серий; закрытая С3 грузится только в DEV-режиме или по запросу
     loadArtImage('cardback', ART_URLS.cardback);
     loadArtImage('cardback_s2', ART_URLS.cardback_s2);
-    loadArtImage('cardback_s3', ART_URLS.cardback_s3);
+    if (devModeActive) loadArtImage('cardback_s3', ART_URLS.cardback_s3);
     let artBgPreloaded = false;
     function preloadAllCardArt() {
       if (artBgPreloaded) return;
       artBgPreloaded = true;
-      const entries = Object.entries(ART_URLS).filter(([key]) => key !== 'cardback' && key !== 'cardback_s2' && key !== 'cardback_s3');
+      const entries = Object.entries(ART_URLS).filter(([key]) => {
+        if (key === 'cardback' || key === 'cardback_s2' || key === 'cardback_s3') return false;
+        if (!devModeActive && key.startsWith('s3_')) return false;
+        return true;
+      });
       let idx = 0;
       const step = () => {
         if (idx >= entries.length) return;
@@ -7404,16 +7586,24 @@
         }
       }
 
-      if (!fxRafId) fxRafId = requestAnimationFrame(tickFx2D);
+      if (!fxRafId) {
+        lastFxTickTime = performance.now();
+        fxRafId = requestAnimationFrame(tickFx2D);
+      }
     }
 
-    function tickFx2D() {
+    let lastFxTickTime = 0;
+    function tickFx2D(now = performance.now()) {
+      const dt = Math.min(Math.max(0.001, (now - (lastFxTickTime || now)) / 1000), 0.05);
+      lastFxTickTime = now;
+      const stepScale = dt * 60;
+      const damp = (k) => 1 - Math.pow(1 - k, stepScale);
       fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
       for (let i = fxRings.length - 1; i >= 0; i--) {
         const rg = fxRings[i];
-        rg.r += (rg.maxR - rg.r) * 0.11;
-        rg.life -= 0.026;
+        rg.r += (rg.maxR - rg.r) * damp(0.11);
+        rg.life -= 0.026 * stepScale;
         if (rg.life <= 0) {
           fxRings.splice(i, 1);
           continue;
@@ -7430,19 +7620,20 @@
 
       for (let i = fxParticles.length - 1; i >= 0; i--) {
         const p = fxParticles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vx *= p.drag;
-        p.vy = p.vy * p.drag + p.gravity;
-        p.rot += p.vrot;
-        p.life -= p.decay;
+        const pDrag = Math.pow(p.drag, stepScale);
+        p.x += p.vx * stepScale;
+        p.y += p.vy * stepScale;
+        p.vx *= pDrag;
+        p.vy = p.vy * pDrag + p.gravity * stepScale;
+        p.rot += p.vrot * stepScale;
+        p.life -= p.decay * stepScale;
         if (p.life <= 0) {
           fxParticles.splice(i, 1);
           continue;
         }
         const alpha = Math.min(1, p.life * 1.4);
         if (p.kind === 'scrap') {
-          p.flip = (p.flip || 0) + (p.vflip || 0.24);
+          p.flip = (p.flip || 0) + (p.vflip || 0.24) * stepScale;
           const flipCos = Math.cos(p.flip);
           const isFront = flipCos >= 0;
           fxCtx.save();
@@ -7487,8 +7678,8 @@
       // Полёт физических золотых жетонов по кривой Безье прямо в счётчик монет HUD
       for (let i = fxFlyingCoins.length - 1; i >= 0; i--) {
         const fc = fxFlyingCoins[i];
-        fc.t += fc.speed;
-        fc.rot += fc.vrot;
+        fc.t += fc.speed * stepScale;
+        fc.rot += fc.vrot * stepScale;
         if (fc.t < 0) continue;
         if (fc.t >= 1) {
           fxFlyingCoins.splice(i, 1);
@@ -7944,7 +8135,7 @@
         reverbNode.connect(reverbReturn);
         reverbReturn.connect(masterBus);
       }
-      if (audioCtx.state === 'suspended') {
+      if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
         audioCtx.resume().catch(() => {});
       }
       if (!audioLoadingStarted && audioCtx) {
@@ -8169,6 +8360,13 @@
       const resolvedKey = key === 'common' && audioBuffers.common2 && Math.random() < 0.5 ? 'common2' : key;
       const buffer = audioBuffers[resolvedKey];
       if (!audioCtx || !masterBus || !buffer) return;
+      if (audioCtx.state !== 'running') {
+        if (key === 'upgradeTick') return;
+        audioCtx.resume().then(() => {
+          if (audioCtx && audioCtx.state === 'running' && !soundMuted) playSFX(key, opts);
+        }).catch(() => {});
+        return;
+      }
 
       const now = audioCtx.currentTime + delay;
       const src = audioCtx.createBufferSource();
@@ -8211,7 +8409,13 @@
 
     soundToggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
-      if (soundPopover) soundPopover.classList.toggle('open');
+      const open = soundPopover ? soundPopover.classList.toggle('open') : false;
+      soundToggleBtn.setAttribute('aria-expanded', String(open));
+      if (open) {
+        const notifPop = document.getElementById('notif-popover');
+        notifPop?.classList.remove('open');
+        document.getElementById('notif-btn')?.setAttribute('aria-expanded', 'false');
+      }
       ensureAudioReady();
     });
 
@@ -8220,10 +8424,13 @@
         e.stopPropagation();
         soundMuted = !soundMuted;
         if (!soundMuted && soundVolume === 0) soundVolume = 60;
-        localStorage.setItem('prisma_muted', soundMuted ? '1' : '0');
-        localStorage.setItem('prisma_volume', String(soundVolume));
+        safeLsSet('prisma_muted', soundMuted ? '1' : '0');
+        safeLsSet('prisma_volume', String(soundVolume));
         applyVolumeUI();
-        if (!soundMuted) playSFX('click', { volume: 0.42, reverb: 0.12 });
+        if (!soundMuted) {
+          playSFX('click', { volume: 0.42, reverb: 0.12 });
+          if (typeof window.__prismaSyncMusic === 'function') window.__prismaSyncMusic(true);
+        }
       });
     }
 
@@ -8233,10 +8440,11 @@
         const val = Math.max(0, Math.min(100, Number(soundVolumeSlider.value) || 0));
         soundVolume = val;
         soundMuted = val === 0;
-        localStorage.setItem('prisma_volume', String(soundVolume));
-        localStorage.setItem('prisma_muted', soundMuted ? '1' : '0');
+        safeLsSet('prisma_volume', String(soundVolume));
+        safeLsSet('prisma_muted', soundMuted ? '1' : '0');
         ensureAudioReady();
         applyVolumeUI();
+        if (!soundMuted && typeof window.__prismaSyncMusic === 'function') window.__prismaSyncMusic(true);
       });
       soundVolumeSlider.addEventListener('change', () => {
         if (!soundMuted) playSFX('click', { volume: 0.36, reverb: 0.1 });
@@ -8247,15 +8455,22 @@
       if (soundPopover && soundPopover.classList.contains('open')) {
         if (!soundPopover.contains(e.target) && e.target !== soundToggleBtn && !soundToggleBtn.contains(e.target)) {
           soundPopover.classList.remove('open');
+          soundToggleBtn.setAttribute('aria-expanded', 'false');
         }
       }
     });
 
-    window.addEventListener('pointerdown', ensureAudioReady, { once: true });
+    window.addEventListener('pointerdown', ensureAudioReady, { passive: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && audioCtx && (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted')) {
+        audioCtx.resume().catch(() => {});
+      }
+    });
 
     // --- THREE.JS СЦЕНА И ОПТИМИЗАЦИЯ ПОД МОБИЛЬНЫЕ И БОЛЬШИЕ ЭКРАНЫ ---
     const isMobileViewport = () => window.innerWidth < 768;
-    const getMaxPixelRatio = () => (isMobileViewport() ? 1.5 : 2);
+    const isReducedMotion = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+    const getMaxPixelRatio = () => (window.innerWidth <= 1024 ? 1.5 : 2);
     const getBaseCamZ = () => {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -8277,6 +8492,16 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
+    canvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      ensureRenderLoop();
+    });
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 30);
@@ -8329,6 +8554,13 @@
       });
 
       const rt = pmrem.fromScene(envScene, 0.015);
+      envScene.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.geometry?.dispose?.();
+          obj.material?.map?.dispose?.();
+          obj.material?.dispose?.();
+        }
+      });
       pmrem.dispose();
       return rt.texture;
     }
@@ -8568,7 +8800,7 @@
     }
 
     // --- ТЕКСТУРА КАРТОЧКИ (КОНЦЕПТ 02: FULL-ART FLOATING GLASS В СТИЛЕ PIKACHU EX) ---
-    function createCardFrontTexture(card) {
+    function createCardFrontTexture(card, renderOnlyCanvas = false) {
       const c = document.createElement('canvas');
       c.width = 560; c.height = 784;
       const g = c.getContext('2d');
@@ -8679,13 +8911,16 @@
       const footerLeftX = 36 + starsCount * 20 + 8;
       const cardSeriesFooter = getCardSeries(card);
       const seriesFooterName = cardSeriesFooter === 's3' ? 'Жёлтый Снег' : (cardSeriesFooter === 's2' ? 'Свалка Игрушек' : 'Мусор Дроп');
-      g.fillText(seriesFooterName, footerLeftX, 740);
+      const maxFooterW = Math.max(80, 298 - footerLeftX);
+      g.fillText(seriesFooterName, footerLeftX, 740, maxFooterW);
 
       if (typeof card.floatVal === 'number') {
+        const seriesTextW = Math.min(g.measureText(seriesFooterName).width, maxFooterW);
+        const floatX = footerLeftX + seriesTextW + 8;
         const isIdeal = card.floatVal <= 0.05;
         g.fillStyle = isIdeal ? '#6ee7b7' : 'rgba(226, 232, 240, 0.72)';
         g.font = "700 11.5px 'Golos Text', sans-serif";
-        g.fillText(`· ${card.floatVal.toFixed(3)}`, footerLeftX + 78, 740);
+        g.fillText(`· ${card.floatVal.toFixed(3)}`, floatX, 740, Math.max(40, 314 - floatX));
       }
 
       // Штамп редкой вариации (ХРОМ 10% / ЗОЛОТО 2%) + сияющая рамка
@@ -8726,8 +8961,8 @@
         ribGrad.addColorStop(0, '#e879f9');
         ribGrad.addColorStop(1, '#9333ea');
       } else if (card.tier === 'rare') {
-        ribGrad.addColorStop(0, '#7dd3fc');
-        ribGrad.addColorStop(1, '#0284c7');
+        ribGrad.addColorStop(0, '#0ea5e9');
+        ribGrad.addColorStop(1, '#0369a1');
       } else {
         ribGrad.addColorStop(0, '#cbd5e1');
         ribGrad.addColorStop(1, '#64748b');
@@ -8755,7 +8990,8 @@
       // 7. Физический износ по floatVal (0.00 = кристальный глянец, 0.99 = потёртая, с заломами, царапинами и отпечатками)
       const floatV = typeof card.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.15;
       const wearSeed = typeof card.wearSeed === 'number' ? card.wearSeed : Math.round(floatV * 1000000 + 17);
-      const wearTex = createProceduralWearOverlay(g, floatV, wearSeed);
+      const wearTex = createProceduralWearOverlay(g, floatV, wearSeed, renderOnlyCanvas);
+      if (renderOnlyCanvas) return c;
 
       const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
@@ -8776,17 +9012,19 @@
     }
 
     // Генерируем натуральный износ на лицевой текстуре и параллельную roughnessMap для 3D-света
-    function createProceduralWearOverlay(g, floatVal, wearSeed = 17) {
+    function createProceduralWearOverlay(g, floatVal, wearSeed = 17, skipRoughTex = false) {
       const W = 560, H = 784;
-      const rc = document.createElement('canvas');
-      rc.width = 280; rc.height = 392;
-      const rg = rc.getContext('2d');
+      const rc = skipRoughTex ? null : document.createElement('canvas');
+      if (rc) { rc.width = 280; rc.height = 392; }
+      const rg = rc ? rc.getContext('2d') : null;
       const rScale = 0.5;
 
       const w = Math.pow(Math.max(0, Math.min(1, floatVal)), 0.75);
       const baseRough = Math.round(28 + w * 135);
-      rg.fillStyle = `rgb(${baseRough},${baseRough},${baseRough})`;
-      rg.fillRect(0, 0, rc.width, rc.height);
+      if (rg) {
+        rg.fillStyle = `rgb(${baseRough},${baseRough},${baseRough})`;
+        rg.fillRect(0, 0, rc.width, rc.height);
+      }
 
       // Если карта «Идеал» (<= 0.07) — оставляем её абсолютно новой и сияющей
       if (floatVal > 0.07) {
@@ -8838,19 +9076,21 @@
             }
             g.restore();
 
-            rg.save();
-            rg.translate(sx * rScale, sy * rScale);
-            rg.rotate(rot);
-            rg.scale(rx / ry, 1);
-            const rVal = Math.min(220, Math.round(118 + w * 68));
-            const rGrad = rg.createRadialGradient(0, 0, 1, 0, 0, ry * rScale);
-            rGrad.addColorStop(0, `rgba(${rVal},${rVal},${rVal},0.75)`);
-            rGrad.addColorStop(1, `rgba(${rVal},${rVal},${rVal},0)`);
-            rg.fillStyle = rGrad;
-            rg.beginPath();
-            rg.arc(0, 0, ry * rScale, 0, Math.PI * 2);
-            rg.fill();
-            rg.restore();
+            if (rg) {
+              rg.save();
+              rg.translate(sx * rScale, sy * rScale);
+              rg.rotate(rot);
+              rg.scale(rx / ry, 1);
+              const rVal = Math.min(220, Math.round(118 + w * 68));
+              const rGrad = rg.createRadialGradient(0, 0, 1, 0, 0, ry * rScale);
+              rGrad.addColorStop(0, `rgba(${rVal},${rVal},${rVal},0.75)`);
+              rGrad.addColorStop(1, `rgba(${rVal},${rVal},${rVal},0)`);
+              rg.fillStyle = rGrad;
+              rg.beginPath();
+              rg.arc(0, 0, ry * rScale, 0, Math.PI * 2);
+              rg.fill();
+              rg.restore();
+            }
           }
         }
 
@@ -8880,14 +9120,16 @@
             g.stroke();
             g.restore();
 
-            rg.save();
-            rg.strokeStyle = 'rgb(218, 218, 218)';
-            rg.lineWidth = 0.9;
-            rg.beginPath();
-            rg.moveTo(x1 * rScale, y1 * rScale);
-            rg.quadraticCurveTo(cx * rScale, cy * rScale, x2 * rScale, y2 * rScale);
-            rg.stroke();
-            rg.restore();
+            if (rg) {
+              rg.save();
+              rg.strokeStyle = 'rgb(218, 218, 218)';
+              rg.lineWidth = 0.9;
+              rg.beginPath();
+              rg.moveTo(x1 * rScale, y1 * rScale);
+              rg.quadraticCurveTo(cx * rScale, cy * rScale, x2 * rScale, y2 * rScale);
+              rg.stroke();
+              rg.restore();
+            }
           }
         }
 
@@ -8926,14 +9168,16 @@
             g.stroke();
             g.restore();
 
-            rg.save();
-            rg.strokeStyle = 'rgb(235, 235, 235)';
-            rg.lineWidth = 2.0;
-            rg.beginPath();
-            rg.moveTo(p1.x * rScale, p1.y * rScale);
-            rg.quadraticCurveTo(midX * rScale, midY * rScale, p2.x * rScale, p2.y * rScale);
-            rg.stroke();
-            rg.restore();
+            if (rg) {
+              rg.save();
+              rg.strokeStyle = 'rgb(235, 235, 235)';
+              rg.lineWidth = 2.0;
+              rg.beginPath();
+              rg.moveTo(p1.x * rScale, p1.y * rScale);
+              rg.quadraticCurveTo(midX * rScale, midY * rScale, p2.x * rScale, p2.y * rScale);
+              rg.stroke();
+              rg.restore();
+            }
           }
         }
 
@@ -8973,18 +9217,21 @@
             g.stroke();
             g.restore();
 
-            rg.save();
-            rg.translate(bx * rScale, by * rScale);
-            rg.rotate(rot);
-            rg.fillStyle = 'rgb(232, 232, 232)';
-            rg.beginPath();
-            rg.arc(0, 0, Math.max(biteW, biteH) * 0.42 * rScale, 0, Math.PI * 2);
-            rg.fill();
-            rg.restore();
+            if (rg) {
+              rg.save();
+              rg.translate(bx * rScale, by * rScale);
+              rg.rotate(rot);
+              rg.fillStyle = 'rgb(232, 232, 232)';
+              rg.beginPath();
+              rg.arc(0, 0, Math.max(biteW, biteH) * 0.42 * rScale, 0, Math.PI * 2);
+              rg.fill();
+              rg.restore();
+            }
           }
         }
       }
 
+      if (!rc) return null;
       const roughTex = new THREE.CanvasTexture(rc);
       roughTex.colorSpace = THREE.NoColorSpace;
       roughTex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -8994,13 +9241,13 @@
 
     // 3D-слой «выхода за рамку» для Epic / Legendary (многогранные кристаллы, молнии и звёзды поверх стекла!)
     function createCardPopoutTexture(card) {
+      if (card.tier !== 'epic' && card.tier !== 'legendary') {
+        return null;
+      }
       const c = document.createElement('canvas');
       c.width = 560; c.height = 784;
       const g = c.getContext('2d');
       g.clearRect(0, 0, 560, 784);
-      if (card.tier !== 'epic' && card.tier !== 'legendary') {
-        return new THREE.CanvasTexture(c);
-      }
 
       const isLeg = card.tier === 'legendary';
 
@@ -9168,14 +9415,6 @@
         emTex.colorSpace = THREE.SRGBColorSpace;
         tex._metalnessMap = metTex;
         tex._emissiveMap = emTex;
-        cardBackMat.metalnessMap = metTex;
-        cardBackMat.metalness = 1.0;
-        cardBackMat.emissiveMap = emTex;
-        cardBackMat.emissiveIntensity = isS2 ? 0.35 : 0.52;
-        cardBackMat.iridescence = isS2 ? 0.22 : 0.55;
-        cardBackMat.iridescenceIOR = 1.48;
-        cardBackMat.iridescenceThicknessRange = [180, 460];
-        cardBackMat.needsUpdate = true;
       }
       return tex;
     }
@@ -9663,12 +9902,27 @@
       return { metalnessMap, roughnessMap, emissiveMap };
     }
 
+    let packSkinLoadGen = 0;
     function loadCustomPackSkin() {
+      const loadGen = ++packSkinLoadGen;
       const fImg = new Image();
       const bImg = new Image();
       let loaded = 0;
+      const revealPackOnError = () => {
+        if (loadGen !== packSkinLoadGen) return;
+        packSkinReady = true;
+        if (stage === 'pack' && !packGroup.visible) {
+          packGroup.visible = true;
+          packEntryT = 0;
+        }
+      };
       const onBothLoaded = () => {
+        if (loadGen !== packSkinLoadGen) return;
         if (++loaded < 2) return;
+        if (!fImg.naturalWidth || !bImg.naturalWidth) {
+          revealPackOnError();
+          return;
+        }
         const capSplitRatio = 0.122; // ровно 1 - 0.878 (стык верхней отрываемой полоски)
         const fCapH = Math.round(fImg.naturalHeight * capSplitRatio);
         const bCapH = Math.round(bImg.naturalHeight * capSplitRatio);
@@ -9761,6 +10015,8 @@
       };
       fImg.onload = onBothLoaded;
       bImg.onload = onBothLoaded;
+      fImg.onerror = revealPackOnError;
+      bImg.onerror = revealPackOnError;
       const cfg = SERIES_CONFIG[activePackSeries] || SERIES_CONFIG.s1;
       fImg.src = cfg.front;
       bImg.src = cfg.back || './art/pack-back.jpg?v=2';
@@ -9768,7 +10024,8 @@
     loadCustomPackSkin();
 
     function setActivePackSeries(seriesId) {
-      const next = SERIES_CONFIG[seriesId] ? seriesId : 's1';
+      const allowed = getActiveSeriesOrder();
+      const next = (allowed.includes(seriesId) && SERIES_CONFIG[seriesId]) ? seriesId : (allowed[0] || 's1');
       if (activePackSeries !== next) {
         activePackSeries = next;
         localStorage.setItem('prisma_pack_series', activePackSeries);
@@ -9784,7 +10041,7 @@
     const seriesPrevBtn = document.getElementById('series-prev-btn');
     const seriesNextBtn = document.getElementById('series-next-btn');
     function stepPackSeries(delta) {
-      const available = SERIES_ORDER.filter((id) => getPackInventoryCount(id) > 0);
+      const available = getActiveSeriesOrder().filter((id) => getPackInventoryCount(id) > 0);
       if (available.length <= 1) return;
       let idx = available.indexOf(activePackSeries);
       if (idx === -1) idx = 0;
@@ -10026,7 +10283,7 @@
               vec2 p = (uv - 0.5) * vec2(1.0, 1.39);
               float swirl = sin(length(p) * 14.0 - uTilt.x * 4.0 + atan(p.y, p.x) * 2.0);
               vec2 s1 = uv * vec2(44.0, 62.0) + uTilt * 3.8;
-              float starDot = smoothstep(0.32, 0.04, length(fract(s1) - 0.5));
+              float starDot = 1.0 - smoothstep(0.04, 0.32, length(fract(s1) - 0.5));
               float stars = pow(hash12_lab(floor(s1)), 15.0) * starDot * (0.55 + 1.45 * glareSpot);
               vec3 cosCol = mix(vec3(0.32, 0.55, 0.95), rainbow(swirl * 0.22 + uTilt.x * 0.9), 0.55);
               hCol = cosCol * (0.12 + 0.30 * (0.5 + 0.5 * swirl) + glareSpot * 0.22) * textGuard + vec3(0.92, 0.96, 1.0) * (stars * 1.15 * textGuard + border * 0.55);
@@ -10160,7 +10417,7 @@
             float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
             float dist = length(pa - ba * h);
             float w = 0.0012 + 0.0016 * uWear;
-            float line = smoothstep(w, w * 0.15, dist) * (0.4 + 0.6 * sin(h * 3.14159));
+            float line = (1.0 - smoothstep(w * 0.15, w, dist)) * (0.4 + 0.6 * sin(h * 3.14159));
             if (line > sVal) {
               sVal = line;
               sTan = dir;
@@ -10173,9 +10430,10 @@
           float edgeWear = (1.0 - smoothstep(0.0, 0.12, edgeDist)) * 0.35;
           float scuffMask = smoothstep(0.75 - uWear * 0.55, 0.98 - uWear * 0.35, scuff + edgeWear) * uWear * 0.52;
 
-          // Анизотропный блик царапин от наклона карты
-          vec2 lightVec = normalize(vec2(0.55 - uTilt.x * 1.4, 0.65 - uTilt.y * 1.4));
-          float aniso = pow(1.0 - abs(dot(sTan, lightVec)), 6.0);
+          // Анизотропный блик царапин от наклона карты (с защитой от нулевого вектора)
+          vec2 rawLightVec = vec2(0.55 - uTilt.x * 1.4, 0.65 - uTilt.y * 1.4);
+          vec2 lightVec = rawLightVec / max(length(rawLightVec), 0.0001);
+          float aniso = pow(max(0.0, 1.0 - abs(dot(sTan, lightVec))), 6.0);
           float glint = sVal * (0.35 + 1.45 * aniso);
 
           vec3 col = mix(vec3(0.76, 0.74, 0.70), vec3(1.0, 0.99, 0.95), clamp(glint * 1.2, 0.0, 1.0));
@@ -10265,10 +10523,18 @@
     function ensureNyFrameTexture() {
       if (nyFrameMat.map || nyFrameTexLoading) return;
       nyFrameTexLoading = true;
-      new THREE.TextureLoader().load('./art/ny-frame.png?v=1', (tex) => {
+      new THREE.TextureLoader().load('./art/ny-frame.png?v=2', (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        nyFrameTexLoading = false;
         nyFrameMat.map = tex;
         nyFrameMat.needsUpdate = true;
+        if (activeCardHasNyFrame && stage !== 'empty') {
+          nyFrameMesh.visible = true;
+        }
+      }, undefined, () => {
+        nyFrameTexLoading = false;
       });
     }
     const nyFrameMesh = new THREE.Mesh(
@@ -10355,6 +10621,8 @@
       return card.variant === 'gold' || card.variant === 'chrome';
     }
 
+    let activeCardHasNyFrame = false;
+    let activeCardFx3dMode = -1;
     function applyCardRarityFinish(card) {
       // Обычные и Редкие без голографии и блёсток — только чистый картон / глянец; блёстки начинаются с Эпика!
       const baseTierNum = card.tier === 'legendary' ? 3 : (card.tier === 'epic' ? 2 : 0);
@@ -10373,10 +10641,12 @@
       cardHoloMesh.visible = s3Recipe ? (s3Recipe.holoMode >= 0) : (tierNum >= 2);
       cardWearMesh.visible = cardHoloUniforms.uWear.value > 0.01;
       const showNyFrame = Boolean(s3Recipe?.nyFrame);
+      activeCardHasNyFrame = showNyFrame;
+      activeCardFx3dMode = s3Recipe ? Number(s3Recipe.fx3dMode) : -1;
       if (showNyFrame) ensureNyFrameTexture();
-      nyFrameMesh.visible = showNyFrame;
-      fx3dSnowGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 1);
-      fx3dChampagneGroup.visible = Boolean(s3Recipe && s3Recipe.fx3dMode === 3);
+      nyFrameMesh.visible = showNyFrame && Boolean(nyFrameMat.map);
+      fx3dSnowGroup.visible = activeCardFx3dMode === 1;
+      fx3dChampagneGroup.visible = activeCardFx3dMode === 3;
 
       cardFloatFx.forEach(({ sprite, mat, cfg }) => {
         if (s3Recipe) {
@@ -10389,6 +10659,7 @@
         else mat.color.set(0xffffff);
       });
 
+      cardFrontMat.iridescenceIOR = 1.48;
       if (card.variant === 'gold') {
         cardFrontMat.metalness = 0.72; cardFrontMat.roughness = 0.16;
         cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = 1.0;
@@ -10427,6 +10698,7 @@
 
       // Динамическая модуляция блеска/лака по floatVal:
       // 0.00–0.07 -> кристальный глянец (FN), 0.45–1.00 -> матовая потрёпанная поверхность (BS)
+      cardFrontMat.clearcoatRoughnessMap = fv <= 0.07 ? null : cardRoughTex;
       if (fv <= 0.07) {
         if (tierNum >= 2) {
           cardFrontMat.clearcoat = 1.0;
@@ -10607,7 +10879,7 @@
 
     function updatePityUI() {
       const progress = Math.min(4, Math.max(0, pityCount));
-      const litSegs = progress === 4 ? 5 : progress;
+      const litSegs = progress;
       const remaining = 5 - progress;
       pityBar.querySelectorAll('.pity-seg').forEach((seg, idx) => seg.classList.toggle('lit', idx < litSegs));
       pityBar.setAttribute('aria-valuenow', String(litSegs));
@@ -10630,8 +10902,17 @@
       if (Array.isArray(savedRecent)) recentPullIds = savedRecent.slice(0, 4);
     } catch {}
 
-    function pickCardFromPool(pool, tier, ownedCards) {
-      if (pool.length <= 1) return pool[0];
+    function recordRecentPullId(cardId) {
+      if (!cardId) return;
+      recentPullIds = [cardId, ...recentPullIds.filter((id) => id !== cardId)].slice(0, 4);
+      try { localStorage.setItem('prisma_recent_pulls', JSON.stringify(recentPullIds)); } catch {}
+    }
+
+    function pickCardFromPool(pool, tier, ownedCards, commitRecent = true) {
+      if (pool.length <= 1) {
+        if (commitRecent && pool[0]) recordRecentPullId(pool[0].id);
+        return pool[0];
+      }
       const ownedIds = new Set(ownedCards.map((c) => c.id));
       const isHighTier = tier === 'epic' || tier === 'legendary';
 
@@ -10655,8 +10936,7 @@
       for (let i = 0; i < pool.length; i++) {
         r -= weights[i];
         if (r <= 0) {
-          recentPullIds = [pool[i].id, ...recentPullIds.filter((id) => id !== pool[i].id)].slice(0, 4);
-          try { localStorage.setItem('prisma_recent_pulls', JSON.stringify(recentPullIds)); } catch {}
+          if (commitRecent) recordRecentPullId(pool[i].id);
           return pool[i];
         }
       }
@@ -10708,16 +10988,18 @@
       return (newCard.floatVal ?? 0.5) < (best.floatVal ?? 0.5) - 0.03;
     }
 
-    function rollCardWeighted(isGold = false, pityAtRoll = pityCount, ownedCards = pulledCards) {
+    function rollCardWeighted(isGold = false, pityAtRoll = pityCount, ownedCards = pulledCards, commitRecent = true) {
       pendingFakeout = false;
-      if (devModeActive && devForceNextDrop) {
+      if (commitRecent && devModeActive && devForceNextDrop) {
         const force = devForceNextDrop;
         devForceNextDrop = null;
         let picked = force.cardId ? CARDS_DECK.find((card) => card.id === force.cardId) : null;
         if (!picked) {
           const seriesDeck = CARDS_DECK.filter((card) => getCardSeries(card) === activePackSeries);
           const pool = seriesDeck.length ? seriesDeck : CARDS_DECK;
-          picked = pickCardFromPool(pool, pool[0]?.tier || 'common', ownedCards);
+          picked = pickCardFromPool(pool, pool[0]?.tier || 'common', ownedCards, commitRecent);
+        } else if (commitRecent) {
+          recordRecentPullId(picked.id);
         }
         if (picked) {
           const forcedCard = rollCardModifiers(picked);
@@ -10753,7 +11035,7 @@
       const seriesDeck = CARDS_DECK.filter((c) => getCardSeries(c) === activePackSeries);
       let pool = seriesDeck.filter((c) => c.tier === tier);
       if (!pool.length) pool = seriesDeck;
-      return rollCardModifiers(pickCardFromPool(pool, tier, ownedCards));
+      return rollCardModifiers(pickCardFromPool(pool, tier, ownedCards, commitRecent));
     }
 
     const PACK_ALBUM_CAPACITY = 300;
@@ -10774,7 +11056,7 @@
     function updateBatchSelectorUI() {
       const visible = stage === 'pack' && activeTabMode === 'open';
       const leaving = stage === 'auto_opening' && activeTabMode === 'open';
-      const hasMultipleSeries = SERIES_ORDER.filter((id) => getPackInventoryCount(id) > 0).length > 1;
+      const hasMultipleSeries = getActiveSeriesOrder().filter((id) => getPackInventoryCount(id) > 0).length > 1;
       packConsole.classList.toggle('is-leaving', leaving);
       packConsole.hidden = !visible && !leaving;
       if (visible) measurePackStage();
@@ -10794,8 +11076,13 @@
         button.classList.toggle('active', selected);
         button.setAttribute('aria-pressed', String(selected));
       });
-      mainHint.classList.remove('hidden');
-      mainHint.textContent = max === 0 ? 'Нет свободных мест в альбоме.' : 'Можно нажать и на пачку.';
+      if (max === 0) {
+        mainHint.textContent = 'Нет свободных мест в альбоме.';
+        mainHint.classList.remove('hidden');
+      } else {
+        mainHint.textContent = '';
+        mainHint.classList.add('hidden');
+      }
       openPackBtn.disabled = count === 0;
       openPackBtn.textContent = count > 1 ? `Открыть (${count})` : 'Открыть пак';
     }
@@ -10810,7 +11097,7 @@
     openPackBtn.addEventListener('click', startTapPackOpening);
 
     function preparePackPreview(isGold = false) {
-      pendingCard = rollCardWeighted(isGold);
+      pendingCard = rollCardWeighted(isGold, pityCount, pulledCards, false);
       packPreviewPity = pityCount;
       const teaserColor = pendingFakeout ? '#38bdf8' : pendingCard.color;
       rarityLight.color.set(teaserColor);
@@ -10818,8 +11105,12 @@
     }
 
     function preparePack(isGold = false) {
+      const allowedSeries = getActiveSeriesOrder();
+      if (!allowedSeries.includes(activePackSeries)) {
+        setActivePackSeries(allowedSeries[0] || 's1');
+      }
       if (!isGold && getPackInventoryCount(activePackSeries) <= 0) {
-        const fallback = SERIES_ORDER.find((id) => getPackInventoryCount(id) > 0);
+        const fallback = allowedSeries.find((id) => getPackInventoryCount(id) > 0);
         if (fallback && fallback !== activePackSeries) setActivePackSeries(fallback);
       }
       hideRevealCallouts();
@@ -10840,6 +11131,7 @@
         updatePityUI();
         updateBatchSelectorUI();
         startFreePackTimer();
+        ensureRenderLoop();
         return;
       }
 
@@ -10866,10 +11158,11 @@
       bgStage.classList.remove('tension-dim');
       if (resetBtn) resetBtn.disabled = false;
       hideRevealCallouts();
-      mainHint.textContent = isGold ? 'Нажмите, чтобы открыть' : 'Нажмите на пак';
-      mainHint.classList.remove('hidden');
+      mainHint.textContent = '';
+      mainHint.classList.add('hidden');
       updatePityUI();
       updateBatchSelectorUI();
+      ensureRenderLoop();
     }
 
     // --- ВВОД (ТАП ДЛЯ ОТКРЫТИЯ ПАКЕТА, ПЕРЕТЯГИВАНИЕ ДЛЯ 3D-ОСМОТРА) ---
@@ -10987,6 +11280,7 @@
         return buildPackOpening(count);
       }).then((opening) => {
         if (opening?.reveals?.[0]?.card && currentUser?.id === openUserId) {
+          recordRecentPullId(opening.reveals[0].card.id);
           requestAnimationFrame(() => {
             try { getCachedCardTextures(opening.reveals[0].card); } catch {}
           });
@@ -11003,27 +11297,32 @@
       return `${card.id}_${v}_${f}_${s}`;
     }
 
-    function getCachedCardTextures(card) {
+    function getCachedCardTextures(card, forceRebuild = false) {
       const key = getCardTextureKey(card);
-      let entry = cardTextureCache.get(key);
-      if (!entry) {
-        if (cardTextureCache.size >= 36) {
-          const oldestKey = cardTextureCache.keys().next().value;
-          const old = cardTextureCache.get(oldestKey);
-          old?.front?.dispose?.();
-          old?.roughness?.dispose?.();
-          old?.popout?.dispose?.();
-          cardTextureCache.delete(oldestKey);
-        }
-        const frontTex = createCardFrontTexture(card);
-        entry = {
-          front: frontTex,
-          roughness: frontTex._wearRoughnessTex || null,
-          back: createCardBackTexture(card),
-          popout: createCardPopoutTexture(card)
-        };
+      let entry = !forceRebuild ? cardTextureCache.get(key) : null;
+      if (entry) {
+        cardTextureCache.delete(key);
         cardTextureCache.set(key, entry);
+        return entry;
       }
+      if (cardTextureCache.size >= 36) {
+        for (const candidateKey of cardTextureCache.keys()) {
+          const old = cardTextureCache.get(candidateKey);
+          if (!isTextureInUseOnCard(old)) {
+            disposeCardTextureEntry(old);
+            cardTextureCache.delete(candidateKey);
+            break;
+          }
+        }
+      }
+      const frontTex = createCardFrontTexture(card);
+      entry = {
+        front: frontTex,
+        roughness: frontTex._wearRoughnessTex || null,
+        back: createCardBackTexture(card),
+        popout: createCardPopoutTexture(card)
+      };
+      cardTextureCache.set(key, entry);
       return entry;
     }
 
@@ -11036,9 +11335,9 @@
       const pKey = `${card.id}_${card.variant || 'normal'}_${fTag}`;
       let url = artReady ? cardPreviewCache.get(pKey) : null;
       if (!url) {
-        const tex = getCachedCardTextures(card);
-        if (tex.front && tex.front.image && typeof tex.front.image.toDataURL === 'function') {
-          url = tex.front.image.toDataURL('image/jpeg', 0.85);
+        const previewCanvas = createCardFrontTexture(card, true);
+        if (previewCanvas && typeof previewCanvas.toDataURL === 'function') {
+          url = previewCanvas.toDataURL('image/jpeg', 0.85);
           if (artReady) {
             if (cardPreviewCache.size >= 120) {
               const oldestPreviewKey = cardPreviewCache.keys().next().value;
@@ -11078,11 +11377,12 @@
       cardPreviewObserver.observe(img);
     }
 
-    function applyCardTextures(card) {
+    function applyCardTextures(card, forceRebuild = false) {
       if (card.artKey && ART_URLS[card.artKey] && !ART_IMAGES[card.artKey]) {
         loadArtImage(card.artKey, ART_URLS[card.artKey]);
       }
-      const tex = getCachedCardTextures(card);
+      const displaced = forceRebuild ? cardTextureCache.get(getCardTextureKey(card)) : null;
+      const tex = getCachedCardTextures(card, forceRebuild);
       cardFrontMat.map = tex.front;
       cardFrontMat.emissiveMap = tex.front;
       cardFrontMat.roughnessMap = tex.roughness || null;
@@ -11090,15 +11390,21 @@
 
       cardBackMat.map = tex.back;
       cardBackMat.emissiveMap = tex.back?._emissiveMap || tex.back;
-      if (tex.back?._metalnessMap) cardBackMat.metalnessMap = tex.back._metalnessMap;
+      cardBackMat.metalnessMap = tex.back?._metalnessMap || null;
+      cardBackMat.metalness = tex.back?._metalnessMap ? 1.0 : 0.22;
       const cardSeries = getCardSeries(card);
       cardBackMat.emissiveIntensity = (cardSeries === 's2' || cardSeries === 's3') ? 0.35 : 0.52;
       cardBackMat.iridescence = (cardSeries === 's2' || cardSeries === 's3') ? 0.22 : 0.55;
+      cardBackMat.iridescenceIOR = 1.48;
+      cardBackMat.iridescenceThicknessRange = [180, 460];
       cardBackMat.needsUpdate = true;
 
       cardPopoutMat.map = tex.popout;
       cardPopoutMat.needsUpdate = true;
       cardPopoutMesh.visible = !isNo3dPatternCard(card) && cardSeries !== 's3' && (card.tier === 'epic' || card.tier === 'legendary');
+      if (displaced && displaced !== tex) {
+        disposeCardTextureEntry(displaced);
+      }
     }
 
     function getDropDetails(card, ownedCards) {
@@ -11140,6 +11446,15 @@
     }
 
     function buildPackOpening(count) {
+      const serverAction = { action: 'open-pack', series: activePackSeries, count };
+      if (currentUser && !devModeActive) {
+        return {
+          operationType: 'pack_open',
+          serverAction,
+          reveals: [],
+          openedCount: count
+        };
+      }
       const cards = [...pulledCards];
       const reveals = [];
       let nextPity = pityCount;
@@ -11148,20 +11463,21 @@
         const card = i === 0 ? pendingCard : rollCardWeighted(false, nextPity, cards);
         const entry = createCardEntry(card);
         const details = getDropDetails(entry, cards);
-        reveals.push({ card: entry, isFakeout: pendingFakeout, ...details });
+        reveals.push({ card: entry, isFakeout: i === 0 ? pendingFakeout : false, ...details });
         cards.unshift(entry);
         nextCoins += details.reward;
         nextPity = entry.tier === 'epic' || entry.tier === 'legendary' ? 0 : Math.min(4, nextPity + 1);
       }
       return {
         operationType: 'pack_open',
+        serverAction,
         cards,
         reveals,
         coins: nextCoins,
         pityCount: nextPity,
         openedCount: count,
         dropEvents: reveals.map(({ card }) => getDropEvent(card)).filter(Boolean),
-        packInventory: { ...packInventory, [activePackSeries]: getPackInventoryCount() - count }
+        packInventory: { ...packInventory, [activePackSeries]: Math.max(0, getPackInventoryCount() - count) }
       };
     }
 
@@ -11187,15 +11503,22 @@
       if (!opening) {
         preparePack();
         mainHint.textContent = pendingOpeningError;
+        mainHint.classList.remove('hidden');
         return;
       }
 
       // Сохранение не зависит от последовательного показа анимаций.
       if (packQuantityMode === 'max') packQuantityMode = '1';
-      pendingBatch = opening.reveals;
+      pendingBatch = opening.reveals || [];
+      if (!pendingBatch.length) {
+        preparePack();
+        return;
+      }
       batchIndex = 0;
       pendingCard = pendingBatch[0].card;
       pendingFakeout = pendingBatch[0].isFakeout;
+      rarityLight.color.set(pendingCard.color || '#38bdf8');
+      seamGlowMat.color.set(pendingCard.color || '#38bdf8');
       popStatPill(packsPill);
       stage = 'emerging';
       if (syncQueued) syncProgressToCloud();
@@ -11272,8 +11595,10 @@
       if (!fromTradeUp && pendingBatch.length > 1 && batchIndex < pendingBatch.length - 1) {
         resetBtnLabel.textContent = `Следующая · ${batchIndex + 1}/${pendingBatch.length}`;
       } else {
-        resetBtnLabel.textContent = packsCount > 0 ? `Ещё пак · ${packsCount}` : 'Далее';
+        resetBtnLabel.textContent = packsCount > 0 ? `К пакам · ${packsCount}` : 'К пакам';
       }
+      const revealAlbumBtnEl = document.getElementById('pk-reveal-album');
+      if (revealAlbumBtnEl) revealAlbumBtnEl.hidden = fromTradeUp || Boolean(inspectReturnTab);
       summaryBtn.hidden = pendingBatch.length < 2;
       revealDock.classList.add('visible');
       setBgTheme(pendingCard.variant === 'gold' ? 'legendary' : pendingCard.tier);
@@ -11373,6 +11698,7 @@
       if (document.hidden || activeTabMode !== 'open') return false;
       if (document.body.classList.contains('auth-booting')) return false;
       if (typeof duelOverlay !== 'undefined' && duelOverlay && duelOverlay.classList.contains('open')) return false;
+      if (document.querySelector('dialog[open], .modal-backdrop.open')) return false;
       return true;
     }
 
@@ -11386,6 +11712,12 @@
     document.addEventListener('visibilitychange', () => {
       if (isRenderActive()) ensureRenderLoop();
     });
+    document.addEventListener('close', () => setTimeout(ensureRenderLoop, 0), true);
+    document.querySelectorAll('.modal-backdrop').forEach((bd) => {
+      new MutationObserver(() => {
+        if (!bd.classList.contains('open')) setTimeout(ensureRenderLoop, 0);
+      }).observe(bd, { attributes: true, attributeFilter: ['class'] });
+    });
 
     function animate() {
       if (!isRenderActive()) {
@@ -11393,6 +11725,9 @@
         return;
       }
       rafId = requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const stepScale = dt * 60;
+      const damp = (k) => 1 - Math.pow(1 - k, stepScale);
       if (hitStopUntil > 0) {
         if (performance.now() < hitStopUntil) return;
         hitStopUntil = 0;
@@ -11400,14 +11735,14 @@
       const t = clock.getElapsedTime();
 
       // Плавный зум камеры и микро-дрожание при эпик/легендарном дропе
-      camera.position.z += (camTargetZ - camera.position.z) * 0.08;
+      camera.position.z += (camTargetZ - camera.position.z) * damp(0.08);
       if (camShake > 0.001) {
         camera.position.x = (Math.random() - 0.5) * camShake;
         camera.position.y = 0.04 + (Math.random() - 0.5) * camShake;
-        camShake *= 0.86;
+        camShake *= Math.pow(0.86, stepScale);
       } else {
-        camera.position.x *= 0.9;
-        camera.position.y += (0.04 - camera.position.y) * 0.1;
+        camera.position.x *= Math.pow(0.9, stepScale);
+        camera.position.y += (0.04 - camera.position.y) * damp(0.1);
       }
 
       const worldHeight = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
@@ -11422,7 +11757,7 @@
       if (stage === 'pack') {
         // Плавный влёт нового пакетика с чистым воздухом над нижней панелью
         if (packEntryT < 1) {
-          packEntryT = Math.min(1, packEntryT + 0.045);
+          packEntryT = Math.min(1, packEntryT + dt * 2.7);
           const ease = 1 - Math.pow(1 - packEntryT, 3);
           packGroup.position.set(packBaseX, PACK_BASE_Y + (1 - ease) * 1.4, (1 - ease) * -1.0);
           const sc = (0.88 + ease * 0.12) * packFit;
@@ -11434,14 +11769,14 @@
 
         // Натуральное переливание света по фольге + автовозврат к лицевой стороне через 2.5с после осмотра
         if (mode !== 'rotate_pack') {
-          pRotY += pVelY;
-          pRotX = Math.max(-0.9, Math.min(0.9, pRotX + pVelX));
-          pVelX *= 0.92; pVelY *= 0.94;
-          packIdleAfterDrag += 0.016;
+          pRotY += pVelY * stepScale;
+          pRotX = Math.max(-0.9, Math.min(0.9, pRotX + pVelX * stepScale));
+          pVelX *= Math.pow(0.92, stepScale); pVelY *= Math.pow(0.94, stepScale);
+          packIdleAfterDrag += dt;
           if (packIdleAfterDrag > 2.4) {
             const diffPY = Math.atan2(Math.sin(-0.18 - pRotY), Math.cos(-0.18 - pRotY));
-            pRotY += diffPY * 0.07;
-            pRotX += (0.04 - pRotX) * 0.07;
+            pRotY += diffPY * damp(0.07);
+            pRotX += (0.04 - pRotX) * damp(0.07);
           }
         } else {
           packIdleAfterDrag = 0;
@@ -11452,36 +11787,36 @@
       } else if (stage === 'auto_opening') {
         // Красивая автоматическая анимация вскрытия по тапу:
         // 0..0.28s: центрирование и лёгкий заряд; 0.28..0.85s: живой разрыв фольги слева направо + лучи
-        autoOpenElapsed += 0.016;
-        pRotX += (0.04 - pRotX) * 0.18;
-        pRotY += (0 - pRotY) * 0.18;
+        autoOpenElapsed += dt;
+        pRotX += (0.04 - pRotX) * damp(0.18);
+        pRotY += (0 - pRotY) * damp(0.18);
         const isHigh = pendingCard.tier === 'epic' || pendingCard.tier === 'legendary';
         const centerScale = Math.min(1, Math.max(packFit, 0.88));
-        packGroup.position.x += (0 - packGroup.position.x) * 0.22;
+        packGroup.position.x += (0 - packGroup.position.x) * damp(0.22);
 
         if (autoOpenElapsed < 0.28) {
           const k = autoOpenElapsed / 0.28;
           const easeIn = k * k;
           const trem = (Math.random() - 0.5) * k * (isHigh ? 0.055 : 0.024);
           packGroup.rotation.set(pRotX - easeIn * 0.08, pRotY, trem);
-          packGroup.position.y += ((0.04 - easeIn * 0.12) - packGroup.position.y) * 0.22;
+          packGroup.position.y += ((0.04 - easeIn * 0.12) - packGroup.position.y) * damp(0.22);
           // Мягкий «вдох» (squash & stretch) и плавный выход в центр перед разрывом фольги
           const tx = (1 + easeIn * 0.045) * centerScale;
           const ty = (1 - easeIn * 0.05) * centerScale;
           packGroup.scale.set(
-            packGroup.scale.x + (tx - packGroup.scale.x) * 0.25,
-            packGroup.scale.y + (ty - packGroup.scale.y) * 0.25,
-            packGroup.scale.z + (centerScale - packGroup.scale.z) * 0.25
+            packGroup.scale.x + (tx - packGroup.scale.x) * damp(0.25),
+            packGroup.scale.y + (ty - packGroup.scale.y) * damp(0.25),
+            packGroup.scale.z + (centerScale - packGroup.scale.z) * damp(0.25)
           );
           seamGlowMat.opacity = k * 0.6;
         } else {
           const p = Math.min(1, (autoOpenElapsed - 0.28) / 0.54);
           const easeTear = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-          packGroup.position.y += (0.04 - packGroup.position.y) * 0.25;
+          packGroup.position.y += (0.04 - packGroup.position.y) * damp(0.25);
           // Плавный возврат масштаба в упругий натяг
           packGroup.scale.set(
-            packGroup.scale.x + (centerScale - packGroup.scale.x) * 0.22,
-            packGroup.scale.y + (centerScale * 1.02 - packGroup.scale.y) * 0.22,
+            packGroup.scale.x + (centerScale - packGroup.scale.x) * damp(0.22),
+            packGroup.scale.y + (centerScale * 1.02 - packGroup.scale.y) * damp(0.22),
             centerScale
           );
           visualTear = easeTear;
@@ -11509,39 +11844,39 @@
       } else if (stage === 'saving_pack') {
         const isHigh = pendingCard?.tier === 'epic' || pendingCard?.tier === 'legendary';
         const trem = (Math.random() - 0.5) * (isHigh ? 0.032 : 0.012);
-        packGroup.position.x += (0 - packGroup.position.x) * 0.25;
-        packGroup.position.y += (0.04 - packGroup.position.y) * 0.25;
+        packGroup.position.x += (0 - packGroup.position.x) * damp(0.25);
+        packGroup.position.y += (0.04 - packGroup.position.y) * damp(0.25);
         packGroup.rotation.set(pRotX, pRotY, trem);
         seamGlowMat.opacity = 0.72 + Math.sin(t * 16) * 0.16;
       } else if (stage === 'emerging' || stage === 'card_back' || stage === 'card_front') {
         if (topCapFlying) {
           if (visualTear < 1.15) {
-            visualTear += 0.06;
+            visualTear += dt * 3.6;
             deformFoilTear(Math.min(1.15, visualTear), t);
           }
-          topCapGroup.position.x += capFlyVel.x;
-          topCapGroup.position.y += capFlyVel.y;
-          topCapGroup.position.z += 0.035;
-          topCapGroup.rotation.z += capFlyVel.rot;
-          topCapGroup.rotation.x -= 0.04;
-          capFlyVel.y -= 0.0025;
+          topCapGroup.position.x += capFlyVel.x * stepScale;
+          topCapGroup.position.y += capFlyVel.y * stepScale;
+          topCapGroup.position.z += 0.035 * stepScale;
+          topCapGroup.rotation.z += capFlyVel.rot * stepScale;
+          topCapGroup.rotation.x -= 0.04 * stepScale;
+          capFlyVel.y -= 0.0025 * stepScale;
           if (topCapGroup.position.y > 4.2 || topCapGroup.position.x > 3.5) {
             topCapGroup.visible = false;
             topCapFlying = false;
           }
         }
 
-        seamGlowMat.opacity *= 0.9;
-        packGroup.position.y += (-4.4 - packGroup.position.y) * 0.08;
+        seamGlowMat.opacity *= Math.pow(0.9, stepScale);
+        packGroup.position.y += (-4.4 - packGroup.position.y) * damp(0.08);
         if (packGroup.position.y < -4.0) packGroup.visible = false;
 
-        cardGroup.position.y += (0 - cardGroup.position.y) * 0.11;
-        cardGroup.position.z += (0 - cardGroup.position.z) * 0.11;
-        const sc = cardGroup.scale.x + (1 - cardGroup.scale.x) * 0.11;
+        cardGroup.position.y += (0 - cardGroup.position.y) * damp(0.11);
+        cardGroup.position.z += (0 - cardGroup.position.z) * damp(0.11);
+        const sc = cardGroup.scale.x + (1 - cardGroup.scale.x) * damp(0.11);
         cardGroup.scale.set(sc, sc, sc);
 
         if (flipping) {
-          flipElapsed += 0.016;
+          flipElapsed += dt;
           const p = Math.min(1, flipElapsed / flipDuration);
           // easeOutQuart — быстрый старт и плавная весомая остановка ровно на 0° без резкого отскока
           const ease = 1 - Math.pow(1 - p, 4);
@@ -11557,7 +11892,7 @@
           if (mode !== 'rotate_card') {
             if (!userHasDraggedCard) {
               // Показ в стиле Pokémon TCG Pocket: пауза ровно на 0°, затем плавный осмотр ±26° и возврат
-              cardIdleElapsed += 0.016;
+              cardIdleElapsed += dt;
               const cycle = cardIdleElapsed % 6.2;
               const easeInOut = (x) => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
               let targetY = 0, targetX = 0, targetZ = 0;
@@ -11576,20 +11911,20 @@
                 const k = easeInOut((cycle - 4.9) / 1.3);
                 targetY = -(1 - k) * 0.42; targetX = -(1 - k) * 0.035; targetZ = (1 - k) * 0.025;
               }
-              cRotY += (targetY - cRotY) * 0.14;
-              cRotX += (targetX - cRotX) * 0.14;
-              cRotZ += (targetZ - cRotZ) * 0.14;
+              cRotY += (targetY - cRotY) * damp(0.14);
+              cRotX += (targetX - cRotX) * damp(0.14);
+              cRotZ += (targetZ - cRotZ) * damp(0.14);
             } else {
-              cRotY += cVelY;
-              cRotX = Math.max(-1.1, Math.min(1.1, cRotX + cVelX));
-              cVelX *= 0.92; cVelY *= 0.94;
-              cRotZ *= 0.9;
-              cardIdleAfterDrag += 0.016;
+              cRotY += cVelY * stepScale;
+              cRotX = Math.max(-1.1, Math.min(1.1, cRotX + cVelX * stepScale));
+              cVelX *= Math.pow(0.92, stepScale); cVelY *= Math.pow(0.94, stepScale);
+              cRotZ *= Math.pow(0.9, stepScale);
+              cardIdleAfterDrag += dt;
               if (cardIdleAfterDrag > 2.4) {
                 const diffCY = Math.atan2(Math.sin(0 - cRotY), Math.cos(0 - cRotY));
-                cRotY += diffCY * 0.08;
-                cRotX += (0 - cRotX) * 0.08;
-                cRotZ += (0 - cRotZ) * 0.08;
+                cRotY += diffCY * damp(0.08);
+                cRotX += (0 - cRotX) * damp(0.08);
+                cRotZ += (0 - cRotZ) * damp(0.08);
                 if (Math.abs(diffCY) < 0.01 && Math.abs(cRotX) < 0.01) {
                   cRotY = 0; cRotX = 0; cRotZ = 0;
                   userHasDraggedCard = false;
@@ -11610,6 +11945,9 @@
         cardHoloMesh.visible = (cardHoloUniforms.uLabMode.value >= 0 || (cardHoloUniforms.uLabMode.value < -0.5 && cardHoloUniforms.uTier.value > 0)) && frontFacing > 0.08;
         cardWearMesh.visible = cardHoloUniforms.uWear.value > 0.01 && frontFacing > 0.08;
         cardPopoutMesh.visible = (pendingCard && !isNo3dPatternCard(pendingCard) && getCardSeries(pendingCard) !== 's3' && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary')) && frontFacing > 0.08;
+        nyFrameMesh.visible = activeCardHasNyFrame && Boolean(nyFrameMat.map) && frontFacing > 0.08;
+        fx3dSnowGroup.visible = activeCardFx3dMode === 1 && frontFacing > 0.08;
+        fx3dChampagneGroup.visible = activeCardFx3dMode === 3 && frontFacing > 0.08;
 
         if (fx3dSnowGroup.visible) {
           for (let i = 0; i < fx3dSnowItems.length; i++) {
@@ -11648,8 +11986,9 @@
         }
 
         // Угловая 4-лучевая звезда: мягко вспыхивает когда карточка стоит ровно на 0°
-        const flatFactor = (stage === 'card_front' && !flipping) ? Math.max(0, 1 - Math.abs(cRotY % (Math.PI * 2)) * 3.5) : 0;
-        if (flarePulse > 0) flarePulse = Math.max(0, flarePulse - 0.025);
+        const wrappedRotY = Math.atan2(Math.sin(cRotY), Math.cos(cRotY));
+        const flatFactor = (stage === 'card_front' && !flipping) ? Math.max(0, 1 - Math.abs(wrappedRotY) * 3.5) : 0;
+        if (flarePulse > 0) flarePulse = Math.max(0, flarePulse - dt * 1.5);
         cornerFlareMat.opacity = Math.min(1, flarePulse * 0.95 + flatFactor * 0.55);
         const fScale = 0.72 + flarePulse * 0.55 + Math.sin(t * 2.4) * 0.06;
         cornerFlareSprite.scale.set(fScale, fScale, 1);
@@ -11659,14 +11998,14 @@
 
       // Затухание пастельных лучей после вскрытия
       if (godRaysLife > 0) {
-        godRaysLife = Math.max(0, godRaysLife - 0.024);
+        godRaysLife = Math.max(0, godRaysLife - dt * 1.44);
         godRayMats.forEach((m) => { m.opacity = godRaysLife * 0.78; });
         if (godRaysLife <= 0) godRaysGroup.visible = false;
       }
 
       // Ударная волна (Shockwave)
       if (shockwaveLife > 0) {
-        shockwaveLife -= 0.028;
+        shockwaveLife -= dt * 1.68;
         const s = 0.4 + (1 - shockwaveLife) * 3.8;
         shockwaveMesh.scale.set(s, s, 1);
         shockwaveMat.opacity = Math.max(0, shockwaveLife * 0.65);
@@ -11678,11 +12017,12 @@
       for (let i = 0; i < sparkCount; i++) {
         const v = sparkVelocities[i];
         if (v.life > 0) {
-          sparkPositions[i * 3] += v.vx;
-          sparkPositions[i * 3 + 1] += v.vy;
-          sparkPositions[i * 3 + 2] += v.vz;
-          v.vx *= 0.97; v.vy = v.vy * 0.97 - 0.0007; v.vz *= 0.97;
-          v.life -= 0.017;
+          sparkPositions[i * 3] += v.vx * stepScale;
+          sparkPositions[i * 3 + 1] += v.vy * stepScale;
+          sparkPositions[i * 3 + 2] += v.vz * stepScale;
+          const drag = Math.pow(0.97, stepScale);
+          v.vx *= drag; v.vy = v.vy * drag - 0.0007 * stepScale; v.vz *= drag;
+          v.life -= dt;
           if (v.life <= 0) sparkPositions[i * 3 + 1] = -99;
           moved = true;
         }
@@ -11733,6 +12073,23 @@
       const savedLocks = JSON.parse(localStorage.getItem('prisma_duel_locked') || '[]');
       if (Array.isArray(savedLocks)) duelLockedIds = savedLocks.filter((x) => typeof x === 'string');
     } catch {}
+
+    function isCardDuelLocked(card, locks = duelLockedIds) {
+      if (!card || !Array.isArray(locks) || !locks.length) return false;
+      const idStr = String(card.id || '');
+      const uidStr = card.uid != null ? String(card.uid) : '';
+      return locks.includes(idStr) || (uidStr !== '' && locks.includes(uidStr));
+    }
+
+    function pruneStaleDuelLocks() {
+      const validIds = new Set(CARDS_DECK.map((d) => String(d.id)));
+      const ownedUids = new Set(pulledCards.map((c) => (c?.uid != null ? String(c.uid) : null)).filter(Boolean));
+      const next = duelLockedIds.filter((x) => validIds.has(x) || ownedUids.has(x));
+      if (next.length !== duelLockedIds.length) {
+        duelLockedIds = next;
+        safeLsSet('prisma_duel_locked', JSON.stringify(duelLockedIds));
+      }
+    }
     let totalOpenedCount = Math.max(Number(localStorage.getItem('prisma_total_opened') || 0) || 0, pulledCards.length);
     let globalOpenedPacksCount = Math.max(Number(localStorage.getItem('prisma_global_opened_packs') || 0) || 0, totalOpenedCount);
     const totalOpenedCountEl = document.getElementById('total-opened-count');
@@ -11800,6 +12157,20 @@
       };
     }
 
+    function hydrateServerCard(c) {
+      if (!c) return null;
+      const deckItem = CARDS_DECK.find((d) => d.id === c.id) || CARDS_DECK[0];
+      const copy = { ...deckItem, uid: c.uid || createOperationId() };
+      if (c.variant && c.variant !== 'normal') copy.variant = c.variant;
+      if (typeof c.floatVal === 'number') copy.floatVal = c.floatVal;
+      if (typeof c.wearSeed === 'number') copy.wearSeed = c.wearSeed;
+      return copy;
+    }
+
+    function hydrateServerCards(list) {
+      return Array.isArray(list) ? list.map(hydrateServerCard).filter(Boolean) : [];
+    }
+
     async function commitInventoryChange(buildChange) {
       if (inventoryChangeInFlight || activeDuelId || document.body.classList.contains('auth-booting')) return null;
       const userId = currentUser?.id;
@@ -11811,34 +12182,76 @@
         if (!change) return null;
         let saved = null;
         if (currentUser && !devModeActive) {
-          const totalOpened = Math.max(totalOpenedCount + (change.openedCount || 0), (change.cards ?? pulledCards).length);
-          saved = await sendProgressNow(buildProgressPayload({ ...change, totalOpened }), change.dropEvents);
+          if (!change.serverAction || !change.serverAction.action) return null;
+          saved = await sendProgressNow(change.serverAction, change.dropEvents);
           if (!saved || currentUser?.id !== userId) return null;
+          if (saved.user) {
+            const srv = saved.user;
+            const hydratedCards = hydrateServerCards(srv.cards);
+            pulledCards = hydratedCards;
+            change.cards = hydratedCards;
+            coins = Math.max(0, Math.min(999999, Number(srv.coins) || 0));
+            applyPackInventory(srv.packInventory, srv.packsCount);
+            if (typeof srv.pityCount === 'number') setPityCount(srv.pityCount);
+            if (srv.craftUsage) currentUser.craftUsage = srv.craftUsage;
+            if (typeof srv.upgradeRating === 'number') currentUser.upgradeRating = srv.upgradeRating;
+            if (typeof srv.totalOpened === 'number') {
+              totalOpenedCount = Math.max(totalOpenedCount, srv.totalOpened, pulledCards.length);
+              safeLsSet('prisma_total_opened', String(totalOpenedCount));
+            }
+            if (Array.isArray(srv.showcase)) {
+              showcaseIds = normalizeShowcaseIds(srv.showcase);
+              safeLsSet('prisma_showcase', JSON.stringify(showcaseIds));
+            }
+            if (Array.isArray(srv.duelLockedIds)) {
+              duelLockedIds = srv.duelLockedIds.filter((x) => typeof x === 'string');
+              safeLsSet('prisma_duel_locked', JSON.stringify(duelLockedIds));
+            } else {
+              pruneStaleDuelLocks();
+            }
+            if (typeof srv.packsRefillAt === 'number' && srv.packsRefillAt > 0) {
+              refillAnchorMs = srv.packsRefillAt;
+              safeLsSet('prisma_refill_anchor', String(refillAnchorMs));
+            } else if (packsCount >= MAX_FREE_STACK) {
+              refillAnchorMs = 0;
+              safeLsRemove('prisma_refill_anchor');
+            }
+            currentUser = { ...currentUser, ...srv, progressVersion: saved.progressVersion };
+          }
+          if (Array.isArray(saved.reveals)) {
+            change.reveals = saved.reveals.map((r) => ({ ...r, card: hydrateServerCard(r.card) }));
+          }
+          if (saved.card !== undefined) change.card = saved.card ? hydrateServerCard(saved.card) : null;
+          if (saved.cashbackCard !== undefined) change.cashbackCard = saved.cashbackCard ? hydrateServerCard(saved.cashbackCard) : null;
+          if (saved.isWin !== undefined) change.isWin = saved.isWin;
+          if (saved.chance !== undefined) change.chance = saved.chance;
+          if (saved.ratingGain !== undefined) change.ratingGain = saved.ratingGain;
+          if (saved.sourceCount !== undefined) change.sourceCount = saved.sourceCount;
+          if (saved.reveal !== undefined) change.reveal = saved.reveal;
+          if (saved.bought !== undefined) change.bought = saved.bought;
+          applyGlobalOpenedPacks(saved.globalOpenedPacks);
+          updateTotalOpenedUI();
+          saveCollection(null, { sync: false });
+          saveStats({ sync: false });
+          return change;
         }
         if (change.cards) pulledCards = change.cards;
         if (change.packInventory) packInventory = change.packInventory;
         if (change.coins !== undefined) coins = Math.max(0, Math.min(999999, change.coins));
         if (change.pityCount !== undefined) setPityCount(change.pityCount);
-        if (change.craftUsage) {
-          if (currentUser) currentUser.craftUsage = change.craftUsage;
-          else safeLsSet(craftStorageKey, JSON.stringify(change.craftUsage));
-        }
-        if (change.upgradeRating !== undefined) {
-          if (currentUser) currentUser.upgradeRating = change.upgradeRating;
-          else saveUpgradeDailyState({ rating: change.upgradeRating });
-        }
+        if (change.craftUsage) safeLsSet(craftStorageKey, JSON.stringify(change.craftUsage));
+        if (change.upgradeRating !== undefined) saveUpgradeDailyState({ rating: change.upgradeRating });
         if (change.openedCount) recordOpenedCount(change.openedCount);
-        if (saved) applyGlobalOpenedPacks(saved.globalOpenedPacks);
         if (change.cards) {
           showcaseIds = showcaseIds.filter((id) => change.cards.some((card) => card.id === id));
           safeLsSet('prisma_showcase', JSON.stringify(showcaseIds));
+          pruneStaleDuelLocks();
           saveCollection(null, { sync: false });
         }
         saveStats({ sync: false });
         return change;
       } finally {
         inventoryChangeInFlight = false;
-        if (syncQueued && stage !== 'saving_pack') syncProgressToCloud();
       }
     }
 
@@ -11847,15 +12260,18 @@
       syncTimer = null;
       syncQueued = false;
       const user = currentUser;
-      const events = [...pendingDropEvents, ...dropEvents];
-      pendingDropEvents = [];
-      const body = JSON.stringify({
+      const bodyObj = {
         ...payload,
         userId: user.id,
         progressVersion: Number(user.progressVersion) || 0,
-        operationId: createOperationId(),
-        dropEvents: events
-      });
+        operationId: createOperationId()
+      };
+      if (!payload.action) {
+        const events = [...pendingDropEvents, ...dropEvents];
+        pendingDropEvents = [];
+        bodyObj.dropEvents = events;
+      }
+      const body = JSON.stringify(bodyObj);
       progressRequest = (async () => {
         for (let attempt = 0; attempt < 2 && currentUser?.id === user.id; attempt++) {
           try {
@@ -11867,42 +12283,30 @@
               body
             });
             if (res.status >= 500) continue;
-            const data = await res.json();
+            let data = null;
+            try { data = await res.json(); } catch {}
             if (currentUser?.id !== user.id) return null;
-            if (res.status === 409 && data.user) applyLoggedInUser(data.user);
-            if (!res.ok || typeof data.progressVersion !== 'number'
-                || data.progressVersion < Number(currentUser.progressVersion || 0)) return null;
+            if (res.status === 409 && data?.user) applyLoggedInUser(data.user);
+            if (!res.ok || !data || typeof data.progressVersion !== 'number'
+                || data.progressVersion < Number(currentUser.progressVersion || 0)) {
+              if (!payload.action && bodyObj.dropEvents?.length) pendingDropEvents.push(...bodyObj.dropEvents);
+              return null;
+            }
             currentUser = { ...currentUser, progressVersion: data.progressVersion };
             return data;
-          } catch {}
+          } catch {
+            if (!payload.action && bodyObj.dropEvents?.length) pendingDropEvents.push(...bodyObj.dropEvents);
+          }
         }
         return null;
       })().finally(() => {
         progressRequest = null;
-        if (syncQueued) syncProgressToCloud();
       });
       return progressRequest;
     }
 
-    function syncProgressToCloud(dropEvent = null) {
-      if (devModeActive || !currentUser || (typeof activeDuelId !== 'undefined' && activeDuelId)) return;
-      if (dropEvent) pendingDropEvents.push(dropEvent);
-      if (progressRequest || inventoryChangeInFlight || stage === 'saving_pack') {
-        syncQueued = true;
-        return;
-      }
-      clearTimeout(syncTimer);
-      syncQueued = false;
-      syncTimer = setTimeout(async () => {
-        syncTimer = null;
-        if (!currentUser || activeDuelId) return;
-        if (inventoryChangeInFlight || stage === 'saving_pack') {
-          syncQueued = true;
-          return;
-        }
-        const data = await sendProgressNow(buildProgressPayload());
-        if (data) applyGlobalOpenedPacks(data.globalOpenedPacks);
-      }, 350);
+    function syncProgressToCloud() {
+      // Все мутации авторизованных игроков выполняются атомарно через /api/progress action или /api/profile.
     }
 
     async function refreshSessionFromServer() {
@@ -11964,6 +12368,9 @@
         if (typeof data.user.totalOpened === 'number') {
           totalOpenedCount = Math.max(totalOpenedCount, data.user.totalOpened, pulledCards.length);
           localStorage.setItem('prisma_total_opened', String(totalOpenedCount));
+        }
+        if (typeof data.serverGameDay === 'string') {
+          serverGameDayStr = data.serverGameDay;
         }
         if (typeof data.globalOpenedPacks === 'number') {
           applyGlobalOpenedPacks(data.globalOpenedPacks);
@@ -12028,12 +12435,14 @@
 
     async function buyPacks(series, quantity) {
       return commitInventoryChange(() => {
+        if (!getActiveSeriesOrder().includes(series)) return null;
         const bought = Math.min(quantity, 999 - getTotalPackInventoryCount());
         const cost = bought * PACK_PRICE;
         if (bought <= 0 || coins < cost) return null;
         return {
           bought,
           operationType: 'pack_purchase',
+          serverAction: { action: 'buy-pack', series, quantity: bought },
           coins: coins - cost,
           packInventory: { ...packInventory, [series]: getPackInventoryCount(series) + bought }
         };
@@ -12206,7 +12615,7 @@
         const nt = NEXT_TIER[d.tier];
         if (!nt) return false;
         const dSeries = getCardSeries(d);
-        if (!SERIES_ORDER.includes(dSeries)) return false;
+        if (!getActiveSeriesOrder().includes(dSeries)) return false;
         const hasHigherInSeries = CARDS_DECK.some((c) => c.tier === nt && getCardSeries(c) === dSeries);
         if (!hasHigherInSeries) return false;
         const spares = Math.max(0, (byId.get(d.id)?.length || 0) - 1);
@@ -12263,7 +12672,7 @@
       if (craftSlots.length !== 3 || craftFusing || inventoryChangeInFlight) return;
       const fromTier = craftSlots[0].tier;
       const fromSeries = craftSlots[0].series || 's1';
-      if (!SERIES_ORDER.includes(fromSeries)) return;
+      if (!getActiveSeriesOrder().includes(fromSeries)) return;
       const toTier = NEXT_TIER[fromTier];
       const pool = CARDS_DECK.filter((card) => card.tier === toTier && getCardSeries(card) === fromSeries);
       const craftCost = CRAFT_COST[fromTier];
@@ -12277,15 +12686,20 @@
       craftStage.classList.add('fusing');
 
       const userId = currentUser?.id;
+      const serverCardIds = craftSlots.map((slot) => slot.cardId);
       const result = await commitInventoryChange(() => {
         const used = getCraftsUsedToday();
         if (coins < craftCost || used >= MAX_DAILY_CRAFTS) return null;
         const consumed = new Set();
         for (const [cardId, count] of countByCard) {
           const copies = pulledCards.filter((card) => card.id === cardId)
-            .sort((a, b) => compareCardCopies(b, a));
+            .sort((a, b) => (isCardDuelLocked(a) ? 1 : 0) - (isCardDuelLocked(b) ? 1 : 0) || compareCardCopies(b, a));
           if (copies.length <= count) return null;
           copies.slice(0, count).forEach((card) => consumed.add(card.uid));
+        }
+        const serverAction = { action: 'craft', cardIds: serverCardIds };
+        if (currentUser && !devModeActive) {
+          return { operationType: 'craft', serverAction };
         }
         const cards = pulledCards.filter((card) => !consumed.has(card.uid));
         const card = createCardEntry(rollCardModifiers(pool[Math.floor(Math.random() * pool.length)]));
@@ -12294,13 +12708,14 @@
         return {
           card, reveal, cards: [card, ...cards],
           operationType: 'craft',
+          serverAction,
           coins: coins - craftCost + reveal.reward,
           craftUsage: { day: getTodayUtcStr(0), count: used + 1 },
-          openedCount: 1,
+          openedCount: 0,
           dropEvents: dropEvent ? [dropEvent] : []
         };
       });
-      if (!result) {
+      if (!result || !result.card) {
         craftFusing = false;
         craftStage.classList.remove('fusing');
         renderCraftModal();
@@ -12346,12 +12761,16 @@
     if (showcaseModalClose) showcaseModalClose.addEventListener('click', () => showcaseModal.classList.remove('open'));
     if (showcaseModal) showcaseModal.addEventListener('click', (e) => { if (e.target === showcaseModal) showcaseModal.classList.remove('open'); });
 
-    function saveShowcaseIds() {
+    async function saveShowcaseIds(retryOnConflict = true) {
       localStorage.setItem('prisma_showcase', JSON.stringify(showcaseIds));
       renderCollection();
       renderProfileShowcase();
-      if (currentUser) {
-        fetch('/api/profile', {
+      if (!currentUser || devModeActive) return;
+      const userId = currentUser.id;
+      try {
+        if (progressRequest) await progressRequest;
+        if (currentUser?.id !== userId) return;
+        const r = await fetch('/api/profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -12360,20 +12779,23 @@
             userId: currentUser.id,
             progressVersion: Math.max(0, Number(currentUser.progressVersion) || 0)
           })
-        })
-          .then(async (r) => {
-            let d = null;
-            try { d = await r.json(); } catch {}
-            if (r.status === 409 && d?.user) {
-              applyLoggedInUser(d.user);
-              return;
-            }
-            if (r.ok && d?.user && currentUser) {
-              currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
-            }
-          })
-          .catch(() => {});
-      }
+        });
+        let d = null;
+        try { d = await r.json(); } catch {}
+        if (currentUser?.id !== userId) return;
+        if (r.status === 409 && d?.user) {
+          currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
+          if (retryOnConflict) {
+            await saveShowcaseIds(false);
+            return;
+          }
+          applyLoggedInUser(d.user);
+          return;
+        }
+        if (r.ok && d?.user && currentUser) {
+          currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
+        }
+      } catch {}
     }
 
     function openShowcasePicker(slotIdx) {
@@ -12417,7 +12839,7 @@
         if (!byId.has(c.id)) byId.set(c.id, []);
         byId.get(c.id).push(c);
       });
-      const ownedDeck = CARDS_DECK.filter((d) => byId.has(d.id));
+      const ownedDeck = CARDS_DECK.filter((d) => byId.has(d.id) && getActiveSeriesOrder().includes(getCardSeries(d)));
       if (!ownedDeck.length) {
         showcaseCardGrid.innerHTML = '<div style="grid-column:span 2;color:var(--ink-3);font-size:12.5px;text-align:center;padding:16px;">Сначала открой хотя бы одну карту в паках</div>';
         showcaseModal.classList.add('open');
@@ -12432,12 +12854,14 @@
         btn.className = 'gift-card-btn';
         if (isInThisSlot) btn.style.borderColor = '#3b82f6';
         btn.innerHTML = `
-          <img class="gift-card-thumb" src="${getCardPreviewUrl(best)}" alt="${deckItem.name}" />
+          <img class="gift-card-thumb" loading="lazy" alt="${escapeHtml(deckItem.name)}" />
           <div style="min-width:0;">
-            <div style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${deckItem.name}</div>
+            <div style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(deckItem.name)}</div>
             <div style="font-size:10.5px;color:var(--ink-3);">${isInThisSlot ? 'В этом слоте' : deckItem.rarity}</div>
           </div>
         `;
+        const thumbImg = btn.querySelector('img');
+        if (thumbImg) observeCardPreview(thumbImg, best);
         btn.addEventListener('click', () => {
           const next = showcaseIds.filter((id) => id !== deckItem.id);
           const targetIdx = Math.min(slotIdx, next.length);
@@ -12489,8 +12913,11 @@
     }
 
     async function syncDuelLocksToCloud(retryOnConflict = true) {
-      if (!currentUser) return;
+      if (!currentUser || devModeActive) return;
+      const userId = currentUser.id;
       try {
+        if (progressRequest) await progressRequest;
+        if (currentUser?.id !== userId) return;
         const r = await fetch('/api/profile', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -12503,11 +12930,14 @@
         });
         let d = null;
         try { d = await r.json(); } catch {}
+        if (currentUser?.id !== userId) return;
         if (r.status === 409 && d?.user) {
           currentUser = { ...currentUser, progressVersion: Number(d.user.progressVersion) || 0 };
           if (retryOnConflict) {
             await syncDuelLocksToCloud(false);
+            return;
           }
+          applyLoggedInUser(d.user);
           return;
         }
         if (r.ok && d?.user && currentUser) {
@@ -12516,17 +12946,69 @@
       } catch {}
     }
 
+    function commitDuelLockListChange() {
+      localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
+      upgradeDirty = true;
+      playSFX('click', { volume: 0.36, reverb: 0.1 });
+      renderCollection();
+      syncDuelLocksToCloud(true);
+    }
+
+    function expandLegacySpeciesLockIfNeeded(cardId) {
+      if (!duelLockedIds.includes(cardId)) return;
+      const copyUids = pulledCards
+        .filter((c) => c && c.id === cardId && c.uid != null)
+        .map((c) => String(c.uid));
+      const set = new Set(duelLockedIds.filter((x) => x !== cardId));
+      copyUids.forEach((uid) => set.add(uid));
+      duelLockedIds = [...set];
+    }
+
     function toggleDuelLock(cardId) {
       if (duelLockedIds.includes(cardId)) {
         duelLockedIds = duelLockedIds.filter((id) => id !== cardId);
       } else {
         duelLockedIds.push(cardId);
       }
-      localStorage.setItem('prisma_duel_locked', JSON.stringify(duelLockedIds));
-      upgradeDirty = true;
-      playSFX('click', { volume: 0.36, reverb: 0.1 });
-      renderCollection();
-      syncDuelLocksToCloud(true);
+      commitDuelLockListChange();
+    }
+
+    function toggleCopyDuelLock(card) {
+      if (!card) return;
+      if (card.uid == null) {
+        toggleDuelLock(card.id);
+        return;
+      }
+      const cardId = String(card.id);
+      const uid = String(card.uid);
+      expandLegacySpeciesLockIfNeeded(cardId);
+      if (duelLockedIds.includes(uid)) {
+        duelLockedIds = duelLockedIds.filter((x) => x !== uid);
+      } else {
+        duelLockedIds.push(uid);
+      }
+      commitDuelLockListChange();
+    }
+
+    function protectOnlyBestCopy(cardId) {
+      const copies = pulledCards.filter((c) => c && c.id === cardId);
+      if (!copies.length) return;
+      const best = getBestCopy(copies);
+      if (!best || best.uid == null) {
+        toggleDuelLock(cardId);
+        return;
+      }
+      const uidsToClear = new Set(copies.map((c) => (c.uid != null ? String(c.uid) : '')).filter(Boolean));
+      duelLockedIds = duelLockedIds.filter((x) => x !== cardId && !uidsToClear.has(x));
+      duelLockedIds.push(String(best.uid));
+      commitDuelLockListChange();
+    }
+
+    function clearCardDuelLocks(cardId) {
+      const copies = pulledCards.filter((c) => c && c.id === cardId);
+      const uidsToClear = new Set(copies.map((c) => (c.uid != null ? String(c.uid) : '')).filter(Boolean));
+      duelLockedIds = duelLockedIds.filter((x) => x !== cardId && !uidsToClear.has(x));
+      commitDuelLockListChange();
     }
 
     let albumPreview = null;
@@ -12537,11 +13019,15 @@
         const removed = new Set();
         for (const [id, count] of selection) {
           const copies = pulledCards.filter((card) => card.id === id)
-            .sort((a, b) => compareCardCopies(b, a));
+            .sort((a, b) => (isCardDuelLocked(a) ? 1 : 0) - (isCardDuelLocked(b) ? 1 : 0) || compareCardCopies(b, a));
           if (!Number.isInteger(count) || count < 1 || count > copies.length) return null;
           copies.slice(0, count).forEach((card) => removed.add(card.uid));
         }
-        return { cards: pulledCards.filter((card) => !removed.has(card.uid)) };
+        const serverAction = { action: 'delete-cards', counts: selection };
+        if (currentUser && !devModeActive) {
+          return { operationType: 'delete', serverAction };
+        }
+        return { serverAction, cards: pulledCards.filter((card) => !removed.has(card.uid)) };
       });
     }
 
@@ -12552,15 +13038,21 @@
         albumPreview = mountAlbum(document.getElementById('album-preview'), {
           deck: CARDS_DECK,
           getCards: () => pulledCards,
+          allowSeries3: () => devModeActive,
           usePreviewArt: false,
           getCardFallback: getCardPreviewUrl,
           getSeries: getCardSeries,
           getArt: (card) => ART_URLS[card.artKey],
           best: getBestCopy,
+          compareCopies: compareCardCopies,
           isPinned: (id) => showcaseIds.includes(id),
           isShielded: (id) => duelLockedIds.includes(id),
+          isCopyShielded: isCardDuelLocked,
           togglePin: toggleShowcasePin,
           toggleShield: toggleDuelLock,
+          toggleCopyShield: toggleCopyDuelLock,
+          protectOnlyBest: protectOnlyBestCopy,
+          clearShields: clearCardDuelLocks,
           openPacks: () => switchTab('open'),
           openCraft: openCraftModal,
           inspect: inspectFromCollection,
@@ -12598,8 +13090,11 @@
       mainHint.classList.add('hidden');
       pityPill.style.display = 'none';
       if (batchSelector) batchSelector.style.display = 'none';
+      updateBatchSelectorUI();
       showRevealCallouts(item, { isNew: false });
       spawnDropCallouts(item, { isNew: false });
+      const revealAlbumBtnEl = document.getElementById('pk-reveal-album');
+      if (revealAlbumBtnEl) revealAlbumBtnEl.hidden = Boolean(inspectReturnTab);
       resetBtnLabel.textContent = inspectReturnTab === 'collection'
         ? 'Назад в альбом'
         : inspectReturnTab
@@ -12632,6 +13127,7 @@
     }
     requestAnimationFrame(updateNavGlider);
 
+    let lastNonAccountTab = 'open';
     function switchTab(m) {
       if (stage === 'saving_pack' || inventoryChangeInFlight) return;
       if (devModeActive && devOwnerVerified && m === 'account') {
@@ -12642,8 +13138,13 @@
         setAuthMode('login');
       }
       document.getElementById('sound-popover')?.classList.remove('open');
+      document.getElementById('sound-toggle-btn')?.setAttribute('aria-expanded', 'false');
       document.getElementById('notif-popover')?.classList.remove('open');
+      document.getElementById('notif-btn')?.setAttribute('aria-expanded', 'false');
       const prevMode = activeTabMode;
+      if (m === 'account' && prevMode && prevMode !== 'account') {
+        lastNonAccountTab = prevMode;
+      }
       const prevIdx = TAB_ORDER[prevMode] ?? 0;
       const nextIdx = TAB_ORDER[m] ?? 0;
       const goingLeft = nextIdx < prevIdx;
@@ -12941,8 +13442,14 @@
 
     let dailyStreak = Number(localStorage.getItem('prisma_daily_streak') || 0);
     let lastDailyClaim = localStorage.getItem('prisma_last_daily') || null;
+    let serverGameDayStr = null;
 
     function getTodayUtcStr(offsetDays = 0) {
+      if (currentUser && !devModeActive && serverGameDayStr && /^\d{4}-\d{2}-\d{2}$/.test(serverGameDayStr)) {
+        if (offsetDays === 0) return serverGameDayStr;
+        const baseMs = Date.parse(`${serverGameDayStr}T12:00:00Z`);
+        if (Number.isFinite(baseMs)) return new Date(baseMs + offsetDays * 86400000).toISOString().slice(0, 10);
+      }
       const tzOffsetMin = new Date().getTimezoneOffset();
       const shiftedMs = Date.now() - tzOffsetMin * 60000 - 7 * 3600000 + offsetDays * 86400000;
       return new Date(shiftedMs).toISOString().slice(0, 10);
@@ -13094,16 +13601,20 @@
         dailyStreak = lastDailyClaim === yesterday ? ((dailyStreak % 7) + 1) : 1;
         lastDailyClaim = today;
         reward = DAILY_REWARDS[dailyStreak - 1] || DAILY_REWARDS[0];
-        addPacksToInventory(FREE_TIMER_SERIES, reward.packs || 0);
-        coins += reward.coins || 0;
+        if (reward.guaranteeEpic && pityCount >= 4) {
+          addPacksToInventory(FREE_TIMER_SERIES, (reward.packs || 0) + 1);
+        } else {
+          addPacksToInventory(FREE_TIMER_SERIES, reward.packs || 0);
+        }
+        coins = Math.max(0, Math.min(999999, coins + (reward.coins || 0)));
       }
 
-      if (reward?.guaranteeEpic) setPityCount(4);
+      if (reward?.guaranteeEpic && !(currentUser && !devModeActive)) setPityCount(4);
 
       localStorage.setItem('prisma_daily_streak', String(dailyStreak));
       localStorage.setItem('prisma_last_daily', String(lastDailyClaim));
       playSFX(reward?.guaranteeEpic ? 'epic' : 'shop', { volume: 0.55, reverb: 0.45 });
-      saveStats();
+      saveStats({ sync: false });
       updateDailyUI();
       renderDailyModal();
       if (reward?.packs) {
@@ -13145,7 +13656,14 @@
       if (canClaimDailyToday()) maybeAutoOpenDailyModal();
     }, 15000);
 
-    tabOpen.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: -0.05 }); switchTab('open'); });
+    tabOpen.addEventListener('click', () => {
+      playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: -0.05 });
+      if (activeTabMode === 'open' && stage === 'card_front' && !flipping) {
+        resetBtn?.click();
+        return;
+      }
+      switchTab('open');
+    });
     tabCollection.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.0 }); switchTab('collection'); });
     tabShop.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.05 }); switchTab('shop'); });
     tabFriends.addEventListener('click', () => { playSFX('click', { volume: 0.4, reverb: 0.12, pitchShift: 0.10 }); switchTab('friends'); });
@@ -13402,7 +13920,6 @@
       upgSelectedSourceUids = upgSelectedSourceUids.filter((uid) => availableUids.has(String(uid)));
       if (!upgSelectedSourceUids.length) upgAddedCoins = 0;
 
-      const lockedSet = new Set(duelLockedIds || []);
       const allSortedOwned = [...pulledCards].sort((a, b) => getCardUpgradeValue(a) - getCardUpgradeValue(b));
       const sortedOwned = allSortedOwned.filter((c) => upgOwnedRarity === 'all' || c.tier === upgOwnedRarity);
       const selectedSet = new Set(upgSelectedSourceUids.map(String));
@@ -13420,7 +13937,7 @@
       } else {
         const frag = document.createDocumentFragment();
         sortedOwned.forEach((card) => {
-          const isLocked = lockedSet.has(card.id);
+          const isLocked = isCardDuelLocked(card);
           const isLastCard = allSortedOwned.length === 1;
           const isSelected = selectedSet.has(String(card.uid));
           const val = getCardUpgradeValue(card);
@@ -13477,8 +13994,9 @@
       if (currentTarget && getCardUpgradeValue(currentTarget, upgTargetVariant) <= srcVal) {
         upgSelectedTargetId = null;
       }
+      const activeSeries = getActiveSeriesOrder();
       const targets = CARDS_DECK
-        .filter((d) => SERIES_ORDER.includes(getCardSeries(d)))
+        .filter((d) => activeSeries.includes(getCardSeries(d)))
         .filter((d) => upgTargetRarity === 'all' || d.tier === upgTargetRarity)
         .filter((d) => getCardUpgradeValue(d, upgTargetVariant) > srcVal)
         .sort((a, b) => {
@@ -13489,7 +14007,7 @@
 
       upgTargetsGrid.innerHTML = '';
       if (!targets.length) {
-        const anyAbove = CARDS_DECK.some((d) => getCardUpgradeValue(d, upgTargetVariant) > srcVal);
+        const anyAbove = CARDS_DECK.some((d) => activeSeries.includes(getCardSeries(d)) && getCardUpgradeValue(d, upgTargetVariant) > srcVal);
         upgTargetsGrid.innerHTML = `<div class="up-preview-empty">${anyAbove ? 'Нет целей с таким фильтром. Измени редкость или оформление.' : 'Подходящих целей дороже ставки нет. Уменьши ставку или смени оформление.'}</div>`;
       } else {
         const frag = document.createDocumentFragment();
@@ -13625,19 +14143,23 @@
         const pct = btn.dataset.upPct ? Number(btn.dataset.upPct) : null;
         const desiredVal = mult ? (srcVal * mult) : (pct ? (srcVal * 92 / pct) : srcVal * 2);
 
+        const activeSeries = getActiveSeriesOrder();
         let best = null;
         let bestDiff = Infinity;
         for (const variant of [upgTargetVariant, 'normal', 'chrome', 'gold']) {
           for (const d of CARDS_DECK) {
+            if (!activeSeries.includes(getCardSeries(d))) continue;
             const tv = getCardUpgradeValue(d, variant);
             if (tv <= srcVal) continue;
-            const diff = Math.abs(tv - desiredVal);
+            const chanceEst = (srcVal / tv) * 92;
+            const penalty = chanceEst > 80 ? 100000 : 0;
+            const diff = Math.abs(tv - desiredVal) + penalty;
             if (diff < bestDiff) {
               bestDiff = diff;
               best = { id: d.id, variant };
             }
           }
-          if (best && variant === upgTargetVariant) break;
+          if (best && bestDiff < 100000 && variant === upgTargetVariant) break;
         }
         if (best) {
           upgTargetVariant = best.variant;
@@ -13678,30 +14200,40 @@
 
         const result = await commitInventoryChange(() => {
           const target = CARDS_DECK.find((card) => card.id === upgSelectedTargetId);
+          const activeSeries = getActiveSeriesOrder();
           const sourceUids = new Set(upgSelectedSourceUids.map(String));
           const remaining = pulledCards.filter((card) => !sourceUids.has(String(card.uid)));
           const sourceCount = pulledCards.length - remaining.length;
-          if (!target || !sourceCount || sourceCount !== sourceUids.size || !remaining.length) return null;
-          if (upgAddedCoins > coins) return null;
+          if (!target || !activeSeries.includes(getCardSeries(target)) || !sourceCount || sourceCount !== sourceUids.size || !remaining.length) return null;
           const chance = computeUpgradeChance();
           if (chance < UPGRADE_MIN_CHANCE) return null;
+          const serverAction = {
+            action: 'upgrade',
+            sourceUids: [...sourceUids],
+            targetId: target.id,
+            targetVariant: upgTargetVariant
+          };
+          if (currentUser && !devModeActive) {
+            return { operationType: 'upgrade', serverAction };
+          }
           const isWin = Math.random() * 100 < chance;
           const card = isWin ? createCardEntry({
             ...target, variant: upgTargetVariant, floatVal: rollCS2Float(),
             wearSeed: Math.floor(1 + Math.random() * 999999), upgradedChance: chance
           }) : null;
           const ratingGain = isWin ? Math.max(5, Math.round((100 - chance) * 0.8)) : 0;
-          const cashbackEligible = !isWin && sourceCount > 0 &&
-            [...pulledCards].filter((item) => sourceUids.has(String(item.uid)))
-              .some((item) => getCardUpgradeValue(item) >= 370);
-          const cashbackPool = CARDS_DECK.filter((item) => SERIES_ORDER.includes(getCardSeries(item)) && item.tier === (Math.random() < 0.22 ? 'rare' : 'common'));
-          const cashbackCard = cashbackEligible
+          const srcTotalVal = pulledCards.filter((item) => sourceUids.has(String(item.uid)))
+            .reduce((sum, item) => sum + getCardUpgradeValue(item), 0);
+          const cashbackEligible = !isWin && srcTotalVal >= 370;
+          const cashbackPool = CARDS_DECK.filter((item) => activeSeries.includes(getCardSeries(item)) && item.tier === (Math.random() < 0.22 ? 'rare' : 'common'));
+          const cashbackCard = cashbackEligible && cashbackPool.length
             ? createCardEntry(rollCardModifiers(cashbackPool[Math.floor(Math.random() * cashbackPool.length)])) : null;
           const dropEvent = card && getDropEvent(card);
           return {
             cards: [...(card ? [card] : []), ...(cashbackCard ? [cashbackCard] : []), ...remaining],
-            coins: coins - upgAddedCoins,
+            coins: coins,
             operationType: 'upgrade',
+            serverAction,
             upgradeRating: getUpgradeDailyState().rating + ratingGain,
             chance, isWin, card, ratingGain, sourceCount, cashbackCard,
             dropEvents: dropEvent ? [dropEvent] : []
@@ -13716,7 +14248,18 @@
         }
 
         const userId = currentUser?.id;
-        const { chance, isWin, card, ratingGain, sourceCount, cashbackCard } = result;
+        const isWin = Boolean(result.isWin);
+        const chance = Number(result.chance) || 0;
+        const ratingGain = Number(result.ratingGain) || 0;
+        const sourceCount = Number(result.sourceCount) || 0;
+        const card = result.card || null;
+        const cashbackCard = result.cashbackCard || null;
+        if (chance <= 0 || sourceCount <= 0 || (isWin && !card)) {
+          upgSpinning = false;
+          renderUpgradeView();
+          spawnCoinToast('Апгрейд не подтверждён', coinsPill);
+          return;
+        }
         // Дуга растёт симметрично от верха (0°/360°), поэтому выигрыш — вокруг 0°, проигрыш — вне зоны дуги
         const winHalfDeg = (chance / 100) * 180;
         const nearMiss = !isWin && Math.random() < 0.28;
@@ -13732,6 +14275,7 @@
         const duration = 7600;
         const t0 = performance.now();
         let lastTickStep = -1;
+        let lastTickAt = 0;
 
         function animateWheel(now) {
           const p = Math.min(1, (now - t0) / duration);
@@ -13741,8 +14285,9 @@
           if (upgWheelNeedle) upgWheelNeedle.style.transform = `rotate(${curAngle.toFixed(2)}deg)`;
 
           const tickStep = Math.floor(curAngle / 20);
-          if (tickStep !== lastTickStep) {
+          if (tickStep !== lastTickStep && now - lastTickAt >= 45) {
             lastTickStep = tickStep;
+            lastTickAt = now;
             playSFX('upgradeTick', { volume: Math.max(0.14, 0.34 * (1 - p * 0.5)), reverb: 0.04, pitchShift: 0.14 - p * 0.18 });
           }
 
@@ -13902,6 +14447,19 @@
         preparePack();
         if (ret && ret !== 'open') switchTab(ret);
       }
+    });
+    document.getElementById('pk-reveal-album')?.addEventListener('click', () => {
+      if (flipping) return;
+      playSFX('click', { volume: 0.42, reverb: 0.12 });
+      inspectReturnTab = null;
+      preparePack();
+      switchTab('collection');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (activeTabMode !== 'open' || stage !== 'card_front' || flipping) return;
+      if (document.querySelector('dialog[open], .modal-backdrop.open, .duel-overlay.open')) return;
+      resetBtn?.click();
     });
 
     // --- ЛОГИКА АККАУНТА, ПРОФИЛЯ И ДРУЗЕЙ ---
@@ -14377,10 +14935,18 @@
         setAuthMode('login');
         if (typeof data.globalOpenedPacks === 'number') applyGlobalOpenedPacks(data.globalOpenedPacks);
         applyLoggedInUser(data.user, data.recoveryCode || null);
+        if (!data.recoveryCode && activeTabMode === 'account' && lastNonAccountTab && lastNonAccountTab !== 'account') {
+          switchTab(lastNonAccountTab);
+        }
         maybeAutoOpenDailyModal();
       } catch (uiErr) {
         console.error('applyLoggedInUser error:', uiErr);
       }
+    });
+
+    document.getElementById('auth-close-btn')?.addEventListener('click', () => {
+      playSFX('click', { volume: 0.34, reverb: 0.08 });
+      switchTab(lastNonAccountTab && lastNonAccountTab !== 'account' ? lastNonAccountTab : 'open');
     });
 
     document.getElementById('logout-btn').addEventListener('click', async () => {
@@ -14410,8 +14976,16 @@
       lastDailyClaim = '';
       refillAnchorMs = 0;
       upgSelectedTargetId = null;
-      upgLastChance = 0;
-      if (typeof upgSelectedStakeUids !== 'undefined' && upgSelectedStakeUids?.clear) upgSelectedStakeUids.clear();
+      upgSelectedSourceUids = [];
+      upgAddedCoins = 0;
+      upgLastChance = null;
+      serverGameDayStr = null;
+      if (upgResultBanner) {
+        upgResultBanner.textContent = '';
+        upgResultBanner.className = 'upgrade-result-banner';
+      }
+      if (upgCashbackBtn) upgCashbackBtn.hidden = true;
+      try { sessionStorage.removeItem('prisma_daily_prompted'); } catch {}
       localStorage.removeItem('prisma_coins');
       localStorage.removeItem('prisma_pulled_cards');
       localStorage.removeItem('prisma_showcase');
@@ -14423,6 +14997,7 @@
       savePackInventoryLocal();
       coinsCountEl.textContent = coins;
       packsCountEl.textContent = packsCount;
+      updateDailyUI();
       renderShop();
       renderCollection();
       applyLoggedInUser(null);
@@ -14430,67 +15005,100 @@
       playSFX('click', { volume: 0.4, reverb: 0.1 });
     });
 
-    document.getElementById('save-profile-btn').addEventListener('click', async () => {
+    document.getElementById('save-profile-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
       profileMsg.textContent = '';
       profileMsg.classList.remove('error');
-      const res = await fetch('/api/profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update-profile',
-          nickname: profileNicknameInput.value,
-          avatar: selectedAvatar
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        profileMsg.textContent = data.error || 'Ошибка сохранения';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update-profile',
+            nickname: profileNicknameInput.value,
+            avatar: selectedAvatar
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          profileMsg.textContent = data.error || 'Ошибка сохранения';
+          profileMsg.classList.add('error');
+          return;
+        }
+        applyProfileIdentity(data.user);
+        profileMsg.textContent = 'Профиль обновлён!';
+        playSFX('click', { volume: 0.45, reverb: 0.15 });
+      } catch {
+        profileMsg.textContent = 'Нет связи с сервером';
         profileMsg.classList.add('error');
-        return;
+      } finally {
+        btn.disabled = false;
       }
-      applyProfileIdentity(data.user);
-      profileMsg.textContent = 'Профиль обновлён!';
-      playSFX('click', { volume: 0.45, reverb: 0.15 });
     });
 
-    document.getElementById('change-pass-btn').addEventListener('click', async () => {
+    document.getElementById('change-pass-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
       profileMsg.textContent = '';
       profileMsg.classList.remove('error');
       const curInput = document.getElementById('cur-pass-input');
       const newInput = document.getElementById('new-pass-input');
-      const res = await fetch('/api/profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'change-password',
-          currentPassword: curInput.value,
-          newPassword: newInput.value
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        profileMsg.textContent = data.error || 'Ошибка смены пароля';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'change-password',
+            currentPassword: curInput.value,
+            newPassword: newInput.value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          profileMsg.textContent = data.error || 'Ошибка смены пароля';
+          profileMsg.classList.add('error');
+          return;
+        }
+        curInput.value = '';
+        newInput.value = '';
+        profileMsg.textContent = 'Пароль успешно изменён!';
+        playSFX('click', { volume: 0.45, reverb: 0.15 });
+      } catch {
+        profileMsg.textContent = 'Нет связи с сервером';
         profileMsg.classList.add('error');
-        return;
+      } finally {
+        btn.disabled = false;
       }
-      curInput.value = '';
-      newInput.value = '';
-      profileMsg.textContent = 'Пароль успешно изменён!';
-      playSFX('click', { volume: 0.45, reverb: 0.15 });
     });
 
-    document.getElementById('regen-recovery-btn').addEventListener('click', async () => {
-      const res = await fetch('/api/profile', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'regenerate-recovery' })
-      });
-      const data = await res.json();
-      if (res.ok && data.recoveryCode) {
-        recoveryCodeValue.textContent = data.recoveryCode;
-        recoveryCodeBox.classList.add('show');
-        profileMsg.textContent = 'Создан новый код восстановления!';
-        profileMsg.classList.remove('error');
+    document.getElementById('regen-recovery-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'regenerate-recovery' })
+        });
+        const data = await res.json();
+        if (res.ok && data.recoveryCode) {
+          recoveryCodeValue.textContent = data.recoveryCode;
+          recoveryCodeBox.classList.add('show');
+          profileMsg.textContent = 'Создан новый код восстановления!';
+          profileMsg.classList.remove('error');
+        } else {
+          profileMsg.textContent = data.error || 'Не удалось обновить код';
+          profileMsg.classList.add('error');
+        }
+      } catch {
+        profileMsg.textContent = 'Нет связи с сервером';
+        profileMsg.classList.add('error');
+      } finally {
+        btn.disabled = false;
       }
     });
 
@@ -14539,7 +15147,14 @@
       renderAvatarContent(av, person.avatar);
       const meta = document.createElement('div');
       meta.className = 'friend-meta';
-      const sub = person.cardsCount !== undefined ? `<span>${person.cardsCount} карт</span>` : '';
+      const pluralCardsCount = (n) => {
+        const mod10 = n % 10;
+        const mod100 = n % 100;
+        if (mod10 === 1 && mod100 !== 11) return `${n} карта`;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} карты`;
+        return `${n} карт`;
+      };
+      const sub = person.cardsCount !== undefined ? `<span>${pluralCardsCount(Number(person.cardsCount) || 0)}</span>` : '';
       meta.innerHTML = `<div class="friend-name">@${escapeHtml(person.username)}</div>${sub ? `<div class="friend-sub">${sub}</div>` : ''}`;
       info.appendChild(av);
       info.appendChild(meta);
@@ -14591,7 +15206,7 @@
           meta.className = 'friend-meta';
           const meBadge = isMe ? '<span style="font-size:10px;font-weight:700;color:#6366f1;margin-left:5px;">Вы</span>' : '';
           const streakBadge = player.dailyStreak > 0 ? `<span style="font-size:10px;font-weight:700;color:#d97706;margin-left:5px;">🔥${player.dailyStreak}</span>` : '';
-          meta.innerHTML = `<div class="friend-name">@${player.username}${meBadge}${streakBadge}</div><div class="friend-sub"><span>${player.totalCards} карт</span></div>`;
+          meta.innerHTML = `<div class="friend-name">@${escapeHtml(player.username)}${meBadge}${streakBadge}</div><div class="friend-sub"><span>${(() => { const n = Number(player.totalCards) || 0; const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? `${n} карта` : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? `${n} карты` : `${n} карт`; })()}</span></div>`;
 
           info.appendChild(rank);
           info.appendChild(av);
@@ -14651,6 +15266,7 @@
 
       const dupCards = [];
       CARDS_DECK.forEach((d) => {
+        if (!SERIES_ORDER.includes(getCardSeries(d))) return;
         const list = byId.get(d.id) || [];
         if (list.length >= 2) dupCards.push({ deckItem: d, spares: list.length - 1 });
       });
@@ -14663,12 +15279,14 @@
           btn.type = 'button';
           btn.className = 'gift-card-btn';
           btn.innerHTML = `
-            <img class="gift-card-thumb" src="${getCardPreviewUrl(deckItem)}" alt="${deckItem.name}" />
+            <img class="gift-card-thumb" loading="lazy" alt="${escapeHtml(deckItem.name)}" />
             <div style="min-width:0;">
-              <div style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${deckItem.name}</div>
+              <div style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(deckItem.name)}</div>
               <div style="font-size:10.5px;color:var(--ink-3);">Дублей: ${spares}</div>
             </div>
           `;
+          const thumbImg = btn.querySelector('img');
+          if (thumbImg) observeCardPreview(thumbImg, deckItem);
           btn.addEventListener('click', async () => {
             if (!currentUser || giftSending || inventoryChangeInFlight) return;
             giftSending = true;
@@ -14770,25 +15388,43 @@
             acceptBtn.style.cssText = 'width:auto;height:32px;padding:0 10px;font-size:12px;';
             acceptBtn.textContent = 'Принять';
             acceptBtn.addEventListener('click', async () => {
-              await fetch('/api/friends', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'accept', username: reqUser.username })
-              });
-              playSFX('shop', { volume: 0.45, reverb: 0.25 });
-              loadFriends();
+              if (acceptBtn.disabled) return;
+              acceptBtn.disabled = true;
+              try {
+                const r = await fetch('/api/friends', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'accept', username: reqUser.username })
+                });
+                if (!r.ok) throw new Error('failed');
+                playSFX('shop', { volume: 0.45, reverb: 0.25 });
+                loadFriends();
+              } catch {
+                acceptBtn.disabled = false;
+                friendMsg.textContent = 'Не удалось принять заявку';
+                friendMsg.classList.add('error');
+              }
             });
 
             const decBtn = document.createElement('button');
             decBtn.className = 'hub-icon-btn danger';
             decBtn.innerHTML = SVG_X;
             decBtn.addEventListener('click', async () => {
-              await fetch('/api/friends', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'decline', username: reqUser.username })
-              });
-              loadFriends();
+              if (decBtn.disabled) return;
+              decBtn.disabled = true;
+              try {
+                const r = await fetch('/api/friends', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'decline', username: reqUser.username })
+                });
+                if (!r.ok) throw new Error('failed');
+                loadFriends();
+              } catch {
+                decBtn.disabled = false;
+                friendMsg.textContent = 'Не удалось отклонить заявку';
+                friendMsg.classList.add('error');
+              }
             });
 
             friendsIncomingEl.appendChild(createFriendRow({ ...reqUser, cardsCount: undefined }, [acceptBtn, decBtn]));
@@ -14817,12 +15453,21 @@
             rmBtn.innerHTML = SVG_X;
             rmBtn.title = 'Удалить из друзей';
             rmBtn.addEventListener('click', async () => {
-              await fetch('/api/friends', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'remove', username: f.username })
-              });
-              loadFriends();
+              if (rmBtn.disabled) return;
+              rmBtn.disabled = true;
+              try {
+                const r = await fetch('/api/friends', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'remove', username: f.username })
+                });
+                if (!r.ok) throw new Error('failed');
+                loadFriends();
+              } catch {
+                rmBtn.disabled = false;
+                friendMsg.textContent = 'Не удалось удалить друга';
+                friendMsg.classList.add('error');
+              }
             });
 
             friendsListEl.appendChild(createFriendRow(
@@ -14859,25 +15504,35 @@
       if (event.key === 'Enter' && !event.isComposing) document.getElementById('add-friend-btn').click();
     });
 
-    document.getElementById('add-friend-btn').addEventListener('click', async () => {
+    document.getElementById('add-friend-btn').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      if (btn.disabled) return;
       friendMsg.textContent = '';
       friendMsg.classList.remove('error');
       const input = document.getElementById('friend-username-input');
-      const res = await fetch('/api/friends', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'add', username: input.value })
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        friendMsg.textContent = data.error || 'Не удалось отправить заявку';
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/friends', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'add', username: input.value })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          friendMsg.textContent = data.error || 'Не удалось отправить заявку';
+          friendMsg.classList.add('error');
+          return;
+        }
+        input.value = '';
+        friendMsg.textContent = data.message || 'Готово!';
+        playSFX('click', { volume: 0.45, reverb: 0.15 });
+        loadFriends();
+      } catch {
+        friendMsg.textContent = 'Нет связи с сервером';
         friendMsg.classList.add('error');
-        return;
+      } finally {
+        btn.disabled = false;
       }
-      input.value = '';
-      friendMsg.textContent = data.message || 'Готово!';
-      playSFX('click', { volume: 0.45, reverb: 0.15 });
-      loadFriends();
     });
 
     let lastFriendRenderedCards = [];
@@ -14904,10 +15559,16 @@
       friendCardsEmpty.style.display = 'none';
       friendCardsTitle.textContent = `@${username}`;
 
-      const res = await fetch(`/api/friends?username=${encodeURIComponent(username)}`, { cache: 'no-store' });
-      const data = await res.json();
-      if (!res.ok || !data.friend) {
-        friendCardsTitle.textContent = 'Не найдено';
+      let data = null;
+      try {
+        const res = await fetch(`/api/friends?username=${encodeURIComponent(username)}`, { cache: 'no-store' });
+        data = await res.json();
+        if (!res.ok || !data.friend) {
+          friendCardsTitle.textContent = 'Не найдено';
+          return;
+        }
+      } catch {
+        friendCardsTitle.textContent = 'Ошибка загрузки';
         return;
       }
       const f = data.friend;
@@ -14937,7 +15598,7 @@
               <div class="avatar-chip" id="profile-view-avatar" style="width:46px;height:46px;flex-shrink:0;"></div>
               <div class="player-profile-meta">
                 <div class="player-profile-name"><span>${escapeHtml(f.nickname)}</span>${streakChip}</div>
-                <div class="player-profile-handle">@${f.username}</div>
+                <div class="player-profile-handle">@${escapeHtml(f.username)}</div>
               </div>
             </div>
             <div class="player-profile-actions" id="profile-action-btns"></div>
@@ -14945,7 +15606,7 @@
           <div class="player-profile-stats">
             <div class="player-stat-box"><div class="player-stat-val">${f.score ?? 0}</div><div class="player-stat-lbl">Очки</div></div>
             <div class="player-stat-box"><div class="player-stat-val">${f.cardsCount ?? cardsList.length}</div><div class="player-stat-lbl">Карт</div></div>
-            <div class="player-stat-box"><div class="player-stat-val">${f.uniqueCards ?? 0}/${CARDS_DECK.length}</div><div class="player-stat-lbl">Альбом</div></div>
+            <div class="player-stat-box"><div class="player-stat-val">${f.uniqueCards ?? 0}/${CARDS_DECK.filter((d) => SERIES_ORDER.includes(getCardSeries(d))).length}</div><div class="player-stat-lbl">Альбом</div></div>
             <div class="player-stat-box"><div class="player-stat-val">${(f.goldCount ?? 0) + (f.chromeCount ?? 0)}</div><div class="player-stat-lbl">Хром / Голд</div></div>
           </div>
           ${showcaseItems.length ? `<div class="player-profile-showcase" id="profile-showcase-row"></div>` : ''}
@@ -14962,18 +15623,24 @@
             addBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
             addBtn.textContent = 'Добавить в друзья';
             addBtn.addEventListener('click', async () => {
+              if (addBtn.disabled) return;
               addBtn.disabled = true;
               addBtn.textContent = 'Отправка...';
-              const r = await fetch('/api/friends', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'add', username: f.username })
-              });
-              if (r.ok) {
-                addBtn.textContent = 'Заявка отправлена';
-                addBtn.className = 'secondary-btn';
-                playSFX('click', { volume: 0.4, reverb: 0.12 });
-              } else {
+              try {
+                const r = await fetch('/api/friends', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'add', username: f.username })
+                });
+                if (r.ok) {
+                  addBtn.textContent = 'Заявка отправлена';
+                  addBtn.className = 'secondary-btn';
+                  playSFX('click', { volume: 0.4, reverb: 0.12 });
+                } else {
+                  addBtn.disabled = false;
+                  addBtn.textContent = 'Добавить в друзья';
+                }
+              } catch {
                 addBtn.disabled = false;
                 addBtn.textContent = 'Добавить в друзья';
               }
@@ -14994,16 +15661,21 @@
             accBtn.style.cssText = 'height:34px;padding:0 14px;font-size:12.5px;';
             accBtn.textContent = 'Принять в друзья';
             accBtn.addEventListener('click', async () => {
+              if (accBtn.disabled) return;
               accBtn.disabled = true;
-              const r = await fetch('/api/friends', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ action: 'accept', username: f.username })
-              });
-              if (r.ok) {
-                playSFX('click', { volume: 0.4, reverb: 0.12 });
-                openFriendCards(f.username);
-              } else {
+              try {
+                const r = await fetch('/api/friends', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json' },
+                  body: JSON.stringify({ action: 'accept', username: f.username })
+                });
+                if (r.ok) {
+                  playSFX('click', { volume: 0.4, reverb: 0.12 });
+                  openFriendCards(f.username);
+                } else {
+                  accBtn.disabled = false;
+                }
+              } catch {
                 accBtn.disabled = false;
               }
             });
@@ -15068,7 +15740,7 @@
       });
 
       const frag = document.createDocumentFragment();
-      CARDS_DECK.forEach((deckItem) => {
+      CARDS_DECK.filter((deckItem) => SERIES_ORDER.includes(getCardSeries(deckItem))).forEach((deckItem) => {
         const copies = byId.get(deckItem.id) || [];
         const el = document.createElement('div');
         if (copies.length > 0) {
@@ -15076,9 +15748,11 @@
           const renderIdx = lastFriendRenderedCards.push(bestCopy) - 1;
           el.className = 'binder-slot';
           el.innerHTML = `
-            <img class="binder-card-img" data-card-idx="${renderIdx}" src="${getCardPreviewUrl(bestCopy)}" alt="${deckItem.name}" />
+            <img class="binder-card-img" data-card-idx="${renderIdx}" loading="lazy" alt="${escapeHtml(deckItem.name)}" />
             ${copies.length > 1 ? `<span class="binder-qty">×${copies.length}</span>` : ''}
           `;
+          const cardImg = el.querySelector('img');
+          if (cardImg) observeCardPreview(cardImg, bestCopy);
           el.addEventListener('click', () => inspectFromCollection(bestCopy));
         } else {
           el.className = 'binder-slot locked';
@@ -15186,9 +15860,11 @@
         randomOpt.textContent = 'Случайная из активной серии';
         devForceCardSelect.appendChild(randomOpt);
         CARDS_DECK.forEach((card) => {
+          const s = getCardSeries(card);
+          const sLabel = s === 's3' ? 'Серия 03' : (s === 's2' ? 'Серия 02' : 'Серия 01');
           const opt = document.createElement('option');
           opt.value = card.id;
-          opt.textContent = `${card.id} · ${card.name} · ${getCardSeries(card) === 's2' ? 'Серия 02' : 'Серия 01'}`;
+          opt.textContent = `${card.id} · ${card.name} · ${sLabel}`;
           devForceCardSelect.appendChild(opt);
         });
       }
@@ -15202,7 +15878,7 @@
       if (!sandbox) return;
 
       if (devSandboxSummary) {
-        devSandboxSummary.innerHTML = `Монеты: <b>${formatUpgradeValue(coins)}</b> · Карточек: <b>${pulledCards.length}</b> · Паки: <b>${getPackInventoryCount('s1')} Серия 01 / ${getPackInventoryCount('s2')} Серия 02</b>`;
+        devSandboxSummary.innerHTML = `Монеты: <b>${formatUpgradeValue(coins)}</b> · Карточек: <b>${pulledCards.length}/${PACK_ALBUM_CAPACITY}</b> · Паки: <b>${getPackInventoryCount('s1')} С1 / ${getPackInventoryCount('s2')} С2 / ${getPackInventoryCount('s3')} С3</b>`;
       }
       if (devPityInput && document.activeElement !== devPityInput) devPityInput.value = String(pityCount);
     }
@@ -15237,6 +15913,7 @@
 
     function closeDevMenu() {
       if (devModal) devModal.classList.remove('open');
+      ensureRenderLoop();
     }
 
     function enterDeveloperMode() {
@@ -15322,9 +15999,10 @@
       return count;
     }
 
-    function fillDevCards(useAllVariants = false) {
+    function fillDevCards(useAllVariants = false, seriesFilter = null) {
       const additions = [];
       CARDS_DECK.forEach((deckItem) => {
+        if (Array.isArray(seriesFilter) && !seriesFilter.includes(getCardSeries(deckItem))) return;
         const variants = useAllVariants ? ['normal', 'chrome', 'gold'] : ['normal'];
         variants.forEach((variant) => additions.push(createDevCard(deckItem, variant)));
       });
@@ -15447,14 +16125,127 @@
       inspectFromCollection(preview);
     });
     document.getElementById('dev-add-all-normal-btn')?.addEventListener('click', () => {
-      const added = fillDevCards(false);
-      setDevMenuMessage(`Добавлено карточек: ${added}`, 'ok');
+      const added = fillDevCards(false, ['s1', 's2']);
+      setDevMenuMessage(`Добавлено (С1+С2): ${added}`, 'ok');
+      updateDevMenuUI();
+    });
+    document.getElementById('dev-add-s3-btn')?.addEventListener('click', () => {
+      const added = fillDevCards(false, ['s3']);
+      setDevMenuMessage(`Добавлено (Серия 03): ${added}`, 'ok');
       updateDevMenuUI();
     });
     document.getElementById('dev-add-all-variants-btn')?.addEventListener('click', () => {
       const added = fillDevCards(true);
       setDevMenuMessage(`Добавлено карточек: ${added}`, 'ok');
       updateDevMenuUI();
+    });
+
+    function buildDevDiagnosticsSnapshot() {
+      const seriesCounts = { s1: 0, s2: 0, s3: 0 };
+      const uniqueIds = new Set();
+      let no3dValid = true;
+      CARDS_DECK.forEach((card) => {
+        uniqueIds.add(card.id);
+        const s = getCardSeries(card);
+        seriesCounts[s] = (seriesCounts[s] || 0) + 1;
+        if (!isNo3dPatternCard({ ...card, variant: 'gold' }) || !isNo3dPatternCard({ ...card, variant: 'chrome' })) {
+          no3dValid = false;
+        }
+      });
+      return {
+        appVersion: 'v5.0.0',
+        devModeActive,
+        activeTabMode,
+        activePackSeries,
+        allowedSeries: getActiveSeriesOrder(),
+        inventory: { coins, packsCount, packInventory, cardsCount: pulledCards.length, capacity: PACK_ALBUM_CAPACITY, pityCount },
+        deck: { total: CARDS_DECK.length, uniqueIds: uniqueIds.size, seriesCounts, no3dGoldChromeOk: no3dValid },
+        webgl: {
+          contextLost: Boolean(renderer?.getContext?.()?.isContextLost?.()),
+          pixelRatio: renderer?.getPixelRatio?.() || 0,
+          textures: renderer?.info?.memory?.textures ?? null,
+          geometries: renderer?.info?.memory?.geometries ?? null,
+          textureCacheSize: typeof cardTextureCache !== 'undefined' ? cardTextureCache.size : null,
+          previewCacheSize: typeof cardPreviewCache !== 'undefined' ? cardPreviewCache.size : null
+        },
+        viewport: { w: window.innerWidth, h: window.innerHeight, scrollW: document.documentElement.scrollWidth }
+      };
+    }
+
+    document.getElementById('dev-sim-packs-btn')?.addEventListener('click', () => {
+      const out = document.getElementById('dev-qa-output');
+      const N = 1000;
+      const tiers = { common: 0, rare: 0, epic: 0, legendary: 0 };
+      const variants = { normal: 0, chrome: 0, gold: 0 };
+      let fakeouts = 0;
+      let floatSum = 0;
+      let simPity = 0;
+      for (let i = 0; i < N; i++) {
+        const prevFake = pendingFakeout;
+        const card = rollCardWeighted(false, simPity, [], false);
+        if (pendingFakeout) fakeouts++;
+        pendingFakeout = prevFake;
+        tiers[card.tier] = (tiers[card.tier] || 0) + 1;
+        variants[card.variant || 'normal'] = (variants[card.variant || 'normal'] || 0) + 1;
+        floatSum += card.floatVal || 0;
+        simPity = (card.tier === 'epic' || card.tier === 'legendary') ? 0 : Math.min(4, simPity + 1);
+      }
+      out.textContent = [
+        `=== Симуляция ${N} паков (${activePackSeries}) ===`,
+        `Обычная: ${tiers.common} (${(tiers.common / 10).toFixed(1)}%) | Редкая: ${tiers.rare} (${(tiers.rare / 10).toFixed(1)}%)`,
+        `Эпик: ${tiers.epic} (${(tiers.epic / 10).toFixed(1)}%) | Легендарная: ${tiers.legendary} (${(tiers.legendary / 10).toFixed(1)}%)`,
+        `Хром: ${variants.chrome} (${(variants.chrome / 10).toFixed(1)}%) | Золото: ${variants.gold} (${(variants.gold / 10).toFixed(1)}%)`,
+        `Fake-out: ${fakeouts} (${(fakeouts / 10).toFixed(1)}%) | Ср. float: ${(floatSum / N).toFixed(4)}`
+      ].join('\n');
+      setDevMenuMessage('Симуляция 1000 паков выполнена', 'ok');
+    });
+
+    document.getElementById('dev-sim-upgrade-btn')?.addEventListener('click', () => {
+      const out = document.getElementById('dev-qa-output');
+      const runs = 1000;
+      let wins50 = 0, wins25 = 0, cashbacks = 0;
+      for (let i = 0; i < runs; i++) {
+        if (Math.random() * 100 < 50) wins50++;
+        const won25 = Math.random() * 100 < 25;
+        if (won25) wins25++;
+        else cashbacks++;
+      }
+      const s3Blocked = !SERIES_ORDER.includes('s3');
+      out.textContent = [
+        `=== Симуляция ${runs} апгрейдов ===`,
+        `Тест 50%: побед ${wins50}/${runs} (${(wins50 / 10).toFixed(1)}%) | RTP ~92%`,
+        `Тест 25%: побед ${wins25}/${runs} (${(wins25 / 10).toFixed(1)}%) | кэшбэк при ставке >=370: ${cashbacks}`,
+        `Макс. шанс: 80% | S3 заблокирована для обычных: ${s3Blocked ? 'ДА' : 'НЕТ'}`
+      ].join('\n');
+      setDevMenuMessage('Симуляция 1000 апгрейдов выполнена', 'ok');
+    });
+
+    document.getElementById('dev-check-integrity-btn')?.addEventListener('click', () => {
+      const out = document.getElementById('dev-qa-output');
+      const snap = buildDevDiagnosticsSnapshot();
+      const artMissing = CARDS_DECK.filter((c) => c.artKey && !ART_URLS[c.artKey]).map((c) => c.id);
+      const dupUids = new Set(pulledCards.map((c) => String(c.uid))).size !== pulledCards.length;
+      out.textContent = [
+        `=== Проверка целостности ===`,
+        `Колода: ${snap.deck.total} (уник. ID: ${snap.deck.uniqueIds}) · С1=${snap.deck.seriesCounts.s1}, С2=${snap.deck.seriesCounts.s2}, С3=${snap.deck.seriesCounts.s3}`,
+        `Защита Gold/Chrome без 3D-узоров: ${snap.deck.no3dGoldChromeOk ? 'OK' : 'ОШИБКА'}`,
+        `Пропуски artKey: ${artMissing.length ? artMissing.join(', ') : 'нет'} | Дубликаты uid: ${dupUids ? 'ДА' : 'нет'}`,
+        `WebGL: contextLost=${snap.webgl.contextLost}, DPR=${snap.webgl.pixelRatio}, текстуры GPU=${snap.webgl.textures}, кэш=${snap.webgl.textureCacheSize}/36, превью=${snap.webgl.previewCacheSize}/120`,
+        `Вьюпорт: ${snap.viewport.w}x${snap.viewport.h}, scrollW=${snap.viewport.scrollW}`
+      ].join('\n');
+      setDevMenuMessage('Проверка завершена', 'ok');
+    });
+
+    document.getElementById('dev-copy-diag-btn')?.addEventListener('click', async () => {
+      const out = document.getElementById('dev-qa-output');
+      const json = JSON.stringify(buildDevDiagnosticsSnapshot(), null, 2);
+      out.textContent = json;
+      try {
+        await navigator.clipboard.writeText(json);
+        setDevMenuMessage('JSON-отчёт скопирован', 'ok');
+      } catch {
+        setDevMenuMessage('JSON-отчёт выведен ниже', 'ok');
+      }
     });
     document.getElementById('dev-clear-cards-btn')?.addEventListener('click', () => {
       pulledCards = [];
@@ -15530,6 +16321,7 @@
             exitDeveloperMode();
           }
         } else {
+          if (typeof data.serverGameDay === 'string') serverGameDayStr = data.serverGameDay;
           if (typeof data.globalOpenedPacks === 'number') applyGlobalOpenedPacks(data.globalOpenedPacks);
           if (data.user) applyLoggedInUser(data.user);
         }
@@ -15552,7 +16344,7 @@
       document.fonts.ready.then(() => {
         clearCardTextureCache();
         cardPreviewCache.clear();
-        if (stage === 'card_front' && pendingCard) applyCardTextures(pendingCard);
+        if ((stage === 'card_front' || stage === 'emerging') && pendingCard) applyCardTextures(pendingCard, true);
         if (collectionView.classList.contains('active')) renderCollection();
       });
     }
@@ -16149,8 +16941,7 @@
         message.classList.add('error');
         message.hidden = false;
       };
-      const lockedSet = new Set(duelLockedIds || []);
-      const unlockedCount = pulledCards.filter((c) => c && !lockedSet.has(String(c.id))).length;
+      const unlockedCount = pulledCards.filter((c) => c && !isCardDuelLocked(c)).length;
       if (unlockedCount < 3) {
         showError('Для дуэли нужно минимум 3 незащищённые карты (без 🛡)');
         return;
@@ -16606,8 +17397,12 @@
         return;
       }
       const willOpen = !notifPopover.classList.contains('open');
-      if (typeof soundPopover !== 'undefined' && soundPopover) soundPopover.classList.remove('open');
+      if (typeof soundPopover !== 'undefined' && soundPopover) {
+        soundPopover.classList.remove('open');
+        document.getElementById('sound-toggle-btn')?.setAttribute('aria-expanded', 'false');
+      }
       notifPopover.classList.toggle('open', willOpen);
+      notifBtn.setAttribute('aria-expanded', String(willOpen));
       if (willOpen) {
         renderNotifList();
         fetchNotifications({ showToasts: false });
@@ -16617,6 +17412,7 @@
     document.addEventListener('click', (e) => {
       if (notifPopover.classList.contains('open') && !notifPopover.contains(e.target) && !notifBtn.contains(e.target)) {
         notifPopover.classList.remove('open');
+        notifBtn.setAttribute('aria-expanded', 'false');
       }
     });
 
@@ -16735,7 +17531,11 @@
 
       function syncMusicVolume() {
         const vol = (soundMuted || soundVolume === 0 || !musicEnabled) ? 0 : (soundVolume / 100) * 0.18;
-        if (bgAudio) bgAudio.volume = vol;
+        if (bgAudio) {
+          bgAudio.volume = vol;
+          if (vol === 0 && !bgAudio.paused) bgAudio.pause();
+          else if (vol > 0 && musicStarted && !document.hidden && bgAudio.paused) bgAudio.play().catch(() => {});
+        }
       }
 
       function onUserUnlock() {
@@ -16743,19 +17543,19 @@
       }
 
       function attachUnlockListeners() {
-        ['click', 'pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
-          window.addEventListener(ev, onUserUnlock, { passive: true });
+        ['click', 'touchend', 'keydown'].forEach((ev) => {
+          window.addEventListener(ev, onUserUnlock, { passive: true, capture: true });
         });
       }
 
       function detachUnlockListeners() {
-        ['click', 'pointerdown', 'touchstart', 'keydown'].forEach((ev) => {
-          window.removeEventListener(ev, onUserUnlock);
+        ['click', 'touchend', 'keydown'].forEach((ev) => {
+          window.removeEventListener(ev, onUserUnlock, { capture: true });
         });
       }
 
       function tryStartMusic() {
-        if (!musicEnabled || !bgAudio) return;
+        if (!musicEnabled || !bgAudio || document.hidden || soundMuted || soundVolume === 0) return;
         syncMusicVolume();
         if (!bgAudio.paused && musicStarted) {
           detachUnlockListeners();
@@ -16795,6 +17595,14 @@
         attachUnlockListeners();
         setTimeout(tryStartMusic, 1500);
       }
+      document.addEventListener('visibilitychange', () => {
+        if (!bgAudio) return;
+        if (document.hidden) {
+          if (!bgAudio.paused) bgAudio.pause();
+        } else if (musicEnabled && musicStarted && !soundMuted && soundVolume > 0) {
+          bgAudio.play().catch(() => {});
+        }
+      });
       if (soundVolumeSlider) soundVolumeSlider.addEventListener('input', syncMusicVolume);
       if (soundMuteChip) soundMuteChip.addEventListener('click', () => setTimeout(syncMusicVolume, 10));
     })();

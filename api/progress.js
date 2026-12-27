@@ -1,4 +1,21 @@
-import { ensureSchema, getSql, getAuthUser, readJsonBody, getGlobalOpenedPacks, normalizePackInventory, normalizePityCount, normalizeUpgradeRating, normalizeCraftUsage, packInventoryTotal, sanitizeUser } from './_lib/db.js';
+import {
+  ensureSchema,
+  getSql,
+  getAuthUser,
+  sanitizeUser,
+  readJsonBody,
+  getGlobalOpenedPacks,
+  invalidateGlobalOpenedPacks,
+  getRequestGameDayString,
+  CARD_BASE_STATS
+} from './_lib/db.js';
+import {
+  openServerPacks,
+  buyServerPacks,
+  craftServerCards,
+  upgradeServerCards,
+  deleteServerCards
+} from './_lib/economy.js';
 
 export default async function handler(req, res) {
   try {
@@ -8,8 +25,9 @@ export default async function handler(req, res) {
 
     await ensureSchema();
     const user = await getAuthUser(req);
-    if (!user) return res.status(401).json({ error: 'Нужно войти в аккаунт' });
+    if (!user) return res.status(401).json({ error: 'Нужно войти в профиль' });
 
+    const sql = getSql();
     const body = await readJsonBody(req);
     const expectedUserId = body.userId !== undefined ? Number(body.userId) : null;
     if (Number.isFinite(expectedUserId) && expectedUserId !== Number(user.id)) {
@@ -19,62 +37,106 @@ export default async function handler(req, res) {
         user: sanitizeUser(user)
       });
     }
+
     const baseVersion = body.progressVersion !== undefined && body.progressVersion !== null
       && Number.isFinite(Number(body.progressVersion))
       ? Math.max(0, Math.floor(Number(body.progressVersion)))
       : -1;
     const operationId = typeof body.operationId === 'string' && body.operationId.length <= 64
       ? body.operationId : null;
-    const operationType = ['pack_open', 'pack_purchase', 'craft', 'upgrade', 'sync']
-      .includes(body.operationType) ? body.operationType : 'unknown';
-    const sql = getSql();
     const alreadySaved = (state) => operationId && state?.last_progress_operation === operationId
       && Number(state.progress_version) === baseVersion + 1;
-    const respondSaved = async (version) => res.status(200).json({
-      ok: true,
-      globalOpenedPacks: await getGlobalOpenedPacks(sql),
-      progressVersion: Number(version) || 0
-    });
-    if (alreadySaved(user)) return await respondSaved(user.progress_version);
 
-    const coins = Math.max(0, Math.min(999999, Math.floor(Number(body.coins ?? user.coins) || 0)));
-    const packsCount = Math.max(0, Math.min(999, Math.floor(Number(body.packsCount ?? user.packs_count) || 0)));
-    const cards = Array.isArray(body.cards) ? body.cards : user.cards_json;
-    const pityCount = body.pityCount == null ? user.pity_count : normalizePityCount(body.pityCount);
-    const upgradeRating = normalizeUpgradeRating(body.upgradeRating ?? user.upgrade_rating);
-    const craftUsage = normalizeCraftUsage(body.craftUsage ?? user.craft_usage_json);
-    const showcase = Array.isArray(body.showcase) ? body.showcase.slice(0, 3) : null;
-    const duelLockedIds = Array.isArray(body.duelLockedIds)
-      ? body.duelLockedIds.filter((x) => typeof x === 'string').slice(0, 100)
-      : null;
-    const totalOpened = Number.isFinite(Number(body.totalOpened))
-      ? Math.max(0, Math.min(9999999, Math.floor(Number(body.totalOpened))))
-      : null;
+    if (alreadySaved(user)) {
+      const savedResult = (user.last_progress_result_json && typeof user.last_progress_result_json === 'object')
+        ? user.last_progress_result_json : {};
+      return res.status(200).json({
+        ok: true,
+        progressVersion: Number(user.progress_version),
+        user: sanitizeUser(user),
+        globalOpenedPacks: await getGlobalOpenedPacks(sql),
+        ...savedResult
+      });
+    }
 
-    const nextInventory = normalizePackInventory(
-      body.packInventory !== undefined ? body.packInventory : user.pack_inventory_json,
-      packsCount
-    );
-    const nextPacks = packInventoryTotal(nextInventory);
+    const action = String(body.action || '');
+    const gameDay = getRequestGameDayString(req, 0);
+    let outcome = null;
+
+    if (action === 'open-pack') {
+      outcome = openServerPacks({ user, series: body.series, count: body.count });
+    } else if (action === 'buy-pack') {
+      outcome = buyServerPacks({ user, series: body.series, quantity: body.quantity });
+    } else if (action === 'craft') {
+      outcome = craftServerCards({ user, cardIds: body.cardIds, gameDay });
+    } else if (action === 'upgrade') {
+      outcome = upgradeServerCards({
+        user,
+        sourceUids: body.sourceUids,
+        targetId: body.targetId,
+        targetVariant: body.targetVariant
+      });
+    } else if (action === 'delete-cards') {
+      outcome = deleteServerCards({ user, counts: body.counts });
+    } else {
+      return res.status(400).json({ error: 'Неподдерживаемое игровое действие' });
+    }
+
+    if (outcome?.error) {
+      return res.status(400).json({ error: outcome.error, user: sanitizeUser(user) });
+    }
+
+    const nextCoins = outcome.coins !== undefined ? outcome.coins : (Number(user.coins) || 0);
+    const nextCards = outcome.cards !== undefined ? outcome.cards : (Array.isArray(user.cards_json) ? user.cards_json : []);
+    const nextInventory = outcome.packInventory !== undefined ? outcome.packInventory : user.pack_inventory_json;
+    const nextPacks = outcome.packsCount !== undefined ? outcome.packsCount : (Number(user.packs_count) || 0);
+    const nextPity = outcome.pityCount !== undefined ? outcome.pityCount : (Number(user.pity_count) || 0);
+    const nextRating = outcome.upgradeRating !== undefined ? outcome.upgradeRating : (Number(user.upgrade_rating) || 0);
+    const nextCraftUsage = outcome.craftUsage !== undefined ? outcome.craftUsage : (user.craft_usage_json || {});
+    const nextTotalOpened = outcome.totalOpened !== undefined ? outcome.totalOpened : (Number(user.total_opened) || 0);
     const nextRefillIso = nextPacks >= 3
       ? null
       : (user.packs_refill_at ? new Date(user.packs_refill_at).toISOString() : new Date().toISOString());
-    const nextShowcase = showcase !== null ? showcase : (Array.isArray(user.showcase_json) ? user.showcase_json : []);
-    const nextLocked = duelLockedIds !== null ? duelLockedIds : (Array.isArray(user.duel_locked_ids_json) ? user.duel_locked_ids_json : []);
-    const nextTotalOpened = Math.max(Number(user.total_opened) || 0, totalOpened || 0, cards.length);
+
+    const ownedCardIds = new Set(nextCards.map((c) => c?.id).filter(Boolean));
+    const ownedCardUids = new Set(
+      nextCards.map((c) => (c?.uid != null ? String(c.uid) : null)).filter(Boolean)
+    );
+    const nextShowcase = (Array.isArray(user.showcase_json) ? user.showcase_json : [])
+      .filter((s) => ownedCardIds.has(typeof s === 'string' ? s : s?.id))
+      .slice(0, 3);
+    const nextDuelLocks = (Array.isArray(user.duel_locked_ids_json) ? user.duel_locked_ids_json : [])
+      .map((x) => (typeof x === 'string' ? x.trim() : ''))
+      .filter((x) => Boolean(x) && (Boolean(CARD_BASE_STATS[x]) || ownedCardUids.has(x)))
+      .slice(0, 300);
+
+    const resultSummary = {};
+    if (outcome.reveals) resultSummary.reveals = outcome.reveals;
+    if (outcome.bought !== undefined) resultSummary.bought = outcome.bought;
+    if (outcome.card !== undefined) resultSummary.card = outcome.card;
+    if (outcome.reveal !== undefined) resultSummary.reveal = outcome.reveal;
+    if (outcome.cashbackCard !== undefined) resultSummary.cashbackCard = outcome.cashbackCard;
+    if (outcome.isWin !== undefined) resultSummary.isWin = outcome.isWin;
+    if (outcome.chance !== undefined) resultSummary.chance = outcome.chance;
+    if (outcome.ratingGain !== undefined) resultSummary.ratingGain = outcome.ratingGain;
+    if (outcome.sourceCount !== undefined) resultSummary.sourceCount = outcome.sourceCount;
+
     const updated = await sql`
       UPDATE users
-      SET coins = ${coins}, last_coin_reason = ${operationType}, packs_count = ${nextPacks},
+      SET coins = ${nextCoins},
+          last_coin_reason = ${outcome.operationType || action},
+          packs_count = ${nextPacks},
           pack_inventory_json = ${JSON.stringify(nextInventory)}::jsonb,
           packs_refill_at = ${nextRefillIso},
-          cards_json = ${JSON.stringify(cards)}::jsonb,
+          cards_json = ${JSON.stringify(nextCards)}::jsonb,
           showcase_json = ${JSON.stringify(nextShowcase)}::jsonb,
-          duel_locked_ids_json = ${JSON.stringify(nextLocked)}::jsonb,
+          duel_locked_ids_json = ${JSON.stringify(nextDuelLocks)}::jsonb,
           total_opened = ${nextTotalOpened},
-          pity_count = ${pityCount},
-          upgrade_rating = ${upgradeRating},
-          craft_usage_json = ${JSON.stringify(craftUsage)}::jsonb,
+          pity_count = ${nextPity},
+          upgrade_rating = ${nextRating},
+          craft_usage_json = ${JSON.stringify(nextCraftUsage)}::jsonb,
           last_progress_operation = ${operationId},
+          last_progress_result_json = ${JSON.stringify(resultSummary)}::jsonb,
           progress_version = progress_version + 1
       WHERE id = ${user.id}
         AND progress_version = ${baseVersion}
@@ -87,13 +149,27 @@ export default async function handler(req, res) {
             AND NOT d.is_match_over AND d.status IN ('active', 'resolved', 'resolving')
             AND stake.uid IS NOT NULL
             AND EXISTS (SELECT 1 FROM jsonb_array_elements(users.cards_json) c WHERE c->>'uid' = stake.uid)
-            AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(${JSON.stringify(cards)}::jsonb) c WHERE c->>'uid' = stake.uid)
+            AND NOT EXISTS (SELECT 1 FROM jsonb_array_elements(${JSON.stringify(nextCards)}::jsonb) c WHERE c->>'uid' = stake.uid)
         )
-      RETURNING progress_version
+      RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json,
+                showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json,
+                referral_count, duel_cooldowns_json, duel_locked_ids_json, total_opened,
+                packs_refill_at, progress_version, pity_count, upgrade_rating, craft_usage_json, created_at
     `;
+
     if (!updated[0]) {
       const fresh = await getAuthUser(req);
-      if (alreadySaved(fresh)) return await respondSaved(fresh.progress_version);
+      if (alreadySaved(fresh)) {
+        const savedResult = (fresh.last_progress_result_json && typeof fresh.last_progress_result_json === 'object')
+          ? fresh.last_progress_result_json : {};
+        return res.status(200).json({
+          ok: true,
+          progressVersion: Number(fresh.progress_version),
+          user: sanitizeUser(fresh),
+          globalOpenedPacks: await getGlobalOpenedPacks(sql),
+          ...savedResult
+        });
+      }
       return res.status(409).json({
         conflict: true,
         error: 'Прогресс изменился',
@@ -101,37 +177,34 @@ export default async function handler(req, res) {
       });
     }
 
-    // Записываем редкие дропы в общую ленту друзей (Эпик+, Хром или Золото)
-    const rawEvents = Array.isArray(body.dropEvents) ? body.dropEvents.slice(0, 40) : [body.dropEvent];
-    const events = rawEvents.filter((event) => event?.cardId && event?.cardName
-      && (event.tier === 'epic' || event.tier === 'legendary' || event.variant === 'chrome' || event.variant === 'gold'));
-    if (events.length) {
-      // Ошибка ленты не отменяет уже сохранённое открытие.
-      try {
-        const entries = events.map((event) => ({
-          card_id: String(event.cardId).slice(0, 16),
-          card_name: String(event.cardName).slice(0, 48),
-          tier: String(event.tier || 'common').slice(0, 16),
-          variant: String(event.variant || 'normal').slice(0, 16),
-          float_val: typeof event.floatVal === 'number' ? Math.max(0, Math.min(1, event.floatVal)) : null
-        }));
-        await sql`
-          INSERT INTO drop_events (user_id, card_id, card_name, tier, variant, float_val)
-          SELECT ${user.id}, e.card_id, e.card_name, e.tier, e.variant, e.float_val
-          FROM jsonb_to_recordset(${JSON.stringify(entries)}::jsonb)
-            AS e(card_id text, card_name text, tier text, variant text, float_val double precision)
-        `;
-        await sql`
-          DELETE FROM drop_events
-          WHERE id NOT IN (SELECT id FROM drop_events ORDER BY id DESC LIMIT 40)
-        `;
-      } catch (err) {
-        console.error('progress drop events error:', err);
-      }
+    const dropEvents = Array.isArray(outcome.dropEvents) ? outcome.dropEvents.slice(0, 12) : [];
+    for (const ev of dropEvents) {
+      await sql`
+        INSERT INTO drop_events (user_id, card_id, card_name, tier, variant, float_val)
+        VALUES (${user.id}, ${ev.cardId}, ${ev.cardName}, ${ev.tier}, ${ev.variant || 'normal'}, ${ev.floatVal})
+      `;
+    }
+    if (dropEvents.length > 0) {
+      await sql`
+        DELETE FROM drop_events WHERE id NOT IN (SELECT id FROM drop_events ORDER BY id DESC LIMIT 40)
+      `;
     }
 
-    return await respondSaved(updated[0].progress_version);
+    if (action === 'open-pack') invalidateGlobalOpenedPacks();
+    const globalOpenedPacks = await getGlobalOpenedPacks(sql);
+    const responsePayload = {
+      ok: true,
+      progressVersion: Number(updated[0].progress_version),
+      user: sanitizeUser(updated[0]),
+      globalOpenedPacks,
+      ...resultSummary
+    };
+
+    return res.status(200).json(responsePayload);
   } catch (err) {
+    if (err?.statusCode === 400 || err?.statusCode === 413) {
+      return res.status(err.statusCode).json({ error: err.message });
+    }
     console.error('progress error:', err);
     return res.status(500).json({ error: 'Ошибка сохранения прогресса' });
   }

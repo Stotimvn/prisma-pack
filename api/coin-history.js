@@ -1,11 +1,11 @@
-import { ensureSchema, getSql, getAuthUser } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, isAdminUser } from './_lib/db.js';
 
 export default async function handler(req, res) {
   try {
     if (req.method !== 'GET') return res.status(405).json({ error: 'Метод не поддерживается' });
     await ensureSchema();
     const viewer = await getAuthUser(req);
-    if (!viewer || viewer.username !== 'bigbass') return res.status(403).json({ error: 'Нет доступа' });
+    if (!isAdminUser(viewer)) return res.status(403).json({ error: 'Нет доступа' });
     const username = String(req.query?.username || '').trim().toLowerCase().replace(/^@/, '');
     if (!/^[a-z0-9_]{3,20}$/.test(username)) return res.status(400).json({ error: 'Неверный ник' });
     const sql = getSql();

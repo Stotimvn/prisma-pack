@@ -1,15 +1,15 @@
 import { randomUUID } from 'node:crypto';
-import { ensureSchema, getSql, getAuthUser, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification, getActiveGiftTimestamps, GIFT_LIMIT_COUNT, GIFT_WINDOW_MS } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, getAuthUserLight, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification, getActiveGiftTimestamps, GIFT_LIMIT_COUNT, GIFT_WINDOW_MS } from './_lib/db.js';
+import { OPEN_SERIES_ORDER, PACK_ALBUM_CAPACITY, compareCardCopiesBestFirst, getCardSeriesById } from './_lib/economy.js';
 
 export default async function handler(req, res) {
   try {
     await ensureSchema();
-    const user = await getAuthUser(req);
-    if (!user) return res.status(401).json({ error: 'Нужно войти в профиль' });
-
     const sql = getSql();
 
     if (req.method === 'GET') {
+      const user = await getAuthUserLight(req);
+      if (!user) return res.status(401).json({ error: 'Нужно войти в профиль' });
       const targetUsername = req.query?.username ? String(req.query.username).trim().toLowerCase() : null;
 
       // Просмотр профиля игрока (и альбома, если это друг или свой профиль)
@@ -34,9 +34,12 @@ export default async function handler(req, res) {
           else if (inRel[0]?.status === 'pending') relation = 'pending_in';
         }
 
-        const cards = Array.isArray(target.cards_json) ? target.cards_json : [];
+        const rawCards = Array.isArray(target.cards_json) ? target.cards_json : [];
+        const cards = rawCards.filter((c) => c && OPEN_SERIES_ORDER.includes(getCardSeriesById(c.id)));
         const stats = computeCollectionScore(cards);
-        const showcase = Array.isArray(target.showcase_json) ? target.showcase_json.slice(0, 3) : [];
+        const showcase = (Array.isArray(target.showcase_json) ? target.showcase_json : [])
+          .filter((s) => s && OPEN_SERIES_ORDER.includes(getCardSeriesById(typeof s === 'string' ? s : s.id)))
+          .slice(0, 3);
         const canViewAlbum = relation === 'self' || relation === 'friend';
 
         return res.status(200).json({
@@ -63,8 +66,7 @@ export default async function handler(req, res) {
       // Принятые друзья, входящие и исходящие заявки — параллельно
       const [friends, incoming, outgoing] = await Promise.all([
         sql`
-          SELECT u.id, u.username, u.nickname, u.avatar,
-                 jsonb_array_length(u.cards_json) AS cards_count
+          SELECT u.id, u.username, u.nickname, u.avatar, u.cards_json
           FROM friendships f
           JOIN users u ON u.id = f.friend_id
           WHERE f.user_id = ${user.id} AND f.status = 'accepted'
@@ -86,12 +88,14 @@ export default async function handler(req, res) {
         `
       ]);
 
+      const countOpenCards = (cardsJson) => (Array.isArray(cardsJson) ? cardsJson : [])
+        .filter((c) => c && OPEN_SERIES_ORDER.includes(getCardSeriesById(c.id))).length;
       const mapRow = (r) => ({
         id: r.id,
         username: r.username,
         nickname: r.nickname,
         avatar: r.avatar,
-        cardsCount: Number(r.cards_count) || 0
+        cardsCount: countOpenCards(r.cards_json)
       });
 
       return res.status(200).json({
@@ -102,6 +106,8 @@ export default async function handler(req, res) {
     }
 
     if (req.method === 'POST') {
+      const user = await getAuthUser(req);
+      if (!user) return res.status(401).json({ error: 'Нужно войти в профиль' });
       const body = await readJsonBody(req);
       const action = body.action;
       const targetUsername = String(body.username || '').trim().toLowerCase().replace(/^@/, '');
@@ -134,10 +140,10 @@ export default async function handler(req, res) {
         }
         if (reverse[0]?.status === 'pending') {
           await sql`
-            UPDATE friendships SET status = 'accepted'
-            WHERE user_id = ${target.id} AND friend_id = ${user.id}
-          `;
-          await sql`
+            WITH accepted_in AS (
+              UPDATE friendships SET status = 'accepted'
+              WHERE user_id = ${target.id} AND friend_id = ${user.id}
+            )
             INSERT INTO friendships (user_id, friend_id, status)
             VALUES (${user.id}, ${target.id}, 'accepted')
             ON CONFLICT (user_id, friend_id) DO UPDATE SET status = 'accepted'
@@ -182,18 +188,20 @@ export default async function handler(req, res) {
 
       if (action === 'accept') {
         const updated = await sql`
-          UPDATE friendships SET status = 'accepted'
-          WHERE user_id = ${target.id} AND friend_id = ${user.id} AND status = 'pending'
-          RETURNING user_id
+          WITH accepted AS (
+            UPDATE friendships SET status = 'accepted'
+            WHERE user_id = ${target.id} AND friend_id = ${user.id} AND status = 'pending'
+            RETURNING user_id
+          ), mirrored AS (
+            INSERT INTO friendships (user_id, friend_id, status)
+            SELECT ${user.id}, ${target.id}, 'accepted' FROM accepted
+            ON CONFLICT (user_id, friend_id) DO UPDATE SET status = 'accepted'
+          )
+          SELECT user_id FROM accepted
         `;
         if (updated.length === 0) {
           return res.status(404).json({ error: 'Заявка не найдена' });
         }
-        await sql`
-          INSERT INTO friendships (user_id, friend_id, status)
-          VALUES (${user.id}, ${target.id}, 'accepted')
-          ON CONFLICT (user_id, friend_id) DO UPDATE SET status = 'accepted'
-        `;
         await createNotification(sql, {
           userId: target.id,
           actorId: user.id,
@@ -269,6 +277,9 @@ export default async function handler(req, res) {
         }
 
         const cardId = String(body.cardId || '').trim();
+        if (!OPEN_SERIES_ORDER.includes(getCardSeriesById(cardId))) {
+          return res.status(400).json({ error: 'Карты этой серии пока нельзя дарить' });
+        }
         const senderCards = Array.isArray(user.cards_json) ? [...user.cards_json] : [];
         const matchingIndices = [];
         for (let i = 0; i < senderCards.length; i++) {
@@ -278,8 +289,15 @@ export default async function handler(req, res) {
           return res.status(400).json({ error: 'Можно подарить только дубликат — последняя копия остаётся в альбоме' });
         }
 
-        // Отдаём последнюю (обычно самую обычную) лишнюю копию
-        const removeIdx = matchingIndices[matchingIndices.length - 1];
+        // Отдаём незащищённую копию с наименьшей ценностью (Обычная > Хром > Золото, выше float)
+        const senderLocked = new Set(Array.isArray(user.duel_locked_ids_json) ? user.duel_locked_ids_json.map(String) : []);
+        matchingIndices.sort((ia, ib) => {
+          const lockA = senderLocked.has(String(senderCards[ia].uid)) ? 1 : 0;
+          const lockB = senderLocked.has(String(senderCards[ib].uid)) ? 1 : 0;
+          if (lockA !== lockB) return lockA - lockB;
+          return compareCardCopiesBestFirst(senderCards[ib], senderCards[ia]);
+        });
+        const removeIdx = matchingIndices[0];
         const sourceUid = String(senderCards[removeIdx].uid);
         const giftedCard = { ...senderCards[removeIdx], uid: randomUUID(), giftedBy: user.nickname };
         senderCards.splice(removeIdx, 1);
@@ -287,7 +305,7 @@ export default async function handler(req, res) {
         const nextGiftHistory = [...recentGifts, Date.now()];
         const updatedSender = await sql`
           WITH players AS MATERIALIZED (
-            SELECT id, progress_version FROM users
+            SELECT id, progress_version, jsonb_array_length(cards_json) AS cards_len FROM users
             WHERE id IN (${user.id}, ${target.id})
             ORDER BY id FOR NO KEY UPDATE
           ), eligible AS (
@@ -295,6 +313,7 @@ export default async function handler(req, res) {
             FROM players sender CROSS JOIN players recipient
             WHERE sender.id = ${user.id} AND recipient.id = ${target.id}
               AND sender.progress_version = ${progressVersion}
+              AND recipient.cards_len < ${PACK_ALBUM_CAPACITY}
               AND NOT EXISTS (
                 SELECT 1 FROM duels d
                 WHERE NOT d.is_match_over AND d.status IN ('active', 'resolved', 'resolving')
@@ -321,6 +340,10 @@ export default async function handler(req, res) {
         if (!updatedSender[0]) {
           const fresh = await getAuthUser(req);
           if (alreadySent(fresh)) return respondSent(fresh);
+          const recipientCheck = await sql`SELECT jsonb_array_length(cards_json)::int AS cnt FROM users WHERE id = ${target.id} LIMIT 1`;
+          if ((recipientCheck[0]?.cnt || 0) >= PACK_ALBUM_CAPACITY) {
+            return res.status(400).json({ error: `У @${target.username} переполнен альбом (${PACK_ALBUM_CAPACITY} карт)` });
+          }
           return res.status(409).json({
             conflict: true,
             error: 'Прогресс изменился — попробуй ещё раз',
@@ -348,6 +371,9 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Метод не поддерживается' });
   } catch (err) {
+    if (err?.statusCode === 400 || err?.statusCode === 413) {
+      return res.status(err.statusCode).json({ error: err.message });
+    }
     console.error('friends error:', err);
     return res.status(500).json({ error: 'Ошибка сервера друзей' });
   }

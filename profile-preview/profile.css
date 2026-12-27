@@ -75,11 +75,12 @@
 @media (max-width: 680px) {
   #profile-box .profile-studio-split { grid-template-columns: 1fr; }
   #profile-box .profile-sidebar {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto;
+    display: grid; grid-template-columns: minmax(0, 1fr);
     padding: var(--ui-space-3); gap: var(--ui-space-2);
     border-right: 0; border-bottom: 1px solid var(--pp-line);
   }
-  #profile-box .profile-side-user { flex: none; padding: 0 0 5px; border-bottom: 0; grid-column: 1; grid-row: 1; }
+  #profile-box .profile-side-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; grid-column: 1; grid-row: 1; }
+  #profile-box .profile-side-user { flex: 1; min-width: 0; padding: 0; border-bottom: 0; }
   #profile-box .profile-side-nav {
     grid-column: 1 / -1; grid-row: 2;
     display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));

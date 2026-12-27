@@ -1,6 +1,6 @@
 const catalog = [
   { id: 's1', number: 1, name: 'Мусор Дроп', tag: 'Серия 01', description: 'Базовый пак с картами первой серии.', image: './art/pack-front.jpg?v=2', glow: '#523e66' },
-  { id: 's2', number: 2, name: 'Свалка помойных игрушек', tag: 'Серия 02', description: 'Коллекция игрушек с картами второй серии.', image: './art/pack-front-s2.jpg?v=3', glow: '#704331' },
+  { id: 's2', number: 2, name: 'Свалка игрушек', tag: 'Серия 02', description: 'Коллекция игрушек с картами второй серии.', image: './art/pack-front-s2.jpg?v=3', glow: '#704331' },
   { id: 's3', number: 3, name: 'Желтый снег', tag: 'Серия 03', description: 'Серия пока закрыта.', image: './art/pack-front-s3.jpg?v=3', glow: '#385878', locked: true },
   { id: 's4', number: 4, name: 'Серия 04', tag: 'Серия 04', description: 'Серия пока закрыта.', image: './art/pack-front-s4.jpg?v=1', glow: '#385878', locked: true }
 ];
@@ -76,8 +76,8 @@ export function createShop(root, { unitPrice, coinIcon, readBalance, readCapacit
       <p>${featured.description}</p>
       ${button(featured.locked ? 'Подробнее →' : 'Купить паки →', 'is-primary', 'data-featured')}
     `;
-    const artStack = [...catalog.filter((item) => item !== featured), featured];
-    find('.store-hero-art').innerHTML = artStack.map((item) => `<img src="${item.image}" alt="">`).join('');
+    const artStack = [...catalog.filter((item) => item !== featured).slice(0, 2), featured];
+    find('.store-hero-art').innerHTML = artStack.map((item) => `<img src="${item.image}" alt="" loading="lazy">`).join('');
     root.querySelectorAll('[data-page]').forEach((dot) =>
       dot.setAttribute('aria-current', String(Number(dot.dataset.page) === featuredIndex))
     );

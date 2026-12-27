@@ -203,6 +203,8 @@ export async function ensureSchema() {
     CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications (user_id, is_read, created_at DESC)
   `;
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_coin_reason TEXT`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT FALSE`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_progress_result_json JSONB DEFAULT NULL`;
   await sql`
     CREATE TABLE IF NOT EXISTS coin_history (
       id BIGSERIAL PRIMARY KEY,
@@ -218,6 +220,8 @@ export async function ensureSchema() {
   await sql`CREATE INDEX IF NOT EXISTS idx_coin_history_user_time ON coin_history (user_id, id DESC)`;
   await sql`
     CREATE OR REPLACE FUNCTION record_coin_change() RETURNS trigger AS $$
+    DECLARE
+      effective_reason TEXT;
     BEGIN
       IF TG_OP = 'INSERT' THEN
         IF NEW.coins <> 0 THEN
@@ -225,9 +229,18 @@ export async function ensureSchema() {
           VALUES (NEW.id, NEW.coins, 0, NEW.coins, COALESCE(NEW.last_coin_reason, 'registration'), NEW.last_progress_operation);
         END IF;
       ELSIF NEW.coins IS DISTINCT FROM OLD.coins THEN
+        effective_reason := CASE
+          WHEN NEW.last_coin_reason IS NOT NULL AND (
+            NEW.last_coin_reason IS DISTINCT FROM OLD.last_coin_reason
+            OR NEW.last_progress_operation IS DISTINCT FROM OLD.last_progress_operation
+            OR NEW.progress_version IS DISTINCT FROM OLD.progress_version
+          )
+            THEN NEW.last_coin_reason
+          ELSE NULL
+        END;
         INSERT INTO coin_history (user_id, delta, balance_before, balance_after, reason, operation_id)
         VALUES (NEW.id, NEW.coins - OLD.coins, OLD.coins, NEW.coins,
-          COALESCE(NEW.last_coin_reason,
+          COALESCE(effective_reason,
             CASE WHEN NEW.packs_count > OLD.packs_count THEN 'pack_purchase_or_reward'
                  WHEN NEW.cards_json IS DISTINCT FROM OLD.cards_json THEN 'cards_changed'
                  ELSE 'other' END), NEW.last_progress_operation);
@@ -392,7 +405,9 @@ export function resolveDuelRound(p1Card, p2Card, modifier = 'classic') {
 export function filterUnlockedDuelCards(cards, lockedIds = []) {
   const allValid = (Array.isArray(cards) ? cards : []).filter((c) => c && c.uid != null);
   const lockedSet = new Set(Array.isArray(lockedIds) ? lockedIds.map(String) : []);
-  return lockedSet.size > 0 ? allValid.filter((c) => !lockedSet.has(String(c.id))) : allValid;
+  return lockedSet.size > 0
+    ? allValid.filter((c) => !lockedSet.has(String(c.uid)) && !lockedSet.has(String(c.id)))
+    : allValid;
 }
 
 export function dealBalancedDuelHand(cards, targetPower = 600, handSize = 3, lockedIds = []) {
@@ -591,8 +606,44 @@ export async function createSession(userId, res, req) {
     INSERT INTO sessions (token_hash, user_id, expires_at)
     VALUES (${tokenHash}, ${userId}, NOW() + INTERVAL '30 days')
   `;
+  if (Math.random() < 0.05) {
+    sql`DELETE FROM sessions WHERE expires_at <= NOW()`.catch(() => {});
+  }
   setSessionCookie(res, token, req);
   return token;
+}
+
+const _rateBuckets = new Map();
+export function getClientIp(req) {
+  const fwd = req?.headers?.['x-forwarded-for'];
+  if (typeof fwd === 'string' && fwd.trim()) return fwd.split(',')[0].trim();
+  return String(req?.socket?.remoteAddress || 'unknown');
+}
+
+export function checkRateLimit(key, maxHits = 20, windowMs = 60000) {
+  const now = Date.now();
+  let bucket = _rateBuckets.get(key);
+  if (!bucket) {
+    bucket = [];
+    _rateBuckets.set(key, bucket);
+  }
+  const cutoff = now - windowMs;
+  while (bucket.length && bucket[0] <= cutoff) bucket.shift();
+  if (bucket.length >= maxHits) return false;
+  bucket.push(now);
+  if (_rateBuckets.size > 2000) {
+    for (const [k, arr] of _rateBuckets) {
+      if (!arr.length || arr[arr.length - 1] <= cutoff) _rateBuckets.delete(k);
+    }
+  }
+  return true;
+}
+
+export function isAdminUser(user) {
+  if (!user) return false;
+  if (user.is_admin === true) return true;
+  if (process.env.ADMIN_USER_ID && Number(user.id) === Number(process.env.ADMIN_USER_ID)) return true;
+  return user.username === 'bigbass';
 }
 
 export const FREE_PACK_STACK_MAX = 3;
@@ -652,15 +703,30 @@ export function addPacksToInventory(inv, series, count) {
   return out;
 }
 
+let _globalOpenedCache = { value: 0, at: 0 };
+
+export function invalidateGlobalOpenedPacks(newValue = null) {
+  if (typeof newValue === 'number' && Number.isFinite(newValue)) {
+    _globalOpenedCache = { value: newValue, at: Date.now() };
+  } else {
+    _globalOpenedCache.at = 0;
+  }
+}
+
 export async function getGlobalOpenedPacks(sql) {
+  if (_globalOpenedCache.at && Date.now() - _globalOpenedCache.at < 5000) {
+    return _globalOpenedCache.value;
+  }
   try {
     const rows = await sql`
       SELECT COALESCE(SUM(GREATEST(total_opened, jsonb_array_length(cards_json))), 0)::int AS total
       FROM users
     `;
-    return Number(rows[0]?.total) || 0;
+    const val = Number(rows[0]?.total) || 0;
+    _globalOpenedCache = { value: val, at: Date.now() };
+    return val;
   } catch {
-    return 0;
+    return _globalOpenedCache.value || 0;
   }
 }
 
@@ -676,7 +742,7 @@ export async function getAuthUser(req, retryRefill = true) {
            u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
            u.referral_count, u.duel_cooldowns_json, u.duel_locked_ids_json, u.total_opened,
            u.packs_refill_at, u.progress_version, u.pity_count, u.last_progress_operation,
-           u.upgrade_rating, u.craft_usage_json, u.created_at
+           u.last_progress_result_json, u.upgrade_rating, u.craft_usage_json, u.is_admin, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -836,19 +902,38 @@ export function validateAvatar(avatar) {
 }
 
 export function readJsonBody(req) {
-  if (req.body && typeof req.body === 'object') return Promise.resolve(req.body);
+  if (req.body && typeof req.body === 'object') {
+    if (Buffer.byteLength(JSON.stringify(req.body)) > 500000) {
+      const err = new Error('Payload too large');
+      err.statusCode = 413;
+      return Promise.reject(err);
+    }
+    return Promise.resolve(req.body);
+  }
   return new Promise((resolve, reject) => {
     let data = '';
+    let aborted = false;
     req.setEncoding('utf8');
     req.on('data', (chunk) => {
+      if (aborted) return;
       data += chunk;
-      if (data.length > 500000) reject(new Error('Payload too large'));
+      if (data.length > 500000) {
+        aborted = true;
+        const err = new Error('Payload too large');
+        err.statusCode = 413;
+        req.destroy();
+        reject(err);
+      }
     });
     req.on('end', () => {
+      if (aborted) return;
+      if (!data) return resolve({});
       try {
-        resolve(data ? JSON.parse(data) : {});
+        resolve(JSON.parse(data));
       } catch {
-        resolve({});
+        const err = new Error('Invalid JSON');
+        err.statusCode = 400;
+        reject(err);
       }
     });
     req.on('error', reject);

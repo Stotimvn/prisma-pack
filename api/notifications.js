@@ -65,7 +65,9 @@ export default async function handler(req, res) {
 
       if (action === 'read') {
         const id = Number(body.id);
-        if (!id) return res.status(400).json({ error: 'Неверный ID' });
+        if (!Number.isInteger(id) || id <= 0 || id > 2147483647) {
+          return res.status(400).json({ error: 'Неверный ID' });
+        }
         await sql`
           UPDATE notifications
           SET is_read = TRUE
@@ -86,6 +88,9 @@ export default async function handler(req, res) {
 
     return res.status(405).json({ error: 'Метод не поддерживается' });
   } catch (err) {
+    if (err?.statusCode === 400 || err?.statusCode === 413) {
+      return res.status(err.statusCode).json({ error: err.message });
+    }
     console.error('notifications error:', err);
     return res.status(500).json({ error: 'Ошибка сервера уведомлений' });
   }
