@@ -1,0 +1,2820 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Card Lab — Холо, Поношенность и Глянец</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #040507;
+      color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #stage:active { cursor: grabbing; }
+
+    /* Кнопка показа/скрытия панели в углу */
+    .panel-toggle {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 30;
+      height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      background: rgba(10, 14, 23, 0.86);
+      color: #e2e8f0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .panel-toggle:hover { background: rgba(24, 34, 54, 0.94); border-color: rgba(241, 245, 249, 0.35); }
+
+    /* Компактная тёмная боковая панель справа — карта остаётся полностью свободной */
+    .sidebar {
+      position: fixed;
+      top: 60px;
+      right: 16px;
+      bottom: 16px;
+      width: 292px;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 20px;
+      background: rgba(9, 13, 22, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      backdrop-filter: blur(16px);
+      overflow-y: auto;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+    }
+    .sidebar.is-hidden {
+      transform: translateX(calc(100% + 28px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .sidebar::-webkit-scrollbar { width: 5px; }
+    .sidebar::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+
+    .sec {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .sec:last-child { border-bottom: 0; padding-bottom: 0; }
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .card-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0d1320;
+      color: #f8fafc;
+      font: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pill-grid.cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pill {
+      min-height: 31px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.035);
+      color: #cbd5e1;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 650;
+      cursor: pointer;
+      text-align: center;
+      line-height: 1.15;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .pill:hover { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+    .pill.active {
+      background: #F1F5F9;
+      color: #0B101B;
+      border-color: #F1F5F9;
+      font-weight: 750;
+    }
+    .pill.span-2 { grid-column: span 2; }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+    .slider-label span { color: #94a3b8; font-weight: 700; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #F1F5F9;
+      cursor: pointer;
+    }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      cursor: pointer;
+    }
+    .check-label input { accent-color: #F1F5F9; cursor: pointer; }
+    .mini-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f8fafc;
+      font: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .upload-btn {
+      width: 100%;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.04);
+      color: #e2e8f0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .upload-btn:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(241, 245, 249, 0.55); }
+    .custom-fields {
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    .custom-fields.open { display: flex; }
+    .field-input {
+      width: 100%;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #0d1320;
+      color: #f8fafc;
+      font: inherit;
+      font-size: 11.5px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .drop-overlay {
+      position: fixed;
+      inset: 16px;
+      z-index: 40;
+      border-radius: 24px;
+      border: 2px dashed #fbbf24;
+      background: rgba(4, 5, 7, 0.82);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fde68a;
+      pointer-events: none;
+    }
+    .drop-overlay.show { display: flex; }
+
+    .hint-foot {
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      line-height: 1.35;
+    }
+
+    .primary-save-btn {
+      width: 100%;
+      height: 36px;
+      border-radius: 999px;
+      border: 0;
+      background: #F1F5F9;
+      color: #0B101B;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .primary-save-btn:hover { background: #ffffff; }
+    .primary-save-btn:active { transform: scale(0.985); }
+
+    .pack-toolbar {
+      display: grid;
+      grid-template-columns: 1fr auto auto auto;
+      gap: 5px;
+      align-items: center;
+    }
+    .icon-btn {
+      height: 32px;
+      min-width: 32px;
+      padding: 0 8px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .icon-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+    .pack-cards-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .pack-card-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .pack-card-tile:hover {
+      border-color: rgba(241, 245, 249, 0.45);
+      background: rgba(255, 255, 255, 0.09);
+    }
+    .pack-card-tile.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.1);
+    }
+    .pack-card-thumb {
+      width: 100%;
+      aspect-ratio: 63 / 88;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #090d16;
+      display: block;
+    }
+    .pack-card-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pack-card-meta {
+      font-size: 9.5px;
+      color: #94a3b8;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pack-card-del {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(6, 9, 15, 0.82);
+      color: #fca5a5;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pack-card-del:hover { background: #dc2626; color: #fff; }
+    .pack-empty {
+      grid-column: 1 / -1;
+      padding: 12px 8px;
+      border-radius: 10px;
+      border: 1px dashed rgba(148, 163, 184, 0.22);
+      font-size: 11px;
+      color: #94a3b8;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .pack-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 5, 7, 0.88);
+      backdrop-filter: blur(12px);
+      display: none;
+      flex-direction: column;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .pack-modal.open { display: flex; }
+    .pack-modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto 14px;
+      gap: 12px;
+    }
+    .pack-modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .pack-modal-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 1220px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .pack-modal-item {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .pack-modal-item:hover { border-color: #fbbf24; }
+    .pack-modal-item img {
+      width: 100%;
+      aspect-ratio: 63 / 88;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+    }
+    .pack-modal-item .pm-title { font-size: 12px; font-weight: 800; color: #f8fafc; }
+    .pack-modal-item .pm-sub { font-size: 10.5px; color: #94a3b8; line-height: 1.3; }
+
+    @media (max-width: 760px) {
+      .sidebar {
+        top: auto;
+        left: 10px;
+        right: 10px;
+        bottom: 10px;
+        width: auto;
+        max-height: 44dvh;
+      }
+      .sidebar.is-hidden {
+        transform: translateY(calc(100% + 24px));
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+  <div class="drop-overlay" id="drop-overlay">Отпусти фото, чтобы примерить на 3D-карту</div>
+
+  <button type="button" class="panel-toggle" id="panel-toggle-btn">Скрыть панель</button>
+
+  <aside class="sidebar" id="sidebar" aria-label="Настройки лаборатории">
+    <div class="sec">
+      <div class="sec-head"><span>Карта</span></div>
+      <select class="card-select" id="card-select">
+        <option value="houndeye" selected>Тварь из Подарка (Лега)</option>
+        <option value="sackboy">Мешок в Ахуе (Эпик)</option>
+        <option value="nirvana">Олень-Стример 2007</option>
+        <option value="cat">Кот-Обосрыш (Эпик)</option>
+        <option value="dark">Тёмная болванка (тест)</option>
+        <option value="custom">✨ Своё фото / Новая карта</option>
+      </select>
+      <input type="file" id="custom-file-input" accept="image/*" hidden />
+      <button type="button" class="upload-btn" id="upload-card-btn">📁 Загрузить фото / Ctrl+V</button>
+      <div class="custom-fields" id="custom-fields">
+        <div class="pill-grid" id="custom-mode-pills">
+          <button type="button" class="pill active" data-cmode="full">Готовая карта 1:1</button>
+          <button type="button" class="pill" data-cmode="frame">Арт в рамке</button>
+        </div>
+        <div id="custom-meta-inputs" style="display:none;flex-direction:column;gap:6px;">
+          <input type="text" class="field-input" id="custom-name-in" value="Новая карта" placeholder="Название карты" />
+          <div class="field-row">
+            <input type="text" class="field-input" id="custom-power-in" value="СИЛА 250" placeholder="СИЛА 250" />
+            <select class="field-input" id="custom-rarity-in">
+              <option value="common">Обычная</option>
+              <option value="rare">Редкая</option>
+              <option value="epic" selected>Эпическая</option>
+              <option value="legendary">Легендарная</option>
+            </select>
+          </div>
+          <input type="text" class="field-input" id="custom-move-in" value="Секретный приём" placeholder="Способность" />
+          <input type="text" class="field-input" id="custom-desc-in" value="Выпала из секретного бустера." placeholder="Описание карты" />
+          <input type="text" class="field-input" id="custom-joke-in" value="«Цитата для настроения.»" placeholder="Цитата внизу карты" />
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span>Холо-эффект</span><span id="holo-active-tag">Secret Rare Gold</span></div>
+      <div class="pill-grid" id="holo-pills">
+        <button type="button" class="pill span-2" data-holo="-1">Выкл (без холо)</button>
+        <button type="button" class="pill active" data-holo="0">Secret Rare Gold</button>
+        <button type="button" class="pill" data-holo="1">Radiant Crosshatch</button>
+        <button type="button" class="pill" data-holo="2">VMAX Diagonal</button>
+        <button type="button" class="pill" data-holo="3">SIR Fingerprint</button>
+        <button type="button" class="pill" data-holo="4">VSTAR Cosmos</button>
+        <button type="button" class="pill" data-holo="5">Reverse Foil</button>
+        <button type="button" class="pill" data-holo="6">Etched Rainbow</button>
+        <button type="button" class="pill" data-holo="7">Starburst Galaxy</button>
+        <button type="button" class="pill" data-holo="8">Superfractor Gold</button>
+        <button type="button" class="pill" data-holo="9">Halo Wave Foil</button>
+        <button type="button" class="pill" data-holo="10">Textured Canvas</button>
+        <button type="button" class="pill" data-holo="11">Confetti Foil</button>
+        <button type="button" class="pill" data-holo="12">Collector Emboss</button>
+        <button type="button" class="pill" data-holo="13">Chrome Refractor</button>
+        <button type="button" class="pill" data-holo="14">❄ Ice Prism</button>
+        <button type="button" class="pill" data-holo="15">🥂 Champagne Gold</button>
+        <button type="button" class="pill" data-holo="16">🎄 Crimson Gold</button>
+        <button type="button" class="pill" data-holo="17">💎 Glacier Chrome</button>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">Сила холо <span id="holo-val">100%</span></div>
+        <input type="range" id="holo-strength" min="0.2" max="1.6" step="0.05" value="1.0" />
+      </div>
+      <div class="pill-grid" id="holo-zone-pills" style="margin-top:8px;">
+        <button type="button" class="pill active" data-hzone="0">Как на сайте</button>
+        <button type="button" class="pill" data-hzone="1">Вся карта</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span>Рамка и материал</span><span id="mat-active-tag">Стандарт</span></div>
+      <div class="pill-grid" id="frame-mat-pills">
+        <button type="button" class="pill span-2" id="toggle-ny-frame">🎄 Новогодняя рамка</button>
+        <button type="button" class="pill" id="toggle-gold-mat">★ Материал Золото</button>
+        <button type="button" class="pill" id="toggle-chrome-mat">✦ Материал Серебро</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span>3D-частицы и объём</span><span id="fx3d-active-tag">Звёздные блики</span></div>
+      <div class="pill-grid" id="fx3d-pills">
+        <button type="button" class="pill span-2" data-fx3d="-1">Выкл (без 3D)</button>
+        <button type="button" class="pill active" data-fx3d="0">✦ Звёздные блики</button>
+        <button type="button" class="pill" data-fx3d="1">❄ 3D Снегопад</button>
+        <button type="button" class="pill" data-fx3d="2">💎 Ледяные кристаллы</button>
+        <button type="button" class="pill" data-fx3d="3">✨ Искры шампанского</button>
+        <button type="button" class="pill" data-fx3d="4">🎄 Огни гирлянды</button>
+        <button type="button" class="pill" data-fx3d="5">💠 Призма-осколки</button>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">Интенсивность 3D <span id="fx3d-val">100%</span></div>
+        <input type="range" id="fx3d-strength" min="0.2" max="1.6" step="0.05" value="1.0" />
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span>Поношенность (поверх всего)</span><span id="wear-val">0%</span></div>
+      <div class="pill-grid" id="wear-pills">
+        <button type="button" class="pill active" data-wear="-1">Без износа</button>
+        <button type="button" class="pill" data-wear="0">Всё вместе</button>
+        <button type="button" class="pill" data-wear="1">Царапины (GGX)</button>
+        <button type="button" class="pill" data-wear="2">Затёртости</button>
+      </div>
+      <div class="slider-row">
+        <div class="slider-label">Износ (Float) <span id="float-val">0.60</span></div>
+        <input type="range" id="wear-amount" min="0" max="1" step="0.02" value="0.6" />
+      </div>
+      <div class="row-actions">
+        <span style="font-size:11.5px;color:#94a3b8;">Уникальный паттерн</span>
+        <button type="button" class="mini-btn" id="reroll-seed-btn">↻ Новый Seed</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span>Свет и вращение</span></div>
+      <div class="slider-row">
+        <div class="slider-label">Глянец лака <span id="gloss-val">100%</span></div>
+        <input type="range" id="gloss-strength" min="0" max="1.6" step="0.05" value="1.0" />
+      </div>
+      <div class="row-actions">
+        <label class="check-label"><input type="checkbox" id="toggle-auto" checked /> Авто-наклон</label>
+        <button type="button" class="mini-btn" id="reset-angle-btn">Центр</button>
+      </div>
+      <p class="hint-foot">Зажми карту мышкой или пальцем, чтобы покрутить под светом</p>
+    </div>
+
+    <div class="sec">
+      <div class="sec-head"><span>Будущие пакетики</span><span id="pack-count-tag">0 карт</span></div>
+      <div class="pack-toolbar">
+        <select class="card-select" id="pack-select"></select>
+        <button type="button" class="icon-btn" id="new-pack-btn" title="Создать новый пак">＋</button>
+        <button type="button" class="icon-btn" id="rename-pack-btn" title="Переименовать пак">✎</button>
+        <button type="button" class="icon-btn" id="delete-pack-btn" title="Удалить пак">🗑</button>
+      </div>
+      <button type="button" class="primary-save-btn" id="save-to-pack-btn">＋ Сохранить карту в пак</button>
+      <div class="pack-cards-grid" id="pack-cards-grid"></div>
+      <div class="row-actions">
+        <button type="button" class="mini-btn" id="overview-pack-btn">👁 Сетка пака</button>
+        <button type="button" class="mini-btn" id="export-pack-btn">⬇ .json</button>
+        <button type="button" class="mini-btn" id="import-pack-btn">⬆ .json</button>
+        <input type="file" id="import-pack-input" accept="application/json,.json" hidden />
+      </div>
+      <p class="hint-foot" id="pack-status-msg">Собранные карты сохраняются локально в браузере</p>
+    </div>
+  </aside>
+
+  <div class="pack-modal" id="pack-overview-modal" aria-hidden="true">
+    <div class="pack-modal-head">
+      <div class="pack-modal-title" id="pack-overview-title">Сетка пака</div>
+      <button type="button" class="mini-btn" id="close-overview-btn">✕ Закрыть</button>
+    </div>
+    <div class="pack-modal-grid" id="pack-overview-grid"></div>
+  </div>
+
+  <script type="module">
+    import * as THREE from '../vendor/three.module.js?v=1';
+
+    const CARDS = {
+      houndeye: { name: 'Тварь из Подарка', power: 'СИЛА 340', rarity: 'ЛЕГЕНДАРНАЯ', color: '#fbbf24', move: 'Ультразвук в 3 ночи', desc: 'Вылезло из-под ёлки с бантиком и орёт так, что лопаются шары.', art: '../art/ny_houndeye.jpg?v=1' },
+      sackboy: { name: 'Мешок в Ахуе', power: 'СИЛА 250', rarity: 'ЭПИЧЕСКАЯ', color: '#c084fc', move: 'Крик под ёлкой', desc: 'Уронил ёлку, запутался в гирлянде и осознал, что 2 января на работу.', art: '../art/ny_sackboy.jpg?v=1' },
+      nirvana: { name: 'Олень-Стример 2007', power: 'СИЛА 205', rarity: 'ОБЫЧНАЯ', color: '#fbbf24', move: 'Взгляд в потолок', desc: 'Молится, чтобы донаты наконец отбили ипотеку за этот микрофон.', art: '../art/ny_nirvana.jpg?v=1' },
+      cat: { name: 'Кот-Обосрыш', power: 'СИЛА 210', rarity: 'ЭПИЧЕСКАЯ', color: '#c084fc', move: 'Тыгыдык в 4 утра', desc: 'Носится по квартире как демон и сносит всё со стола.', art: '../art/cat.jpg' }
+    };
+
+    const canvas = document.getElementById('stage');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x040507, 1);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(32, window.innerWidth / window.innerHeight, 0.1, 50);
+    camera.position.set(0, 0, 6.15);
+
+    function createDarkBlankTex() {
+      const c = document.createElement('canvas');
+      c.width = 630; c.height = 880;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 630, 880);
+      grad.addColorStop(0, '#141b29');
+      grad.addColorStop(0.5, '#090d16');
+      grad.addColorStop(1, '#121927');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 630, 880);
+      g.strokeStyle = 'rgba(241, 245, 249, 0.35)';
+      g.lineWidth = 12;
+      g.strokeRect(10, 10, 610, 860);
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      return tex;
+    }
+
+    function createCardTex(card) {
+      const c = document.createElement('canvas');
+      c.width = 630; c.height = 880;
+      const g = c.getContext('2d');
+      const tex = new THREE.CanvasTexture(c);
+      tex.anisotropy = 4;
+      const draw = (img) => {
+        g.fillStyle = '#090d16';
+        g.fillRect(0, 0, 630, 880);
+        if (img) {
+          const sc = Math.max(630 / img.width, 880 / img.height);
+          const dw = img.width * sc, dh = img.height * sc;
+          g.drawImage(img, (630 - dw) / 2, (880 - dh) / 2, dw, dh);
+        }
+        const topG = g.createLinearGradient(0, 0, 0, 125);
+        topG.addColorStop(0, 'rgba(6, 9, 15, 0.56)');
+        topG.addColorStop(1, 'rgba(6, 9, 15, 0)');
+        g.fillStyle = topG;
+        g.fillRect(0, 0, 630, 125);
+
+        const botG = g.createLinearGradient(0, 580, 0, 880);
+        botG.addColorStop(0, 'rgba(6, 9, 15, 0)');
+        botG.addColorStop(0.45, 'rgba(6, 9, 15, 0.68)');
+        botG.addColorStop(1, 'rgba(6, 9, 15, 0.90)');
+        g.fillStyle = botG;
+        g.fillRect(0, 580, 630, 300);
+
+        g.strokeStyle = card.color;
+        g.lineWidth = 14;
+        g.strokeRect(12, 12, 606, 856);
+
+        g.fillStyle = '#f8fafc';
+        g.font = '800 34px -apple-system, sans-serif';
+        g.fillText(card.name, 34, 68);
+        g.fillStyle = '#fbbf24';
+        g.font = '800 24px -apple-system, sans-serif';
+        g.textAlign = 'right';
+        g.fillText(card.power, 594, 68);
+        g.textAlign = 'left';
+
+        g.fillStyle = '#ffffff';
+        g.font = '800 26px -apple-system, sans-serif';
+        g.fillText('• ' + card.move, 34, 692);
+        g.fillStyle = '#cbd5e1';
+        g.font = '500 20px -apple-system, sans-serif';
+        const words = card.desc.split(' ');
+        let line = '', y = 728;
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (g.measureText(test).width > 550) {
+            g.fillText(line, 34, y);
+            line = w;
+            y += 28;
+          } else {
+            line = test;
+          }
+        }
+        if (line) g.fillText(line, 34, y);
+
+        g.fillStyle = card.color;
+        g.beginPath();
+        g.roundRect(408, 792, 186, 42, 21);
+        g.fill();
+        g.fillStyle = '#090d16';
+        g.font = '800 18px -apple-system, sans-serif';
+        g.textAlign = 'center';
+        g.fillText(card.rarity, 501, 820);
+        g.textAlign = 'left';
+        tex.needsUpdate = true;
+      };
+      draw(null);
+      const img = new Image();
+      img.onload = () => draw(img);
+      img.src = card.art;
+      return tex;
+    }
+
+    const cardTextures = {
+      houndeye: createCardTex(CARDS.houndeye),
+      sackboy: createCardTex(CARDS.sackboy),
+      nirvana: createCardTex(CARDS.nirvana),
+      cat: createCardTex(CARDS.cat),
+      dark: createDarkBlankTex()
+    };
+
+    // Конструктор кастомной карты (готовое фото 1:1 или арт в рамке игры)
+    const RARITY_CFG = {
+      common: { label: 'ОБЫЧНАЯ', color: '#94a3b8' },
+      rare: { label: 'РЕДКАЯ', color: '#38bdf8' },
+      epic: { label: 'ЭПИЧЕСКАЯ', color: '#c084fc' },
+      legendary: { label: 'ЛЕГЕНДАРНАЯ', color: '#fbbf24' }
+    };
+    const customCanvas = document.createElement('canvas');
+    customCanvas.width = 630;
+    customCanvas.height = 880;
+    const customTex = new THREE.CanvasTexture(customCanvas);
+    customTex.anisotropy = 4;
+    let customImg = null;
+    let customDisplayMode = 'full'; // 'full' | 'frame'
+
+    function redrawCustomCard() {
+      const g = customCanvas.getContext('2d');
+      g.fillStyle = '#090d16';
+      g.fillRect(0, 0, 630, 880);
+
+      if (customImg) {
+        const sc = Math.max(630 / customImg.width, 880 / customImg.height);
+        const dw = customImg.width * sc, dh = customImg.height * sc;
+        g.drawImage(customImg, (630 - dw) / 2, (880 - dh) / 2, dw, dh);
+      } else {
+        g.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        g.lineWidth = 6;
+        g.strokeRect(20, 20, 590, 840);
+        g.fillStyle = '#94a3b8';
+        g.font = '700 26px -apple-system, sans-serif';
+        g.textAlign = 'center';
+        g.fillText('Загрузи фото или перетащи сюда', 315, 425);
+        g.font = '500 18px -apple-system, sans-serif';
+        g.fillText('Поддерживается Ctrl+V из буфера', 315, 462);
+        g.textAlign = 'left';
+      }
+
+      if (customDisplayMode === 'frame') {
+        const name = document.getElementById('custom-name-in')?.value || 'Новая карта';
+        const power = document.getElementById('custom-power-in')?.value || 'СИЛА 250';
+        const rarKey = document.getElementById('custom-rarity-in')?.value || 'epic';
+        const move = document.getElementById('custom-move-in')?.value || 'Секретный приём';
+        const desc = document.getElementById('custom-desc-in')?.value || '';
+        const joke = document.getElementById('custom-joke-in')?.value || '';
+        const rar = RARITY_CFG[rarKey] || RARITY_CFG.epic;
+
+        const topG = g.createLinearGradient(0, 0, 0, 125);
+        topG.addColorStop(0, 'rgba(6, 9, 15, 0.56)');
+        topG.addColorStop(1, 'rgba(6, 9, 15, 0)');
+        g.fillStyle = topG;
+        g.fillRect(0, 0, 630, 125);
+
+        const botG = g.createLinearGradient(0, 580, 0, 880);
+        botG.addColorStop(0, 'rgba(6, 9, 15, 0)');
+        botG.addColorStop(0.45, 'rgba(6, 9, 15, 0.68)');
+        botG.addColorStop(1, 'rgba(6, 9, 15, 0.90)');
+        g.fillStyle = botG;
+        g.fillRect(0, 580, 630, 300);
+
+        g.strokeStyle = rar.color;
+        g.lineWidth = 14;
+        g.strokeRect(12, 12, 606, 856);
+
+        g.fillStyle = '#f8fafc';
+        g.font = '800 34px -apple-system, sans-serif';
+        g.fillText(name, 34, 68);
+        g.fillStyle = '#fbbf24';
+        g.font = '800 24px -apple-system, sans-serif';
+        g.textAlign = 'right';
+        g.fillText(power, 594, 68);
+        g.textAlign = 'left';
+
+        g.fillStyle = '#ffffff';
+        g.font = '800 26px -apple-system, sans-serif';
+        g.fillText('• ' + move, 34, 650);
+
+        const wrapText = (txt, x, startY, maxW, lineH, maxLines) => {
+          const words = txt.split(' ');
+          let line = '', y = startY, count = 0;
+          for (const w of words) {
+            const test = line ? line + ' ' + w : w;
+            if (g.measureText(test).width > maxW) {
+              g.fillText(line, x, y);
+              line = w;
+              y += lineH;
+              count++;
+              if (count >= maxLines) return y;
+            } else {
+              line = test;
+            }
+          }
+          if (line && count < maxLines) g.fillText(line, x, y);
+          return y + lineH;
+        };
+
+        let nextY = 684;
+        if (desc) {
+          g.fillStyle = '#cbd5e1';
+          g.font = '500 19px -apple-system, sans-serif';
+          nextY = wrapText(desc, 34, 684, 560, 25, 2) + 8;
+        }
+        if (joke) {
+          const jy = Math.max(738, Math.min(754, nextY));
+          g.fillStyle = rar.color;
+          g.fillRect(34, jy - 14, 4, 42);
+          g.fillStyle = 'rgba(226, 232, 240, 0.88)';
+          g.font = 'italic 500 15.5px -apple-system, sans-serif';
+          wrapText(joke, 48, jy + 2, 540, 21, 2);
+        }
+
+        g.fillStyle = rar.color;
+        g.beginPath();
+        g.roundRect(408, 792, 186, 42, 21);
+        g.fill();
+        g.fillStyle = '#090d16';
+        g.font = '800 18px -apple-system, sans-serif';
+        g.textAlign = 'center';
+        g.fillText(rar.label, 501, 820);
+        g.textAlign = 'left';
+      }
+
+      customTex.needsUpdate = true;
+    }
+    redrawCustomCard();
+    cardTextures.custom = customTex;
+
+    // --- 1. GPU-ЗАПЕЧКА ПОНОШЕННОСТИ (WebGLRenderTarget 512x715 -> 60 FPS без лагов) ---
+    const BAKE_W = 512, BAKE_H = 715;
+    const bakeScratchRT = new THREE.WebGLRenderTarget(BAKE_W, BAKE_H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false });
+    const bakeSurfaceRT = new THREE.WebGLRenderTarget(BAKE_W, BAKE_H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false });
+
+    const bakeCommon = /* glsl */ `
+      precision highp float;
+      #define PI 3.14159265359
+      uniform float uMode;   // -1: none, 0: all, 1: scratches, 2: rubs
+      uniform float uAmount;
+      uniform float uSeed;
+      varying vec2 vUv;
+
+      float hash12(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      vec2 hash22(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.xx + p3.yz) * p3.zy);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+          mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.5;
+        mat2 r = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) { v += a * noise(p); p = r * p * 2.04; a *= 0.5; }
+        return v;
+      }
+    `;
+
+    const bakeVert = /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+    `;
+
+    const bakeScratchFrag = bakeCommon + /* glsl */ `
+      vec4 scratchLayer(vec2 p, float scale, float density, float width, float curveAmt, float seedOff) {
+        vec2 gp = p * scale;
+        vec2 cell = floor(gp);
+        vec2 local = fract(gp);
+        float bestMask = 0.0, bestSlope = 0.0;
+        vec2 bestTan = vec2(1.0, 0.0);
+
+        for (int j = -1; j <= 1; j++) {
+          for (int i = -1; i <= 1; i++) {
+            vec2 nb = vec2(float(i), float(j));
+            vec2 id = cell + nb;
+            float r0 = hash12(id + seedOff);
+            if (r0 > density) continue;
+
+            vec2 r1 = hash22(id * 1.73 + seedOff + 11.4);
+            vec2 r2 = hash22(id * 2.91 + seedOff + 27.9);
+            vec2 center = nb + 0.15 + r1 * 0.7;
+            float angle = r2.x * PI * 2.0;
+            float halfLen = 0.25 + r2.y * 0.75;
+            float bend = (r0 / max(density, 0.001) - 0.5) * 2.0 * curveAmt;
+
+            vec2 dir = vec2(cos(angle), sin(angle));
+            vec2 perp = vec2(-dir.y, dir.x);
+            vec2 rel = local - center;
+            float u = dot(rel, dir);
+            float v = dot(rel, perp);
+            float distSigned = v - bend * (u * u);
+            float endTaper = 1.0 - smoothstep(halfLen * 0.55, halfLen, abs(u));
+            float w = width * (0.45 + 0.55 * endTaper);
+            float mask = (1.0 - smoothstep(w * 0.15, w, abs(distSigned))) * endTaper;
+            mask *= (0.65 + 0.35 * sin(u * 14.0 + r1.x * 20.0));
+
+            if (mask > bestMask) {
+              bestMask = mask;
+              bestSlope = clamp(distSigned / max(w, 0.0001), -1.0, 1.0);
+              bestTan = normalize(dir + perp * (2.0 * bend * u));
+            }
+          }
+        }
+        return vec4(bestMask, bestSlope, bestTan);
+      }
+
+      void main() {
+        vec2 p = (vUv - 0.5) * vec2(1.0, 1.395);
+        float amt = uAmount;
+        float sMask = 0.0, sSlope = 0.0, sDepth = 0.0;
+        vec2 sTan = vec2(1.0, 0.0);
+
+        bool doScratches = (uMode > -0.5 && (uMode < 0.5 || abs(uMode - 1.0) < 0.5));
+        if (amt > 0.005 && doScratches) {
+          float densA = mix(0.14, 0.72, amt);
+          vec4 lA = scratchLayer(p, 9.0, densA, 0.017, 0.22, uSeed);
+          vec4 lB = scratchLayer(p * mat2(0.82, -0.57, 0.57, 0.82), 14.0, densA * 0.9, 0.014, 0.26, uSeed + 37.2);
+          if (lA.x > sMask) { sMask = lA.x; sSlope = lA.y; sTan = lA.zw; sDepth = 0.55; }
+          if (lB.x > sMask) { sMask = lB.x; sSlope = lB.y; sTan = lB.zw; sDepth = 0.42; }
+
+          vec4 lg = scratchLayer(p * mat2(0.94, 0.34, -0.34, 0.94), 4.0, mix(0.08, 0.45, amt), 0.026, 0.18, uSeed + 113.5);
+          if (lg.x > sMask) { sMask = lg.x; sSlope = lg.y; sTan = lg.zw; sDepth = 1.0; }
+        }
+        float tanAng = fract(atan(sTan.y, sTan.x) / (2.0 * PI));
+        gl_FragColor = vec4(sMask, sSlope * 0.5 + 0.5, tanAng, sDepth);
+      }
+    `;
+
+    const bakeSurfaceFrag = bakeCommon + /* glsl */ `
+      void main() {
+        float amt = uAmount;
+        float rubRoughness = 0.0, rubGrain = 0.0;
+        bool doRubs = (uMode > -0.5 && (uMode < 0.5 || abs(uMode - 2.0) < 0.5));
+        if (amt > 0.005 && doRubs) {
+          vec2 gripL = (vUv - vec2(0.11, 0.43 + 0.08 * sin(uSeed))) / vec2(0.24, 0.34);
+          vec2 gripR = (vUv - vec2(0.89, 0.55 - 0.08 * cos(uSeed))) / vec2(0.24, 0.34);
+          vec2 centerRub = (vUv - vec2(0.5, 0.48)) / vec2(0.42, 0.46);
+          float zones = exp(-dot(gripL, gripL) * 1.25) * 1.15
+                      + exp(-dot(gripR, gripR) * 1.25) * 1.15
+                      + exp(-dot(centerRub, centerRub) * 1.05) * 0.95;
+
+          float macro = fbm(vUv * 6.5 + vec2(uSeed * 0.13, uSeed * 0.29));
+          float micro = fbm(vUv * 38.0 - vec2(uSeed * 0.41, uSeed * 0.17));
+          float directional = noise(vec2(vUv.x * 28.0 + vUv.y * 12.0, vUv.y * 5.0) + uSeed * 0.23);
+
+          float patchMask = smoothstep(0.18, 0.62, macro * 0.72 + directional * 0.28);
+          rubRoughness = clamp(zones * patchMask * amt * 1.55, 0.0, 1.0);
+          rubGrain = clamp(rubRoughness * (0.45 + 0.75 * micro), 0.0, 1.0);
+        }
+        gl_FragColor = vec4(rubRoughness, rubGrain, 0.0, 0.0);
+      }
+    `;
+
+    const bakeUniforms = { uMode: { value: -1 }, uAmount: { value: 0.6 }, uSeed: { value: 17.3 } };
+    const bakeScene = new THREE.Scene();
+    const bakeCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const bakeScratchMat = new THREE.ShaderMaterial({ uniforms: bakeUniforms, vertexShader: bakeVert, fragmentShader: bakeScratchFrag });
+    const bakeSurfaceMat = new THREE.ShaderMaterial({ uniforms: bakeUniforms, vertexShader: bakeVert, fragmentShader: bakeSurfaceFrag });
+    const bakeMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bakeScratchMat);
+    bakeScene.add(bakeMesh);
+
+    function bakeWearMaps() {
+      const prev = renderer.getRenderTarget();
+      bakeMesh.material = bakeScratchMat;
+      renderer.setRenderTarget(bakeScratchRT);
+      renderer.render(bakeScene, bakeCamera);
+      bakeMesh.material = bakeSurfaceMat;
+      renderer.setRenderTarget(bakeSurfaceRT);
+      renderer.render(bakeScene, bakeCamera);
+      renderer.setRenderTarget(prev);
+    }
+
+    // --- 2. ГЛАВНЫЙ ШЕЙДЕР КАРТЫ (8 ХОЛО + ГЛЯНЕЦ + ПОНОШЕННОСТЬ ПОВЕРХ ВСЕГО) ---
+    const vert = /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+      void main() {
+        vUv = uv;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormalView = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `;
+
+    const frag = /* glsl */ `
+      precision highp float;
+      #define PI 3.14159265359
+
+      uniform sampler2D uBaseTex;
+      uniform sampler2D uBakedScratch;
+      uniform sampler2D uBakedSurface;
+      uniform float uHoloMode;
+      uniform float uHoloStrength;
+      uniform float uHoloZone;
+      uniform float uGoldMat;
+      uniform float uChromeMat;
+      uniform float uGloss;
+      uniform float uTime;
+      uniform vec2 uTilt;
+
+      varying vec2 vUv;
+      varying vec3 vNormalView;
+      varying vec3 vViewPos;
+
+      vec3 colorDodge(vec3 base, vec3 blend) {
+        return min(base / max(vec3(1.0) - blend * 0.92, vec3(0.06)), vec3(1.45));
+      }
+      vec3 spectrum(float t) {
+        vec3 c = 0.5 + 0.5 * cos(6.2831853 * (t + vec3(0.0, 0.33, 0.67)));
+        return pow(c, vec3(0.92));
+      }
+      float hash12(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      vec2 hash22(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.xx + p3.yz) * p3.zy);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+          mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float D_GGX_Aniso(vec3 N, vec3 H, vec3 T, vec3 B, float ax, float ay) {
+        float ndh = dot(N, H);
+        if (ndh <= 0.0) return 0.0;
+        float tdh = dot(T, H);
+        float bdh = dot(B, H);
+        float d = (tdh * tdh) / (ax * ax) + (bdh * bdh) / (ay * ay) + ndh * ndh;
+        return 1.0 / max(PI * ax * ay * d * d, 0.0001);
+      }
+
+      // #1 Студийная среда как на основном сайте (createStudioEnv: 6 линейных софтбокс-полос по вектору отражения R)
+      float studioStrip(vec3 R, vec3 pos, float rotZ, vec2 halfSize, float rough) {
+        vec3 Ldir = normalize(pos);
+        float align = dot(R, Ldir);
+        if (align <= 0.0) return 0.0;
+        vec3 up = abs(Ldir.y) < 0.99 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+        vec3 right = normalize(cross(up, Ldir));
+        vec3 orthoUp = cross(Ldir, right);
+        float x = dot(R, right) / max(align, 0.15);
+        float y = dot(R, orthoUp) / max(align, 0.15);
+        float c = cos(rotZ), s = sin(rotZ);
+        vec2 p = vec2(c * x - s * y, s * x + c * y);
+        // Размытие полосы зависит от шероховатости (затёртости лака)
+        float blur = mix(0.035, 0.34, rough);
+        float sx = 1.0 - smoothstep(halfSize.x - blur, halfSize.x + blur, abs(p.x));
+        float sy = exp(-pow(p.y / (halfSize.y + blur * 1.4), 2.0) * 2.2);
+        return sx * sy;
+      }
+
+      vec3 sampleMainSiteStudioEnv(vec3 R, float rough) {
+        vec3 env = vec3(0.0);
+        // Те же 6 полос из createStudioEnv() в index.html
+        env += vec3(1.00, 1.00, 1.00) * studioStrip(R, vec3( 3.8,  4.0,  5.2), -0.45, vec2(0.85, 0.14), rough) * 0.98;
+        env += vec3(0.73, 0.90, 0.99) * studioStrip(R, vec3(-4.6,  1.4,  4.6),  0.35, vec2(0.75, 0.13), rough) * 0.88;
+        env += vec3(0.96, 0.82, 1.00) * studioStrip(R, vec3( 5.4, -0.8,  3.6),  0.52, vec2(0.68, 0.11), rough) * 0.78;
+        env += vec3(0.97, 0.98, 0.99) * studioStrip(R, vec3( 0.0,  5.8, -1.5),  0.00, vec2(1.05, 0.16), rough) * 0.90;
+        env += vec3(0.39, 0.45, 0.55) * studioStrip(R, vec3( 0.0, -4.8,  3.2),  0.00, vec2(0.95, 0.14), rough) * 0.45;
+        env += vec3(0.94, 0.96, 0.98) * studioStrip(R, vec3( 0.0,  1.5, -5.5),  0.25, vec2(0.95, 0.16), rough) * 0.88;
+        return env;
+      }
+
+      void main() {
+        vec3 V = normalize(vViewPos);
+        vec3 N = normalize(vNormalView);
+
+        vec4 sData = texture2D(uBakedScratch, vUv);
+        vec4 wData = texture2D(uBakedSurface, vUv);
+        float sMask = sData.r;
+        float sSlope = sData.g * 2.0 - 1.0;
+        float tanAng = sData.b * 2.0 * PI;
+        float sDepth = sData.a;
+        vec2 sTan = vec2(cos(tanAng), sin(tanAng));
+        float rubRoughness = wData.r;
+        float rubGrain = wData.g;
+
+        vec3 T = normalize(vec3(sTan.x, sTan.y, 0.0));
+        vec3 B = normalize(cross(N, T));
+        vec3 scratchN = normalize(N + B * (sSlope * sMask * (0.45 + 0.55 * sDepth)));
+
+        // #2 Источники света с основного сайта (keyLight сбоку справа, fillLight слева, rimLight сзади)
+        vec3 L1 = normalize(vec3(6.5, 5.0, 2.2));
+        vec3 L2 = normalize(vec3(-6.0, 1.0, 2.5));
+        vec3 Lrim = normalize(vec3(0.0, 2.8, -5.2));
+        vec3 H1 = normalize(L1 + V);
+        vec3 H2 = normalize(L2 + V);
+
+        vec2 glarePos = vec2(0.5 - uTilt.x * 0.65, 0.5 - uTilt.y * 0.65);
+        float dGlare = length((vUv - glarePos) * vec2(1.0, 1.35));
+        float glareSpot = exp(-dGlare * dGlare * 4.2);
+        vec2 edge = min(vUv, 1.0 - vUv);
+        float border = 1.0 - smoothstep(0.016, 0.036, min(edge.x, edge.y * 1.39));
+        // В режиме «Как на сайте» (uHoloZone == 0) бережём верхний заголовок, нижний текст и центр арта
+        float topGuard = 1.0 - smoothstep(0.84, 0.93, vUv.y) * 0.65;
+        float botGuard = mix(0.28, 1.0, smoothstep(0.10, 0.34, vUv.y));
+        float centerEase = mix(0.38, 1.0, clamp(border * 1.2 + glareSpot * 0.55, 0.0, 1.0));
+        float textGuard = mix(min(topGuard, botGuard) * centerEase, mix(0.45, 1.0, smoothstep(0.12, 0.34, vUv.y)), uHoloZone);
+
+        vec3 col = texture2D(uBaseTex, vUv).rgb;
+
+        // 1) ХОЛО-СЛОЙ (физически ослабевает в зонах затёртостей и рвётся вдоль царапин)
+        if (uHoloMode > -0.5) {
+          float wearDull = clamp(rubRoughness * 0.85, 0.0, 0.92);
+          float foilIntact = (1.0 - sMask * (0.55 + 0.4 * sDepth)) * (1.0 - wearDull * 0.86) * uHoloStrength;
+          vec3 holoDodge = vec3(0.0);
+          vec3 holoAdd = vec3(0.0);
+
+          if (uHoloMode < 0.5) {
+            // 0: Secret Rare Gold
+            vec2 g1 = vUv * vec2(95.0, 132.0) + uTilt * 6.5;
+            vec2 g2 = vUv * vec2(115.0, 160.0) - uTilt * 6.5;
+            float dualSpark = (smoothstep(0.86, 0.99, hash12(floor(g1))) + smoothstep(0.86, 0.99, hash12(floor(g2)))) * (0.35 + 0.95 * glareSpot);
+            float diagEtch = 0.5 + 0.5 * sin((vUv.x + vUv.y * 1.39) * 165.0 + uTilt.x * 6.0);
+            float goldBand = exp(-pow(vUv.x * 0.72 + vUv.y * 0.68 - 0.70 + uTilt.x * 0.95 + uTilt.y * 0.55, 2.0) * 9.0);
+            vec3 goldTint = mix(vec3(0.82, 0.56, 0.12), vec3(1.0, 0.92, 0.55), glareSpot * 0.7 + goldBand * 0.5);
+            holoDodge = goldTint * (0.14 + goldBand * 0.52 + glareSpot * 0.25) * (0.72 + 0.28 * diagEtch) * textGuard;
+            holoAdd = vec3(1.0, 0.92, 0.58) * (dualSpark * 0.70 * textGuard + border * (0.55 + 0.45 * goldBand));
+          } else if (uHoloMode < 1.5) {
+            // 1: Radiant Crosshatch
+            vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
+            float c1 = sin((p.x + p.y) * 175.0 + uTilt.x * 9.0);
+            float c2 = sin((p.x - p.y) * 175.0 - uTilt.y * 9.0);
+            float hatch = smoothstep(0.35, 0.95, c1 * c2);
+            float diamond = pow(max(0.0, abs(c1) * abs(c2)), 1.6);
+            float band = exp(-pow(p.x * 0.8 + p.y * 0.7 + uTilt.x * 0.75 + uTilt.y * 0.55, 2.0) * 7.5);
+            vec3 tint = mix(vec3(0.72, 0.82, 0.95), spectrum(p.x * 0.9 + p.y * 0.8 + uTilt.x * 1.1), 0.48 * band);
+            holoDodge = tint * (0.12 + band * 0.58 + glareSpot * 0.24) * (0.45 + 0.55 * diamond) * textGuard;
+            holoAdd = mix(vec3(0.92, 0.96, 1.0), tint, 0.4) * (hatch * (0.28 + 0.72 * band) * 0.55 * textGuard + border * 0.45);
+          } else if (uHoloMode < 2.5) {
+            // 2: VMAX Diagonal Holo
+            float diagA = vUv.x * 0.75 + vUv.y * 0.66 + uTilt.x * 0.95 + uTilt.y * 0.55;
+            float diagB = vUv.x * 0.66 - vUv.y * 0.75 - uTilt.x * 0.85 + uTilt.y * 0.60;
+            float beamA = exp(-pow(fract(diagA * 0.75 + 0.5) - 0.5, 2.0) * 18.0);
+            float beamB = exp(-pow(fract(diagB * 0.75 + 0.5) - 0.5, 2.0) * 22.0);
+            float scanlines = 0.72 + 0.28 * sin((vUv.x - vUv.y) * 240.0);
+            vec3 iridA = spectrum(diagA * 0.95);
+            vec3 iridB = spectrum(diagB * 0.85 + 0.35);
+            holoDodge = (iridA * beamA * 0.78 + iridB * beamB * 0.55) * scanlines * 0.68 * textGuard;
+            holoAdd = (iridA * 0.5 + vec3(0.5)) * (border * (0.45 + 0.55 * beamA));
+          } else if (uHoloMode < 3.5) {
+            // 3: SIR Fingerprint Etch
+            vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
+            float warp = noise(p * 4.2) * 0.26 + noise(p * 8.5) * 0.10;
+            float r = length(p * vec2(1.0, 0.82) + vec2(0.0, 0.06)) + warp;
+            float ridgeHi = smoothstep(0.25, 0.95, sin(r * 165.0));
+            vec3 nEtch = normalize(scratchN + vec3(cos(r * 165.0) * 0.28, sin(r * 165.0) * 0.28, 0.0));
+            float etchSpec = pow(max(dot(nEtch, H1), 0.0), 22.0);
+            vec3 silverGold = mix(vec3(0.75, 0.82, 0.92), spectrum(r * 1.15 + dot(uTilt, vec2(1.1, 0.9))), 0.62);
+            holoDodge = silverGold * (0.10 + etchSpec * 0.58 + glareSpot * 0.25) * (0.5 + 0.5 * ridgeHi) * textGuard;
+            holoAdd = silverGold * (ridgeHi * etchSpec * 0.42 * textGuard + border * 0.55);
+          } else if (uHoloMode < 4.5) {
+            // 4: VSTAR Cosmos Galaxy
+            vec3 stars = vec3(0.0);
+            for (int layer = 1; layer <= 2; layer++) {
+              float sc = layer == 1 ? 10.5 : 19.0;
+              vec2 suv = vUv * vec2(sc, sc * 1.39) + uTilt * float(layer) * 0.95;
+              vec2 id = floor(suv);
+              vec2 f = fract(suv) - 0.5;
+              float rnd = hash12(id + float(layer) * 17.3);
+              if (rnd > 0.78) {
+                vec2 q = f - (hash22(id) - 0.5) * 0.45;
+                float orb = smoothstep(0.24, 0.02, length(q)) * 0.55;
+                float cross = (exp(-abs(q.x) * 28.0) * exp(-abs(q.y) * 5.5) + exp(-abs(q.y) * 28.0) * exp(-abs(q.x) * 5.5)) * step(0.89, rnd);
+                float twinkle = 0.55 + 0.45 * sin(uTilt.x * 9.0 + rnd * 25.0);
+                stars += mix(vec3(0.65, 0.86, 1.0), spectrum(rnd + uTilt.x * 0.6), 0.55) * (orb + cross * 1.6) * twinkle;
+              }
+            }
+            float band = exp(-pow(vUv.x * 0.7 + vUv.y * 0.7 - 0.7 + uTilt.x * 0.85 + uTilt.y * 0.5, 2.0) * 8.5);
+            vec3 cosmicTint = mix(vec3(0.32, 0.58, 0.98), vec3(0.78, 0.48, 1.0), vUv.y);
+            holoDodge = cosmicTint * (band * 0.48 + glareSpot * 0.22) * textGuard;
+            holoAdd = stars * (0.45 + 0.85 * band + 0.45 * glareSpot) * textGuard + cosmicTint * border * 0.55;
+          } else if (uHoloMode < 5.5) {
+            // 5: Full Art Reverse Foil
+            float vStripes = 0.5 + 0.5 * sin(vUv.x * 14.0 + uTilt.x * 5.2);
+            float fineV = 0.75 + 0.25 * sin(vUv.x * 260.0);
+            float sweep = exp(-pow(vUv.x - 0.5 + uTilt.x * 0.85, 2.0) * 10.0);
+            vec3 foilTint = mix(vec3(0.76, 0.84, 0.94), spectrum(vUv.x * 0.8 + uTilt.x * 1.0), 0.52);
+            holoDodge = foilTint * (0.14 + sweep * 0.56 + glareSpot * 0.28) * (0.55 + 0.45 * vStripes) * fineV * textGuard;
+            holoAdd = vec3(0.95, 0.98, 1.0) * (sweep * vStripes * 0.22 * textGuard + border * 0.6);
+          } else if (uHoloMode < 6.5) {
+            // 6: Etched Rainbow
+            vec2 p = (vUv - 0.5) * vec2(1.0, 1.4);
+            float r = length(p);
+            float ang = atan(p.y, p.x);
+            float grooves = sin(r * 145.0 + sin(ang * 8.0) * 2.5);
+            vec3 irid = spectrum(r * 1.4 + ang / 6.28318 + dot(uTilt, vec2(1.35, 1.15)) + grooves * 0.09);
+            float aniso = pow(abs(sin(ang * 2.0 - uTilt.x * 2.6 + uTilt.y * 1.8)), 4.0);
+            holoDodge = irid * (0.18 + 0.42 * aniso + glareSpot * 0.25) * textGuard;
+            holoAdd = irid * (border * 0.55 + pow(max(dot(scratchN, H1), 0.0), 28.0) * 0.35 * textGuard);
+          } else if (uHoloMode < 7.5) {
+            // 7: Starburst Galaxy
+            vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
+            float r = length(p);
+            float ang = atan(p.y, p.x);
+            float rays = (pow(0.5 + 0.5 * cos(ang * 18.0 + uTilt.x * 2.2), 4.0) * 0.75
+                        + pow(0.5 + 0.5 * cos(ang * 30.0 - uTilt.y * 2.5 + 1.1), 7.0) * 0.55) * smoothstep(0.85, 0.04, r);
+            vec3 rayCol = spectrum(ang / 6.28318 * 2.0 + r * 0.65 + dot(uTilt, vec2(0.9, 0.7)));
+            holoDodge = rayCol * rays * 0.72 * textGuard;
+            holoAdd = rayCol * rays * 0.35 * textGuard + vec3(1.0, 0.96, 0.92) * exp(-r * 6.5) * 0.42;
+          } else if (uHoloMode < 8.5) {
+            // 8: Topps Chrome Superfractor (золотые концентрические кольца + плотная микро-сетка)
+            vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
+            float r = length(p);
+            float ang = atan(p.y, p.x);
+            float spirals = 0.5 + 0.5 * sin(r * 135.0 - ang * 4.0 + uTilt.x * 7.0);
+            float microDot = (0.5 + 0.5 * sin(vUv.x * 240.0)) * (0.5 + 0.5 * sin(vUv.y * 330.0));
+            float sweep = exp(-pow(p.x * 0.72 + p.y * 0.68 + uTilt.x * 0.85 + uTilt.y * 0.55, 2.0) * 11.0);
+            vec3 gold = mix(vec3(0.76, 0.52, 0.09), vec3(1.0, 0.91, 0.52), spirals * 0.6 + sweep * 0.4);
+            holoDodge = gold * (0.10 + sweep * 0.56 + glareSpot * 0.16) * (0.55 + 0.45 * spirals) * (0.75 + 0.25 * microDot) * textGuard;
+            holoAdd = vec3(1.0, 0.93, 0.60) * (spirals * sweep * 0.42 * textGuard + border * (0.5 + 0.5 * sweep));
+          } else if (uHoloMode < 9.5) {
+            // 9: MTG Halo Foil (плавные концентрические волны света, перетекающие по поверхности)
+            vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
+            float r = length(p + vec2(uTilt.x * 0.18, uTilt.y * 0.18));
+            float halo = 0.5 + 0.5 * sin(r * 34.0 - uTilt.x * 4.5);
+            float haloSharp = pow(halo, 3.0);
+            vec3 pearl = mix(vec3(0.68, 0.84, 1.0), spectrum(r * 0.75 + uTilt.x * 0.6), 0.55);
+            holoDodge = pearl * (0.08 + haloSharp * 0.58 + glareSpot * 0.18) * textGuard;
+            holoAdd = pearl * (haloSharp * 0.26 * textGuard + border * 0.5);
+          } else if (uHoloMode < 10.5) {
+            // 10: MTG Textured Canvas (физически тисненая льняная микро-текстура в нормалях)
+            float weaveA = sin(vUv.x * 360.0 + sin(vUv.y * 120.0) * 0.8);
+            float weaveB = sin(vUv.y * 480.0 + sin(vUv.x * 120.0) * 0.8);
+            vec3 texN = normalize(scratchN + vec3(weaveA * 0.22, weaveB * 0.22, 0.0));
+            float texSpec = pow(max(dot(texN, H1), 0.0), 42.0);
+            float sweep = exp(-pow(vUv.x * 0.7 + vUv.y * 0.7 - 0.7 + uTilt.x * 0.85, 2.0) * 10.0);
+            vec3 platinum = mix(vec3(0.76, 0.80, 0.86), spectrum(vUv.x * 0.6 + vUv.y * 0.7 + uTilt.x * 0.7), 0.35);
+            holoDodge = platinum * (0.08 + texSpec * 0.55 + sweep * 0.35) * textGuard;
+            holoAdd = vec3(0.95, 0.97, 1.0) * (texSpec * 0.38 * textGuard + border * 0.48);
+          } else if (uHoloMode < 11.5) {
+            // 11: MTG Confetti Foil (редкие многоцветные блестящие частицы конфетти на чистом лаке)
+            vec2 grid = vUv * vec2(46.0, 64.0);
+            vec2 id = floor(grid);
+            vec2 f = fract(grid) - 0.5;
+            float rnd = hash12(id + 3.17);
+            float confetti = 0.0;
+            vec3 confCol = vec3(1.0);
+            if (rnd > 0.86) {
+              vec2 off = (hash22(id) - 0.5) * 0.35;
+              float ang = rnd * 6.28 + uTilt.x * 1.2;
+              mat2 rot = mat2(cos(ang), -sin(ang), sin(ang), cos(ang));
+              vec2 q = rot * (f - off);
+              float rect = step(abs(q.x), 0.24) * step(abs(q.y), 0.14);
+              vec2 tiltN = (hash22(id * 2.3) - 0.5) * 1.6;
+              float flash = smoothstep(0.76, 0.96, max(dot(normalize(vec3(tiltN, 1.0)), H1), 0.0));
+              confetti = rect * (0.25 + 1.25 * flash);
+              confCol = spectrum(rnd * 3.7 + uTilt.x * 0.4);
+            }
+            holoDodge = confCol * (confetti * 0.45) * textGuard;
+            holoAdd = confCol * (confetti * 0.95 * textGuard + border * 0.45);
+          } else if (uHoloMode < 12.5) {
+            // 12: Yu-Gi-Oh! Collector's Rare (рельефное тиснение рамки + диагональный микро-бевел)
+            float bevel = smoothstep(0.015, 0.045, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.045, 0.075, min(edge.x, edge.y * 1.39)));
+            float microDiag = 0.5 + 0.5 * sin((vUv.x + vUv.y * 1.39) * 280.0);
+            float sweep = exp(-pow(vUv.x * 0.72 + vUv.y * 0.68 - 0.7 + uTilt.x * 0.95, 2.0) * 12.0);
+            vec3 crCol = mix(vec3(0.84, 0.88, 0.95), spectrum(vUv.x * 0.8 + vUv.y * 0.9 + uTilt.x * 1.1), 0.48);
+            holoDodge = crCol * (0.08 + sweep * 0.52 + bevel * 0.55) * (0.65 + 0.35 * microDiag) * textGuard;
+            holoAdd = crCol * (bevel * (0.45 + 0.8 * sweep) + border * 0.75);
+          } else if (uHoloMode < 13.5) {
+            // 13: Topps Chrome Refractor (чистый зеркальный хром с плавным бензиновым изгибом)
+            float curve = vUv.x * 0.85 + sin(vUv.y * 3.14) * 0.22 + uTilt.x * 1.15 + uTilt.y * 0.35;
+            vec3 refr = spectrum(curve * 0.75);
+            float mirrorBand = exp(-pow(fract(curve * 0.65 + 0.5) - 0.5, 2.0) * 14.0);
+            holoDodge = refr * (0.12 + mirrorBand * 0.58 + glareSpot * 0.14) * textGuard;
+            holoAdd = refr * (mirrorBand * 0.18 * textGuard + border * 0.55);
+          } else if (uHoloMode < 14.5) {
+            // 14: Ice Prism (в стиле основного сайта: диагональная волна + ледяная призма-сетка + морозный ободок)
+            float phase = vUv.x * 1.4 + vUv.y * 0.9 + uTilt.x * 1.45 - uTilt.y * 0.95 + uTime * 0.24;
+            float sheen = pow(max(0.0, sin(phase * PI)), 6.0);
+            vec2 gUv = vUv * vec2(22.0, 31.0);
+            float triA = abs(fract(gUv.x + gUv.y * 0.5) - 0.5);
+            float triB = abs(fract(gUv.x - gUv.y * 0.5) - 0.5);
+            float prismGrid = smoothstep(0.41, 0.5, max(triA, triB));
+            vec2 iceCell = vUv * vec2(42.0, 58.0);
+            float iceRnd = hash12(floor(iceCell));
+            float iceDot = smoothstep(0.30, 0.04, length(fract(iceCell) - 0.5));
+            float iceGlint = pow(iceRnd, 14.0) * iceDot * (0.45 + 1.55 * sheen);
+            vec3 iceCol = mix(vec3(0.42, 0.84, 1.0), vec3(0.88, 0.96, 1.0), 0.45 + 0.55 * sin(phase * 2.1));
+            vec3 iceRim = mix(vec3(0.56, 0.88, 1.0), vec3(0.76, 0.82, 1.0), 0.5 + 0.5 * sin(vUv.x * 3.0 + vUv.y * 3.0 + uTime * 0.5 + uTilt.x));
+            holoDodge = iceCol * (0.10 + sheen * 0.54 + prismGrid * 0.20) * textGuard;
+            holoAdd = iceCol * (sheen * 0.20 + prismGrid * 0.12 + iceGlint * 1.4) * textGuard + iceRim * border * 0.82;
+          } else if (uHoloMode < 15.5) {
+            // 15: Champagne Gold (новогодняя сатиновая фольга шампанского и розового золота)
+            float phase = vUv.x * 1.3 + vUv.y * 0.85 + uTilt.x * 1.35 - uTilt.y * 0.85 + uTime * 0.20;
+            float sheen = pow(max(0.0, sin(phase * PI)), 5.5);
+            float brushed = 0.72 + 0.28 * sin(vUv.x * 260.0 + sin(vUv.y * 24.0) * 1.2);
+            vec2 fizzCell = vUv * vec2(46.0, 64.0);
+            float fizzDot = smoothstep(0.28, 0.04, length(fract(fizzCell) - 0.5));
+            float fizz = pow(hash12(floor(fizzCell)), 15.0) * fizzDot * (0.5 + 1.6 * sheen + 0.8 * glareSpot);
+            vec3 champ = mix(vec3(1.0, 0.86, 0.50), vec3(1.0, 0.74, 0.62), 0.35 + 0.35 * sin(phase * 1.8));
+            champ = mix(champ, vec3(1.0, 0.98, 0.90), sheen * 0.45);
+            holoDodge = champ * (0.11 + sheen * 0.52) * brushed * textGuard;
+            holoAdd = champ * (sheen * 0.18 + fizz * 1.15) * textGuard + vec3(1.0, 0.90, 0.58) * border * 0.85;
+          } else if (uHoloMode < 16.5) {
+            // 16: Crimson Gold (праздничный рубиновый бархат с золотым тиснением — в тон пака Свалки игрушек)
+            float phase = vUv.x * 1.35 + vUv.y * 0.95 + uTilt.x * 1.4 - uTilt.y * 0.9 + uTime * 0.22;
+            float sheen = pow(max(0.0, sin(phase * PI)), 6.0);
+            float bevel = smoothstep(0.016, 0.042, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.042, 0.068, min(edge.x, edge.y * 1.39)));
+            vec2 gUv = vUv * vec2(26.0, 36.0);
+            float weave = 0.78 + 0.22 * sin((gUv.x + gUv.y) * PI) * sin((gUv.x - gUv.y) * PI);
+            vec3 crimGold = mix(vec3(0.92, 0.20, 0.32), vec3(1.0, 0.82, 0.32), smoothstep(0.15, 0.85, sheen + 0.35 * sin(phase * 1.5) + 0.35));
+            holoDodge = crimGold * (0.10 + sheen * 0.50 + bevel * 0.40) * weave * textGuard;
+            holoAdd = vec3(1.0, 0.84, 0.38) * (bevel * (0.50 + 0.70 * sheen) + border * 0.80) + crimGold * sheen * 0.14 * textGuard;
+          } else {
+            // 17: Glacier Chrome (чистое морозное зеркало — платина, ледяной голубой и холодный Френель)
+            float curve = vUv.x * 0.88 + sin(vUv.y * PI) * 0.20 + uTilt.x * 1.2 + uTilt.y * 0.35 + uTime * 0.14;
+            float mirrorBand = exp(-pow(fract(curve * 0.7 + 0.5) - 0.5, 2.0) * 16.0);
+            float edgeGlow = pow(1.0 - smoothstep(0.0, 0.24, min(edge.x, edge.y * 1.39)), 2.0);
+            vec3 coldPal = mix(vec3(0.76, 0.91, 1.0), vec3(0.96, 0.98, 1.0), mirrorBand);
+            coldPal = mix(coldPal, vec3(0.68, 0.78, 1.0), edgeGlow * 0.55);
+            holoDodge = coldPal * (0.10 + mirrorBand * 0.58 + glareSpot * 0.16) * textGuard;
+            holoAdd = coldPal * (mirrorBand * 0.22 * textGuard + border * 0.85 + edgeGlow * 0.12);
+          }
+
+          // Приглушаем насыщенность холо в затёртых зонах
+          float dLuma = dot(holoDodge, vec3(0.299, 0.587, 0.114));
+          holoDodge = mix(holoDodge, vec3(dLuma) * 0.85, wearDull * 0.80);
+          float aLuma = dot(holoAdd, vec3(0.299, 0.587, 0.114));
+          holoAdd = mix(holoAdd, vec3(aLuma) * 0.85, wearDull * 0.80);
+
+          // Мягкое оптическое наложение как на основном сайте: арт остаётся сочным, без пересвета и грязи
+          float dodgeAmt = mix(mix(0.32, 0.68, clamp(border + glareSpot * 0.45, 0.0, 1.0)), 0.72, uHoloZone);
+          col = mix(col, colorDodge(col, holoDodge * clamp(foilIntact, 0.0, 1.15)), dodgeAmt);
+          col += holoAdd * foilIntact * mix(0.86, 1.0, uHoloZone);
+        }
+
+        // 2) ОТРАЖЕНИЕ И СВЕТ КАК НА ОСНОВНОМ САЙТЕ (#1 createStudioEnv полосы + #2 key/fill/rim)
+        float localRough = clamp(0.03 + rubRoughness * 0.88, 0.03, 0.96);
+        vec3 R = reflect(-V, N);
+        vec3 envRefl = sampleMainSiteStudioEnv(R, localRough);
+
+        float ndh1 = max(dot(N, H1), 0.0);
+        float ndh2 = max(dot(N, H2), 0.0);
+        float fresnel = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 4.8);
+        float rimGlow = pow(1.0 - max(dot(N, V), 0.0), 3.6) * max(0.25, dot(N, Lrim) * 0.5 + 0.5);
+
+        // Эффект «Материал Золото» (как золотая Secret Rare карта в Pokémon TCG: штампованное тиснение, бронзово-золотой контраст, круговые микро-искры)
+        float coatIntact = (1.0 - sMask * 0.68) * (1.0 - rubRoughness * 0.90);
+        if (uGoldMat > 0.5) {
+          vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
+          // 1. Характерное для Pokémon Gold микро-тиснение (гильоше-волны + диагональная гравировка)
+          float etchWave = sin(length(p) * 145.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.4);
+          float etchDiag = sin((p.x + p.y) * 210.0 + uTilt.y * 5.5);
+          float foilRelief = 0.5 + 0.30 * etchWave + 0.20 * etchDiag;
+
+          // 2. Металлическая золотая палитра (глубокая бронза -> 24K золото -> ослепительное белое золото)
+          vec3 bronzeShadow = vec3(0.42, 0.26, 0.05);
+          vec3 pureGold     = vec3(0.96, 0.74, 0.20);
+          vec3 brightGold   = vec3(1.00, 0.94, 0.66);
+
+          float lumaBase = dot(col, vec3(0.299, 0.587, 0.114));
+          // Полосы студийного света, бегущие по рельефу при наклоне
+          float foilWave = pow(0.5 + 0.5 * sin((vUv.x * 1.5 + vUv.y * 1.0 + uTilt.x * 1.6 - uTilt.y * 1.1) * PI), 3.0);
+          float sweepA = exp(-pow(vUv.x * 0.75 + vUv.y * 0.65 - 0.70 + uTilt.x * 1.05 + uTilt.y * 0.55, 2.0) * 12.0);
+
+          // Металлизированная золотая основа (как штамповка фольгой) с сохранением контраста и читаемости арта
+          float metalMix = mix(0.32, 0.82, clamp(border * 1.3 + (1.0 - smoothstep(0.08, 0.38, min(edge.x, edge.y * 1.39))) * 0.55 + foilWave * 0.25, 0.0, 1.0));
+          vec3 stampedGold = mix(bronzeShadow, pureGold, smoothstep(0.12, 0.78, lumaBase * 0.85 + foilRelief * 0.25 + foilWave * 0.25));
+          stampedGold = mix(stampedGold, brightGold, clamp(sweepA * 0.65 + (foilRelief - 0.5) * 0.35, 0.0, 1.0));
+          col = mix(col, stampedGold * (0.78 + 0.45 * lumaBase), metalMix);
+
+          // 3. Двойная штампованная золотая рамка Pokémon Gold + яркий кант
+          float outerBevel = smoothstep(0.012, 0.024, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.024, 0.038, min(edge.x, edge.y * 1.39)));
+          float innerLine  = smoothstep(0.044, 0.050, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.050, 0.056, min(edge.x, edge.y * 1.39)));
+          col += mix(pureGold, brightGold, foilWave) * (outerBevel * 0.75 + innerLine * 0.45 + border * 0.40) * coatIntact;
+
+          // 4. Гладкие круглые золотые микро-блёстки (без квадратных пикселей!)
+          vec2 gCell = vUv * vec2(58.0, 81.0);
+          vec2 gId = floor(gCell);
+          float gDot = smoothstep(0.28, 0.03, length(fract(gCell) - 0.5));
+          float gSpark = pow(hash12(gId), 16.0) * gDot * (0.35 + 1.65 * sweepA + 0.8 * glareSpot);
+          col += brightGold * gSpark * 1.35 * coatIntact * textGuard;
+
+          // Световая волна по тиснению
+          col += mix(pureGold, brightGold, sweepA) * (sweepA * 0.34 * foilRelief) * coatIntact * textGuard;
+          envRefl = mix(envRefl, envRefl * vec3(1.05, 0.84, 0.34) * 1.55, 0.85);
+        } else if (uChromeMat > 0.5) {
+          // Эффект «Материал Серебро» (штампованная серебряная фольга в стиле Pokémon Silver / Sterling Foil — чистый серебристо-платиновый отблеск)
+          vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
+          float etchWave = sin(length(p) * 145.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.4);
+          float etchDiag = sin((p.x + p.y) * 210.0 + uTilt.y * 5.5);
+          float foilRelief = 0.5 + 0.30 * etchWave + 0.20 * etchDiag;
+
+          vec3 silverShadow = vec3(0.36, 0.40, 0.48);
+          vec3 pureSilver   = vec3(0.84, 0.88, 0.94);
+          vec3 brightSilver = vec3(0.99, 0.995, 1.00);
+
+          float lumaBase = dot(col, vec3(0.299, 0.587, 0.114));
+          float foilWave = pow(0.5 + 0.5 * sin((vUv.x * 1.5 + vUv.y * 1.0 + uTilt.x * 1.6 - uTilt.y * 1.1) * PI), 3.0);
+          float sweepA = exp(-pow(vUv.x * 0.75 + vUv.y * 0.65 - 0.70 + uTilt.x * 1.05 + uTilt.y * 0.55, 2.0) * 12.0);
+
+          float metalMix = mix(0.30, 0.80, clamp(border * 1.3 + (1.0 - smoothstep(0.08, 0.38, min(edge.x, edge.y * 1.39))) * 0.55 + foilWave * 0.25, 0.0, 1.0));
+          vec3 stampedSilver = mix(silverShadow, pureSilver, smoothstep(0.12, 0.78, lumaBase * 0.85 + foilRelief * 0.25 + foilWave * 0.25));
+          stampedSilver = mix(stampedSilver, brightSilver, clamp(sweepA * 0.68 + (foilRelief - 0.5) * 0.35, 0.0, 1.0));
+          col = mix(col, stampedSilver * (0.80 + 0.44 * lumaBase), metalMix);
+
+          float outerBevel = smoothstep(0.012, 0.024, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.024, 0.038, min(edge.x, edge.y * 1.39)));
+          float innerLine  = smoothstep(0.044, 0.050, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.050, 0.056, min(edge.x, edge.y * 1.39)));
+          col += mix(pureSilver, brightSilver, foilWave) * (outerBevel * 0.75 + innerLine * 0.45 + border * 0.42) * coatIntact;
+
+          vec2 sCell = vUv * vec2(58.0, 81.0);
+          float sDot = smoothstep(0.28, 0.03, length(fract(sCell) - 0.5));
+          float sSpark = pow(hash12(floor(sCell)), 16.0) * sDot * (0.35 + 1.65 * sweepA + 0.8 * glareSpot);
+          col += brightSilver * sSpark * 1.30 * coatIntact * textGuard;
+
+          col += mix(pureSilver, brightSilver, sweepA) * (sweepA * 0.34 * foilRelief) * coatIntact * textGuard;
+          envRefl = mix(envRefl, envRefl * vec3(0.96, 0.99, 1.05) * 1.55, 0.85);
+        }
+
+        float anyMetal = max(uGoldMat, uChromeMat);
+        vec3 spec1Col = mix(vec3(1.0, 0.98, 0.94), mix(vec3(1.0, 0.90, 0.50), vec3(0.95, 0.98, 1.0), uChromeMat), anyMetal);
+        vec3 spec2Col = mix(vec3(0.86, 0.92, 1.0), mix(vec3(1.0, 0.82, 0.38), vec3(0.75, 0.90, 1.0), uChromeMat), anyMetal);
+        vec3 rimTint  = mix(vec3(0.58, 0.77, 0.99), mix(vec3(1.0, 0.86, 0.36), vec3(0.82, 0.94, 1.0), uChromeMat), anyMetal);
+        vec3 clearcoat = envRefl * (0.28 + 0.72 * fresnel) * (1.0 + anyMetal * 0.32)
+                       + spec1Col * pow(ndh1, mix(160.0, 14.0, localRough)) * (0.35 + anyMetal * 0.30)
+                       + spec2Col * pow(ndh2, mix(120.0, 12.0, localRough)) * (0.30 + anyMetal * 0.22)
+                       + rimTint * rimGlow * (0.32 + anyMetal * 0.28);
+        col += clearcoat * coatIntact * uGloss;
+
+        // 3) ПОНОШЕННОСТЬ ПОВЕРХ ВСЕГО (выразительные затёртости + линейные царапины GGX)
+        if (rubRoughness > 0.001) {
+          float luma = dot(col, vec3(0.299, 0.587, 0.114));
+          float grainTex = hash12(floor(vUv * 520.0));
+          vec3 scuffedCol = mix(col, vec3(luma) * 0.88 + vec3(0.11, 0.105, 0.095), 0.55);
+          scuffedCol += (grainTex - 0.5) * 0.07 * rubGrain;
+          col = mix(col, scuffedCol, clamp(rubRoughness * 0.62 + rubGrain * 0.18, 0.0, 0.78));
+        }
+
+        if (sMask > 0.001) {
+          float anisoGlint1 = D_GGX_Aniso(scratchN, H1, T, B, 0.055, 0.46) * 0.052;
+          float anisoGlint2 = D_GGX_Aniso(scratchN, H2, T, B, 0.065, 0.50) * 0.036;
+          float F_scratch = 0.08 + 0.92 * pow(1.0 - max(dot(scratchN, V), 0.0), 4.0);
+          float scratchFlash = clamp((anisoGlint1 + anisoGlint2) * (0.75 + 1.9 * F_scratch), 0.0, 2.4);
+          vec3 diffTint = mix(vec3(1.0, 0.99, 0.97), spectrum(dot(sTan, H1.xy) * 1.8 + 0.15), 0.18 * sDepth);
+
+          col = mix(col, col * 0.82 + vec3(0.22), sMask * sDepth * 0.18);
+          col += diffTint * (sMask * scratchFlash * (0.68 + 0.75 * sDepth) * max(0.35, uGloss));
+        }
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function createRoundedCardShape(w, h, r) {
+      const s = new THREE.Shape();
+      const x = -w / 2, y = -h / 2;
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y);
+      s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r);
+      s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h);
+      s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r);
+      s.quadraticCurveTo(x, y, x + r, y);
+      return s;
+    }
+
+    function createRoundedCardGeo(w, h, r) {
+      const s = createRoundedCardShape(w, h, r);
+      const geo = new THREE.ShapeGeometry(s, 18);
+      const pos = geo.attributes.position;
+      const uv = new Float32Array(pos.count * 2);
+      for (let i = 0; i < pos.count; i++) {
+        uv[i * 2] = (pos.getX(i) + w / 2) / w;
+        uv[i * 2 + 1] = (pos.getY(i) + h / 2) / h;
+      }
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      return geo;
+    }
+
+    const cardGroup = new THREE.Group();
+    scene.add(cardGroup);
+
+    // Реальный объёмный торец с фаской (как ExtrudeGeometry + cardEdgeMat на основном сайте)
+    const cardCoreGeo = new THREE.ExtrudeGeometry(createRoundedCardShape(2.05, 2.86, 0.13), {
+      depth: 0.016, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3, curveSegments: 18
+    });
+    cardCoreGeo.center();
+    const cardEdgeMat = new THREE.MeshStandardMaterial({
+      color: 0xfde047, metalness: 0.55, roughness: 0.24
+    });
+    cardGroup.add(new THREE.Mesh(cardCoreGeo, cardEdgeMat));
+
+    // Освещение для 3D-кристаллов и объёмных граней поверх карты
+    const ambientLight = new THREE.AmbientLight(0xdbeafe, 0.9);
+    scene.add(ambientLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+    keyLight.position.set(2.4, 3.2, 4.5);
+    scene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x7dd3fc, 1.1);
+    rimLight.position.set(-2.6, -1.8, 3.0);
+    scene.add(rimLight);
+
+    const uniforms = {
+      uBaseTex: { value: cardTextures.houndeye },
+      uBakedScratch: { value: bakeScratchRT.texture },
+      uBakedSurface: { value: bakeSurfaceRT.texture },
+      uHoloMode: { value: 0 },
+      uHoloStrength: { value: 1.0 },
+      uHoloZone: { value: 0.0 },
+      uGoldMat: { value: 0.0 },
+      uChromeMat: { value: 0.0 },
+      uGloss: { value: 1.0 },
+      uTime: { value: 0.0 },
+      uTilt: { value: new THREE.Vector2(0, 0) }
+    };
+
+    const frontMesh = new THREE.Mesh(
+      createRoundedCardGeo(2.05, 2.86, 0.13),
+      new THREE.ShaderMaterial({ uniforms, vertexShader: vert, fragmentShader: frag })
+    );
+    frontMesh.position.z = 0.017;
+    cardGroup.add(frontMesh);
+
+    const backMesh = new THREE.Mesh(
+      createRoundedCardGeo(2.05, 2.86, 0.13),
+      new THREE.MeshBasicMaterial({ color: 0x0b101b, side: THREE.BackSide })
+    );
+    backMesh.position.z = -0.017;
+    cardGroup.add(backMesh);
+
+    // --- 2.5 ДЕТАЛИЗИРОВАННАЯ НОВОГОДНЯЯ 3D-РАМКА ПОВЕРХ КАРТЫ (./ny-frame.png) ---
+    const nyFrameTex = new THREE.TextureLoader().load('./ny-frame.png?v=3');
+    nyFrameTex.anisotropy = 4;
+
+    const nyFrameMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(2.46, 3.42),
+      new THREE.MeshBasicMaterial({
+        map: nyFrameTex,
+        transparent: true,
+        alphaTest: 0.04,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      })
+    );
+    nyFrameMesh.position.z = -0.022;
+    nyFrameMesh.visible = false;
+    cardGroup.add(nyFrameMesh);
+
+    // --- 3. ОБЪЁМ И 6 УНИКАЛЬНЫХ 3D-ЭФФЕКТОВ ЧАСТИЦ ПОВЕРХ КАРТЫ ---
+    function makeStarFlareTex() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const g = c.getContext('2d');
+      const halo = g.createRadialGradient(128, 128, 2, 128, 128, 96);
+      halo.addColorStop(0, 'rgba(255,255,255,1)');
+      halo.addColorStop(0.2, 'rgba(255,248,225,0.68)');
+      halo.addColorStop(0.5, 'rgba(186,230,253,0.18)');
+      halo.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = halo; g.fillRect(0, 0, 256, 256);
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.ellipse(128, 128, 114, 3.0, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.ellipse(128, 128, 3.0, 114, 0, 0, Math.PI * 2); g.fill();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeSoftGlowTex() {
+      const c = document.createElement('canvas');
+      c.width = 128; c.height = 128;
+      const g = c.getContext('2d');
+      const r = g.createRadialGradient(64, 64, 1, 64, 64, 60);
+      r.addColorStop(0, 'rgba(255,255,255,1)');
+      r.addColorStop(0.28, 'rgba(255,255,255,0.65)');
+      r.addColorStop(0.65, 'rgba(255,255,255,0.14)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 128, 128);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeSnowflakeTex() {
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 192;
+      const g = c.getContext('2d');
+      const cx = 96, cy = 96;
+      const glow = g.createRadialGradient(cx, cy, 2, cx, cy, 78);
+      glow.addColorStop(0, 'rgba(255,255,255,0.95)');
+      glow.addColorStop(0.35, 'rgba(186,230,253,0.28)');
+      glow.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = glow; g.fillRect(0, 0, 192, 192);
+      g.save();
+      g.translate(cx, cy);
+      g.strokeStyle = 'rgba(255,255,255,0.96)';
+      g.lineCap = 'round';
+      for (let i = 0; i < 6; i++) {
+        g.save();
+        g.rotate((i * Math.PI) / 3);
+        g.lineWidth = 4.2;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -68); g.stroke();
+        g.lineWidth = 2.8;
+        [28, 48].forEach((d) => {
+          g.beginPath(); g.moveTo(0, -d); g.lineTo(-15, -(d + 13)); g.stroke();
+          g.beginPath(); g.moveTo(0, -d); g.lineTo(15, -(d + 13)); g.stroke();
+        });
+        g.restore();
+      }
+      g.restore();
+      return new THREE.CanvasTexture(c);
+    }
+
+    function makeBokehOrbTex() {
+      const c = document.createElement('canvas');
+      c.width = 192; c.height = 192;
+      const g = c.getContext('2d');
+      const r = g.createRadialGradient(96, 96, 12, 96, 96, 86);
+      r.addColorStop(0, 'rgba(255,255,255,0.34)');
+      r.addColorStop(0.68, 'rgba(255,255,255,0.24)');
+      r.addColorStop(0.84, 'rgba(255,255,255,0.62)');
+      r.addColorStop(0.93, 'rgba(255,255,255,0.16)');
+      r.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = r; g.fillRect(0, 0, 192, 192);
+      return new THREE.CanvasTexture(c);
+    }
+
+    const starFlareTex = makeStarFlareTex();
+    const softGlowTex = makeSoftGlowTex();
+    const snowflakeTex = makeSnowflakeTex();
+    const bokehOrbTex = makeBokehOrbTex();
+
+    const fx3dRoot = new THREE.Group();
+    cardGroup.add(fx3dRoot);
+
+    const fx3dSystems = [];
+
+    // 0: Звёздные блики (как на основном сайте + уголок Pokémon TCG Pocket)
+    {
+      const group = new THREE.Group();
+      const items = [];
+      const cfgs = [
+        { x: 0.90, y: 1.28, z: 0.11, s: 0.72, ph: 0.0, col: 0xffffff, hero: true },
+        { x: -0.96, y: 0.96, z: 0.14, s: 0.44, ph: 0.8, col: 0xfef08a },
+        { x: 1.02, y: 0.62, z: 0.18, s: 0.48, ph: 1.9, col: 0xbae6fd },
+        { x: -0.92, y: -0.82, z: 0.12, s: 0.40, ph: 2.7, col: 0xf0abfc },
+        { x: 0.96, y: -0.74, z: 0.16, s: 0.46, ph: 3.6, col: 0xfef08a },
+        { x: -1.06, y: 0.10, z: 0.22, s: 0.36, ph: 4.5, col: 0xbae6fd },
+        { x: 1.08, y: -0.08, z: 0.20, s: 0.38, ph: 5.2, col: 0xffffff },
+        { x: -0.52, y: 1.44, z: 0.15, s: 0.42, ph: 1.3, col: 0xfef08a },
+        { x: 0.48, y: -1.42, z: 0.15, s: 0.42, ph: 3.1, col: 0x7dd3fc },
+        { x: -0.18, y: 0.56, z: 0.10, s: 0.28, ph: 2.2, col: 0xffffff }
+      ];
+      cfgs.forEach((cfg) => {
+        const mat = new THREE.SpriteMaterial({
+          map: starFlareTex, color: cfg.col, transparent: true, opacity: 0.8,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.position.set(cfg.x, cfg.y, cfg.z);
+        sp.scale.set(cfg.s, cfg.s, 1);
+        group.add(sp);
+        items.push({ sp, mat, cfg });
+      });
+      fx3dRoot.add(group);
+      fx3dSystems.push({
+        group,
+        update(t, rotX, rotY, strength) {
+          const tiltEnergy = Math.min(1, (Math.abs(rotX) + Math.abs(rotY)) * 1.4);
+          items.forEach(({ sp, mat, cfg }) => {
+            const wave = 0.5 + 0.5 * Math.sin(t * 2.1 + cfg.ph + rotY * 2.8);
+            const op = (cfg.hero ? (0.42 + 0.58 * wave) : (0.18 + 0.72 * Math.pow(wave, 2.0))) * (0.65 + 0.45 * tiltEnergy);
+            mat.opacity = Math.min(1, op * strength);
+            const sc = cfg.s * (0.82 + 0.34 * wave);
+            sp.scale.set(sc, sc, 1);
+            sp.position.y = cfg.y + Math.sin(t * 1.2 + cfg.ph) * 0.035;
+          });
+        }
+      });
+    }
+
+    // 1: 3D Снегопад (3 глубинных плана с параллаксом снежного шара)
+    {
+      const group = new THREE.Group();
+      const flakes = [];
+      for (let i = 0; i < 28; i++) {
+        const isCrystal = i % 3 === 0;
+        const depthLayer = i % 3;
+        const z = 0.07 + depthLayer * 0.10 + (i % 5) * 0.012;
+        const mat = new THREE.SpriteMaterial({
+          map: isCrystal ? snowflakeTex : softGlowTex,
+          color: isCrystal ? 0xe0f2fe : 0xffffff,
+          transparent: true, opacity: 0.75,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        const baseX = ((i * 0.37) % 1) * 2.5 - 1.25;
+        const startY = ((i * 0.61) % 1) * 3.3 - 1.65;
+        const size = isCrystal ? (0.14 + depthLayer * 0.05) : (0.055 + depthLayer * 0.025);
+        sp.position.set(baseX, startY, z);
+        sp.scale.set(size, size, 1);
+        group.add(sp);
+        flakes.push({ sp, mat, baseX, startY, z, size, speed: 0.18 + (i % 4) * 0.07, sway: 0.08 + (i % 3) * 0.05, ph: i * 1.13, isCrystal });
+      }
+      fx3dRoot.add(group);
+      fx3dSystems.push({
+        group,
+        update(t, rotX, rotY, strength) {
+          flakes.forEach((f) => {
+            const rawY = f.startY - t * f.speed;
+            const y = ((((rawY + 1.65) % 3.3) + 3.3) % 3.3) - 1.65;
+            const edgeFade = Math.min(1, (1.65 - Math.abs(y)) * 2.2);
+            f.sp.position.y = y;
+            f.sp.position.x = f.baseX + Math.sin(t * 1.1 + f.ph) * f.sway;
+            if (f.isCrystal) f.mat.rotation = t * 0.5 + f.ph;
+            const twinkle = 0.7 + 0.3 * Math.sin(t * 2.6 + f.ph);
+            f.mat.opacity = Math.min(1, edgeFade * twinkle * (f.isCrystal ? 0.85 : 0.68) * strength);
+          });
+        }
+      });
+    }
+
+    // 2: Ледяные кристаллы (реальные 3D-огранённые кристаллы по контуру карты)
+    {
+      const group = new THREE.Group();
+      const shardGeo = new THREE.OctahedronGeometry(0.082, 0);
+      shardGeo.scale(0.58, 1.55, 0.58);
+      const shards = [];
+      const positions = [
+        [-1.08, 1.12, 0.12, 1.05], [1.08, 1.02, 0.16, 1.15],
+        [-1.14, 0.36, 0.20, 0.85], [1.14, 0.24, 0.14, 0.90],
+        [-1.10, -0.46, 0.15, 0.95], [1.10, -0.58, 0.22, 1.05],
+        [-0.86, -1.32, 0.14, 0.88], [0.88, -1.28, 0.18, 0.95],
+        [-0.42, 1.48, 0.16, 0.82], [0.52, 1.46, 0.12, 0.78]
+      ];
+      positions.forEach(([x, y, z, sc], i) => {
+        const mat = new THREE.MeshPhongMaterial({
+          color: i % 2 === 0 ? 0xe0f2fe : 0xbae6fd,
+          emissive: 0x38bdf8,
+          emissiveIntensity: 0.38,
+          specular: 0xffffff,
+          shininess: 160,
+          transparent: true,
+          opacity: 0.86,
+          flatShading: true
+        });
+        const mesh = new THREE.Mesh(shardGeo, mat);
+        mesh.position.set(x, y, z);
+        mesh.scale.setScalar(sc);
+        mesh.rotation.set(i * 0.5, i * 0.8, (i % 2 === 0 ? -0.35 : 0.35));
+        group.add(mesh);
+
+        const glowMat = new THREE.SpriteMaterial({
+          map: softGlowTex, color: 0x7dd3fc, transparent: true, opacity: 0.42,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const glow = new THREE.Sprite(glowMat);
+        glow.position.set(x, y, z - 0.02);
+        glow.scale.set(0.32 * sc, 0.32 * sc, 1);
+        group.add(glow);
+
+        shards.push({ mesh, mat, glow, glowMat, x, y, z, sc, ph: i * 0.92 });
+      });
+      fx3dRoot.add(group);
+      fx3dSystems.push({
+        group,
+        update(t, rotX, rotY, strength) {
+          shards.forEach((s) => {
+            const bob = Math.sin(t * 1.4 + s.ph) * 0.055;
+            s.mesh.position.y = s.y + bob;
+            s.glow.position.y = s.y + bob;
+            s.mesh.rotation.y = t * 0.9 + s.ph + rotY * 1.8;
+            s.mesh.rotation.x = Math.sin(t * 0.7 + s.ph) * 0.35 + rotX * 0.8;
+            s.mat.opacity = Math.min(0.95, 0.82 * strength);
+            s.mat.emissiveIntensity = (0.32 + 0.25 * Math.sin(t * 2.2 + s.ph)) * strength;
+            s.glowMat.opacity = Math.min(0.85, (0.30 + 0.22 * Math.sin(t * 2.0 + s.ph)) * strength);
+          });
+        }
+      });
+    }
+
+    // 3: Искры шампанского (восходящие тёплые новогодние золотые искорки)
+    {
+      const group = new THREE.Group();
+      const embers = [];
+      for (let i = 0; i < 26; i++) {
+        const warmCol = i % 3 === 0 ? 0xfef08a : (i % 3 === 1 ? 0xfbbf24 : 0xfed7aa);
+        const mat = new THREE.SpriteMaterial({
+          map: i % 4 === 0 ? starFlareTex : softGlowTex,
+          color: warmCol, transparent: true, opacity: 0.8,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        const baseX = ((i * 0.43) % 1) * 2.4 - 1.2;
+        const startY = ((i * 0.71) % 1) * 3.2 - 1.6;
+        const z = 0.07 + (i % 4) * 0.055;
+        const size = i % 4 === 0 ? 0.19 : (0.06 + (i % 3) * 0.032);
+        sp.position.set(baseX, startY, z);
+        sp.scale.set(size, size, 1);
+        group.add(sp);
+        embers.push({ sp, mat, baseX, startY, z, size, speed: 0.22 + (i % 5) * 0.06, ph: i * 1.27 });
+      }
+      fx3dRoot.add(group);
+      fx3dSystems.push({
+        group,
+        update(t, rotX, rotY, strength) {
+          embers.forEach((e) => {
+            const rawY = e.startY + t * e.speed;
+            const y = ((((rawY + 1.6) % 3.2) + 3.2) % 3.2) - 1.6;
+            const fade = Math.min(1, (1.6 - Math.abs(y)) * 2.0);
+            const sparkle = 0.45 + 0.55 * Math.pow(0.5 + 0.5 * Math.sin(t * 4.2 + e.ph), 2.0);
+            e.sp.position.y = y;
+            e.sp.position.x = e.baseX + Math.sin(t * 1.6 + e.ph) * 0.08;
+            e.mat.opacity = Math.min(1, fade * sparkle * 0.92 * strength);
+            const sc = e.size * (0.75 + 0.45 * sparkle);
+            e.sp.scale.set(sc, sc, 1);
+          });
+        }
+      });
+    }
+
+    // 4: Огни гирлянды (мягкое переднеплановое 3D-боке с сильным параллаксом)
+    {
+      const group = new THREE.Group();
+      const orbs = [];
+      const palette = [0xfde68a, 0xfbbf24, 0xfb7185, 0x7dd3fc, 0xfef08a, 0xf59e0b];
+      const cfgs = [
+        [-1.12, 1.18, 0.24, 0.52], [1.16, 1.05, 0.28, 0.60],
+        [-1.18, 0.22, 0.20, 0.44], [1.12, -0.18, 0.26, 0.54],
+        [-1.02, -1.06, 0.28, 0.58], [1.06, -1.16, 0.22, 0.48],
+        [-0.38, 1.50, 0.30, 0.50], [0.56, 1.46, 0.18, 0.40],
+        [-0.48, -1.48, 0.20, 0.42], [0.42, -1.44, 0.28, 0.52],
+        [-0.78, 0.62, 0.16, 0.34], [0.82, -0.68, 0.16, 0.36]
+      ];
+      cfgs.forEach(([x, y, z, s], i) => {
+        const mat = new THREE.SpriteMaterial({
+          map: bokehOrbTex, color: palette[i % palette.length],
+          transparent: true, opacity: 0.48,
+          blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        const sp = new THREE.Sprite(mat);
+        sp.position.set(x, y, z);
+        sp.scale.set(s, s, 1);
+        group.add(sp);
+        orbs.push({ sp, mat, x, y, z, s, ph: i * 0.85 });
+      });
+      fx3dRoot.add(group);
+      fx3dSystems.push({
+        group,
+        update(t, rotX, rotY, strength) {
+          orbs.forEach((o) => {
+            const pulse = 0.6 + 0.4 * Math.sin(t * 1.5 + o.ph);
+            o.sp.position.x = o.x + Math.sin(t * 0.6 + o.ph) * 0.06;
+            o.sp.position.y = o.y + Math.cos(t * 0.7 + o.ph) * 0.06;
+            o.mat.opacity = Math.min(0.9, (0.34 + 0.34 * pulse) * strength);
+            const sc = o.s * (0.92 + 0.16 * pulse);
+            o.sp.scale.set(sc, sc, 1);
+          });
+        }
+      });
+    }
+
+    // 5: Призма-осколки (3D-голографические орбитальные кольца + радужные ромбы)
+    {
+      const group = new THREE.Group();
+      const ringMat1 = new THREE.MeshBasicMaterial({
+        color: 0x7dd3fc, transparent: true, opacity: 0.38,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      });
+      const ring1 = new THREE.Mesh(new THREE.RingGeometry(1.48, 1.515, 72), ringMat1);
+      ring1.position.z = 0.05;
+      ring1.rotation.set(0.32, -0.22, 0.18);
+      group.add(ring1);
+
+      const ringMat2 = new THREE.MeshBasicMaterial({
+        color: 0xe879f9, transparent: true, opacity: 0.30,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+      });
+      const ring2 = new THREE.Mesh(new THREE.RingGeometry(1.62, 1.648, 72), ringMat2);
+      ring2.position.z = 0.09;
+      ring2.rotation.set(-0.28, 0.25, -0.22);
+      group.add(ring2);
+
+      const diamondGeo = new THREE.OctahedronGeometry(0.068, 0);
+      diamondGeo.scale(0.85, 1.25, 0.42);
+      const diamonds = [];
+      for (let i = 0; i < 10; i++) {
+        const ang = (i / 10) * Math.PI * 2;
+        const mat = new THREE.MeshPhongMaterial({
+          color: 0xffffff, emissive: 0xa855f7, emissiveIntensity: 0.55,
+          specular: 0xffffff, shininess: 180, transparent: true, opacity: 0.88, flatShading: true
+        });
+        const mesh = new THREE.Mesh(diamondGeo, mat);
+        const rx = 1.22 + (i % 2) * 0.16;
+        const ry = 1.56 + (i % 3) * 0.08;
+        const z = 0.10 + (i % 3) * 0.05;
+        mesh.position.set(Math.cos(ang) * rx, Math.sin(ang) * ry, z);
+        group.add(mesh);
+        diamonds.push({ mesh, mat, ang, rx, ry, z, ph: i * 0.72 });
+      }
+      fx3dRoot.add(group);
+      const tmpCol = new THREE.Color();
+      fx3dSystems.push({
+        group,
+        update(t, rotX, rotY, strength) {
+          ring1.rotation.z = t * 0.25 + rotY * 0.8;
+          ring2.rotation.z = -t * 0.20 - rotX * 0.8;
+          tmpCol.setHSL((0.55 + t * 0.05 + rotY * 0.25) % 1, 0.9, 0.68);
+          ringMat1.color.copy(tmpCol);
+          ringMat1.opacity = Math.min(0.75, 0.36 * strength);
+          tmpCol.setHSL((0.82 + t * 0.05 - rotY * 0.25 + 1) % 1, 0.88, 0.70);
+          ringMat2.color.copy(tmpCol);
+          ringMat2.opacity = Math.min(0.68, 0.28 * strength);
+          diamonds.forEach((d) => {
+            const a = d.ang + t * 0.22;
+            d.mesh.position.set(Math.cos(a) * d.rx, Math.sin(a) * d.ry, d.z + Math.sin(t * 1.5 + d.ph) * 0.04);
+            d.mesh.rotation.y = t * 1.4 + d.ph;
+            d.mesh.rotation.x = t * 0.8 + d.ph;
+            const hue = (0.5 + 0.5 * Math.sin(t * 0.6 + d.ph + rotY * 1.6)) * 0.45 + 0.48;
+            d.mat.emissive.setHSL(hue % 1, 0.92, 0.58);
+            d.mat.opacity = Math.min(0.95, 0.84 * strength);
+          });
+        }
+      });
+    }
+
+    let fx3dMode = 0;
+    let fx3dStrength = 1.0;
+    function syncFx3dVisibility() {
+      fx3dSystems.forEach((sys, idx) => {
+        sys.group.visible = idx === fx3dMode;
+      });
+    }
+    syncFx3dVisibility();
+
+    // Центрируем карту с учётом видимой боковой панели на десктопе
+    const sidebar = document.getElementById('sidebar');
+    const panelToggleBtn = document.getElementById('panel-toggle-btn');
+    let panelOpen = true;
+
+    function updateCardOffset() {
+      if (window.innerWidth > 760 && panelOpen) {
+        cardGroup.position.x = -0.45;
+      } else {
+        cardGroup.position.x = 0;
+      }
+    }
+
+    panelToggleBtn.addEventListener('click', () => {
+      panelOpen = !panelOpen;
+      sidebar.classList.toggle('is-hidden', !panelOpen);
+      panelToggleBtn.textContent = panelOpen ? 'Скрыть панель' : 'Панель';
+      updateCardOffset();
+    });
+
+    // Управление выбором карты + загрузка своего фото (кнопка / Drag&Drop / Ctrl+V)
+    const cardSelectEl = document.getElementById('card-select');
+    const customFieldsEl = document.getElementById('custom-fields');
+    const customMetaInputs = document.getElementById('custom-meta-inputs');
+    const customFileInput = document.getElementById('custom-file-input');
+    const dropOverlay = document.getElementById('drop-overlay');
+
+    function syncCardEdgeColor(cardId) {
+      if (uniforms.uGoldMat.value > 0.5) {
+        cardEdgeMat.color.set(0xfde047);
+        cardEdgeMat.metalness = 0.90;
+        cardEdgeMat.roughness = 0.14;
+        return;
+      }
+      if (uniforms.uChromeMat.value > 0.5) {
+        cardEdgeMat.color.set(0xe2e8f0);
+        cardEdgeMat.metalness = 0.95;
+        cardEdgeMat.roughness = 0.08;
+        return;
+      }
+      cardEdgeMat.metalness = 0.55;
+      cardEdgeMat.roughness = 0.24;
+      if (nyFrameMesh.visible) {
+        cardEdgeMat.color.set(0xdc2626);
+        return;
+      }
+      if (cardId === 'custom') {
+        const r = document.getElementById('custom-rarity-in').value;
+        const colMap = { common: 0xcbd5e1, rare: 0x38bdf8, epic: 0xc084fc, legendary: 0xfde047 };
+        cardEdgeMat.color.set(colMap[r] || 0xc084fc);
+      } else if (CARDS[cardId]) {
+        cardEdgeMat.color.set(CARDS[cardId].color);
+      } else {
+        cardEdgeMat.color.set(0xcbd5e1);
+      }
+    }
+
+    function activateCustomCard() {
+      cardSelectEl.value = 'custom';
+      customFieldsEl.classList.add('open');
+      uniforms.uBaseTex.value = cardTextures.custom;
+      syncCardEdgeColor('custom');
+    }
+
+    function loadCustomFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        customImg = img;
+        redrawCustomCard();
+        activateCustomCard();
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    }
+
+    cardSelectEl.addEventListener('change', (e) => {
+      const val = e.target.value;
+      customFieldsEl.classList.toggle('open', val === 'custom');
+      uniforms.uBaseTex.value = cardTextures[val] || cardTextures.houndeye;
+      syncCardEdgeColor(val);
+    });
+
+    document.getElementById('upload-card-btn').addEventListener('click', () => customFileInput.click());
+    customFileInput.addEventListener('change', (e) => {
+      if (e.target.files?.[0]) loadCustomFile(e.target.files[0]);
+      customFileInput.value = '';
+    });
+
+    document.getElementById('custom-mode-pills').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cmode]');
+      if (!btn) return;
+      customDisplayMode = btn.dataset.cmode;
+      customMetaInputs.style.display = customDisplayMode === 'frame' ? 'flex' : 'none';
+      document.querySelectorAll('[data-cmode]').forEach((b) => b.classList.toggle('active', b === btn));
+      redrawCustomCard();
+    });
+
+    ['custom-name-in', 'custom-power-in', 'custom-rarity-in', 'custom-move-in', 'custom-desc-in', 'custom-joke-in'].forEach((id) => {
+      const handler = () => { redrawCustomCard(); if (cardSelectEl.value === 'custom') syncCardEdgeColor('custom'); };
+      document.getElementById(id).addEventListener('input', handler);
+      document.getElementById(id).addEventListener('change', handler);
+    });
+
+    window.addEventListener('dragover', (e) => { e.preventDefault(); dropOverlay.classList.add('show'); });
+    window.addEventListener('dragleave', (e) => { if (e.relatedTarget === null) dropOverlay.classList.remove('show'); });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropOverlay.classList.remove('show');
+      if (e.dataTransfer?.files?.[0]) loadCustomFile(e.dataTransfer.files[0]);
+    });
+    window.addEventListener('paste', (e) => {
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+      if (item) loadCustomFile(item.getAsFile());
+    });
+
+    const holoPills = document.getElementById('holo-pills');
+    const holoTag = document.getElementById('holo-active-tag');
+    holoPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-holo]');
+      if (!btn) return;
+      const mode = Number(btn.dataset.holo);
+      uniforms.uHoloMode.value = mode;
+      holoTag.textContent = mode < 0 ? 'Выкл' : btn.textContent;
+      holoPills.querySelectorAll('[data-holo]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+
+    const holoValEl = document.getElementById('holo-val');
+    document.getElementById('holo-strength').addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      uniforms.uHoloStrength.value = v;
+      holoValEl.textContent = `${Math.round(v * 100)}%`;
+    });
+
+    const holoZonePills = document.getElementById('holo-zone-pills');
+    holoZonePills.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-hzone]');
+      if (!btn) return;
+      uniforms.uHoloZone.value = Number(btn.dataset.hzone);
+      holoZonePills.querySelectorAll('[data-hzone]').forEach((b) => b.classList.toggle('active', b === btn));
+    });
+
+    const toggleNyFrameBtn = document.getElementById('toggle-ny-frame');
+    const toggleGoldMatBtn = document.getElementById('toggle-gold-mat');
+    const toggleChromeMatBtn = document.getElementById('toggle-chrome-mat');
+    const matActiveTag = document.getElementById('mat-active-tag');
+    function syncFrameMatUI() {
+      const ny = nyFrameMesh.visible;
+      const gold = uniforms.uGoldMat.value > 0.5;
+      const chrome = uniforms.uChromeMat.value > 0.5;
+      toggleNyFrameBtn.classList.toggle('active', ny);
+      toggleGoldMatBtn.classList.toggle('active', gold);
+      toggleChromeMatBtn.classList.toggle('active', chrome);
+      const matName = gold ? 'Золото' : (chrome ? 'Серебро' : '');
+      if (ny && matName) matActiveTag.textContent = `НГ + ${matName}`;
+      else if (ny) matActiveTag.textContent = 'НГ-рамка';
+      else if (matName) matActiveTag.textContent = matName;
+      else matActiveTag.textContent = 'Стандарт';
+      syncCardEdgeColor(cardSelectEl.value);
+    }
+    toggleNyFrameBtn.addEventListener('click', () => {
+      nyFrameMesh.visible = !nyFrameMesh.visible;
+      syncFrameMatUI();
+    });
+    toggleGoldMatBtn.addEventListener('click', () => {
+      uniforms.uGoldMat.value = uniforms.uGoldMat.value > 0.5 ? 0.0 : 1.0;
+      if (uniforms.uGoldMat.value > 0.5) uniforms.uChromeMat.value = 0.0;
+      syncFrameMatUI();
+    });
+    toggleChromeMatBtn.addEventListener('click', () => {
+      uniforms.uChromeMat.value = uniforms.uChromeMat.value > 0.5 ? 0.0 : 1.0;
+      if (uniforms.uChromeMat.value > 0.5) uniforms.uGoldMat.value = 0.0;
+      syncFrameMatUI();
+    });
+
+    const fx3dPills = document.getElementById('fx3d-pills');
+    const fx3dTag = document.getElementById('fx3d-active-tag');
+    fx3dPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-fx3d]');
+      if (!btn) return;
+      fx3dMode = Number(btn.dataset.fx3d);
+      fx3dTag.textContent = fx3dMode < 0 ? 'Выкл' : btn.textContent.replace(/^[^\s]+\s+/, '');
+      fx3dPills.querySelectorAll('[data-fx3d]').forEach((b) => b.classList.toggle('active', b === btn));
+      syncFx3dVisibility();
+    });
+
+    const fx3dValEl = document.getElementById('fx3d-val');
+    document.getElementById('fx3d-strength').addEventListener('input', (e) => {
+      fx3dStrength = Number(e.target.value);
+      fx3dValEl.textContent = `${Math.round(fx3dStrength * 100)}%`;
+    });
+
+    const wearPills = document.getElementById('wear-pills');
+    const wearValEl = document.getElementById('wear-val');
+    const floatValEl = document.getElementById('float-val');
+    function syncWear() {
+      const m = bakeUniforms.uMode.value;
+      const amt = bakeUniforms.uAmount.value;
+      wearValEl.textContent = m < 0 ? '0%' : `${Math.round(amt * 100)}%`;
+      floatValEl.textContent = amt.toFixed(2);
+      bakeWearMaps();
+    }
+
+    wearPills.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-wear]');
+      if (!btn) return;
+      bakeUniforms.uMode.value = Number(btn.dataset.wear);
+      wearPills.querySelectorAll('[data-wear]').forEach((b) => b.classList.toggle('active', b === btn));
+      syncWear();
+    });
+
+    document.getElementById('wear-amount').addEventListener('input', (e) => {
+      bakeUniforms.uAmount.value = Number(e.target.value);
+      if (bakeUniforms.uMode.value < 0 && bakeUniforms.uAmount.value > 0) {
+        bakeUniforms.uMode.value = 0;
+        wearPills.querySelectorAll('[data-wear]').forEach((b) => b.classList.toggle('active', Number(b.dataset.wear) === 0));
+      }
+      syncWear();
+    });
+
+    document.getElementById('reroll-seed-btn').addEventListener('click', () => {
+      bakeUniforms.uSeed.value = Math.round((Math.random() * 900 + 10) * 10) / 10;
+      syncWear();
+    });
+
+    const glossValEl = document.getElementById('gloss-val');
+    const glossSliderEl = document.getElementById('gloss-strength');
+    glossSliderEl.addEventListener('input', (e) => {
+      const v = Number(e.target.value);
+      uniforms.uGloss.value = v;
+      glossValEl.textContent = `${Math.round(v * 100)}%`;
+    });
+
+    // --- 4. МЕХАНИКА СБОРКИ И СОХРАНЕНИЯ В БУДУЩИЕ ПАКЕТИКИ ---
+    const PACKS_STORAGE_KEY = 'holo_lab_future_packs_v1';
+    const packSelectEl = document.getElementById('pack-select');
+    const packCountTagEl = document.getElementById('pack-count-tag');
+    const packCardsGridEl = document.getElementById('pack-cards-grid');
+    const packStatusMsgEl = document.getElementById('pack-status-msg');
+    const holoStrengthSliderEl = document.getElementById('holo-strength');
+    const fx3dStrengthSliderEl = document.getElementById('fx3d-strength');
+    const wearAmountSliderEl = document.getElementById('wear-amount');
+    const importPackInputEl = document.getElementById('import-pack-input');
+
+    let activeSavedCardId = null;
+
+    function loadPacksState() {
+      try {
+        const raw = localStorage.getItem(PACKS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.packs) && parsed.packs.length) {
+            return parsed;
+          }
+        }
+      } catch (e) {}
+      return {
+        activePackId: 'pack_1',
+        packs: [{ id: 'pack_1', name: 'Пак · Новая серия', cards: [] }]
+      };
+    }
+
+    let packsState = loadPacksState();
+
+    function persistPacksState(msg) {
+      try {
+        localStorage.setItem(PACKS_STORAGE_KEY, JSON.stringify(packsState));
+        if (msg) packStatusMsgEl.textContent = msg;
+      } catch (err) {
+        packStatusMsgEl.textContent = 'Память браузера заполнена — скачай .json и очисти старые карты';
+      }
+    }
+
+    function getActivePack() {
+      return packsState.packs.find((p) => p.id === packsState.activePackId) || packsState.packs[0];
+    }
+
+    function makeCardThumb(tex) {
+      const c = document.createElement('canvas');
+      c.width = 140; c.height = 196;
+      const g = c.getContext('2d');
+      g.fillStyle = '#090d16';
+      g.fillRect(0, 0, 140, 196);
+      const src = tex?.image;
+      if (src) {
+        try { g.drawImage(src, 0, 0, 140, 196); } catch (e) {}
+      }
+      return c.toDataURL('image/jpeg', 0.76);
+    }
+
+    function serializeCustomArt() {
+      if (!customImg) return null;
+      const c = document.createElement('canvas');
+      const maxW = 630, maxH = 880;
+      const sc = Math.min(1, maxW / customImg.width, maxH / customImg.height);
+      c.width = Math.max(1, Math.round(customImg.width * sc));
+      c.height = Math.max(1, Math.round(customImg.height * sc));
+      c.getContext('2d').drawImage(customImg, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.84);
+    }
+
+    function captureCurrentCardRecipe() {
+      const cardKey = cardSelectEl.value;
+      const preset = CARDS[cardKey];
+      const name = cardKey === 'custom'
+        ? (document.getElementById('custom-name-in').value.trim() || 'Новая карта')
+        : (preset ? preset.name : 'Тёмная болванка');
+      const power = cardKey === 'custom'
+        ? (document.getElementById('custom-power-in').value.trim() || 'СИЛА 250')
+        : (preset ? preset.power : '');
+      const rarity = cardKey === 'custom'
+        ? document.getElementById('custom-rarity-in').value
+        : (preset ? (preset.rarity.includes('ЛЕГ') ? 'legendary' : (preset.rarity.includes('ЭП') ? 'epic' : 'common')) : 'common');
+      const move = cardKey === 'custom'
+        ? document.getElementById('custom-move-in').value.trim()
+        : (preset ? preset.move : '');
+      const desc = cardKey === 'custom'
+        ? document.getElementById('custom-desc-in').value.trim()
+        : (preset ? preset.desc : '');
+      const joke = cardKey === 'custom'
+        ? document.getElementById('custom-joke-in').value.trim()
+        : '';
+
+      const material = uniforms.uGoldMat.value > 0.5 ? 'gold' : (uniforms.uChromeMat.value > 0.5 ? 'silver' : 'standard');
+      return {
+        id: 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        savedAt: new Date().toISOString(),
+        cardKey,
+        name,
+        power,
+        rarity,
+        move,
+        desc,
+        joke,
+        customMode: customDisplayMode,
+        customImageData: cardKey === 'custom' ? serializeCustomArt() : null,
+        thumb: makeCardThumb(uniforms.uBaseTex.value),
+        effects: {
+          holoMode: uniforms.uHoloMode.value,
+          holoName: holoTag.textContent,
+          holoStrength: uniforms.uHoloStrength.value,
+          holoZone: uniforms.uHoloZone.value,
+          nyFrame: nyFrameMesh.visible,
+          material,
+          fx3dMode,
+          fx3dStrength,
+          wearMode: bakeUniforms.uMode.value,
+          wearAmount: bakeUniforms.uAmount.value,
+          wearSeed: bakeUniforms.uSeed.value,
+          gloss: uniforms.uGloss.value
+        }
+      };
+    }
+
+    function applyCardRecipe(item) {
+      if (!item) return;
+      activeSavedCardId = item.id;
+
+      // 1. Карта и метаданные
+      cardSelectEl.value = item.cardKey || 'houndeye';
+      customFieldsEl.classList.toggle('open', cardSelectEl.value === 'custom');
+      if (item.cardKey === 'custom') {
+        customDisplayMode = item.customMode || 'full';
+        customMetaInputs.style.display = customDisplayMode === 'frame' ? 'flex' : 'none';
+        document.querySelectorAll('[data-cmode]').forEach((b) => b.classList.toggle('active', b.dataset.cmode === customDisplayMode));
+        document.getElementById('custom-name-in').value = item.name || 'Новая карта';
+        document.getElementById('custom-power-in').value = item.power || 'СИЛА 250';
+        document.getElementById('custom-rarity-in').value = item.rarity || 'epic';
+        document.getElementById('custom-move-in').value = item.move || '';
+        document.getElementById('custom-desc-in').value = item.desc || '';
+        document.getElementById('custom-joke-in').value = item.joke || '';
+        if (item.customImageData) {
+          const img = new Image();
+          img.onload = () => { customImg = img; redrawCustomCard(); };
+          img.src = item.customImageData;
+        } else {
+          customImg = null;
+          redrawCustomCard();
+        }
+        uniforms.uBaseTex.value = cardTextures.custom;
+      } else {
+        uniforms.uBaseTex.value = cardTextures[item.cardKey] || cardTextures.houndeye;
+      }
+
+      // 2. Эффекты
+      const fx = item.effects || {};
+      const hMode = typeof fx.holoMode === 'number' ? fx.holoMode : 0;
+      uniforms.uHoloMode.value = hMode;
+      holoPills.querySelectorAll('[data-holo]').forEach((b) => {
+        const active = Number(b.dataset.holo) === hMode;
+        b.classList.toggle('active', active);
+        if (active) holoTag.textContent = hMode < 0 ? 'Выкл' : b.textContent;
+      });
+
+      const hStr = typeof fx.holoStrength === 'number' ? fx.holoStrength : 1.0;
+      uniforms.uHoloStrength.value = hStr;
+      holoStrengthSliderEl.value = hStr;
+      holoValEl.textContent = `${Math.round(hStr * 100)}%`;
+
+      const hZone = typeof fx.holoZone === 'number' ? fx.holoZone : 0;
+      uniforms.uHoloZone.value = hZone;
+      holoZonePills.querySelectorAll('[data-hzone]').forEach((b) => b.classList.toggle('active', Number(b.dataset.hzone) === hZone));
+
+      nyFrameMesh.visible = Boolean(fx.nyFrame);
+      uniforms.uGoldMat.value = fx.material === 'gold' ? 1.0 : 0.0;
+      uniforms.uChromeMat.value = fx.material === 'silver' ? 1.0 : 0.0;
+      syncFrameMatUI();
+
+      fx3dMode = typeof fx.fx3dMode === 'number' ? fx.fx3dMode : 0;
+      fx3dPills.querySelectorAll('[data-fx3d]').forEach((b) => {
+        const active = Number(b.dataset.fx3d) === fx3dMode;
+        b.classList.toggle('active', active);
+        if (active) fx3dTag.textContent = fx3dMode < 0 ? 'Выкл' : b.textContent.replace(/^[^\s]+\s+/, '');
+      });
+      syncFx3dVisibility();
+
+      fx3dStrength = typeof fx.fx3dStrength === 'number' ? fx.fx3dStrength : 1.0;
+      fx3dStrengthSliderEl.value = fx3dStrength;
+      fx3dValEl.textContent = `${Math.round(fx3dStrength * 100)}%`;
+
+      bakeUniforms.uMode.value = typeof fx.wearMode === 'number' ? fx.wearMode : -1;
+      bakeUniforms.uAmount.value = typeof fx.wearAmount === 'number' ? fx.wearAmount : 0.6;
+      bakeUniforms.uSeed.value = typeof fx.wearSeed === 'number' ? fx.wearSeed : 42.0;
+      wearAmountSliderEl.value = bakeUniforms.uAmount.value;
+      wearPills.querySelectorAll('[data-wear]').forEach((b) => b.classList.toggle('active', Number(b.dataset.wear) === bakeUniforms.uMode.value));
+      syncWear();
+
+      const gloss = typeof fx.gloss === 'number' ? fx.gloss : 1.0;
+      uniforms.uGloss.value = gloss;
+      glossSliderEl.value = gloss;
+      glossValEl.textContent = `${Math.round(gloss * 100)}%`;
+
+      renderPackUI();
+      packStatusMsgEl.textContent = `Загружена карта «${item.name}»`;
+    }
+
+    function renderPackUI() {
+      const activePack = getActivePack();
+      packSelectEl.innerHTML = '';
+      packsState.packs.forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = `${p.name} (${p.cards.length})`;
+        if (p.id === activePack.id) opt.selected = true;
+        packSelectEl.appendChild(opt);
+      });
+
+      const n = activePack.cards.length;
+      packCountTagEl.textContent = `${n} ${n === 1 ? 'карта' : (n >= 2 && n <= 4 ? 'карты' : 'карт')}`;
+
+      packCardsGridEl.innerHTML = '';
+      if (!n) {
+        const empty = document.createElement('div');
+        empty.className = 'pack-empty';
+        empty.textContent = 'В этом пакетике пока пусто. Настрой карту выше и нажми «Сохранить карту в пак».';
+        packCardsGridEl.appendChild(empty);
+        return;
+      }
+
+      activePack.cards.forEach((card) => {
+        const tile = document.createElement('div');
+        tile.className = 'pack-card-tile' + (card.id === activeSavedCardId ? ' active' : '');
+        tile.title = 'Нажми, чтобы открыть карту на 3D-сцене';
+
+        const img = document.createElement('img');
+        img.className = 'pack-card-thumb';
+        img.src = card.thumb || '';
+        img.alt = card.name || 'Карта';
+
+        const titleEl = document.createElement('div');
+        titleEl.className = 'pack-card-name';
+        titleEl.textContent = card.name || 'Без названия';
+
+        const fx = card.effects || {};
+        const tags = [];
+        if (fx.material === 'gold') tags.push('Золото');
+        else if (fx.material === 'silver') tags.push('Серебро');
+        if (fx.nyFrame) tags.push('НГ');
+        if (typeof fx.holoMode === 'number' && fx.holoMode >= 0 && fx.holoName) tags.push(fx.holoName.replace(/^[^\wА-Яа-яЁё]+/, ''));
+
+        const metaEl = document.createElement('div');
+        metaEl.className = 'pack-card-meta';
+        metaEl.textContent = tags.length ? tags.join(' · ') : (card.power || 'Обычная');
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'pack-card-del';
+        delBtn.title = 'Удалить из пака';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          activePack.cards = activePack.cards.filter((c) => c.id !== card.id);
+          if (activeSavedCardId === card.id) activeSavedCardId = null;
+          persistPacksState(`Удалено из пака «${activePack.name}»`);
+          renderPackUI();
+        });
+
+        tile.addEventListener('click', () => applyCardRecipe(card));
+        tile.append(img, titleEl, metaEl, delBtn);
+        packCardsGridEl.appendChild(tile);
+      });
+    }
+
+    packSelectEl.addEventListener('change', () => {
+      packsState.activePackId = packSelectEl.value;
+      activeSavedCardId = null;
+      persistPacksState();
+      renderPackUI();
+    });
+
+    document.getElementById('new-pack-btn').addEventListener('click', () => {
+      const idx = packsState.packs.length + 1;
+      const name = window.prompt('Название нового пакетика:', `Пак · Серия ${String(idx + 2).padStart(2, '0')}`);
+      if (!name || !name.trim()) return;
+      const id = 'pack_' + Date.now();
+      packsState.packs.push({ id, name: name.trim(), cards: [] });
+      packsState.activePackId = id;
+      activeSavedCardId = null;
+      persistPacksState(`Создан пак «${name.trim()}»`);
+      renderPackUI();
+    });
+
+    document.getElementById('rename-pack-btn').addEventListener('click', () => {
+      const p = getActivePack();
+      const name = window.prompt('Новое название пакетика:', p.name);
+      if (!name || !name.trim()) return;
+      p.name = name.trim();
+      persistPacksState(`Переименовано в «${p.name}»`);
+      renderPackUI();
+    });
+
+    document.getElementById('delete-pack-btn').addEventListener('click', () => {
+      if (packsState.packs.length <= 1) {
+        packStatusMsgEl.textContent = 'Нельзя удалить последний пакетик';
+        return;
+      }
+      const p = getActivePack();
+      if (p.cards.length && !window.confirm(`Удалить «${p.name}» (${p.cards.length} карт)?`)) return;
+      packsState.packs = packsState.packs.filter((x) => x.id !== p.id);
+      packsState.activePackId = packsState.packs[0].id;
+      activeSavedCardId = null;
+      persistPacksState('Пакетик удалён');
+      renderPackUI();
+    });
+
+    document.getElementById('save-to-pack-btn').addEventListener('click', () => {
+      const activePack = getActivePack();
+      const card = captureCurrentCardRecipe();
+      activePack.cards.unshift(card);
+      activeSavedCardId = card.id;
+      persistPacksState(`Сохранено в «${activePack.name}»`);
+      renderPackUI();
+    });
+
+    const overviewModalEl = document.getElementById('pack-overview-modal');
+    const overviewTitleEl = document.getElementById('pack-overview-title');
+    const overviewGridEl = document.getElementById('pack-overview-grid');
+    function openPackOverview() {
+      const p = getActivePack();
+      overviewTitleEl.textContent = `${p.name} — ${p.cards.length} карт`;
+      overviewGridEl.innerHTML = '';
+      p.cards.forEach((card, idx) => {
+        const el = document.createElement('div');
+        el.className = 'pack-modal-item';
+        const img = document.createElement('img');
+        img.src = card.thumb || '';
+        img.alt = card.name || `Карта #${idx + 1}`;
+        const t = document.createElement('div');
+        t.className = 'pm-title';
+        t.textContent = `#${idx + 1} · ${card.name} (${card.rarity || ''})`;
+        const s = document.createElement('div');
+        s.className = 'pm-sub';
+        s.textContent = [card.move, card.desc, card.joke].filter(Boolean).join(' — ');
+        el.append(img, t, s);
+        el.addEventListener('click', () => {
+          overviewModalEl.classList.remove('open');
+          applyCardRecipe(card);
+        });
+        overviewGridEl.appendChild(el);
+      });
+      overviewModalEl.classList.add('open');
+    }
+    document.getElementById('overview-pack-btn').addEventListener('click', openPackOverview);
+    document.getElementById('close-overview-btn').addEventListener('click', () => overviewModalEl.classList.remove('open'));
+
+    document.getElementById('export-pack-btn').addEventListener('click', () => {
+      const p = getActivePack();
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), pack: p }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${p.name.toLowerCase().replace(/[^a-z0-9а-яё_-]+/gi, '-')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      packStatusMsgEl.textContent = `Экспортирован ${a.download}`;
+    });
+
+    document.getElementById('import-pack-btn').addEventListener('click', () => importPackInputEl.click());
+    importPackInputEl.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      importPackInputEl.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result || '{}'));
+          const imported = data.pack || data;
+          if (!imported || !Array.isArray(imported.cards)) throw new Error('bad format');
+          const id = 'pack_' + Date.now();
+          packsState.packs.push({ id, name: imported.name || 'Импорт пака', cards: imported.cards });
+          packsState.activePackId = id;
+          persistPacksState(`Импортирован пак «${imported.name || 'Импорт'}» (${imported.cards.length} карт)`);
+          renderPackUI();
+        } catch (err) {
+          packStatusMsgEl.textContent = 'Ошибка чтения .json файла пака';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    renderPackUI();
+
+    // Авто-простановка лора, названий, описаний и цитат для 12 новых карточек в паке «Пак · снег»
+    const SNOW_PACK_LORE = [
+      {
+        name: 'Жёлтый Снег Детектив',
+        power: 'СИЛА 350',
+        move: 'Дегустация сугроба',
+        desc: 'Присел в трусах на -30°C, чтобы показать, где Бобик оставил лимонад.',
+        joke: '«Мама говорила не есть жёлтый снег, но экспертиза в сугробе сама себя не проведёт.»'
+      },
+      {
+        name: 'Водяной из Сугроба',
+        power: 'СИЛА 85',
+        move: 'Тяга через лёд',
+        desc: 'Забил бутылку снегом и парит прямо на стриме, пока микрофон покрывается инеем.',
+        joke: '«Снеговик на заднем фоне уже охуел от этого запаха бомж-лаборатории.»'
+      },
+      {
+        name: 'Батюшка с Вантузом',
+        power: 'СИЛА 360',
+        move: 'Засор в 00:01',
+        desc: 'Вышел из новогоднего толчка с фиолетовым ебалом, чтобы пробить оливьешный тромб.',
+        joke: '«Ободок унитаза в мишуре — единственное украшение, которое он успел повесить до поноса.»'
+      },
+      {
+        name: 'Очко в -45°C',
+        power: 'СИЛА 155',
+        move: 'Сосулька на жопе',
+        desc: 'Сходил в деревянный сортир на улице и примёрз капюшоном к бубенцам.',
+        joke: '«Зато в туалете освежитель не нужен — всё говно замерзает ещё в полёте.»'
+      },
+      {
+        name: 'Винда в Очках',
+        power: 'СИЛА 80',
+        move: 'Иней на соплях',
+        desc: 'Пялится в монитор на морозе так близко, что на линзах отражается папка с говном.',
+        joke: '«Забыл закрыть форточку и 12 часов фармил, пока сопли не превратились в сосульки.»'
+      },
+      {
+        name: 'Секс-Инструктор Мороза',
+        power: 'СИЛА 165',
+        move: 'Бицепс в -40°C',
+        desc: 'Выскочил во двор в одной майке доказать, что он альфа, но соски уже звенят как колокольчики.',
+        joke: '«Инструктирует только правую руку, зато круглый год и без выходных.»'
+      },
+      {
+        name: 'Зато Не Жарко',
+        power: 'СИЛА 75',
+        move: 'Улыбка сквозь обморожение',
+        desc: 'Стоит по пояс в говне и снегу с ебалом победителя, пока яйца звенят на ветру.',
+        joke: '«Отвалились два пальца на ногах, но в целом погодка свежая, бодрит.»'
+      },
+      {
+        name: 'Кружка-Сожительница',
+        power: 'СИЛА 150',
+        move: 'Глоток с какашкой',
+        desc: 'Нарисовал рожу на кружке, чтобы было с кем чокнуться, пока в ней замерзает вчерашний дошик.',
+        joke: '«Единственная баба в его жизни, которая не уходит, даже когда он пердит под одеялом.»'
+      },
+      {
+        name: 'Орущий в Замёрзший Микро',
+        power: 'СИЛА 160',
+        move: 'Слюни в сосульку',
+        desc: 'Пытается докричаться до тиммейтов на морозе, но весь его рейд-ор замерзает на поп-фильтре.',
+        joke: '«Орал в микрофон так, что у соседа с балкона отвалился весь прошлогодний снег.»'
+      },
+      {
+        name: 'Ждун Сортирной Маршрутки',
+        power: 'СИЛА 240',
+        move: 'Взгляд после горохового',
+        desc: 'Стоит на остановке уже третий час с полным мочевым пузырём, а автобуса нет.',
+        joke: '«Терпит так сильно, что от его напряжения в радиусе 50 метров тает лёд.»'
+      },
+      {
+        name: 'Хранитель Рулона',
+        power: 'СИЛА 170',
+        move: 'Двухслойный дар богов',
+        desc: 'Нёс этот священный рулон через пургу в ушанке, когда в сельском толчке кончилась газета.',
+        joke: '«Единственный подарок на Новый год, который реально спасёт твою жопу 1 января.»'
+      },
+      {
+        name: 'Отмороженный Дед Инсайд',
+        power: 'СИЛА 255',
+        move: 'Выдох перегаром',
+        desc: 'Стоит в сугробе с лицом «зачем я проснулся», пока сосульки растут прямо из подбородка.',
+        joke: '«С Новым годом, блять. Пойду посру и обратно в спячку до мая.»'
+      }
+    ];
+
+    (function patchSnowPackLore() {
+      const snowPack = packsState.packs.find((p) => p.cards && p.cards.length === 12 && p.cards.some((c) => c.name === 'Новая карта'));
+      if (!snowPack) return;
+      let changed = false;
+      snowPack.cards.forEach((c, idx) => {
+        const lore = SNOW_PACK_LORE[idx];
+        if (!lore || c.name !== 'Новая карта') return;
+        c.name = lore.name;
+        c.power = lore.power;
+        c.move = lore.move;
+        c.desc = lore.desc;
+        c.joke = lore.joke;
+        changed = true;
+
+        if (c.customImageData) {
+          const im = new Image();
+          im.onload = () => {
+            const off = document.createElement('canvas');
+            off.width = 630; off.height = 880;
+            const g = off.getContext('2d');
+            g.fillStyle = '#090d16'; g.fillRect(0, 0, 630, 880);
+            const sc = Math.max(630 / im.width, 880 / im.height);
+            const dw = im.width * sc, dh = im.height * sc;
+            g.drawImage(im, (630 - dw) / 2, (880 - dh) / 2, dw, dh);
+            const rar = RARITY_CFG[c.rarity] || RARITY_CFG.epic;
+            const topG = g.createLinearGradient(0, 0, 0, 125);
+            topG.addColorStop(0, 'rgba(6, 9, 15, 0.56)'); topG.addColorStop(1, 'rgba(6, 9, 15, 0)');
+            g.fillStyle = topG; g.fillRect(0, 0, 630, 125);
+            const botG = g.createLinearGradient(0, 580, 0, 880);
+            botG.addColorStop(0, 'rgba(6, 9, 15, 0)'); botG.addColorStop(0.45, 'rgba(6, 9, 15, 0.68)'); botG.addColorStop(1, 'rgba(6, 9, 15, 0.90)');
+            g.fillStyle = botG; g.fillRect(0, 580, 630, 300);
+            g.strokeStyle = rar.color; g.lineWidth = 14; g.strokeRect(12, 12, 606, 856);
+            g.fillStyle = '#f8fafc'; g.font = '800 34px -apple-system, sans-serif'; g.fillText(c.name, 34, 68);
+            g.fillStyle = '#fbbf24'; g.font = '800 24px -apple-system, sans-serif'; g.textAlign = 'right'; g.fillText(c.power, 594, 68); g.textAlign = 'left';
+            g.fillStyle = '#ffffff'; g.font = '800 26px -apple-system, sans-serif'; g.fillText('• ' + c.move, 34, 650);
+            const wrap = (txt, x, startY, maxW, lh, maxL) => {
+              const ws = txt.split(' '); let ln = '', y = startY, cnt = 0;
+              for (const w of ws) {
+                const t = ln ? ln + ' ' + w : w;
+                if (g.measureText(t).width > maxW) { g.fillText(ln, x, y); ln = w; y += lh; if (++cnt >= maxL) return y; } else ln = t;
+              }
+              if (ln && cnt < maxL) g.fillText(ln, x, y);
+              return y + lh;
+            };
+            g.fillStyle = '#cbd5e1'; g.font = '500 19px -apple-system, sans-serif';
+            const ny = wrap(c.desc, 34, 684, 560, 25, 2) + 8;
+            const jy = Math.max(738, Math.min(754, ny));
+            g.fillStyle = rar.color; g.fillRect(34, jy - 14, 4, 42);
+            g.fillStyle = 'rgba(226, 232, 240, 0.88)'; g.font = 'italic 500 15.5px -apple-system, sans-serif';
+            wrap(c.joke, 48, jy + 2, 540, 21, 2);
+            g.fillStyle = rar.color; g.beginPath(); g.roundRect(408, 792, 186, 42, 21); g.fill();
+            g.fillStyle = '#090d16'; g.font = '800 18px -apple-system, sans-serif'; g.textAlign = 'center'; g.fillText(rar.label, 501, 820); g.textAlign = 'left';
+            const tc = document.createElement('canvas'); tc.width = 140; tc.height = 196;
+            tc.getContext('2d').drawImage(off, 0, 0, 140, 196);
+            c.thumb = tc.toDataURL('image/jpeg', 0.76);
+            persistPacksState('Обновлены названия, описания и цитаты 12 карт!');
+            renderPackUI();
+          };
+          im.src = c.customImageData;
+        }
+      });
+      if (changed) {
+        persistPacksState('Обновлены названия, описания и цитаты 12 карт!');
+        renderPackUI();
+      }
+    })();
+
+    let dragging = false;
+    let targetRotX = 0, targetRotY = 0;
+    let curRotX = 0, curRotY = 0;
+    let lastX = 0, lastY = 0;
+    let autoSway = true;
+
+    document.getElementById('toggle-auto').addEventListener('change', (e) => {
+      autoSway = e.target.checked;
+    });
+    document.getElementById('reset-angle-btn').addEventListener('click', () => {
+      targetRotX = 0;
+      targetRotY = 0;
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    window.addEventListener('pointermove', (e) => {
+      if (dragging) {
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        targetRotY = Math.max(-0.85, Math.min(0.85, targetRotY + dx * 0.008));
+        targetRotX = Math.max(-0.65, Math.min(0.65, targetRotX + dy * 0.008));
+      } else if (!autoSway) {
+        const nx = (e.clientX / window.innerWidth) * 2 - 1;
+        const ny = (e.clientY / window.innerHeight) * 2 - 1;
+        targetRotY = nx * 0.44;
+        targetRotX = ny * 0.34;
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateCardOffset();
+    });
+
+    updateCardOffset();
+    syncWear();
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const t = clock.getElapsedTime();
+
+      if (autoSway && !dragging) {
+        targetRotY = Math.sin(t * 0.95) * 0.36;
+        targetRotX = Math.cos(t * 0.74) * 0.22;
+      }
+      curRotX += (targetRotX - curRotX) * 0.1;
+      curRotY += (targetRotY - curRotY) * 0.1;
+
+      cardGroup.rotation.x = curRotX;
+      cardGroup.rotation.y = curRotY;
+      uniforms.uTime.value = t;
+      uniforms.uTilt.value.set(curRotY * 1.4, curRotX * 1.4);
+
+      if (fx3dMode >= 0 && fx3dSystems[fx3dMode]) {
+        fx3dSystems[fx3dMode].update(t, curRotX, curRotY, fx3dStrength);
+      }
+
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>

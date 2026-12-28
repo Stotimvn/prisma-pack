@@ -6042,7 +6042,7 @@
   <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-2" />
   <link rel="stylesheet" href="./album-preview/album.css?v=shell-3" />
   <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-2" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-5" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-6" />
   <link rel="stylesheet" href="./profile-preview/profile.css" />
   <script>
     if (document.documentElement.dataset.packLayout === 'local') {
@@ -6390,6 +6390,7 @@
               <button type="button" class="secondary-btn dev-btn" id="dev-sim-upgrade-btn">Симуляция 1000 апгрейдов</button>
               <button type="button" class="secondary-btn dev-btn" id="dev-check-integrity-btn">Проверить базу и WebGL</button>
               <button type="button" class="secondary-btn dev-btn" id="dev-copy-diag-btn">Копировать отчёт JSON</button>
+              <a class="secondary-btn dev-btn" id="dev-open-lab-btn" href="./local-preview/holo-lab.html" target="_blank" rel="noopener" style="text-decoration:none;">🧪 Лаборатория эффектов</a>
             </div>
             <pre id="dev-qa-output" style="margin:8px 0 0;padding:8px 10px;border-radius:10px;background:var(--surface-solid,#111827);border:1px solid var(--border);font-size:11px;line-height:1.45;color:var(--ink);max-height:180px;overflow:auto;white-space:pre-wrap;user-select:text;-webkit-user-select:text;"></pre>
           </div>
@@ -13937,27 +13938,27 @@
       } else {
         const frag = document.createDocumentFragment();
         sortedOwned.forEach((card) => {
-          const isLocked = isCardDuelLocked(card);
+          const isDuelShielded = isCardDuelLocked(card);
           const isLastCard = allSortedOwned.length === 1;
           const isSelected = selectedSet.has(String(card.uid));
           const val = getCardUpgradeValue(card);
           const borderCol = card.variant === 'gold' ? 'rgba(251,191,36,0.55)' : `${card.color || '#38bdf8'}66`;
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.className = `upgrade-item${isSelected ? ' selected' : ''}${isLocked || isLastCard ? ' disabled' : ''}`;
+          btn.className = `upgrade-item${isSelected ? ' selected' : ''}${isLastCard ? ' disabled' : ''}`;
           btn.style.setProperty('--item-border', borderCol);
-          btn.title = isLocked ? 'Карта под защитой (сними щит в альбоме)' : isLastCard ? 'Последнюю карту нельзя поставить на апгрейд' : `${card.name} (${formatUpgradeValue(val)} монет)`;
+          btn.title = isLastCard ? 'Последнюю карту нельзя поставить на апгрейд' : `${card.name} (${formatUpgradeValue(val)} монет)${isDuelShielded ? ' · 🛡 Защита в дуэлях' : ''}`;
           btn.__previewCard = card;
           btn.dataset.upSource = String(card.uid);
           btn.setAttribute('aria-pressed', String(isSelected));
-          btn.disabled = isLocked || isLastCard;
+          btn.disabled = isLastCard;
           btn.innerHTML = `
             <div class="upgrade-item-price"><span class="upg-coin-dot"></span>${formatUpgradeValue(val)}</div>
             <img alt="" loading="lazy" />
-            ${isLocked ? '<span class="upgrade-item-tag">🛡</span>' : isLastCard ? '<span class="upgrade-item-tag">Последняя</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}
+            ${isLastCard ? '<span class="upgrade-item-tag">Последняя</span>' : (card.variant === 'gold' ? '<span class="upgrade-item-tag" style="background:#d97706;">★</span>' : (card.variant === 'chrome' ? '<span class="upgrade-item-tag" style="background:#0284c7;">✦</span>' : ''))}${isDuelShielded && !isLastCard ? '<span class="upgrade-item-tag" style="left:6px;right:auto;background:rgba(14,165,233,0.85);">🛡</span>' : ''}
             <div class="upgrade-item-name">${card.name}</div>
           `;
-          if (!isLocked && !isLastCard) {
+          if (!isLastCard) {
             btn.addEventListener('click', () => {
               if (upgSpinning) return;
               playSFX('click', { volume: 0.32, reverb: 0.08 });

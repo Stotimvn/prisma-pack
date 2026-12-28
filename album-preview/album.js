@@ -239,23 +239,26 @@ export function mountAlbum(root, game) {
       <div class="ap-pop-desc"><strong>${escape(item.move1[0])}</strong><br>${escape(item.move1[2])}</div>
       <div class="ap-pop-actions">
         <button type="button" class="ap-button" data-pin="${id}"></button>
-        <button type="button" class="ap-button" data-shield="${id}"></button>
+        <button type="button" class="ap-button" data-shield="${id}" aria-expanded="false"></button>
         <button type="button" class="ap-button" data-3d="${id}">Посмотреть в 3D</button>
       </div>
       ${hasDups ? `
-        <details class="ap-pop-copies">
-          <summary data-copy-summary></summary>
+        <div class="ap-pop-copies" data-copies-panel hidden>
+          <div class="ap-copy-quick">
+            <button type="button" class="ap-copy-quick-btn" data-protect-best>Только самую дорогую</button>
+            <button type="button" class="ap-copy-quick-btn is-clear" data-clear-shields hidden>Снять все</button>
+          </div>
           <div class="ap-copy-list" data-copy-list></div>
-          <button type="button" class="ap-button ap-copy-clear" data-clear-shields hidden>Снять защиту со всех</button>
-        </details>
+        </div>
       ` : ''}`;
     const pin = popover.querySelector('[data-pin]');
     const shield = popover.querySelector('[data-shield]');
-    const copySummary = popover.querySelector('[data-copy-summary]');
+    const copiesPanel = popover.querySelector('[data-copies-panel]');
+    const protectBestBtn = popover.querySelector('[data-protect-best]');
     const copyListEl = popover.querySelector('[data-copy-list]');
     const clearAllBtn = popover.querySelector('[data-clear-shields]');
-    const copiesDetails = popover.querySelector('.ap-pop-copies');
     const isCopyLocked = (c) => Boolean(game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(id));
+    let copiesOpen = false;
 
     const positionPopover = () => {
       const rect = trigger.getBoundingClientRect();
@@ -283,19 +286,16 @@ export function mountAlbum(root, game) {
         shield.textContent = bestLocked ? 'Снять защиту' : 'Защитить от дуэли';
         return;
       }
-      if (shieldedCount === sortedCopies.length) {
-        shield.textContent = '🛡 Защитить только лучшую';
-      } else if (bestLocked && shieldedCount === 1) {
-        shield.textContent = '🛡 Снять защиту с лучшей';
-      } else if (bestLocked) {
-        shield.textContent = '🛡 Оставить только лучшую';
-      } else {
-        shield.textContent = '🛡 Защитить самую дорогую';
+      shield.textContent = shieldedCount > 0
+        ? `🛡 Защищено: ${shieldedCount}/${sortedCopies.length} ${copiesOpen ? '▴' : '▾'}`
+        : `🛡 Защитить от дуэли ${copiesOpen ? '▴' : '▾'}`;
+      shield.setAttribute('aria-expanded', String(copiesOpen));
+      if (copiesPanel) copiesPanel.hidden = !copiesOpen;
+      if (protectBestBtn) {
+        protectBestBtn.disabled = bestLocked && shieldedCount === 1;
       }
-      if (copySummary) {
-        copySummary.textContent = `Выбрать копии (${shieldedCount}/${sortedCopies.length} под 🛡)`;
-      }
-      if (copyListEl) {
+      if (clearAllBtn) clearAllBtn.hidden = shieldedCount === 0;
+      if (copyListEl && copiesOpen) {
         copyListEl.innerHTML = sortedCopies.map((copy, idx) => {
           const locked = lockedFlags[idx];
           const uid = copy.uid != null ? String(copy.uid) : '';
@@ -308,7 +308,6 @@ export function mountAlbum(root, game) {
           </div>`;
         }).join('');
       }
-      if (clearAllBtn) clearAllBtn.hidden = shieldedCount === 0;
     };
 
     pin.addEventListener('click', () => { game.togglePin(id); sync(); update(); });
@@ -316,19 +315,21 @@ export function mountAlbum(root, game) {
       if (!hasDups) {
         if (game.toggleCopyShield && item.uid != null) game.toggleCopyShield(item);
         else game.toggleShield(id);
-      } else {
-        const lockedFlags = sortedCopies.map(isCopyLocked);
-        const shieldedCount = lockedFlags.filter(Boolean).length;
-        const bestLocked = lockedFlags[0];
-        if (bestLocked && shieldedCount === 1) {
-          game.toggleCopyShield(item);
-        } else {
-          game.protectOnlyBest(id);
-        }
+        sync();
+        update();
+        return;
       }
+      copiesOpen = !copiesOpen;
       sync();
-      update();
+      positionPopover();
     });
+    if (protectBestBtn) {
+      protectBestBtn.addEventListener('click', () => {
+        game.protectOnlyBest?.(id);
+        sync();
+        update();
+      });
+    }
     if (copyListEl) {
       copyListEl.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-copy-uid]');
@@ -347,9 +348,6 @@ export function mountAlbum(root, game) {
         sync();
         update();
       });
-    }
-    if (copiesDetails) {
-      copiesDetails.addEventListener('toggle', positionPopover);
     }
     popover.querySelector('[data-3d]').addEventListener('click', () => {
       const copy = game.best(groups.get(id) || []);
