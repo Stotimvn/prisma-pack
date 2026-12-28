@@ -32,8 +32,8 @@
   </script>
   <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg?v=1" />
   <link rel="preload" href="./ui/fonts/golos-text.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="stylesheet" href="./ui/tokens.css?v=shell-2" />
-  <link rel="stylesheet" href="./ui/social.css?v=shell-1" />
+  <link rel="stylesheet" href="./ui/tokens.css?v=shell-3" />
+  <link rel="stylesheet" href="./ui/social.css?v=shell-2" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     button, a, [role="button"] { touch-action: manipulation; }
@@ -619,10 +619,12 @@
     [data-theme="dark"] .notif-popover,
     [data-theme="dark"] .sound-popover,
     [data-theme="dark"] .notif-toast {
-      background: linear-gradient(180deg, rgba(24, 33, 52, 0.98) 0%, rgba(15, 23, 42, 0.96) 100%);
-      border-color: rgba(255, 255, 255, 0.14);
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-      color: #f8fafc;
+      background: rgba(14, 17, 22, 0.88);
+      border-color: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      color: #f4f4f5;
     }
     [data-theme="dark"] .modal-close,
     [data-theme="dark"] #daily-modal .modal-close {
@@ -676,7 +678,7 @@
       color: #f8fafc;
     }
     [data-theme="dark"] .duel-overlay {
-      background: radial-gradient(ellipse 92% 72% at 50% 44%, #182238 0%, #0d1322 55%, #070b14 100%);
+      background: radial-gradient(ellipse 90% 65% at 50% 30%, #11151d 0%, #090b10 58%, #06070a 100%);
     }
     [data-theme="dark"] .duel-overlay::before {
       background-image:
@@ -1485,13 +1487,15 @@
       pointer-events: none;
     }
     [data-theme="dark"] .pack-side-arrow {
-      background: rgba(15, 22, 38, 0.72);
-      border-color: rgba(255, 255, 255, 0.14);
-      color: #f8fafc;
+      background: rgba(22, 25, 34, 0.78);
+      border-color: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #f4f4f5;
     }
     [data-theme="dark"] .pack-side-arrow:hover {
-      background: rgba(30, 41, 59, 0.92);
-      border-color: rgba(255, 255, 255, 0.28);
+      background: rgba(34, 39, 51, 0.92);
+      border-color: rgba(255, 255, 255, 0.22);
     }
     @media (max-width: 640px) {
       .pack-series-header { top: 72px; }
@@ -1528,11 +1532,18 @@
       color: #ffffff;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.22);
     }
+    [data-theme="dark"] .batch-selector {
+      background: rgba(14, 17, 22, 0.78);
+      border-color: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
     [data-theme="dark"] .batch-btn:hover { background: rgba(255, 255, 255, 0.09); }
     [data-theme="dark"] .batch-btn.active {
-      background: #ffffff;
-      color: #0b0f1a;
-      box-shadow: 0 2px 10px rgba(255, 255, 255, 0.18);
+      background: #f4f4f5;
+      color: #0e1116;
+      box-shadow: 0 2px 10px rgba(255, 255, 255, 0.16);
     }
 
     /* Единая чистая кнопка под картой (без статичного шума) */
@@ -2359,9 +2370,11 @@
       gap: 10px;
     }
     [data-theme="dark"] #craft-modal .modal-card {
-      background: linear-gradient(180deg, #131b2e 0%, #0d1322 100%);
-      border-color: rgba(255, 255, 255, 0.1);
-      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+      background: rgba(14, 17, 22, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-color: rgba(255, 255, 255, 0.09);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.58);
     }
     [data-theme="dark"] .craft-limit-badge {
       background: rgba(255, 255, 255, 0.08);
@@ -3843,9 +3856,11 @@
       width: min(410px, calc(100vw - 20px));
       padding: 12px 14px;
       border-radius: 18px;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.42);
+      background: rgba(22, 25, 34, 0.90);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       color: #f8fafc;
       display: flex;
       align-items: center;
@@ -4788,9 +4803,9 @@
       pointer-events: none;
     }
     [data-theme="dark"] .focus-topbar::before {
-      background: rgba(15, 22, 38, 0.86);
-      border-color: rgba(255, 255, 255, 0.09);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      background: rgba(14, 17, 22, 0.78);
+      border-color: rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
     }
     .focus-brand {
       display: flex;
@@ -5080,15 +5095,13 @@
       color: #0b0f1a;
     }
     [data-theme="dark"] .focus-topbar::before {
-      border-color: rgba(186, 230, 253, 0.42);
+      border-color: rgba(255, 255, 255, 0.12);
       background:
-        linear-gradient(180deg, rgba(186, 230, 253, 0.14) 0%, rgba(15, 22, 38, 0.88) 28%, rgba(15, 22, 38, 0.9) 74%, rgba(186, 230, 253, 0.12) 100%);
+        linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(14, 17, 22, 0.80) 28%, rgba(14, 17, 22, 0.82) 74%, rgba(255, 255, 255, 0.03) 100%);
       box-shadow:
-        0 10px 32px rgba(0, 0, 0, 0.42),
-        inset 0 1px 0 rgba(224, 242, 254, 0.62),
-        inset 0 -1px 0 rgba(186, 230, 253, 0.34),
-        inset 0 0 16px rgba(186, 230, 253, 0.14),
-        0 0 22px rgba(125, 211, 252, 0.16);
+        0 10px 32px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
     }
     .focus-topbar::before {
       border-color: rgba(147, 197, 253, 0.65);
@@ -5462,8 +5475,10 @@
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
     [data-theme="dark"] .upg-showcase-card {
-      background: linear-gradient(180deg, rgba(17, 24, 39, 0.94), rgba(11, 16, 28, 0.96));
-      border-color: rgba(255, 255, 255, 0.09);
+      background: rgba(22, 25, 34, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-color: rgba(255, 255, 255, 0.08);
     }
     .upg-showcase-card.has-card {
       border-color: var(--panel-glow, rgba(56, 189, 248, 0.45));
@@ -6349,10 +6364,10 @@
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
     }
   </style>
-  <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-3" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=shell-6" />
-  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-4" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-10" />
+  <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-4" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-7" />
+  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-5" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-11" />
   <link rel="stylesheet" href="./profile-preview/profile.css?v=shell-2" />
   <script>
     if (document.documentElement.dataset.packLayout === 'local') {

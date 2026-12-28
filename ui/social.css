@@ -134,18 +134,20 @@
 #friends-main .friends-hub-col { min-width: 0; gap: 16px; }
 #friends-main .glass-box {
   align-items: stretch; gap: 10px; min-width: 0; padding: 16px clamp(12px, 1.8vw, 22px);
-  border: 1px solid var(--fp-line); border-radius: 20px;
-  background: #0D1320;
+  border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px;
+  background: rgba(14, 17, 22, 0.80);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.6);
 }
-#friends-main .settings-section-title { color: #F8FAFC; font-size: clamp(16px, 1.5vw, 19px); font-weight: 800; line-height: 1.2; }
+#friends-main .settings-section-title { color: #f4f4f5; font-size: clamp(16px, 1.5vw, 19px); font-weight: 800; line-height: 1.2; }
 #friends-main .fp-invite {
   display: grid; grid-template-columns: minmax(70px, .6fr) minmax(0, 1.5fr); align-items: center; gap: 12px;
-  background: #0D1320;
+  background: rgba(14, 17, 22, 0.80);
 }
 .fp-invite-art { width: min(100%, 190px); justify-self: center; mask-image: radial-gradient(ellipse, #000 40%, transparent 73%); }
 .fp-add-row { display: flex; gap: 8px; margin: 8px 0; }
-#friends-main .field-input { min-width: 0; color: #F8FAFC; background: #090D16; border: 1px solid rgba(148, 163, 184, 0.22); border-radius: 12px; }
+#friends-main .field-input { min-width: 0; color: #f4f4f5; background: rgba(22, 25, 34, 0.86); border: 1px solid rgba(255, 255, 255, 0.10); border-radius: 12px; }
 #friends-main .primary-btn {
   height: 40px; border-radius: 999px; background: #F1F5F9; color: #0B101B; font-weight: 700; border: 0;
 }

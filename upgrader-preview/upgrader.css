@@ -1,9 +1,9 @@
 #upgrade-view .up-preview {
-  --up-panel: #0e1626;
-  --up-panel-2: #121c2f;
-  --up-border: rgba(148, 163, 184, 0.16);
-  --up-text: #f8fafc;
-  --up-muted: #94a3b8;
+  --up-panel: rgba(14, 17, 22, 0.80);
+  --up-panel-2: rgba(22, 25, 34, 0.86);
+  --up-border: rgba(255, 255, 255, 0.08);
+  --up-text: #f4f4f5;
+  --up-muted: #9197a3;
   --up-gold: #fbbf24;
   --up-wheel-size: clamp(206px, 21vw, 248px);
   color-scheme: dark;
@@ -66,7 +66,7 @@
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.22);
-  background: #131e33;
+  background: rgba(22, 25, 34, 0.86);
   color: #f8fafc;
   font-family: inherit;
   font-size: 12.5px;
@@ -76,7 +76,7 @@
   gap: 6px;
   cursor: pointer;
 }
-.up-preview-help:hover { background: #1e2d48; }
+.up-preview-help:hover { background: rgba(34, 39, 51, 0.92); }
 
 /* 3-колоночная арена */
 .up-preview .upgrade-arena {
@@ -102,7 +102,9 @@
   position: relative;
   border-radius: 18px;
   border: 1px solid rgba(148, 163, 184, 0.16);
-  background: linear-gradient(180deg, #121c2f 0%, #0b1220 100%);
+  background: rgba(14, 17, 22, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   box-shadow: 0 16px 36px -18px rgba(0, 0, 0, 0.7);
   padding: 0;
   display: flex;
@@ -151,7 +153,7 @@
   height: 30px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(15, 23, 42, 0.78);
+  background: rgba(22, 25, 34, 0.86);
   color: #e2e8f0;
   z-index: 4;
   display: none;
@@ -206,7 +208,7 @@
   min-height: 112px;
   border-radius: 12px;
   border: 1px solid rgba(251, 191, 36, 0.45);
-  background: #0d1524;
+  background: #161922;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -223,7 +225,7 @@
   bottom: 4px;
   padding: 1px 6px;
   border-radius: 999px;
-  background: rgba(11, 16, 28, 0.85);
+  background: rgba(14, 17, 22, 0.88);
   color: #fbbf24;
   font-size: 10px;
   font-weight: 800;
@@ -236,7 +238,7 @@
   height: 20px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(15, 23, 42, 0.88);
+  background: rgba(22, 25, 34, 0.90);
   color: #f8fafc;
   font-size: 13px;
   line-height: 1;
@@ -277,7 +279,7 @@
   aspect-ratio: 63 / 88;
   border-radius: 13px;
   border: 1.5px dashed rgba(245, 158, 11, 0.65);
-  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.14), rgba(15, 23, 42, 0.4) 80%);
+  background: radial-gradient(circle at 50% 50%, rgba(245, 158, 11, 0.14), rgba(14, 17, 22, 0.45) 80%);
   box-shadow: 0 0 32px -6px rgba(245, 158, 11, 0.35);
   display: flex;
   align-items: center;
@@ -313,13 +315,13 @@
   gap: 6px;
   padding: 12px 16px;
   border-top: 1px solid rgba(148, 163, 184, 0.12);
-  background: rgba(8, 13, 24, 0.45);
+  background: rgba(14, 17, 22, 0.55);
 }
 .up-target-presets .upg-preset-btn {
   height: 36px;
   border-radius: 8px;
   border: 1px solid rgba(148, 163, 184, 0.2);
-  background: #1a2438;
+  background: rgba(34, 39, 51, 0.90);
   color: #cbd5e1;
   font-size: 11px;
   font-weight: 700;
@@ -341,7 +343,7 @@
   width: var(--up-wheel-size);
   height: var(--up-wheel-size);
   border-radius: 50%;
-  background: radial-gradient(circle at 50% 45%, #1e293b 0%, #0b111e 68%, #070b14 100%);
+  background: radial-gradient(circle at 50% 45%, #1e222d 0%, #12151c 68%, #090b0f 100%);
   border: 5px solid #253247;
   box-shadow:
     0 0 0 1px rgba(148, 163, 184, 0.25),
@@ -353,7 +355,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #64748b, #1e293b);
+  background: radial-gradient(circle at 35% 35%, #71717a, #27272a);
   border: 1px solid rgba(148, 163, 184, 0.4);
   z-index: 2;
 }
@@ -365,7 +367,7 @@
 .up-preview .upgrade-wheel-svg { width: 100%; height: 100%; position: absolute; inset: 0; }
 .up-preview .upgrade-wheel-outer-ticks { stroke: rgba(251, 191, 36, 0.35); stroke-width: 6; stroke-dasharray: 2 10.2; }
 .up-wheel-inner-ticks { fill: none; stroke: rgba(148, 163, 184, 0.22); stroke-width: 4; stroke-dasharray: 1.5 8; }
-.up-preview .upgrade-wheel-track { stroke: rgba(30, 41, 59, 0.85); stroke-width: 16; }
+.up-preview .upgrade-wheel-track { stroke: rgba(39, 39, 42, 0.85); stroke-width: 16; }
 .up-preview .upgrade-wheel-arc { stroke-width: 16; filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.65)); }
 .up-preview .upgrade-wheel-arc-outer { stroke: #fbbf24; stroke-width: 3; }
 .up-preview .upgrade-wheel-needle {
@@ -517,7 +519,9 @@
 .up-preview .upgrade-picker-panel {
   border-radius: 18px;
   border: 1px solid rgba(148, 163, 184, 0.16);
-  background: linear-gradient(180deg, #111b2d 0%, #0b1220 100%);
+  background: rgba(14, 17, 22, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   padding: 14px;
   gap: 10px;
   display: flex;
@@ -544,8 +548,8 @@
   color: #94a3b8;
 }
 .up-preview .upg-filter-tabs {
-  background: rgba(15, 23, 42, 0.7);
-  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: rgba(22, 25, 34, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 10px;
   padding: 2px;
   gap: 2px;
@@ -562,7 +566,7 @@
 }
 .up-preview .upg-filter-tabs .sub-tab.active,
 .up-preview .upg-filter-tabs .sub-tab[aria-pressed="true"] {
-  background: #25344d;
+  background: rgba(34, 39, 51, 0.94);
   color: #f8fafc;
   box-shadow: none;
 }
@@ -577,7 +581,7 @@
   padding: 0 8px;
   border-radius: 8px;
   border: 1px solid rgba(148, 163, 184, 0.22);
-  background: #162238;
+  background: rgba(22, 25, 34, 0.88);
   color: #e2e8f0;
   font-size: 11px;
   font-weight: 700;
@@ -602,7 +606,7 @@
 .up-preview .upgrade-item {
   border-radius: 11px;
   border: 1px solid var(--item-border, rgba(148, 163, 184, 0.22));
-  background: #141f33;
+  background: rgba(22, 25, 34, 0.88);
   padding: 7px 6px;
   gap: 5px;
 }
@@ -610,7 +614,7 @@
 .up-preview .upgrade-item-name { color: #e2e8f0; font-size: 10.5px; font-weight: 700; }
 .up-preview .upgrade-item.selected {
   border-color: #fbbf24;
-  background: #1e293b;
+  background: rgba(34, 39, 51, 0.92);
   box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
 }
 .up-preview-empty {
@@ -629,9 +633,11 @@
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 18px;
   color: #f8fafc;
-  background: #0f172a;
+  background: rgba(14, 17, 22, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
-.up-preview-dialog::backdrop { background: rgba(2, 6, 23, 0.72); }
+.up-preview-dialog::backdrop { background: rgba(6, 7, 10, 0.74); }
 .up-preview-dialog form { float: right; }
 .up-preview-dialog ol { font-size: 13.5px; line-height: 1.5; padding-inline-start: 20px; color: #cbd5e1; }
 .up-preview-dialog li { margin-top: 8px; }
