@@ -104,9 +104,11 @@ button, input, select, textarea {
 
 .focus-topbar .daily-pill.claimable .daily-dot { display: none; }
 
-#nav-glider,
-section.panel-view,
-section.panel-view.active,
-#webgl-canvas.stage-hidden {
-  transition: none;
+@media (prefers-reduced-motion: reduce) {
+  #nav-glider,
+  section.panel-view,
+  section.panel-view.active,
+  #webgl-canvas.stage-hidden {
+    transition: none;
+  }
 }

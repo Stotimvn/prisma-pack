@@ -103,7 +103,9 @@ export function createDuelDashboard(root, { getUser, requestDuel, openProfile, r
       opponents.replaceChildren(...friends.map((friend) => {
         const row = document.createElement('li');
         row.className = 'dp-opponent';
-        row.append(person(friend, `${Number(friend.cardsCount) || 0} карт`));
+        const cnt = Number(friend.cardsCount) || 0;
+        const word = (cnt % 10 === 1 && cnt % 100 !== 11) ? 'карта' : (cnt % 10 >= 2 && cnt % 10 <= 4 && (cnt % 100 < 12 || cnt % 100 > 14)) ? 'карты' : 'карт';
+        row.append(person(friend, `${cnt} ${word}`));
         const score = document.createElement('span');
         score.className = 'dp-score';
         score.title = 'Личный счёт';

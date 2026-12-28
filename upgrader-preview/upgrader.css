@@ -532,16 +532,27 @@
     gap: 10px;
   }
   .up-always-visible-pickers { grid-template-columns: 1fr; }
-  .up-scroll-grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 280px; }
+  .up-scroll-grid-4,
+  .up-owned-panel .up-scroll-grid-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: none;
+    overflow-y: visible;
+  }
   .up-target-presets { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .upg-preset-btn { min-height: 40px; font-size: 12px; }
 }
 @media (max-width: 768px) {
-  #upgrade-target-sort { font-size: 16px; height: 34px; }
+  #upgrade-target-sort { font-size: 16px; height: 38px; }
 }
 @media (max-width: 560px) {
   .up-preview .upgrade-arena {
     grid-template-columns: 1fr;
     grid-template-areas: "stake" "wheel" "target";
   }
-  .up-scroll-grid-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 250px; }
+  .up-scroll-grid-4,
+  .up-owned-panel .up-scroll-grid-4 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: none;
+    overflow-y: visible;
+  }
 }

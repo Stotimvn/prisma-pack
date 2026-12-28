@@ -32,7 +32,7 @@
   </script>
   <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg?v=1" />
   <link rel="preload" href="./ui/fonts/golos-text.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="stylesheet" href="./ui/tokens.css?v=shell-1" />
+  <link rel="stylesheet" href="./ui/tokens.css?v=shell-2" />
   <link rel="stylesheet" href="./ui/social.css?v=shell-1" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -2190,7 +2190,8 @@
     /* --- ОДНОЭКРАННОЕ ОКНО «КРАФТ» (СЛОТЫ + КНОПКА СВЕРХУ БЕЗ СКРОЛЛА, ПИКЕР НИЖЕ) --- */
     #craft-modal .modal-card {
       max-width: 480px;
-      height: min(86dvh, 640px);
+      height: auto;
+      max-height: min(86dvh, 640px);
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -3679,7 +3680,7 @@
     /* --- ЖИВАЯ ДУЭЛЬ 1v1 (БАННЕР ВЫЗОВА + ПОЛНОЭКРАННАЯ АРЕНА) --- */
     .duel-invite-banner {
       position: fixed;
-      top: calc(12px + env(safe-area-inset-top, 0px));
+      top: calc(74px + env(safe-area-inset-top, 0px));
       left: 50%;
       transform: translate(-50%, -140%);
       width: min(410px, calc(100vw - 20px));
@@ -3779,21 +3780,22 @@
       z-index: 9900;
       height: 100dvh;
       background:
-        radial-gradient(ellipse 92% 72% at 50% 44%, #f4f7fc 0%, #e4ebf6 55%, #d6e0f0 100%);
-      color: var(--ink);
+        radial-gradient(ellipse 92% 72% at 50% 44%, #182238 0%, #0d1322 55%, #070b14 100%);
+      color: #f8fafc;
       display: none;
       flex-direction: column;
       padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px));
       gap: 10px;
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
     }
     .duel-overlay::before {
       content: '';
       position: absolute;
       inset: 0;
       background-image:
-        linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
       background-size: 38px 38px;
       pointer-events: none;
     }
@@ -4489,7 +4491,7 @@
       display: none;
       flex-direction: column;
       gap: 10px;
-      z-index: 95;
+      z-index: 140;
     }
     .notif-popover.open {
       display: flex;
@@ -4613,7 +4615,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      z-index: 68;
+      z-index: 120;
     }
     .focus-topbar::before {
       content: '';
@@ -4753,8 +4755,7 @@
       box-shadow: 0 0 0 2px #0f1626;
     }
     .focus-topbar .site-version-tag {
-      top: calc(100% + 9px);
-      right: 36px;
+      display: none !important;
     }
     .focus-topbar .sound-popover,
     .focus-topbar .notif-popover {
@@ -6077,10 +6078,10 @@
     }
   </style>
   <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-2" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=shell-4" />
-  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-2" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-7" />
-  <link rel="stylesheet" href="./profile-preview/profile.css" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-5" />
+  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-3" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-8" />
+  <link rel="stylesheet" href="./profile-preview/profile.css?v=shell-2" />
   <script>
     if (document.documentElement.dataset.packLayout === 'local') {
       var localPackStyles = document.createElement('link');
@@ -6547,7 +6548,7 @@
           </div>
           <button type="button" class="hub-invite-btn" id="copy-ref-btn" title="Друг получит +2 пака и +50 жетонов, а ты +2 пака и +60 жетонов">
             <svg class="ic" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-            <span>Инвайт · +2 пака</span>
+            <span>Инвайт · +2 пака и +60 🪙</span>
           </button>
           <div class="form-msg" id="friend-msg" role="status"></div>
           </div>
@@ -6873,11 +6874,11 @@
 
   <script type="module">
     import { createShop } from './shop-preview/shop.js?v=shell-2';
-    import { mountAlbum } from './album-preview/album.js?v=shell-4';
+    import { mountAlbum } from './album-preview/album.js?v=shell-5';
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-4';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=shell-2';
     import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-2';
-    import { createDuelDashboard } from './ui/duels.js?v=live-1';
+    import { createDuelDashboard } from './ui/duels.js?v=live-2';
     import * as THREE from './vendor/three.module.js?v=1';
 
     // --- ЛИЧНЫЙ РЕЖИМ РАЗРАБОТЧИКА (@bigbass) ---
@@ -13839,6 +13840,15 @@
       summaryBtn.hidden = true;
       batchIndex = 0;
       switchTab('open');
+      if (inspectReturnTab && NAV_TAB_MAP[inspectReturnTab]) {
+        for (const [mode, button] of Object.entries({ ...NAV_TAB_MAP, account: tabAccount })) {
+          const active = inspectReturnTab === mode;
+          button.classList.toggle('active', active);
+          if (active) button.setAttribute('aria-current', 'page');
+          else button.removeAttribute('aria-current');
+        }
+        updateNavGlider();
+      }
       pendingCard = item;
       rarityLight.color.set(item.color);
       rarityLight.intensity = 3.2;
@@ -13900,10 +13910,6 @@
     let lastNonAccountTab = 'open';
     function switchTab(m) {
       if (stage === 'saving_pack' || inventoryChangeInFlight) return;
-      if (devModeActive && devOwnerVerified && m === 'account') {
-        openDevMenu();
-        return;
-      }
       if (m === 'account' && typeof setAuthMode === 'function') {
         setAuthMode('login');
       }
@@ -14207,7 +14213,7 @@
         renderDailyModal();
         return;
       }
-      dailyClaimBtn.textContent = `Следующая через ${formatMsToHMS(getMsUntilNextDailyReset())}`;
+      dailyClaimBtn.textContent = `Следующий через ${formatMsToHMS(getMsUntilNextDailyReset())}`;
     }
 
     let dailyStreak = Number(localStorage.getItem('prisma_daily_streak') || 0);
@@ -14240,6 +14246,7 @@
       const disp = getEffectiveDisplayStreak();
       const claimable = canClaimDailyToday();
       dailyStreakCountEl.textContent = claimable ? 'Дроп' : String(disp);
+      dailyStreakCountEl.style.display = claimable ? '' : 'none';
       dailyStreakBtn.setAttribute('aria-label', claimable ? 'Ежедневная награда доступна' : 'Ежедневные награды');
       dailyStreakBtn.classList.toggle('claimable', claimable);
     }
@@ -14301,7 +14308,7 @@
       if (claimable) {
         dailyClaimBtn.textContent = 'Забрать награду';
       } else {
-        dailyClaimBtn.textContent = `Следующая через ${formatMsToHMS(getMsUntilNextDailyReset())}`;
+        dailyClaimBtn.textContent = `Следующий через ${formatMsToHMS(getMsUntilNextDailyReset())}`;
         dailyCountdownTimer = setInterval(updateDailyCountdownTick, 1000);
       }
     }
@@ -14659,10 +14666,13 @@
         ? upgradeCopy.previousChance : !sources.length || !tgtDeck ? 'Шанс успеха' : chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : 'Шанс успеха';
       const innerLength = UPGRADE_CIRCUMFERENCE * shownChance / 200;
       const outerLength = UPGRADE_OUTER_CIRC * shownChance / 200;
+      const arcOpacity = shownChance > 0 ? '1' : '0';
       upgWheelArcs.forEach((arc) => {
+        arc.style.opacity = arcOpacity;
         arc.style.strokeDasharray = `${innerLength.toFixed(2)} ${UPGRADE_CIRCUMFERENCE.toFixed(2)}`;
       });
       upgWheelOuterArcs.forEach((arc) => {
+        arc.style.opacity = arcOpacity;
         arc.style.strokeDasharray = `${outerLength.toFixed(2)} ${UPGRADE_OUTER_CIRC.toFixed(2)}`;
       });
 
@@ -14789,7 +14799,7 @@
           btn.type = 'button';
           btn.className = `upgrade-item${deckItem.id === upgSelectedTargetId ? ' selected' : ''}`;
           btn.style.setProperty('--item-border', borderCol);
-          btn.title = `${deckItem.name} · ${formatUpgradeValue(tVal)} монет`;
+          btn.title = `${deckItem.name} · ${formatUpgradeValue(tVal)} жетонов`;
           btn.__previewCard = previewCard;
           btn.dataset.upTarget = deckItem.id;
           btn.setAttribute('aria-pressed', String(deckItem.id === upgSelectedTargetId));
@@ -14859,7 +14869,9 @@
         if (upgSpinning) return;
         playSFX('click', { volume: 0.28, reverb: 0.06 });
         upgSelectedSourceUids = [];
+        upgSelectedTargetId = null;
         upgAddedCoins = 0;
+        upgLastChance = null;
         clearUpgradeOutcome();
         renderUpgradeView();
       });
@@ -14916,29 +14928,28 @@
         const activeSeries = getActiveSeriesOrder();
         let best = null;
         let bestDiff = Infinity;
-        for (const variant of [upgTargetVariant, 'normal', 'chrome', 'gold']) {
-          for (const d of CARDS_DECK) {
-            if (!activeSeries.includes(getCardSeries(d))) continue;
-            const tv = getCardUpgradeValue(d, variant);
-            if (tv <= srcVal) continue;
-            const chanceEst = (srcVal / tv) * 92;
-            const penalty = chanceEst > 80 ? 100000 : 0;
-            const diff = Math.abs(tv - desiredVal) + penalty;
-            if (diff < bestDiff) {
-              bestDiff = diff;
-              best = { id: d.id, variant };
-            }
+        // Ищем ближайшую цель строго внутри текущего выбранного оформления (Стандарт / Хром / Золото)
+        for (const d of CARDS_DECK) {
+          if (!activeSeries.includes(getCardSeries(d))) continue;
+          const tv = getCardUpgradeValue(d, upgTargetVariant);
+          if (tv <= srcVal) continue;
+          const chanceEst = (srcVal / tv) * 92;
+          const penalty = chanceEst > 80 ? 100000 : 0;
+          const diff = Math.abs(tv - desiredVal) + penalty;
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            best = { id: d.id, variant: upgTargetVariant };
           }
-          if (best && bestDiff < 100000 && variant === upgTargetVariant) break;
         }
         if (best) {
-          upgTargetVariant = best.variant;
           upgSelectedTargetId = best.id;
           upgAddedCoins = 0;
           clearUpgradeOutcome();
           upgTargetPresets.querySelectorAll('.upg-preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
           playSFX('click', { volume: 0.34, reverb: 0.08 });
           renderUpgradeView();
+        } else if (upgChanceSub) {
+          upgChanceSub.textContent = 'Нет карт дороже ставки в этом оформлении';
         }
       });
     }
@@ -15040,22 +15051,22 @@
             : (winHalfDeg + 7 + Math.random() * Math.max(10, 346 - winHalfDeg * 2));
 
         const startAngle = upgNeedleAngle;
-        const spins = 6 * 360;
+        const spins = 4 * 360;
         const targetAngle = startAngle + spins + ((stopDeg - startAngle % 360 + 360) % 360);
-        const duration = 7600;
+        const duration = 3800;
         const t0 = performance.now();
         let lastTickStep = -1;
         let lastTickAt = 0;
 
         function animateWheel(now) {
           const p = Math.min(1, (now - t0) / duration);
-          const eased = 1 - Math.pow(1 - p, 3.5);
+          const eased = 1 - Math.pow(1 - p, 2.6);
           const curAngle = startAngle + (targetAngle - startAngle) * eased;
           upgNeedleAngle = curAngle;
           if (upgWheelNeedle) upgWheelNeedle.style.transform = `rotate(${curAngle.toFixed(2)}deg)`;
 
           const tickStep = Math.floor(curAngle / 20);
-          if (tickStep !== lastTickStep && now - lastTickAt >= 45) {
+          if (activeTabMode === 'upgrade' && tickStep !== lastTickStep && now - lastTickAt >= 45) {
             lastTickStep = tickStep;
             lastTickAt = now;
             playSFX('upgradeTick', { volume: Math.max(0.14, 0.34 * (1 - p * 0.5)), reverb: 0.04, pitchShift: 0.14 - p * 0.18 });
@@ -15072,12 +15083,14 @@
             return;
           }
           if (isWin) {
-            playSFX('upgradeWin', { volume: 0.7, reverb: 0.4 });
-            if (typeof burstFx2D === 'function') burstFx2D(card.tier, { count: 64, y: window.innerHeight * 0.42 });
+            if (activeTabMode === 'upgrade') {
+              playSFX('upgradeWin', { volume: 0.7, reverb: 0.4 });
+              if (typeof burstFx2D === 'function') burstFx2D(card.tier, { count: 64, y: window.innerHeight * 0.42 });
+            }
             upgResultBanner.textContent = `Успех! Получена «${card.name}» (${chance}%) · +${ratingGain} к рейтингу. Сгорело карт: ${sourceCount}`;
             upgResultBanner.className = 'upgrade-result-banner win';
           } else {
-            playSFX('click', { volume: 0.45, reverb: 0.18, pitchShift: -0.35 });
+            if (activeTabMode === 'upgrade') playSFX('click', { volume: 0.45, reverb: 0.18, pitchShift: -0.35 });
             upgResultBanner.textContent = `Не повезло. Сгорело карт: ${sourceCount}${cashbackCard ? ' · Кэшбэк-карта сохранена' : ''}`;
             upgResultBanner.className = 'upgrade-result-banner lose';
             if (cashbackCard && upgCashbackBtn) {
@@ -16066,13 +16079,14 @@
             <img class="gift-card-thumb" loading="lazy" alt="${escapeHtml(deckItem.name)}" />
             <div style="min-width:0;">
               <div style="font-size:12px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(deckItem.name)}</div>
-              <div style="font-size:10.5px;color:var(--ink-3);">Дублей: ${spares}</div>
+              <div style="font-size:10.5px;color:var(--ink-3);">${escapeHtml(deckItem.rarity)} · Дублей: ${spares}</div>
             </div>
           `;
           const thumbImg = btn.querySelector('img');
           if (thumbImg) observeCardPreview(thumbImg, deckItem);
           btn.addEventListener('click', async () => {
             if (!currentUser || giftSending || inventoryChangeInFlight) return;
+            if (!window.confirm(`Подарить дубликат «${deckItem.name}» другу @${friend.username}?`)) return;
             giftSending = true;
             const userId = currentUser.id;
             let confirmed = false;
@@ -16238,6 +16252,7 @@
             rmBtn.title = 'Удалить из друзей';
             rmBtn.addEventListener('click', async () => {
               if (rmBtn.disabled) return;
+              if (!window.confirm(`Удалить @${f.username} из друзей?`)) return;
               rmBtn.disabled = true;
               try {
                 const r = await fetch('/api/friends', {
@@ -16357,7 +16372,9 @@
       }
       const f = data.friend;
       const cardsList = Array.isArray(f.cards) ? f.cards : [];
-      friendCardsTitle.textContent = `${f.nickname} · ${f.cardsCount ?? cardsList.length} карт`;
+      const totalC = Number(f.cardsCount ?? cardsList.length) || 0;
+      const cWord = (totalC % 10 === 1 && totalC % 100 !== 11) ? 'карта' : (totalC % 10 >= 2 && totalC % 10 <= 4 && (totalC % 100 < 12 || totalC % 100 > 14)) ? 'карты' : 'карт';
+      friendCardsTitle.textContent = `${f.nickname} · ${totalC} ${cWord}`;
 
       if (profileBox) {
         profileBox.style.display = 'flex';
@@ -16702,6 +16719,24 @@
       if (devModal) devModal.classList.remove('open');
       ensureRenderLoop();
     }
+
+    document.getElementById('packs-pill')?.addEventListener('click', () => switchTab('open'));
+    document.getElementById('coins-pill')?.addEventListener('click', () => switchTab('shop'));
+    const packsPillEl = document.getElementById('packs-pill');
+    const coinsPillEl = document.getElementById('coins-pill');
+    if (packsPillEl) packsPillEl.style.cursor = 'pointer';
+    if (coinsPillEl) coinsPillEl.style.cursor = 'pointer';
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (devModal?.classList.contains('open')) {
+        closeDevMenu();
+        return;
+      }
+      if (activeTabMode === 'account') {
+        switchTab(lastNonAccountTab || 'open');
+      }
+    });
 
     function enterDeveloperMode() {
       if (!currentUser || currentUser.username !== DEV_OWNER_USERNAME) return;

@@ -60,10 +60,10 @@
 #profile-box .showcase-slot.filled { border-style: solid; overflow: hidden; padding: 0; }
 #profile-box .showcase-slot:hover { border-color: #a98ce0; }
 #profile-box .showcase-slot img { width: 100%; height: 100%; display: block; object-fit: cover; }
-#profile-box .avatar-presets { display: flex; gap: 4px; flex: 1 1 265px; flex-wrap: wrap; }
+#profile-box .avatar-presets { display: flex; gap: 6px; flex: 0 1 auto; flex-wrap: wrap; align-content: flex-start; }
 #profile-box .avatar-preset-btn {
-  width: 29px; height: 29px; flex: none; padding: 0; overflow: hidden; border-radius: 50%;
-  border: 1px solid var(--pp-line); background: var(--pp-bg);
+  width: 38px; height: 38px; flex: none; padding: 0; overflow: hidden; border-radius: 50%;
+  border: 1px solid var(--pp-line); background: var(--pp-bg); font-size: 18px;
 }
 #profile-box .avatar-preset-btn.selected { border-color: #ca98ff; box-shadow: 0 0 0 1px #ca98ff; }
 #profile-box .recovery-box { margin: 8px 0 0; }

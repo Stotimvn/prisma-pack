@@ -2,8 +2,20 @@ const baseSeriesOptions = [
   ['all', 'Все серии'], ['s1', 'Серия 01'], ['s2', 'Серия 02']
 ];
 const categoryOptions = [
-  ['all', 'Все карты'], ['new', 'Новые'], ['rare', 'Редкие и выше'], ['dups', 'Дубликаты'], ['catalog', 'Каталог']
+  ['all', 'Все карты'], ['new', 'Новые'], ['rare', 'Редкие и выше'], ['dups', 'Дубликаты']
 ];
+const pluralStar = (n) => (n === 1 ? '1 звезда' : (n >= 2 && n <= 4 ? `${n} звезды` : `${n} звёзд`));
+const formatCardPower = (card, variant) => {
+  const m = String(card?.stat || '100').match(/\d+/);
+  const base = m ? Number(m[0]) : 100;
+  const extra = variant === 'gold' ? 125 : (variant === 'chrome' ? 65 : 0);
+  return `СИЛА ${base + extra}`;
+};
+const formatFloatState = (fv) => {
+  if (typeof fv !== 'number') return '';
+  const tag = fv <= 0.07 ? 'Идеал' : (fv <= 0.25 ? 'Свежая' : (fv <= 0.55 ? 'Бывалая' : 'Потёртая'));
+  return `${tag} · ${fv.toFixed(3)}`;
+};
 const SERIES_TITLES = {
   s1: { code: 'Серия 01', name: 'Мусор Дроп', badge: 'S1' },
   s2: { code: 'Серия 02', name: 'Свалка Игрушек', badge: 'S2' },
@@ -184,9 +196,10 @@ export function mountAlbum(root, game) {
         : isReady
           ? `<button type="button" class="ap-ms-btn is-claim" data-claim-ms="${ms}">Забрать награду</button>`
           : `<button type="button" class="ap-ms-btn is-locked" disabled>Нужно ещё ${missing}${trackIcon ? ` ${trackIcon}` : ''}</button>`;
+      const pctLabel = Math.round((r.req / Math.max(1, totalCount)) * 100);
       return `
         <div class="ap-ms-card${isClaimed ? ' is-claimed' : ''}${isReady ? ' is-ready' : ''}${ms === 100 ? ' is-final' : ''}">
-          <div class="ap-ms-top"><span>${ms === 100 ? 'ФИНАЛ 100%' : `ВЕХА ${ms}%`}</span><span>${r.req} / ${totalCount}</span></div>
+          <div class="ap-ms-top"><span>${ms === 100 ? 'ФИНАЛ 100%' : `ВЕХА ${pctLabel}%`}</span><span>${r.req} / ${totalCount}</span></div>
           <div class="ap-ms-reward">${rewardLine}</div>
           ${bonusLine}
           ${btnHtml}
@@ -199,7 +212,7 @@ export function mountAlbum(root, game) {
       const artHtml = cardArt(card, true);
       if (copies && copies.length) {
         const best = game.best(copies);
-        const floatTxt = typeof best.floatVal === 'number' ? best.floatVal.toFixed(3) : '';
+        const floatTxt = typeof best.floatVal === 'number' ? formatFloatState(best.floatVal) : '';
         const isShielded = copies.some((c) => (game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(card.id)));
         const varBadge = collTrack === 'gold'
           ? '<span class="ap-coll-var-tag is-gold">★ ЗОЛОТО</span>'
@@ -219,15 +232,22 @@ export function mountAlbum(root, game) {
           </article>
         `;
       }
+      const hasAnyCopy = groups.has(card.id);
+      const actionBtn = collTrack === 'normal'
+        ? `<button type="button" class="ap-coll-upgrade-btn" data-packs>Открыть паки →</button>`
+        : `<button type="button" class="ap-coll-upgrade-btn" data-coll-upgrade="${card.id}">В Апгрейд →</button>`;
+      const missingStatus = collTrack === 'normal'
+        ? 'Не открыта'
+        : (hasAnyCopy ? `Есть база · Нет ${trackIcon}` : `Нет карты · Нет ${trackIcon}`);
       return `
         <article class="ap-coll-tile is-missing" data-track="${collTrack}">
           <div class="ap-coll-art">${artHtml}</div>
           <div class="ap-coll-name">${escape(card.name)}</div>
           <div class="ap-coll-meta">
             <span>${escape(card.rarity)}</span>
-            <span>Нет${trackIcon ? ` ${trackIcon}` : ''}</span>
+            <span>${missingStatus}</span>
           </div>
-          <button type="button" class="ap-coll-upgrade-btn" data-coll-upgrade="${card.id}">В Апгрейд →</button>
+          ${actionBtn}
         </article>
       `;
     }).join('');
@@ -335,19 +355,19 @@ export function mountAlbum(root, game) {
         <span class="ap-card-top">
           ${recent.has(card.id) ? '<small>НОВАЯ</small>' : ''}
           <strong>${escape(card.name)}</strong>
-          <span class="ap-stat">${escape(card.stat.replace('VIBE', 'СИЛА'))}</span>
+          <span class="ap-stat">${escape(formatCardPower(card, best.variant))}</span>
         </span>
         ${stack.length > 1 ? `<span class="ap-stack">×${stack.length}</span>` : ''}
         ${(pinned || shieldedCount > 0) ? `<span class="ap-card-flags" aria-hidden="true">${pinned ? '<span class="ap-flag-pill is-pin" title="На витрине">★</span>' : ''}${shieldedCount > 0 ? `<span class="ap-flag-pill is-shield" title="${escape(shieldTitle)}">${shieldText}</span>` : ''}</span>` : ''}
         <span class="ap-card-bottom">
           <span class="ap-move">${escape(card.move1[0])}</span>
           <span class="ap-card-tags">
-            <span aria-label="${card.stars} звёзд">${best.variant === 'gold' ? '★ ЗОЛОТО' : best.variant === 'chrome' ? '✦ ХРОМ' : '★'.repeat(card.stars)}</span>
+            <span aria-label="${pluralStar(card.stars)}">${best.variant === 'gold' ? '★ ЗОЛОТО' : best.variant === 'chrome' ? '✦ ХРОМ' : '★'.repeat(card.stars)}</span>
             <span>${escape(card.rarity)}</span>
           </span>
         </span>
       </button>
-      ${checkbox(`class="ap-card-select" data-card-select="${card.id}" aria-label="Выбрать карту «${escape(card.name)}»"`)}
+      ${viewMode === 'catalog' ? '' : checkbox(`class="ap-card-select" data-card-select="${card.id}" aria-label="Выбрать карту «${escape(card.name)}»"`)}
     </article>`;
   }
 
@@ -365,7 +385,7 @@ export function mountAlbum(root, game) {
 
     const allowS3 = Boolean(game.allowSeries3?.());
     const seriesOptions = allowS3 ? [...baseSeriesOptions, ['s3', 'Серия 03']] : baseSeriesOptions;
-    const owned = [...groups.values()].map((copies) => copies[0]);
+    const owned = [...groups.values()].map((copies) => copies[0]).filter((card) => allowS3 || game.getSeries(card) !== 's3');
     const inSeries = (card) => series === 'all' || game.getSeries(card) === series;
     const filtered = owned.filter(inSeries);
     const available = {
@@ -375,7 +395,7 @@ export function mountAlbum(root, game) {
       dups: filtered.filter((card) => groups.get(card.id).length > 1),
       catalog: game.deck.filter((card) => (allowS3 || game.getSeries(card) !== 's3') && inSeries(card))
     };
-    visible = available[category];
+    visible = viewMode === 'catalog' ? available.catalog : (available[category] || available.all);
     renderFilters('series', seriesOptions, {
       all: owned.length,
       s1: owned.filter((card) => game.getSeries(card) === 's1').length,
@@ -391,7 +411,9 @@ export function mountAlbum(root, game) {
     find('[data-duplicates]').textContent = `Лишние копии: ${cards.length - groups.size}`;
 
     // Синхронизируем переключатель Инвентарь / Каталог / Коллекции ★
-    const effectiveMode = viewMode === 'collections' ? 'collections' : (category === 'catalog' ? 'catalog' : 'inventory');
+    const effectiveMode = viewMode === 'collections' ? 'collections' : (viewMode === 'catalog' ? 'catalog' : 'inventory');
+    root.classList.toggle('is-collections-mode', viewMode === 'collections');
+    root.classList.toggle('is-catalog-mode', viewMode === 'catalog');
     root.querySelectorAll('[data-album-mode]').forEach((btn) => {
       btn.setAttribute('aria-selected', String(btn.dataset.albumMode === effectiveMode));
     });
@@ -410,10 +432,10 @@ export function mountAlbum(root, game) {
       return;
     }
 
-    toolbar.hidden = false;
+    toolbar.hidden = viewMode === 'catalog';
     grid.hidden = false;
     collHost.hidden = true;
-    const key = JSON.stringify([series, category, cards.map((c) => [c.id, c.uid, c.variant, !!(game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(c.id)), !!game.isPinned?.(c.id)])]);
+    const key = JSON.stringify([viewMode, series, category, cards.map((c) => [c.id, c.uid, c.variant, !!(game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(c.id)), !!game.isPinned?.(c.id)])]);
     if (key !== drawKey) {
       drawKey = key;
       grid.innerHTML = visible.map(tile).join('');
@@ -439,7 +461,7 @@ export function mountAlbum(root, game) {
   }
 
   function formatCopyVariantLabel(copy) {
-    const floatText = typeof copy.floatVal === 'number' ? ` · ${copy.floatVal.toFixed(3)}` : '';
+    const floatText = typeof copy.floatVal === 'number' ? ` · ${formatFloatState(copy.floatVal)}` : '';
     if (copy.variant === 'gold') return `★ Золото${floatText}`;
     if (copy.variant === 'chrome') return `✦ Хром${floatText}`;
     return `Обычная${floatText}`;
@@ -457,12 +479,12 @@ export function mountAlbum(root, game) {
         <strong>${escape(item.name)}</strong>
         <button type="button" class="ap-pop-close" data-pop-close aria-label="Закрыть">×</button>
       </div>
-      <div class="ap-pop-meta">${escape(item.rarity)} · ${escape(item.stat.replace('VIBE', 'СИЛА'))} · ×${sortedCopies.length}</div>
+      <div class="ap-pop-meta">${escape(item.rarity)} · ${escape(formatCardPower(item, item.variant))} · ${escape(formatCopyVariantLabel(item))} · ×${sortedCopies.length}</div>
       <div class="ap-pop-desc"><strong>${escape(item.move1[0])}</strong><br>${escape(item.move1[2])}</div>
       <div class="ap-pop-actions">
-        <button type="button" class="ap-button" data-pin="${id}"></button>
-        <button type="button" class="ap-button" data-shield="${id}" aria-expanded="false"></button>
-        <button type="button" class="ap-button" data-3d="${id}">Посмотреть в 3D</button>
+        <button type="button" class="ap-button ap-btn-primary" data-3d="${id}">Посмотреть в 3D</button>
+        <button type="button" class="ap-button ap-btn-secondary" data-pin="${id}"></button>
+        <button type="button" class="ap-button ap-btn-secondary" data-shield="${id}" aria-expanded="false"></button>
       </div>
       ${hasDups ? `
         <div class="ap-pop-copies" data-copies-panel hidden>
@@ -484,17 +506,21 @@ export function mountAlbum(root, game) {
 
     const positionPopover = () => {
       const rect = trigger.getBoundingClientRect();
-      const popRect = popover.getBoundingClientRect();
+      const popW = popover.offsetWidth || popover.getBoundingClientRect().width;
+      const popH = popover.offsetHeight || popover.getBoundingClientRect().height;
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = document.documentElement.clientHeight || window.innerHeight;
       const pad = 12;
-      const bottomPad = window.innerWidth <= 880 ? 84 : pad;
+      const bottomPad = vw <= 880 ? 84 : pad;
       let left = rect.right + 10;
-      if (left + popRect.width > window.innerWidth - pad) {
-        left = rect.left - popRect.width - 10;
+      if (left + popW > vw - pad) {
+        left = rect.left - popW - 10;
       }
       if (left < pad) {
-        left = Math.max(pad, Math.min(window.innerWidth - popRect.width - pad, rect.left + (rect.width - popRect.width) / 2));
+        left = Math.max(pad, Math.min(vw - popW - pad, rect.left + (rect.width - popW) / 2));
       }
-      const top = Math.max(76, Math.min(window.innerHeight - popRect.height - bottomPad, rect.top));
+      left = Math.max(pad, Math.min(vw - popW - pad, left));
+      const top = Math.max(76, Math.min(vh - popH - bottomPad, rect.top));
       popover.style.left = `${Math.round(left)}px`;
       popover.style.top = `${Math.round(top)}px`;
     };
