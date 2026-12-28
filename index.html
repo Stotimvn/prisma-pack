@@ -6042,7 +6042,7 @@
   <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-2" />
   <link rel="stylesheet" href="./album-preview/album.css?v=shell-3" />
   <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-2" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-6" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-7" />
   <link rel="stylesheet" href="./profile-preview/profile.css" />
   <script>
     if (document.documentElement.dataset.packLayout === 'local') {
@@ -10189,7 +10189,153 @@
     cardFrontMesh.position.z = 0.015;
     cardGroup.add(cardFrontMesh);
 
-    // ЖИВОЙ ГОЛОГРАФИЧЕСКИЙ ШЕЙДЕР ПОВЕРХ КАРТЫ (только для Epic / Legendary / Chrome / Gold, с реальным облезанием фольги от floatVal)
+    // GPU-ЗАПЕЧКА ПОНОШЕННОСТИ (точная копия из Holo Lab: WebGLRenderTarget 512x715 -> 60 FPS)
+    const LAB_BAKE_W = 512, LAB_BAKE_H = 715;
+    const bakeScratchRT = new THREE.WebGLRenderTarget(LAB_BAKE_W, LAB_BAKE_H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false });
+    const bakeSurfaceRT = new THREE.WebGLRenderTarget(LAB_BAKE_W, LAB_BAKE_H, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, stencilBuffer: false });
+    const labBakeCommon = /* glsl */ `
+      precision highp float;
+      #define PI 3.14159265359
+      uniform float uMode;
+      uniform float uAmount;
+      uniform float uSeed;
+      varying vec2 vUv;
+      float hash12(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.x + p3.y) * p3.z);
+      }
+      vec2 hash22(vec2 p) {
+        vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+        p3 += dot(p3, p3.yzx + 33.33);
+        return fract((p3.xx + p3.yz) * p3.zy);
+      }
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+          mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.5;
+        mat2 r = mat2(0.8, 0.6, -0.6, 0.8);
+        for (int i = 0; i < 4; i++) { v += a * noise(p); p = r * p * 2.04; a *= 0.5; }
+        return v;
+      }
+    `;
+    const labBakeVert = /* glsl */ `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+    `;
+    const labBakeScratchFrag = labBakeCommon + /* glsl */ `
+      vec4 scratchLayer(vec2 p, float scale, float density, float width, float curveAmt, float seedOff) {
+        vec2 gp = p * scale;
+        vec2 cell = floor(gp);
+        vec2 local = fract(gp);
+        float bestMask = 0.0, bestSlope = 0.0;
+        vec2 bestTan = vec2(1.0, 0.0);
+        for (int j = -1; j <= 1; j++) {
+          for (int i = -1; i <= 1; i++) {
+            vec2 nb = vec2(float(i), float(j));
+            vec2 id = cell + nb;
+            float r0 = hash12(id + seedOff);
+            if (r0 > density) continue;
+            vec2 r1 = hash22(id * 1.73 + seedOff + 11.4);
+            vec2 r2 = hash22(id * 2.91 + seedOff + 27.9);
+            vec2 center = nb + 0.15 + r1 * 0.7;
+            float angle = r2.x * PI * 2.0;
+            float halfLen = 0.25 + r2.y * 0.75;
+            float bend = (r0 / max(density, 0.001) - 0.5) * 2.0 * curveAmt;
+            vec2 dir = vec2(cos(angle), sin(angle));
+            vec2 perp = vec2(-dir.y, dir.x);
+            vec2 rel = local - center;
+            float u = dot(rel, dir);
+            float v = dot(rel, perp);
+            float distSigned = v - bend * (u * u);
+            float endTaper = 1.0 - smoothstep(halfLen * 0.55, halfLen, abs(u));
+            float w = width * (0.45 + 0.55 * endTaper);
+            float mask = (1.0 - smoothstep(w * 0.15, w, abs(distSigned))) * endTaper;
+            mask *= (0.65 + 0.35 * sin(u * 14.0 + r1.x * 20.0));
+            if (mask > bestMask) {
+              bestMask = mask;
+              bestSlope = clamp(distSigned / max(w, 0.0001), -1.0, 1.0);
+              bestTan = normalize(dir + perp * (2.0 * bend * u));
+            }
+          }
+        }
+        return vec4(bestMask, bestSlope, bestTan);
+      }
+      void main() {
+        vec2 p = (vUv - 0.5) * vec2(1.0, 1.395);
+        float amt = uAmount;
+        float sMask = 0.0, sSlope = 0.0, sDepth = 0.0;
+        vec2 sTan = vec2(1.0, 0.0);
+        bool doScratches = (uMode > -0.5 && (uMode < 0.5 || abs(uMode - 1.0) < 0.5));
+        if (amt > 0.005 && doScratches) {
+          float densA = mix(0.14, 0.72, amt);
+          vec4 lA = scratchLayer(p, 9.0, densA, 0.017, 0.22, uSeed);
+          vec4 lB = scratchLayer(p * mat2(0.82, -0.57, 0.57, 0.82), 14.0, densA * 0.9, 0.014, 0.26, uSeed + 37.2);
+          if (lA.x > sMask) { sMask = lA.x; sSlope = lA.y; sTan = lA.zw; sDepth = 0.55; }
+          if (lB.x > sMask) { sMask = lB.x; sSlope = lB.y; sTan = lB.zw; sDepth = 0.42; }
+          vec4 lg = scratchLayer(p * mat2(0.94, 0.34, -0.34, 0.94), 4.0, mix(0.08, 0.45, amt), 0.026, 0.18, uSeed + 113.5);
+          if (lg.x > sMask) { sMask = lg.x; sSlope = lg.y; sTan = lg.zw; sDepth = 1.0; }
+        }
+        float tanAng = fract(atan(sTan.y, sTan.x) / (2.0 * PI));
+        gl_FragColor = vec4(sMask, sSlope * 0.5 + 0.5, tanAng, sDepth);
+      }
+    `;
+    const labBakeSurfaceFrag = labBakeCommon + /* glsl */ `
+      void main() {
+        float amt = uAmount;
+        float rubRoughness = 0.0, rubGrain = 0.0;
+        bool doRubs = (uMode > -0.5 && (uMode < 0.5 || abs(uMode - 2.0) < 0.5));
+        if (amt > 0.005 && doRubs) {
+          vec2 gripL = (vUv - vec2(0.11, 0.43 + 0.08 * sin(uSeed))) / vec2(0.24, 0.34);
+          vec2 gripR = (vUv - vec2(0.89, 0.55 - 0.08 * cos(uSeed))) / vec2(0.24, 0.34);
+          vec2 centerRub = (vUv - vec2(0.5, 0.48)) / vec2(0.42, 0.46);
+          float zones = exp(-dot(gripL, gripL) * 1.25) * 1.15
+                      + exp(-dot(gripR, gripR) * 1.25) * 1.15
+                      + exp(-dot(centerRub, centerRub) * 1.05) * 0.95;
+          float macro = fbm(vUv * 6.5 + vec2(uSeed * 0.13, uSeed * 0.29));
+          float micro = fbm(vUv * 38.0 - vec2(uSeed * 0.41, uSeed * 0.17));
+          float directional = noise(vec2(vUv.x * 28.0 + vUv.y * 12.0, vUv.y * 5.0) + uSeed * 0.23);
+          float patchMask = smoothstep(0.18, 0.62, macro * 0.72 + directional * 0.28);
+          rubRoughness = clamp(zones * patchMask * amt * 1.55, 0.0, 1.0);
+          rubGrain = clamp(rubRoughness * (0.45 + 0.75 * micro), 0.0, 1.0);
+        }
+        gl_FragColor = vec4(rubRoughness, rubGrain, 0.0, 0.0);
+      }
+    `;
+    const labBakeUniforms = { uMode: { value: -1 }, uAmount: { value: 0.0 }, uSeed: { value: 17.3 } };
+    const labBakeScene = new THREE.Scene();
+    const labBakeCamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const labBakeScratchMat = new THREE.ShaderMaterial({ uniforms: labBakeUniforms, vertexShader: labBakeVert, fragmentShader: labBakeScratchFrag });
+    const labBakeSurfaceMat = new THREE.ShaderMaterial({ uniforms: labBakeUniforms, vertexShader: labBakeVert, fragmentShader: labBakeSurfaceFrag });
+    const labBakeMesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), labBakeScratchMat);
+    labBakeScene.add(labBakeMesh);
+    let _lastBakeKey = '';
+    function bakeCardWearMaps(mode, amount, seed) {
+      const key = `${mode}|${amount.toFixed(3)}|${seed.toFixed(2)}`;
+      if (key === _lastBakeKey) return;
+      _lastBakeKey = key;
+      labBakeUniforms.uMode.value = mode;
+      labBakeUniforms.uAmount.value = amount;
+      labBakeUniforms.uSeed.value = seed;
+      const prev = renderer.getRenderTarget();
+      labBakeMesh.material = labBakeScratchMat;
+      renderer.setRenderTarget(bakeScratchRT);
+      renderer.render(labBakeScene, labBakeCamera);
+      labBakeMesh.material = labBakeSurfaceMat;
+      renderer.setRenderTarget(bakeSurfaceRT);
+      renderer.render(labBakeScene, labBakeCamera);
+      renderer.setRenderTarget(prev);
+    }
+
+    // ЖИВОЙ ГОЛОГРАФИЧЕСКИЙ ШЕЙДЕР ПОВЕРХ КАРТЫ (точная синхронизация с Holo Lab + облезание фольги от floatVal)
     const cardHoloUniforms = {
       uTime: { value: 0 },
       uTilt: { value: new THREE.Vector2(0, 0) },
@@ -10198,7 +10344,9 @@
       uSeed: { value: 0.17 },
       uNo3dPattern: { value: 0.0 },
       uLabMode: { value: -1.0 },
-      uLabStrength: { value: 1.0 }
+      uLabStrength: { value: 1.0 },
+      uBakedScratch: { value: bakeScratchRT.texture },
+      uBakedSurface: { value: bakeSurfaceRT.texture }
     };
     const cardHoloMat = new THREE.ShaderMaterial({
       uniforms: cardHoloUniforms,
@@ -10207,12 +10355,18 @@
       blending: THREE.AdditiveBlending,
       vertexShader: `
         varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
         void main() {
           vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mvPos.xyz;
+          vNormalView = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mvPos;
         }
       `,
       fragmentShader: `
+        #define PI 3.14159265359
         uniform float uTime;
         uniform vec2 uTilt;
         uniform float uTier;
@@ -10221,10 +10375,19 @@
         uniform float uNo3dPattern;
         uniform float uLabMode;
         uniform float uLabStrength;
+        uniform sampler2D uBakedScratch;
+        uniform sampler2D uBakedSurface;
         varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
 
         vec3 rainbow(float t) {
           return 0.5 + 0.5 * cos(6.28318 * (t + vec3(0.0, 0.33, 0.67)));
+        }
+
+        vec3 spectrum(float t) {
+          vec3 c = 0.5 + 0.5 * cos(6.2831853 * (t + vec3(0.0, 0.33, 0.67)));
+          return pow(c, vec3(0.92));
         }
 
         float hash21(vec2 p) {
@@ -10237,6 +10400,12 @@
           vec3 p3 = fract(vec3(p.xyx) * 0.1031);
           p3 += dot(p3, p3.yzx + 33.33);
           return fract((p3.x + p3.y) * p3.z);
+        }
+
+        vec2 hash22_lab(vec2 p) {
+          vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+          p3 += dot(p3, p3.yzx + 33.33);
+          return fract((p3.xx + p3.yz) * p3.zy);
         }
 
         // Органические проплешины облезания блёсток и фольги при износе (Voronoi + зерно)
@@ -10270,54 +10439,98 @@
             vec2 glarePos = vec2(0.5 - uTilt.x * 0.65, 0.5 - uTilt.y * 0.65);
             float dGlare = length((uv - glarePos) * vec2(1.0, 1.35));
             float glareSpot = exp(-dGlare * dGlare * 4.2);
-            float textGuard = mix(0.42, 1.0, smoothstep(0.10, 0.34, uv.y));
-            vec3 hCol = vec3(0.0);
+            float textGuard = mix(0.45, 1.0, smoothstep(0.12, 0.34, uv.y));
+
+            float wearDull = 0.0;
+            float sMask = 0.0;
+            float sDepth = 0.0;
+            if (uWear > 0.01) {
+              vec4 sData = texture2D(uBakedScratch, uv);
+              vec4 wData = texture2D(uBakedSurface, uv);
+              sMask = sData.r;
+              sDepth = sData.a;
+              wearDull = clamp(wData.r * 0.85, 0.0, 0.92);
+            }
+            float foilIntact = (1.0 - sMask * (0.55 + 0.4 * sDepth)) * (1.0 - wearDull * 0.86) * uLabStrength;
+
+            vec3 holoDodge = vec3(0.0);
+            vec3 holoAdd = vec3(0.0);
 
             if (uLabMode < 2.5) {
-              // 2: VMAX Diagonal
+              // 2: VMAX Diagonal Holo (точная формула Holo Lab)
               float diagA = uv.x * 0.75 + uv.y * 0.66 + uTilt.x * 0.95 + uTilt.y * 0.55;
-              float bands = pow(0.5 + 0.5 * sin(diagA * 28.0), 4.0);
-              vec3 rb = rainbow(diagA * 0.95 + 0.1);
-              hCol = rb * (0.14 + bands * 0.52 + glareSpot * 0.25) * textGuard + rb * border * 0.60;
+              float diagB = uv.x * 0.66 - uv.y * 0.75 - uTilt.x * 0.85 + uTilt.y * 0.60;
+              float beamA = exp(-pow(fract(diagA * 0.75 + 0.5) - 0.5, 2.0) * 18.0);
+              float beamB = exp(-pow(fract(diagB * 0.75 + 0.5) - 0.5, 2.0) * 22.0);
+              float scanlines = 0.72 + 0.28 * sin((uv.x - uv.y) * 240.0);
+              vec3 iridA = spectrum(diagA * 0.95);
+              vec3 iridB = spectrum(diagB * 0.85 + 0.35);
+              holoDodge = (iridA * beamA * 0.78 + iridB * beamB * 0.55) * scanlines * 0.68 * textGuard;
+              holoAdd = (iridA * 0.5 + vec3(0.5)) * (border * (0.45 + 0.55 * beamA));
             } else if (uLabMode < 4.5) {
-              // 4: VSTAR Cosmos
-              vec2 p = (uv - 0.5) * vec2(1.0, 1.39);
-              float swirl = sin(length(p) * 14.0 - uTilt.x * 4.0 + atan(p.y, p.x) * 2.0);
-              vec2 s1 = uv * vec2(44.0, 62.0) + uTilt * 3.8;
-              float starDot = 1.0 - smoothstep(0.04, 0.32, length(fract(s1) - 0.5));
-              float stars = pow(hash12_lab(floor(s1)), 15.0) * starDot * (0.55 + 1.45 * glareSpot);
-              vec3 cosCol = mix(vec3(0.32, 0.55, 0.95), rainbow(swirl * 0.22 + uTilt.x * 0.9), 0.55);
-              hCol = cosCol * (0.12 + 0.30 * (0.5 + 0.5 * swirl) + glareSpot * 0.22) * textGuard + vec3(0.92, 0.96, 1.0) * (stars * 1.15 * textGuard + border * 0.55);
+              // 4: VSTAR Cosmos Galaxy (точная формула Holo Lab)
+              vec3 stars = vec3(0.0);
+              for (int layer = 1; layer <= 2; layer++) {
+                float sc = layer == 1 ? 10.5 : 19.0;
+                vec2 suv = uv * vec2(sc, sc * 1.39) + uTilt * float(layer) * 0.95;
+                vec2 id = floor(suv);
+                vec2 f = fract(suv) - 0.5;
+                float rnd = hash12_lab(id + float(layer) * 17.3);
+                if (rnd > 0.78) {
+                  vec2 q = f - (hash22_lab(id) - 0.5) * 0.45;
+                  float orb = smoothstep(0.24, 0.02, length(q)) * 0.55;
+                  float cross = (exp(-abs(q.x) * 28.0) * exp(-abs(q.y) * 5.5) + exp(-abs(q.y) * 28.0) * exp(-abs(q.x) * 5.5)) * step(0.89, rnd);
+                  float twinkle = 0.55 + 0.45 * sin(uTilt.x * 9.0 + rnd * 25.0);
+                  stars += mix(vec3(0.65, 0.86, 1.0), spectrum(rnd + uTilt.x * 0.6), 0.55) * (orb + cross * 1.6) * twinkle;
+                }
+              }
+              float band = exp(-pow(uv.x * 0.7 + uv.y * 0.7 - 0.7 + uTilt.x * 0.85 + uTilt.y * 0.5, 2.0) * 8.5);
+              vec3 cosmicTint = mix(vec3(0.32, 0.58, 0.98), vec3(0.78, 0.48, 1.0), uv.y);
+              holoDodge = cosmicTint * (band * 0.48 + glareSpot * 0.22) * textGuard;
+              holoAdd = stars * (0.45 + 0.85 * band + 0.45 * glareSpot) * textGuard + cosmicTint * border * 0.55;
             } else if (uLabMode < 9.5) {
-              // 9: Halo Wave Foil
-              float wave = sin(uv.y * 18.0 + sin(uv.x * 10.0) * 1.4 + uTilt.x * 5.0 + uTime * 0.8);
-              float sheen = pow(0.5 + 0.5 * wave, 4.0);
-              vec3 wCol = mix(vec3(0.36, 0.82, 1.0), vec3(0.84, 0.45, 1.0), 0.5 + 0.5 * cos(uv.x * 4.0 + uTilt.x * 2.0));
-              hCol = wCol * (0.14 + sheen * 0.52 + glareSpot * 0.20) * textGuard + wCol * border * 0.58;
+              // 9: MTG Halo Foil (концентрические волны света Holo Lab)
+              vec2 p = (uv - 0.5) * vec2(1.0, 1.39);
+              float r = length(p + vec2(uTilt.x * 0.18, uTilt.y * 0.18));
+              float halo = 0.5 + 0.5 * sin(r * 34.0 - uTilt.x * 4.5);
+              float haloSharp = pow(halo, 3.0);
+              vec3 pearl = mix(vec3(0.68, 0.84, 1.0), spectrum(r * 0.75 + uTilt.x * 0.6), 0.55);
+              holoDodge = pearl * (0.08 + haloSharp * 0.58 + glareSpot * 0.18) * textGuard;
+              holoAdd = pearl * (haloSharp * 0.26 * textGuard + border * 0.5);
             } else if (uLabMode < 13.5) {
-              // 13: Chrome Refractor
-              float curve = uv.x * 0.85 + sin(uv.y * 3.14159) * 0.22 + uTilt.x * 1.15 + uTilt.y * 0.35;
-              vec3 refr = rainbow(curve * 0.75);
+              // 13: Topps Chrome Refractor (точная формула Holo Lab)
+              float curve = uv.x * 0.85 + sin(uv.y * 3.14) * 0.22 + uTilt.x * 1.15 + uTilt.y * 0.35;
+              vec3 refr = spectrum(curve * 0.75);
               float mirrorBand = exp(-pow(fract(curve * 0.65 + 0.5) - 0.5, 2.0) * 14.0);
-              hCol = refr * (0.14 + mirrorBand * 0.56 + glareSpot * 0.16) * textGuard + refr * border * 0.55;
+              holoDodge = refr * (0.12 + mirrorBand * 0.58 + glareSpot * 0.14) * textGuard;
+              holoAdd = refr * (mirrorBand * 0.18 * textGuard + border * 0.55);
             } else if (uLabMode < 16.5) {
-              // 16: Crimson Gold
+              // 16: Crimson Gold (точная формула Holo Lab)
               float phase = uv.x * 1.35 + uv.y * 0.95 + uTilt.x * 1.4 - uTilt.y * 0.9 + uTime * 0.22;
-              float sheen = pow(max(0.0, sin(phase * 3.14159)), 6.0);
+              float sheen = pow(max(0.0, sin(phase * PI)), 6.0);
               float bevel = smoothstep(0.016, 0.042, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.042, 0.068, min(edge.x, edge.y * 1.39)));
+              vec2 gUv = uv * vec2(26.0, 36.0);
+              float weave = 0.78 + 0.22 * sin((gUv.x + gUv.y) * PI) * sin((gUv.x - gUv.y) * PI);
               vec3 crimGold = mix(vec3(0.92, 0.20, 0.32), vec3(1.0, 0.82, 0.32), smoothstep(0.15, 0.85, sheen + 0.35 * sin(phase * 1.5) + 0.35));
-              hCol = crimGold * (0.12 + sheen * 0.48) * textGuard + vec3(1.0, 0.84, 0.38) * (bevel * (0.45 + 0.65 * sheen) + border * 0.75);
+              holoDodge = crimGold * (0.10 + sheen * 0.50 + bevel * 0.40) * weave * textGuard;
+              holoAdd = vec3(1.0, 0.84, 0.38) * (bevel * (0.50 + 0.70 * sheen) + border * 0.80) + crimGold * sheen * 0.14 * textGuard;
             } else {
-              // 17: Glacier Chrome
-              float curve = uv.x * 0.88 + sin(uv.y * 3.14159) * 0.20 + uTilt.x * 1.2 + uTilt.y * 0.35 + uTime * 0.14;
+              // 17: Glacier Chrome (точная формула Holo Lab)
+              float curve = uv.x * 0.88 + sin(uv.y * PI) * 0.20 + uTilt.x * 1.2 + uTilt.y * 0.35 + uTime * 0.14;
               float mirrorBand = exp(-pow(fract(curve * 0.7 + 0.5) - 0.5, 2.0) * 16.0);
               float edgeGlow = pow(1.0 - smoothstep(0.0, 0.24, min(edge.x, edge.y * 1.39)), 2.0);
               vec3 coldPal = mix(vec3(0.76, 0.91, 1.0), vec3(0.96, 0.98, 1.0), mirrorBand);
               coldPal = mix(coldPal, vec3(0.68, 0.78, 1.0), edgeGlow * 0.55);
-              hCol = coldPal * (0.12 + mirrorBand * 0.56 + glareSpot * 0.18) * textGuard + coldPal * (border * 0.75 + edgeGlow * 0.14);
+              holoDodge = coldPal * (0.10 + mirrorBand * 0.58 + glareSpot * 0.16) * textGuard;
+              holoAdd = coldPal * (mirrorBand * 0.22 * textGuard + border * 0.85 + edgeGlow * 0.12);
             }
 
-            hCol *= fMask * uLabStrength * 0.92;
+            float dLuma = dot(holoDodge, vec3(0.299, 0.587, 0.114));
+            holoDodge = mix(holoDodge, vec3(dLuma) * 0.85, wearDull * 0.80);
+            float aLuma = dot(holoAdd, vec3(0.299, 0.587, 0.114));
+            holoAdd = mix(holoAdd, vec3(aLuma) * 0.85, wearDull * 0.80);
+
+            vec3 hCol = (holoDodge * 0.54 + holoAdd) * foilIntact * fMask;
             gl_FragColor = vec4(hCol, 1.0);
             return;
           }
@@ -10364,81 +10577,105 @@
     cardHoloMesh.position.z = 0.022;
     cardGroup.add(cardHoloMesh);
 
-    // Слой поношенности из Лаборатории (линейные царапины GGX + матовые затёртости поверх карты)
+    // Слой поношенности из Holo Lab (запечённые затёртости зон хвата + анизотропные царапины GGX поверх карты)
     const cardWearMat = new THREE.ShaderMaterial({
       uniforms: {
         uWear: cardHoloUniforms.uWear,
         uSeed: cardHoloUniforms.uSeed,
-        uTilt: cardHoloUniforms.uTilt
+        uTilt: cardHoloUniforms.uTilt,
+        uBakedScratch: cardHoloUniforms.uBakedScratch,
+        uBakedSurface: cardHoloUniforms.uBakedSurface
       },
       transparent: true,
       depthWrite: false,
       vertexShader: `
         varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
         void main() {
           vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+          vViewPos = -mvPos.xyz;
+          vNormalView = normalize(normalMatrix * normal);
+          gl_Position = projectionMatrix * mvPos;
         }
       `,
       fragmentShader: `
+        #define PI 3.14159265359
         uniform float uWear;
         uniform float uSeed;
         uniform vec2 uTilt;
+        uniform sampler2D uBakedScratch;
+        uniform sampler2D uBakedSurface;
         varying vec2 vUv;
+        varying vec3 vNormalView;
+        varying vec3 vViewPos;
 
         float hash12_w(vec2 p) {
           vec3 p3 = fract(vec3(p.xyx) * 0.1031);
           p3 += dot(p3, p3.yzx + 33.33);
           return fract((p3.x + p3.y) * p3.z);
         }
-        float noise_w(vec2 p) {
-          vec2 i = floor(p); vec2 f = fract(p);
-          vec2 u = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash12_w(i), hash12_w(i + vec2(1.0, 0.0)), u.x),
-                     mix(hash12_w(i + vec2(0.0, 1.0)), hash12_w(i + vec2(1.0, 1.0)), u.x), u.y);
+        vec3 spectrum_w(float t) {
+          vec3 c = 0.5 + 0.5 * cos(6.2831853 * (t + vec3(0.0, 0.33, 0.67)));
+          return pow(c, vec3(0.92));
+        }
+        float D_GGX_Aniso_w(vec3 N, vec3 H, vec3 T, vec3 B, float ax, float ay) {
+          float ndh = dot(N, H);
+          if (ndh <= 0.0) return 0.0;
+          float tdh = dot(T, H);
+          float bdh = dot(B, H);
+          float d = (tdh * tdh) / (ax * ax) + (bdh * bdh) / (ay * ay) + ndh * ndh;
+          return 1.0 / max(PI * ax * ay * d * d, 0.0001);
         }
 
         void main() {
           if (uWear <= 0.01) discard;
-          vec2 p = vUv * vec2(1.0, 1.39);
-          float sVal = 0.0;
-          vec2 sTan = vec2(1.0, 0.0);
+          vec4 sData = texture2D(uBakedScratch, vUv);
+          vec4 wData = texture2D(uBakedSurface, vUv);
+          float sMask = sData.r;
+          float sSlope = sData.g * 2.0 - 1.0;
+          float tanAng = sData.b * 2.0 * PI;
+          float sDepth = sData.a;
+          vec2 sTan = vec2(cos(tanAng), sin(tanAng));
+          float rubRoughness = wData.r;
+          float rubGrain = wData.g;
 
-          // 14 линейных микро-царапин (без круговых), вспыхивающих под углом света
-          for (int i = 0; i < 14; i++) {
-            float fi = float(i) + uSeed * 31.0;
-            float thresh = float(i) / 14.0;
-            if (uWear < thresh * 0.85) continue;
-            vec2 a = vec2(0.08 + 0.84 * hash12_w(vec2(fi, 1.7)), 0.06 + 0.88 * hash12_w(vec2(fi, 3.1))) * vec2(1.0, 1.39);
-            float ang = hash12_w(vec2(fi, 5.3)) * 6.28318;
-            float len = 0.12 + 0.34 * hash12_w(vec2(fi, 7.9));
-            vec2 dir = vec2(cos(ang), sin(ang));
-            vec2 b = a + dir * len;
-            vec2 pa = p - a, ba = b - a;
-            float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
-            float dist = length(pa - ba * h);
-            float w = 0.0012 + 0.0016 * uWear;
-            float line = (1.0 - smoothstep(w * 0.15, w, dist)) * (0.4 + 0.6 * sin(h * 3.14159));
-            if (line > sVal) {
-              sVal = line;
-              sTan = dir;
-            }
+          vec3 col = vec3(0.0);
+          float alpha = 0.0;
+
+          if (rubRoughness > 0.001) {
+            float grainTex = hash12_w(floor(vUv * 520.0));
+            vec3 scuffCol = vec3(0.56, 0.54, 0.51) + (grainTex - 0.5) * 0.10 * rubGrain;
+            float rubAlpha = clamp(rubRoughness * 0.58 + rubGrain * 0.16, 0.0, 0.72);
+            col = scuffCol;
+            alpha = rubAlpha;
           }
 
-          // Затёртости и матовая потрёпанность
-          float scuff = noise_w(vUv * vec2(6.5, 9.0) + uSeed * 11.3) * 0.65 + noise_w(vUv * vec2(18.0, 25.0)) * 0.35;
-          float edgeDist = min(min(vUv.x, 1.0 - vUv.x), min(vUv.y, 1.0 - vUv.y));
-          float edgeWear = (1.0 - smoothstep(0.0, 0.12, edgeDist)) * 0.35;
-          float scuffMask = smoothstep(0.75 - uWear * 0.55, 0.98 - uWear * 0.35, scuff + edgeWear) * uWear * 0.52;
+          if (sMask > 0.001) {
+            vec3 V = normalize(vViewPos);
+            vec3 N = normalize(vNormalView);
+            vec3 T = normalize(vec3(sTan.x, sTan.y, 0.0));
+            vec3 B = normalize(cross(N, T));
+            vec3 scratchN = normalize(N + B * (sSlope * sMask * (0.45 + 0.55 * sDepth)));
 
-          // Анизотропный блик царапин от наклона карты (с защитой от нулевого вектора)
-          vec2 rawLightVec = vec2(0.55 - uTilt.x * 1.4, 0.65 - uTilt.y * 1.4);
-          vec2 lightVec = rawLightVec / max(length(rawLightVec), 0.0001);
-          float aniso = pow(max(0.0, 1.0 - abs(dot(sTan, lightVec))), 6.0);
-          float glint = sVal * (0.35 + 1.45 * aniso);
+            vec3 L1 = normalize(vec3(6.5, 5.0, 2.2));
+            vec3 L2 = normalize(vec3(-6.0, 1.0, 2.5));
+            vec3 H1 = normalize(L1 + V);
+            vec3 H2 = normalize(L2 + V);
 
-          vec3 col = mix(vec3(0.76, 0.74, 0.70), vec3(1.0, 0.99, 0.95), clamp(glint * 1.2, 0.0, 1.0));
-          float alpha = clamp(scuffMask + glint * 0.85, 0.0, 0.88);
+            float anisoGlint1 = D_GGX_Aniso_w(scratchN, H1, T, B, 0.055, 0.46) * 0.052;
+            float anisoGlint2 = D_GGX_Aniso_w(scratchN, H2, T, B, 0.065, 0.50) * 0.036;
+            float F_scratch = 0.08 + 0.92 * pow(1.0 - max(dot(scratchN, V), 0.0), 4.0);
+            float scratchFlash = clamp((anisoGlint1 + anisoGlint2) * (0.75 + 1.9 * F_scratch), 0.0, 2.4);
+            vec3 diffTint = mix(vec3(1.0, 0.99, 0.97), spectrum_w(dot(sTan, H1.xy) * 1.8 + 0.15), 0.18 * sDepth);
+
+            float scratchAlpha = clamp(sMask * (0.28 + scratchFlash * (0.62 + 0.70 * sDepth)), 0.0, 0.92);
+            vec3 scratchCol = diffTint * clamp(0.62 + scratchFlash * 0.85, 0.55, 1.4);
+            col = mix(col, scratchCol, scratchAlpha / max(alpha + scratchAlpha, 0.001));
+            alpha = clamp(alpha + scratchAlpha * (1.0 - alpha * 0.4), 0.0, 0.94);
+          }
+
           if (alpha < 0.01) discard;
           gl_FragColor = vec4(col, alpha);
         }
@@ -10633,9 +10870,14 @@
       const no3dPatterns = isNo3dPatternCard(card);
       const s3Recipe = (!no3dPatterns && getCardSeries(card) === 's3') ? SERIES_03_LAB_RECIPES[card.id] : null;
 
+      const wearAmt = fv <= 0.07 ? 0.0 : w;
+      const wearSeedVal = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
       cardHoloUniforms.uTier.value = tierNum;
-      cardHoloUniforms.uWear.value = fv <= 0.07 ? 0.0 : w;
-      cardHoloUniforms.uSeed.value = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
+      cardHoloUniforms.uWear.value = wearAmt;
+      cardHoloUniforms.uSeed.value = wearSeedVal;
+      if (wearAmt > 0.01) {
+        bakeCardWearMaps(0, wearAmt, 10.0 + wearSeedVal * 97.0);
+      }
       cardHoloUniforms.uNo3dPattern.value = no3dPatterns ? 1.0 : 0.0;
       cardHoloUniforms.uLabMode.value = s3Recipe ? s3Recipe.holoMode : -1.0;
       cardHoloUniforms.uLabStrength.value = s3Recipe ? s3Recipe.holoStrength : 1.0;

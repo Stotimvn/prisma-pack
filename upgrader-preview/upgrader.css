@@ -485,6 +485,9 @@
   scrollbar-width: thin;
   scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
 }
+.up-owned-panel .up-scroll-grid-4 {
+  max-height: 410px;
+}
 .up-preview .upgrade-item {
   border-radius: 11px;
   border: 1px solid var(--item-border, rgba(148, 163, 184, 0.22));
