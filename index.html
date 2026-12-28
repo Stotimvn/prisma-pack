@@ -11213,12 +11213,12 @@
       const w = Math.pow(fv, 0.75);
       const no3dPatterns = isNo3dPatternCard(card);
       const isS3 = getCardSeries(card) === 's3';
-      const isS3Metal = isS3 && no3dPatterns;
+      const useLabShader = isS3 || no3dPatterns;
       const s3Recipe = (isS3 && !no3dPatterns) ? SERIES_03_LAB_RECIPES[card.id] : null;
 
       const wearAmt = fv <= 0.07 ? 0.0 : w;
       const wearSeedVal = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
-      cardHoloUniforms.uTier.value = isS3 ? 0 : tierNum;
+      cardHoloUniforms.uTier.value = useLabShader ? 0 : tierNum;
       cardHoloUniforms.uWear.value = wearAmt;
       cardHoloUniforms.uSeed.value = wearSeedVal;
       if (wearAmt > 0.01) {
@@ -11227,12 +11227,12 @@
         bakeCardWearMaps(-1, 0.0, 0.0);
       }
       cardHoloUniforms.uNo3dPattern.value = no3dPatterns ? 1.0 : 0.0;
-      if (isS3) {
-        // Для всей Серии 03 используем единый точный шейдер из Holo Lab
+      if (useLabShader) {
+        // Для всей Серии 03 и ВСЕХ карт Золото / Хром (1, 2, 3 серии) — единый шейдер из Holo Lab
         cardFrontMesh.material = cardLabFrontMat;
         cardLabUniforms.uGoldMat.value = (card.variant === 'gold') ? 1.0 : 0.0;
         cardLabUniforms.uChromeMat.value = (card.variant === 'chrome') ? 1.0 : 0.0;
-        cardLabUniforms.uHoloMode.value = isS3Metal ? -1.0 : (s3Recipe ? s3Recipe.holoMode : -1.0);
+        cardLabUniforms.uHoloMode.value = no3dPatterns ? -1.0 : (s3Recipe ? s3Recipe.holoMode : -1.0);
         cardLabUniforms.uHoloStrength.value = s3Recipe ? s3Recipe.holoStrength : 1.0;
         cardHoloUniforms.uLabMode.value = -1.0;
         cardHoloMesh.visible = false;
