@@ -10953,63 +10953,63 @@
           float coatIntact = (1.0 - sMask * 0.68) * (1.0 - rubRoughness * 0.90);
           if (uGoldMat > 0.5) {
             vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
-            float etchWave = sin(length(p) * 145.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.4);
-            float etchDiag = sin((p.x + p.y) * 210.0 + uTilt.y * 5.5);
-            float foilRelief = 0.5 + 0.30 * etchWave + 0.20 * etchDiag;
-            vec3 bronzeShadow = vec3(0.42, 0.26, 0.05);
-            vec3 pureGold     = vec3(0.96, 0.74, 0.20);
-            vec3 brightGold   = vec3(1.00, 0.94, 0.66);
+            float etchWave = sin(length(p) * 220.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.2);
+            float etchDiag = sin((p.x + p.y) * 320.0 + uTilt.y * 5.5);
+            float foilRelief = 0.5 + 0.10 * etchWave + 0.08 * etchDiag;
+            vec3 bronzeShadow = vec3(0.40, 0.24, 0.04);
+            vec3 pureGold     = vec3(0.92, 0.70, 0.18);
+            vec3 brightGold   = vec3(1.00, 0.92, 0.62);
             float lumaBase = dot(col, vec3(0.299, 0.587, 0.114));
             float foilWave = pow(0.5 + 0.5 * sin((vUv.x * 1.5 + vUv.y * 1.0 + uTilt.x * 1.6 - uTilt.y * 1.1) * PI), 3.0);
             float sweepA = exp(-pow(vUv.x * 0.75 + vUv.y * 0.65 - 0.70 + uTilt.x * 1.05 + uTilt.y * 0.55, 2.0) * 12.0);
-            float metalMix = mix(0.32, 0.82, clamp(border * 1.3 + (1.0 - smoothstep(0.08, 0.38, min(edge.x, edge.y * 1.39))) * 0.55 + foilWave * 0.25, 0.0, 1.0));
-            vec3 stampedGold = mix(bronzeShadow, pureGold, smoothstep(0.12, 0.78, lumaBase * 0.85 + foilRelief * 0.25 + foilWave * 0.25));
-            stampedGold = mix(stampedGold, brightGold, clamp(sweepA * 0.65 + (foilRelief - 0.5) * 0.35, 0.0, 1.0));
-            col = mix(col, stampedGold * (0.78 + 0.45 * lumaBase), metalMix);
+            float metalMix = mix(0.24, 0.74, clamp(border * 1.3 + (1.0 - smoothstep(0.08, 0.36, min(edge.x, edge.y * 1.39))) * 0.55 + foilWave * 0.18, 0.0, 1.0));
+            vec3 stampedGold = mix(bronzeShadow, pureGold, smoothstep(0.10, 0.80, lumaBase * 0.88 + (foilRelief - 0.5) * 0.25 + foilWave * 0.20));
+            stampedGold = mix(stampedGold, brightGold, clamp(sweepA * 0.45 + (foilRelief - 0.5) * 0.22, 0.0, 1.0));
+            col = mix(col, stampedGold * (0.72 + 0.42 * lumaBase), metalMix);
             float outerBevel = smoothstep(0.012, 0.024, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.024, 0.038, min(edge.x, edge.y * 1.39)));
             float innerLine  = smoothstep(0.044, 0.050, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.050, 0.056, min(edge.x, edge.y * 1.39)));
-            col += mix(pureGold, brightGold, foilWave) * (outerBevel * 0.75 + innerLine * 0.45 + border * 0.40) * coatIntact;
+            col += mix(pureGold, brightGold, foilWave) * (outerBevel * 0.60 + innerLine * 0.36 + border * 0.34) * coatIntact;
             vec2 gCell = vUv * vec2(58.0, 81.0);
             float gDot = smoothstep(0.28, 0.03, length(fract(gCell) - 0.5));
-            float gSpark = pow(hash12(floor(gCell)), 16.0) * gDot * (0.35 + 1.65 * sweepA + 0.8 * glareSpot);
-            col += brightGold * gSpark * 1.35 * coatIntact * textGuard;
-            col += mix(pureGold, brightGold, sweepA) * (sweepA * 0.34 * foilRelief) * coatIntact * textGuard;
-            envRefl = mix(envRefl, envRefl * vec3(1.05, 0.84, 0.34) * 1.55, 0.85);
+            float gSpark = pow(hash12(floor(gCell)), 16.0) * gDot * (0.28 + 1.35 * sweepA + 0.6 * glareSpot);
+            col += brightGold * gSpark * 0.85 * coatIntact * textGuard;
+            col += mix(pureGold, brightGold, sweepA) * (sweepA * 0.18 * foilRelief) * coatIntact * textGuard;
+            envRefl = mix(envRefl, envRefl * vec3(1.02, 0.84, 0.38) * 1.15, 0.72);
           } else if (uChromeMat > 0.5) {
             vec2 p = (vUv - 0.5) * vec2(1.0, 1.39);
-            float etchWave = sin(length(p) * 145.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.4);
-            float etchDiag = sin((p.x + p.y) * 210.0 + uTilt.y * 5.5);
-            float foilRelief = 0.5 + 0.30 * etchWave + 0.20 * etchDiag;
-            vec3 silverShadow = vec3(0.36, 0.40, 0.48);
-            vec3 pureSilver   = vec3(0.84, 0.88, 0.94);
-            vec3 brightSilver = vec3(0.99, 0.995, 1.00);
+            float etchWave = sin(length(p) * 220.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.2);
+            float etchDiag = sin((p.x + p.y) * 320.0 + uTilt.y * 5.5);
+            float foilRelief = 0.5 + 0.10 * etchWave + 0.08 * etchDiag;
+            vec3 silverShadow = vec3(0.32, 0.36, 0.44);
+            vec3 pureSilver   = vec3(0.80, 0.85, 0.92);
+            vec3 brightSilver = vec3(0.96, 0.98, 1.00);
             float lumaBase = dot(col, vec3(0.299, 0.587, 0.114));
             float foilWave = pow(0.5 + 0.5 * sin((vUv.x * 1.5 + vUv.y * 1.0 + uTilt.x * 1.6 - uTilt.y * 1.1) * PI), 3.0);
             float sweepA = exp(-pow(vUv.x * 0.75 + vUv.y * 0.65 - 0.70 + uTilt.x * 1.05 + uTilt.y * 0.55, 2.0) * 12.0);
-            float metalMix = mix(0.30, 0.80, clamp(border * 1.3 + (1.0 - smoothstep(0.08, 0.38, min(edge.x, edge.y * 1.39))) * 0.55 + foilWave * 0.25, 0.0, 1.0));
-            vec3 stampedSilver = mix(silverShadow, pureSilver, smoothstep(0.12, 0.78, lumaBase * 0.85 + foilRelief * 0.25 + foilWave * 0.25));
-            stampedSilver = mix(stampedSilver, brightSilver, clamp(sweepA * 0.68 + (foilRelief - 0.5) * 0.35, 0.0, 1.0));
-            col = mix(col, stampedSilver * (0.80 + 0.44 * lumaBase), metalMix);
+            float metalMix = mix(0.22, 0.72, clamp(border * 1.3 + (1.0 - smoothstep(0.08, 0.36, min(edge.x, edge.y * 1.39))) * 0.55 + foilWave * 0.18, 0.0, 1.0));
+            vec3 stampedSilver = mix(silverShadow, pureSilver, smoothstep(0.10, 0.80, lumaBase * 0.88 + (foilRelief - 0.5) * 0.25 + foilWave * 0.20));
+            stampedSilver = mix(stampedSilver, brightSilver, clamp(sweepA * 0.48 + (foilRelief - 0.5) * 0.22, 0.0, 1.0));
+            col = mix(col, stampedSilver * (0.74 + 0.42 * lumaBase), metalMix);
             float outerBevel = smoothstep(0.012, 0.024, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.024, 0.038, min(edge.x, edge.y * 1.39)));
             float innerLine  = smoothstep(0.044, 0.050, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.050, 0.056, min(edge.x, edge.y * 1.39)));
-            col += mix(pureSilver, brightSilver, foilWave) * (outerBevel * 0.75 + innerLine * 0.45 + border * 0.42) * coatIntact;
+            col += mix(pureSilver, brightSilver, foilWave) * (outerBevel * 0.60 + innerLine * 0.36 + border * 0.34) * coatIntact;
             vec2 sCell = vUv * vec2(58.0, 81.0);
             float sDot = smoothstep(0.28, 0.03, length(fract(sCell) - 0.5));
-            float sSpark = pow(hash12(floor(sCell)), 16.0) * sDot * (0.35 + 1.65 * sweepA + 0.8 * glareSpot);
-            col += brightSilver * sSpark * 1.30 * coatIntact * textGuard;
-            col += mix(pureSilver, brightSilver, sweepA) * (sweepA * 0.34 * foilRelief) * coatIntact * textGuard;
-            envRefl = mix(envRefl, envRefl * vec3(0.96, 0.99, 1.05) * 1.55, 0.85);
+            float sSpark = pow(hash12(floor(sCell)), 16.0) * sDot * (0.28 + 1.35 * sweepA + 0.6 * glareSpot);
+            col += brightSilver * sSpark * 0.85 * coatIntact * textGuard;
+            col += mix(pureSilver, brightSilver, sweepA) * (sweepA * 0.18 * foilRelief) * coatIntact * textGuard;
+            envRefl = mix(envRefl, envRefl * vec3(0.94, 0.98, 1.04) * 1.15, 0.72);
           }
 
           float anyMetal = max(uGoldMat, uChromeMat);
           vec3 spec1Col = mix(vec3(1.0, 0.98, 0.94), mix(vec3(1.0, 0.90, 0.50), vec3(0.95, 0.98, 1.0), uChromeMat), anyMetal);
           vec3 spec2Col = mix(vec3(0.86, 0.92, 1.0), mix(vec3(1.0, 0.82, 0.38), vec3(0.75, 0.90, 1.0), uChromeMat), anyMetal);
           vec3 rimTint  = mix(vec3(0.58, 0.77, 0.99), mix(vec3(1.0, 0.86, 0.36), vec3(0.82, 0.94, 1.0), uChromeMat), anyMetal);
-          vec3 clearcoat = envRefl * (0.28 + 0.72 * fresnel) * (1.0 + anyMetal * 0.32)
-                         + spec1Col * pow(ndh1, mix(160.0, 14.0, localRough)) * (0.35 + anyMetal * 0.30)
-                         + spec2Col * pow(ndh2, mix(120.0, 12.0, localRough)) * (0.30 + anyMetal * 0.22)
-                         + rimTint * rimGlow * (0.32 + anyMetal * 0.28);
-          col += clearcoat * coatIntact * uGloss;
+          vec3 clearcoat = envRefl * (0.18 + 0.55 * fresnel) * (1.0 + anyMetal * 0.10)
+                         + spec1Col * pow(ndh1, mix(160.0, 14.0, localRough)) * (0.24 + anyMetal * 0.18)
+                         + spec2Col * pow(ndh2, mix(120.0, 12.0, localRough)) * (0.20 + anyMetal * 0.14)
+                         + rimTint * rimGlow * (0.24 + anyMetal * 0.18);
+          col += clearcoat * coatIntact * uGloss * 0.68;
 
           if (sMask > 0.001) {
             float anisoGlint1 = D_GGX_Aniso(scratchN, H1, T, B, 0.055, 0.46) * 0.052;
