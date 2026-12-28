@@ -146,12 +146,32 @@
   transition: background 0.2s ease;
 }
 .pk-pity .pity-seg.lit {
+  position: relative;
+  overflow: hidden;
   background: #fbbf24;
   box-shadow: none;
+  animation: pkSegPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pk-pity .pity-seg.lit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.7), transparent);
+  transform: translateX(-100%);
+  animation: pkPityShimmer 2.8s ease-in-out infinite;
 }
 .pk-pity.hot .pity-seg.lit {
   background: #fde047;
   box-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+}
+@keyframes pkSegPop {
+  0% { transform: scaleY(0.7); }
+  60% { transform: scaleY(1.25); }
+  100% { transform: scaleY(1); }
+}
+@keyframes pkPityShimmer {
+  0%, 55% { transform: translateX(-110%); }
+  100% { transform: translateX(130%); }
 }
 
 /* Layer 4 — QuantitySelector */
@@ -181,10 +201,14 @@
   font-size: 13.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 #pk-console .batch-btn:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.1);
+  transform: translateY(-1px);
+}
+#pk-console .batch-btn:active:not(:disabled) {
+  transform: scale(0.93);
 }
 #pk-console .batch-btn.active,
 #pk-console .batch-btn[aria-pressed="true"] {
@@ -192,6 +216,12 @@
   color: #0B101B !important;
   border-color: #F1F5F9 !important;
   font-weight: 700;
+  animation: pkBatchPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes pkBatchPop {
+  0% { transform: scale(0.92); }
+  60% { transform: scale(1.05); }
+  100% { transform: scale(1); }
 }
 #pk-console .batch-btn:disabled, #pk-console .pk-open:disabled {
   opacity: 0.4;
@@ -200,6 +230,8 @@
 
 /* Layer 5 — PrimaryCTA */
 .pk-open {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   height: 48px;
   border-radius: 999px;
@@ -211,10 +243,29 @@
   font-weight: 700;
   cursor: pointer;
   box-shadow: none;
-  transition: background 0.15s ease, transform 0.1s ease;
+  transition: background 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
 }
-.pk-open:not(:disabled):hover { background: #ffffff; }
-.pk-open:not(:disabled):active { transform: scale(0.99); }
+.pk-open::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: -45%;
+  width: 36%;
+  height: 160%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.75) 50%, transparent 80%);
+  transform: translateX(-160%) rotate(12deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.pk-open:not(:disabled):hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 22px -6px rgba(241, 245, 249, 0.35);
+}
+.pk-open:not(:disabled):hover::after {
+  transform: translateX(460%) rotate(12deg);
+}
+.pk-open:not(:disabled):active { transform: scale(0.955); }
 #pk-console .hint-pill {
   display: block;
   margin: 0;

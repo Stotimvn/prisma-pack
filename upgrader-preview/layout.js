@@ -75,6 +75,14 @@ export function renderUpgradeLayout(root) {
           </div>
 
           <button type="button" class="upgrade-cta-btn" id="upgrade-go-btn" disabled>Апгрейд</button>
+          <div class="upg-luck-box" id="upg-luck-box" title="Неудачи заряжают копилку. На 100% следующий апгрейд гарантирует карту: Эпик (45%), Хром (35%) или Золото (20%)!">
+            <div class="upg-luck-head">
+              <span class="upg-luck-label" id="upg-luck-label">Копилка удачи</span>
+              <span class="upg-luck-pct" id="upg-luck-pct">0%</span>
+            </div>
+            <div class="upg-luck-track"><div class="upg-luck-fill" id="upg-luck-fill"></div></div>
+            <div class="upg-luck-sub" id="upg-luck-sub">Неудачи заряжают гарант: Эпик 45% · Хром 35% · Золото 20%</div>
+          </div>
           <div class="upgrade-result-banner" id="upgrade-result-banner" role="status"></div>
         </div>
 

@@ -203,34 +203,78 @@
       to   { transform: translate(-50%, -50%) rotate(360deg); }
     }
 
-    /* Мягкая световая вспышка в момент разрыва пачки */
+    /* Направленный луч редкости и световая вспышка в момент разрыва пачки */
     .reveal-flash {
       position: fixed;
       inset: 0;
       z-index: 12;
       pointer-events: none;
       opacity: 0;
-      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.45) 48%, rgba(255, 255, 255, 0) 80%);
+      overflow: hidden;
+      --beam-core: rgba(255, 255, 255, 0.92);
+      --beam-edge: rgba(148, 163, 184, 0.32);
+      background: radial-gradient(circle at 50% 48%, var(--beam-core) 0%, var(--beam-edge) 34%, rgba(255, 255, 255, 0) 72%);
+    }
+
+    .reveal-flash::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: min(320px, 68vw);
+      height: 150vh;
+      transform: translate(-50%, -50%) scaleY(0.2);
+      background: linear-gradient(90deg, transparent 0%, var(--beam-edge) 24%, var(--beam-core) 50%, var(--beam-edge) 76%, transparent 100%);
+      filter: blur(18px);
+      opacity: 0.9;
     }
 
     .reveal-flash.burst {
-      animation: flashFade 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: flashBeamFade 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .reveal-flash.burst-rare {
+      --beam-core: rgba(224, 242, 254, 0.95);
+      --beam-edge: rgba(56, 189, 248, 0.45);
+      animation: flashBeamFade 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .reveal-flash.burst-gold {
-      background: radial-gradient(circle at 50% 48%, rgba(255, 253, 240, 0.98) 0%, rgba(253, 224, 71, 0.48) 46%, rgba(251, 191, 36, 0) 82%);
-      animation: flashFade 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      --beam-core: rgba(254, 249, 195, 0.98);
+      --beam-edge: rgba(245, 158, 11, 0.55);
+      animation: flashBeamFade 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .reveal-flash.burst-epic {
-      background: radial-gradient(circle at 50% 48%, rgba(255, 255, 255, 0.96) 0%, rgba(192, 132, 252, 0.42) 48%, rgba(168, 85, 247, 0) 82%);
-      animation: flashFade 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      --beam-core: rgba(250, 232, 255, 0.96);
+      --beam-edge: rgba(168, 85, 247, 0.5);
+      animation: flashBeamFade 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
-    @keyframes flashFade {
-      0% { opacity: 0; transform: scale(0.82); }
-      18% { opacity: 0.85; transform: scale(1.04); }
-      100% { opacity: 0; transform: scale(1.18); }
+    .reveal-flash.burst-chrome {
+      --beam-core: rgba(248, 250, 252, 0.98);
+      --beam-edge: rgba(125, 211, 252, 0.5);
+      animation: flashBeamFade 0.64s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .reveal-flash.burst::before,
+    .reveal-flash.burst-rare::before,
+    .reveal-flash.burst-gold::before,
+    .reveal-flash.burst-epic::before,
+    .reveal-flash.burst-chrome::before {
+      animation: beamShoot 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes beamShoot {
+      0% { transform: translate(-50%, -50%) scaleX(0.4) scaleY(0.18); opacity: 0.2; }
+      28% { transform: translate(-50%, -50%) scaleX(1.15) scaleY(1.05); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scaleX(1.55) scaleY(1.22); opacity: 0; }
+    }
+
+    @keyframes flashBeamFade {
+      0% { opacity: 0; transform: scale(0.86); }
+      18% { opacity: 0.88; transform: scale(1.02); }
+      100% { opacity: 0; transform: scale(1.12); }
     }
 
     /* 2D Canvas для звёздочек, конфетти и колец (лёгкий, 60fps, спит когда пустой) */
@@ -1504,6 +1548,117 @@
 
     .reveal-dock.visible { display: inline-flex; }
     .reveal-dock.visible { margin-bottom: 52px; }
+
+    /* Веер карт при открытии нескольких паков (×2, ×3, ×5...) */
+    .pack-fan-dock {
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      max-width: min(94vw, 680px);
+      animation: dockIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pack-fan-dock[hidden] { display: none; }
+    .pack-fan-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 6px 14px 4px;
+      overflow-x: auto;
+      max-width: 100%;
+      scrollbar-width: none;
+    }
+    .pack-fan-row::-webkit-scrollbar { display: none; }
+    .pack-fan-card {
+      position: relative;
+      width: 56px;
+      height: 80px;
+      margin-left: -10px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      background: linear-gradient(155deg, #172033 0%, #0b1120 100%);
+      color: #f8fafc;
+      cursor: pointer;
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px;
+      overflow: hidden;
+      transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.45);
+    }
+    .pack-fan-card:first-child { margin-left: 0; }
+    .pack-fan-card:hover {
+      transform: translateY(calc(var(--fan-y, 0px) - 8px)) rotate(var(--fan-rot, 0deg)) scale(1.06);
+      z-index: 6;
+    }
+    .pack-fan-card.active {
+      border-color: #ffffff;
+      transform: translateY(calc(var(--fan-y, 0px) - 10px)) rotate(0deg) scale(1.08);
+      z-index: 7;
+    }
+    .pack-fan-card.tier-rare { box-shadow: 0 0 14px rgba(56, 189, 248, 0.42), 0 8px 18px rgba(2, 6, 23, 0.45); border-color: rgba(56, 189, 248, 0.65); }
+    .pack-fan-card.tier-epic { box-shadow: 0 0 16px rgba(168, 85, 247, 0.52), 0 8px 18px rgba(2, 6, 23, 0.45); border-color: rgba(192, 132, 252, 0.72); }
+    .pack-fan-card.tier-legendary,
+    .pack-fan-card.var-gold { box-shadow: 0 0 18px rgba(251, 191, 36, 0.65), 0 8px 18px rgba(2, 6, 23, 0.45); border-color: rgba(253, 224, 71, 0.85); }
+    .pack-fan-card.var-chrome { box-shadow: 0 0 16px rgba(186, 230, 253, 0.62), 0 8px 18px rgba(2, 6, 23, 0.45); border-color: rgba(224, 242, 254, 0.85); }
+    .pack-fan-card .fan-back-sigil {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .pack-fan-card.revealed {
+      background: #0f172a;
+    }
+    .pack-fan-card.revealed img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    .pack-fan-card.revealed .fan-back-sigil { display: none; }
+    .pack-fan-card .fan-num {
+      position: absolute;
+      bottom: 3px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      z-index: 2;
+    }
+    .pack-fan-all-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(15, 23, 42, 0.72);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .pack-fan-all-btn:hover { background: rgba(30, 41, 59, 0.9); transform: translateY(-1px); }
+    .pack-fan-all-btn:active { transform: scale(0.96); }
+    @media (max-width: 560px) {
+      .pack-fan-card { width: 48px; height: 68px; margin-left: -8px; }
+    }
 
     @keyframes dockIn {
       from { opacity: 0; transform: translateY(14px) scale(0.94); }
@@ -6039,6 +6194,103 @@
       #dev-modal .modal-card { padding: 14px; }
       .dev-modal-scroll { max-height: 55vh; }
     }
+    .santa-hat-svg {
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .profile-pill:hover .santa-hat-svg {
+      transform: rotate(-18deg) translateY(-1.5px);
+    }
+    .profile-pill:active .santa-hat-svg {
+      transform: rotate(-3deg) scale(0.94);
+    }
+    #sound-icon-slot.icon-kick {
+      display: inline-flex;
+      animation: soundIconKick 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes soundIconKick {
+      0% { transform: scale(0.8); }
+      55% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .stat-pill.pop#coins-pill svg {
+      animation: coinKick 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .stat-pill.pop#packs-pill svg {
+      animation: packKick 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes coinKick {
+      0% { transform: rotate(0) scale(1); }
+      50% { transform: rotate(15deg) scale(1.18); }
+      100% { transform: rotate(0) scale(1); }
+    }
+    @keyframes packKick {
+      0% { transform: translateY(0) rotate(0) scale(1); }
+      50% { transform: translateY(-2px) rotate(-8deg) scale(1.14); }
+      100% { transform: translateY(0) rotate(0) scale(1); }
+    }
+    .daily-pill.claimable:hover svg {
+      transform: rotate(-7deg) translateY(-1px);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .secondary-btn {
+      transition: background 0.15s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .secondary-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .secondary-btn:active:not(:disabled) {
+      transform: scale(0.955);
+    }
+    .hub-row {
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hub-row:hover {
+      transform: translateX(2px);
+    }
+    .hub-icon-btn {
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, border-color 0.15s ease;
+    }
+    .hub-icon-btn.duel:hover {
+      transform: translateY(-1px) scale(1.06);
+    }
+    .hub-icon-btn.duel:active {
+      transform: scale(0.92) rotate(-8deg);
+    }
+    .hub-icon-btn:not(.duel):not(.danger):hover svg {
+      animation: giftRattle 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes giftRattle {
+      0% { transform: rotate(0); }
+      35% { transform: rotate(-9deg) translateY(-1px); }
+      70% { transform: rotate(7deg); }
+      100% { transform: rotate(0); }
+    }
+    .rank-badge.r1, .rank-badge.r2, .rank-badge.r3 {
+      position: relative;
+      overflow: hidden;
+    }
+    .rank-badge.r1::after, .rank-badge.r2::after, .rank-badge.r3::after {
+      content: '';
+      position: absolute;
+      inset: -20% -60%;
+      background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, 0.5) 50%, transparent 65%);
+      transform: translateX(-120%);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .hub-row:hover .rank-badge.r1::after,
+    .hub-row:hover .rank-badge.r2::after,
+    .hub-row:hover .rank-badge.r3::after {
+      transform: translateX(120%);
+    }
+    .upgrade-chance-val.chance-bump {
+      animation: chanceBump 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes chanceBump {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
     .avatar-frame-gold {
       box-shadow: 0 0 0 2px #fde047, 0 0 12px rgba(245, 158, 11, 0.72) !important;
       border-color: #fde047 !important;
@@ -6077,10 +6329,10 @@
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
     }
   </style>
-  <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-2" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=shell-5" />
-  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-3" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-8" />
+  <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-3" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-6" />
+  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-4" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-10" />
   <link rel="stylesheet" href="./profile-preview/profile.css?v=shell-2" />
   <script>
     if (document.documentElement.dataset.packLayout === 'local') {
@@ -6143,28 +6395,28 @@
     <nav class="nav-tabs" id="nav-tabs" aria-label="Разделы игры">
     <div class="nav-glider" id="nav-glider"></div>
     <button class="nav-tab active" id="tab-open" aria-current="page">
-      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 2.6l1.6 1.1 1.6-1.1 1.6 1.1 1.7-1.1 1.7 1.1 1.6-1.1 1.6 1.1 1.6-1.1v18.8l-1.6-1.1-1.6 1.1-1.6-1.1-1.7 1.1-1.7-1.1-1.6 1.1-1.6-1.1-1.6 1.1V2.6zm3.3 6v6.8h6.4V8.6H8.8zm3.2 1.7l-1.5 1.7 1.5 1.7 1.5-1.7-1.5-1.7z"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 3h12l1.2 3.5V21l-3.6-1.4L12 21l-3.6-1.4L4.8 21V6.5L6 3zm1.5 5h9v1.8h-9V8zm4.5 3.6L9.4 14.8l2.6 3.2 2.6-3.2L12 11.6z"/></svg>
       <span>Паки</span>
     </button>
     <button class="nav-tab" id="tab-collection">
-      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path opacity="0.4" d="M2.6 7.4a1.6 1.6 0 0 1 1.3-1.8l2.1-.4v13.6l-1.9.3a1.6 1.6 0 0 1-1.8-1.3L2.6 7.4zm18.8 0a1.6 1.6 0 0 0-1.3-1.8L18 5.2v13.6l1.9.3a1.6 1.6 0 0 0 1.8-1.3l-.3-10.4z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M9.2 3h5.6A2.2 2.2 0 0 1 17 5.2v13.6a2.2 2.2 0 0 1-2.2 2.2H9.2A2.2 2.2 0 0 1 7 18.8V5.2A2.2 2.2 0 0 1 9.2 3zm2.8 5.4L9.5 12l2.5 3.6 2.5-3.6L12 8.4z"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5l2.5-.5v12l-2.5.4V6.5zm18 0l-2.5-.5v12l2.5.4V6.5z" opacity="0.55"/><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 3h9A2 2 0 0 1 18.5 5v14a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm4.5 5.4L9.5 12l2.5 3.6 2.5-3.6L12 8.4z"/></svg>
       <span>Альбом</span>
       <span class="nav-badge" id="tab-collection-count">0</span>
     </button>
     <button class="nav-tab" id="tab-upgrade">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16V8"/><path d="M8.5 11.5L12 8l3.5 3.5"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 4.5l4.4 4.6h-2.9V17h-3v-5.4H7.6L12 7z"/></svg>
       <span>Апгрейд</span>
     </button>
     <button class="nav-tab" id="tab-shop">
-      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 3h15.6l1.7 4.8a2.7 2.7 0 0 1-2.6 3.6c-1 0-1.9-.5-2.4-1.3-.5.8-1.4 1.3-2.4 1.3s-1.9-.5-2.1-1.3c-.2.8-1.1 1.3-2.1 1.3s-1.9-.5-2.4-1.3c-.5.8-1.4 1.3-2.4 1.3a2.7 2.7 0 0 1-2.6-3.6L4.2 3z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.5 12.6h15v6.2A2.2 2.2 0 0 1 17.3 21H6.7a2.2 2.2 0 0 1-2.2-2.2v-6.2zm5.5 2.4v4h4v-4h-4z" opacity="0.88"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 3h15.6l1.5 4.8a2.5 2.5 0 0 1-4.7 1 2.5 2.5 0 0 1-4.6 0 2.5 2.5 0 0 1-4.6 0 2.5 2.5 0 0 1-4.7-1L4.2 3z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.5 12h15v6.8A2.2 2.2 0 0 1 17.3 21H6.7a2.2 2.2 0 0 1-2.2-2.2V12zm5.5 3v4h4v-4h-4z"/></svg>
       <span>Магазин</span>
     </button>
     <button class="nav-tab" id="tab-duels">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" y1="19" x2="19" y2="13"/><line x1="16" y1="16" x2="20" y2="20"/><line x1="19" y1="21" x2="21" y2="19"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" y1="14" x2="9" y2="18"/><line x1="7" y1="17" x2="4" y2="20"/><line x1="3" y1="19" x2="5" y2="21"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 3.5h3.2l11.8 11.8-1.4 1.4 2.4 2.4-1.8 1.8-2.4-2.4-1.4 1.4-1.4-1.4 1.4-1.4L3.5 6.7V3.5zm17 0v3.2L10.1 17.1l1.4 1.4-1.4 1.4-1.4-1.4-2.4 2.4-1.8-1.8 2.4-2.4-1.4-1.4L17.3 3.5h3.2z"/></svg>
       <span>Дуэли</span>
     </button>
     <button class="nav-tab" id="tab-friends">
-      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 7.5l4.2 3.2L12 4.5l4.3 6.2 4.2-3.2-1.8 9.2a2 2 0 0 1-2 1.6H7.3a2 2 0 0 1-2-1.6L3.5 7.5z"/><rect x="5.5" y="19.5" width="13" height="2" rx="1" opacity="0.65"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M9 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.8 0-6.5 2.2-6.5 5.5v1.5h13V19c0-3.3-2.7-5.5-6.5-5.5zm7.8-1.5a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zm.2 1.8c-.7 0-1.4.1-2 .3 1.4 1.1 2.2 2.7 2.2 4.9v1.5H22V19c0-2.8-2.1-5.2-5-5.2z"/></svg>
       <span>Друзья</span>
       <span class="nav-badge" id="tab-friends-count" style="display:none;">0</span>
     </button>
@@ -6184,13 +6436,14 @@
         <span>Новогодняя музыка</span>
         <span id="music-toggle-state" style="font-family: var(--ui-font);font-weight:700;">ВКЛ</span>
       </button>
+      <button type="button" class="secondary-btn" id="haptic-toggle-btn" style="height:32px;font-size:12px;justify-content:space-between;padding:0 10px;width:100%;">
+        <span>Вибрация (телефон)</span>
+        <span id="haptic-toggle-state" style="font-family: var(--ui-font);font-weight:700;">ВКЛ</span>
+      </button>
     </div>
     <audio id="bg-music-audio" loop preload="none" src="./art/christmas-fireplace.mp3"></audio>
     <button class="stat-pill icon-pill notif-bell-btn" id="notif-btn" title="Уведомления" aria-label="Уведомления" aria-expanded="false" aria-controls="notif-popover">
-      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
-        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-      </svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5a6.2 6.2 0 0 0-6.2 6.2c0 5-2.3 7.1-2.3 7.1V17h17v-1.2s-2.3-2.1-2.3-7.1A6.2 6.2 0 0 0 12 2.5zm-2 16a2.2 2.2 0 0 0 4 0h-4z"/></svg>
       <span class="notif-badge" id="notif-badge" style="display:none;">0</span>
     </button>
     <div class="notif-popover" id="notif-popover" role="dialog" aria-label="Уведомления">
@@ -6203,13 +6456,7 @@
       </div>
     </div>
     <button class="stat-pill daily-pill" id="daily-streak-btn" title="Ежедневные награды" aria-label="Ежедневные награды">
-      <svg class="ic" viewBox="0 0 24 24" fill="none">
-        <rect x="3" y="5.5" width="18" height="15.5" rx="3.5" fill="#fff7ed" stroke="#c2410c" stroke-width="1.5"/>
-        <path d="M3 9.5h18" stroke="#c2410c" stroke-width="1.4"/>
-        <path d="M3.5 9.2V8.8A3.2 3.2 0 0 1 6.7 5.6h10.6a3.2 3.2 0 0 1 3.2 3.2v.4H3.5z" fill="url(#flameG)"/>
-        <path d="M8 3.5v3.2M16 3.5v3.2" stroke="#9a3412" stroke-width="1.8" stroke-linecap="round"/>
-        <path d="M12 11.4l1.15 2.35 2.6.38-1.88 1.83.44 2.58L12 17.32l-2.31 1.22.44-2.58-1.88-1.83 2.6-.38L12 11.4z" fill="url(#mcFace)" stroke="#b45309" stroke-width="0.9" stroke-linejoin="round"/>
-      </svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M7 3h2v2h6V3h2v2h1.5A2.5 2.5 0 0 1 21 7.5v11A2.5 2.5 0 0 1 18.5 21h-13A2.5 2.5 0 0 1 3 18.5v-11A2.5 2.5 0 0 1 5.5 5H7V3zm5 7.2l1.2 2.4 2.6.4-1.9 1.8.4 2.6L12 16.2l-2.3 1.2.4-2.6-1.9-1.8 2.6-.4L12 10.2z"/></svg>
       <span id="daily-streak-count">0</span>
       <span class="daily-dot"></span>
     </button>
@@ -6224,7 +6471,7 @@
       <span id="packs-count">3</span>
     </div>
     <div class="stat-pill" id="coins-pill" title="Жетоны">
-      <svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M12 1.8l8.6 4.9v10.6L12 22.2l-8.6-4.9V6.7L12 1.8z" fill="url(#mcRim)" stroke="#92400e" stroke-width="1.2"/><path d="M12 4.2l6.5 3.7v8.2L12 19.8l-6.5-3.7V7.9L12 4.2z" fill="url(#mcFace)" stroke="#fef08a" stroke-width="0.9" stroke-opacity="0.8"/><path d="M13 7.2l-4.2 5.3h3l-.8 4.3 4.3-5.5h-3l.7-4.1z" fill="#78350f"/><path d="M12.6 7.2l-3.8 4.8h2.6l-.6 3.6 3.7-4.7h-2.6l.7-3.7z" fill="#fffbeb"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2l8.6 5v10L12 22l-8.6-5V7L12 2zm1 4.8L8.8 12h3l-.8 5.2 4.2-5.2h-3l.8-5.2z" fill="#fbbf24"/></svg>
       <span id="coins-count">0</span>
     </div>
     <div class="account-pill-wrap">
@@ -6447,6 +6694,7 @@
   <button type="button" class="pack-side-arrow next" id="series-next-btn" aria-label="Следующая серия">›</button>
 
   <div class="overlay-ui" id="overlay-ui">
+    <div class="pack-fan-dock" id="pack-fan-dock" hidden></div>
     <div class="reveal-dock" id="reveal-dock">
       <button class="action-btn" id="reset-btn">
         <span id="reset-btn-label">К пакам</span>
@@ -6547,7 +6795,7 @@
             <button class="primary-btn" id="add-friend-btn" style="width:auto; white-space:nowrap; padding:0 16px;">Добавить</button>
           </div>
           <button type="button" class="hub-invite-btn" id="copy-ref-btn" title="Друг получит +2 пака и +50 жетонов, а ты +2 пака и +60 жетонов">
-            <svg class="ic" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <svg class="ic" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 5.2a4.5 4.5 0 0 1 6.3 6.3l-2.6 2.6-1.7-1.7 2.6-2.6a2.1 2.1 0 1 0-3-3l-2.6 2.6-1.7-1.7 2.7-2.5zm-7.3 7.3l2.6-2.6 1.7 1.7-2.6 2.6a2.1 2.1 0 1 0 3 3l2.6-2.6 1.7 1.7-2.6 2.6a4.5 4.5 0 0 1-6.4-6.4zm2.4 1.2l5.1-5.1 1.7 1.7-5.1 5.1-1.7-1.7z"/></svg>
             <span>Инвайт · +2 пака и +60 🪙</span>
           </button>
           <div class="form-msg" id="friend-msg" role="status"></div>
@@ -6651,7 +6899,7 @@
     <div class="glass-box auth-box" id="auth-box">
       <div class="ref-banner" id="auth-ref-banner" style="display:none;">
         <span class="ref-banner-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.2 3C7.3 3 6 4.2 6 5.6 6 6.8 6.8 7.5 8 7.8H3.5v4h7.3v-4h2.4v4h7.3v-4H16c1.2-.3 2-.9 2-2.2C18 4.2 16.7 3 14.8 3c-1.3 0-2.3.8-2.8 2-.5-1.2-1.5-2-2.8-2zm0 2c.6 0 1.2.5 1.5 1.4H8.5C8 6.4 7.8 6 7.8 5.6 7.8 5.2 8.4 5 9.2 5zm5.6 0c.8 0 1.4.2 1.4.6 0 .4-.2.8-.7.8h-2.2c.3-.9.9-1.4 1.5-1.4zM4.5 13.2V20a1.5 1.5 0 0 0 1.5 1.5h4.8v-8.3H4.5zm8.7 0v8.3H18a1.5 1.5 0 0 0 1.5-1.5v-6.8h-6.3z"/></svg>
         </span>
         <span id="auth-ref-text"></span>
       </div>
@@ -6873,9 +7121,9 @@
   </div>
 
   <script type="module">
-    import { createShop } from './shop-preview/shop.js?v=shell-2';
-    import { mountAlbum } from './album-preview/album.js?v=shell-5';
-    import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-4';
+    import { createShop } from './shop-preview/shop.js?v=shell-4';
+    import { mountAlbum } from './album-preview/album.js?v=shell-6';
+    import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-5';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=shell-2';
     import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-2';
     import { createDuelDashboard } from './ui/duels.js?v=live-2';
@@ -7514,6 +7762,7 @@
     // --- ЛЁГКИЙ 2D FX-ДВИЖОК (ЗВЁЗДОЧКИ, КОНФЕТТИ, КОЛЬЦА, ВСПЫШКИ, ПОЛЁТ ЖЕТОНОВ) ---
     let fxParticles = [];
     let fxRings = [];
+    let fxSlashes = [];
     let fxFlyingCoins = [];
     let fxRafId = null;
 
@@ -7577,38 +7826,58 @@
       const h = window.innerHeight;
       const cx = opts.x ?? w * 0.5;
       const cy = opts.y ?? h * 0.48;
+      const variant = opts.variant || 'normal';
       const palettes = {
         common: ['#ffffff', '#cbd5e1', '#94a3b8'],
         rare: ['#ffffff', '#38bdf8', '#7dd3fc', '#bae6fd'],
         epic: ['#ffffff', '#c084fc', '#a855f7', '#f0abfc', '#818cf8'],
-        legendary: ['#ffffff', '#fde047', '#fbbf24', '#f59e0b', '#f9a8d4', '#fef3c7']
+        legendary: ['#ffffff', '#fde047', '#fbbf24', '#f59e0b', '#f9a8d4', '#fef3c7'],
+        gold: ['#ffffff', '#fef08a', '#fde047', '#fbbf24', '#f59e0b'],
+        chrome: ['#ffffff', '#f8fafc', '#e0f2fe', '#7dd3fc', '#cbd5e1']
       };
-      const pal = palettes[tier] || palettes.common;
+      const pal = palettes[variant === 'gold' ? 'gold' : (variant === 'chrome' ? 'chrome' : tier)] || palettes.common;
       const counts = { common: 16, rare: 34, epic: 56, legendary: 88 };
-      const count = opts.count ?? counts[tier] ?? 20;
+      const count = opts.count ?? (variant === 'gold' ? 96 : variant === 'chrome' ? 68 : counts[tier] ?? 20);
 
       for (let i = 0; i < count; i++) {
         const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        const speed = (tier === 'legendary' ? 4.2 : tier === 'epic' ? 3.5 : 2.6) + Math.random() * (tier === 'legendary' ? 7.2 : 5.0);
-        const isStar = Math.random() < (tier === 'legendary' ? 0.65 : 0.55);
+        const speed = (tier === 'legendary' || variant === 'gold' ? 4.4 : tier === 'epic' || variant === 'chrome' ? 3.8 : 2.6)
+          + Math.random() * (tier === 'legendary' || variant === 'gold' ? 7.6 : 5.2);
+        const isStar = Math.random() < (variant === 'gold' ? 0.78 : tier === 'legendary' ? 0.65 : 0.55);
         fxParticles.push({
           x: cx + (Math.random() - 0.5) * 28,
           y: cy + (Math.random() - 0.5) * 28,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed - (1.2 + Math.random() * 2.2),
-          size: isStar ? (5 + Math.random() * (tier === 'legendary' ? 9 : 6.5)) : (3.5 + Math.random() * 5.5),
+          size: isStar ? (5 + Math.random() * (tier === 'legendary' || variant === 'gold' ? 9.5 : 6.5)) : (3.5 + Math.random() * 5.5),
           rot: Math.random() * Math.PI * 2,
           vrot: (Math.random() - 0.5) * 0.16,
           color: pal[Math.floor(Math.random() * pal.length)],
           kind: isStar ? 'star' : 'diamond',
           life: 1.0,
-          decay: (tier === 'legendary' ? 0.009 : 0.014) + Math.random() * 0.008,
-          gravity: tier === 'legendary' ? 0.075 : 0.095,
+          decay: (tier === 'legendary' || variant === 'gold' ? 0.009 : 0.014) + Math.random() * 0.008,
+          gravity: tier === 'legendary' || variant === 'gold' ? 0.07 : 0.095,
           drag: 0.965
         });
       }
 
-      if (tier !== 'common') {
+      if (variant === 'chrome') {
+        // Платиновый диагональный лазерный срез по экрану
+        fxSlashes.push({
+          x: cx,
+          y: cy,
+          angle: -0.56,
+          len: Math.hypot(w, h) * 0.95,
+          width: 44,
+          color: '#e0f2fe',
+          life: 1.0
+        });
+        fxRings.push({ x: cx, y: cy, r: 16, maxR: Math.min(w, h) * 0.42, color: '#bae6fd', lineW: 3.4, life: 1.0 });
+      } else if (variant === 'gold') {
+        // Золотая двойная ударная волна
+        fxRings.push({ x: cx, y: cy, r: 22, maxR: Math.min(w, h) * 0.62, color: '#fbbf24', lineW: 5.2, life: 1.0 });
+        fxRings.push({ x: cx, y: cy, r: 10, maxR: Math.min(w, h) * 0.42, color: '#fef08a', lineW: 3.0, life: 1.0 });
+      } else if (tier !== 'common') {
         const ringColor = tier === 'legendary' ? '#fbbf24' : (tier === 'epic' ? '#a855f7' : '#38bdf8');
         fxRings.push({
           x: cx, y: cy, r: 24,
@@ -7759,48 +8028,82 @@
         fxCtx.restore();
       }
 
-      if (fxParticles.length > 0 || fxRings.length > 0 || fxFlyingCoins.length > 0) {
+      for (let i = fxSlashes.length - 1; i >= 0; i--) {
+        const sl = fxSlashes[i];
+        sl.life -= 0.045 * stepScale;
+        if (sl.life <= 0) {
+          fxSlashes.splice(i, 1);
+          continue;
+        }
+        fxCtx.save();
+        fxCtx.translate(sl.x, sl.y);
+        fxCtx.rotate(sl.angle);
+        const h = sl.width * sl.life;
+        const grad = fxCtx.createLinearGradient(-sl.len * 0.5, 0, sl.len * 0.5, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.25, 'rgba(186,230,253,0.75)');
+        grad.addColorStop(0.5, 'rgba(255,255,255,0.98)');
+        grad.addColorStop(0.75, 'rgba(186,230,253,0.75)');
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        fxCtx.globalAlpha = Math.min(1, sl.life * 1.3);
+        fxCtx.fillStyle = grad;
+        fxCtx.beginPath();
+        fxCtx.ellipse(0, 0, sl.len * 0.52, Math.max(1.5, h * 0.5), 0, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      if (fxParticles.length > 0 || fxRings.length > 0 || fxSlashes.length > 0 || fxFlyingCoins.length > 0) {
         fxRafId = requestAnimationFrame(tickFx2D);
       } else {
         fxRafId = null;
       }
     }
 
-    function triggerRevealFlash(tier) {
-      revealFlash.classList.remove('burst', 'burst-gold', 'burst-epic');
+    function triggerRevealFlash(tier, variant = 'normal') {
+      revealFlash.classList.remove('burst', 'burst-rare', 'burst-gold', 'burst-epic', 'burst-chrome');
       void revealFlash.offsetWidth;
-      if (tier === 'legendary') revealFlash.classList.add('burst-gold');
+      if (variant === 'gold' || tier === 'legendary') revealFlash.classList.add('burst-gold');
+      else if (variant === 'chrome') revealFlash.classList.add('burst-chrome');
       else if (tier === 'epic') revealFlash.classList.add('burst-epic');
+      else if (tier === 'rare') revealFlash.classList.add('burst-rare');
       else revealFlash.classList.add('burst');
     }
 
-    // Физические обрезки металлической фольги, разлетающиеся с линии отрыва пакета
-    function spawnFoilScraps(count = 22) {
+    // Физические обрезки и ленты металлической фольги, разлетающиеся с линии отрыва пакета
+    function spawnFoilScraps(count = 26, tier = 'common') {
       const cx = window.innerWidth * 0.5;
       const cy = window.innerHeight * 0.30;
-      const foilPalette = ['#f8fafc', '#e2e8f0', '#cbd5e1', '#94a3b8', '#ffffff', '#e0e7ff'];
+      const foilPalettes = {
+        common: ['#f8fafc', '#e2e8f0', '#cbd5e1', '#94a3b8', '#ffffff'],
+        rare: ['#f8fafc', '#7dd3fc', '#38bdf8', '#e0f2fe', '#cbd5e1'],
+        epic: ['#f8fafc', '#d8b4fe', '#a855f7', '#f0abfc', '#cbd5e1'],
+        legendary: ['#ffffff', '#fef08a', '#fbbf24', '#f59e0b', '#e2e8f0']
+      };
+      const foilPalette = foilPalettes[tier] || foilPalettes.common;
       for (let i = 0; i < count; i++) {
-        const spreadX = (Math.random() - 0.5) * Math.min(200, window.innerWidth * 0.34);
-        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.9;
-        const spd = 4.2 + Math.random() * 8.4;
+        const spreadX = (Math.random() - 0.5) * Math.min(240, window.innerWidth * 0.40);
+        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 2.0;
+        const spd = 4.6 + Math.random() * 9.0;
+        const isStrip = i % 3 === 0;
         fxParticles.push({
           kind: 'scrap',
           x: cx + spreadX,
           y: cy + (Math.random() - 0.5) * 18,
-          vx: Math.cos(angle) * spd + (spreadX > 0 ? 1.4 : -1.4),
-          vy: Math.sin(angle) * spd - (1.8 + Math.random() * 3.2),
-          drag: 0.972,
-          gravity: 0.24 + Math.random() * 0.12,
-          size: 7 + Math.random() * 7,
-          w: 8 + Math.random() * 9,
-          h: 4 + Math.random() * 5,
+          vx: Math.cos(angle) * spd + (spreadX > 0 ? 1.6 : -1.6),
+          vy: Math.sin(angle) * spd - (2.0 + Math.random() * 3.5),
+          drag: 0.974,
+          gravity: (isStrip ? 0.16 : 0.24) + Math.random() * 0.11,
+          size: isStrip ? 14 : (7 + Math.random() * 7),
+          w: isStrip ? (18 + Math.random() * 14) : (8 + Math.random() * 9),
+          h: isStrip ? (3.5 + Math.random() * 3) : (4 + Math.random() * 5),
           rot: Math.random() * Math.PI * 2,
           vrot: (Math.random() - 0.5) * 0.28,
           flip: Math.random() * Math.PI * 2,
           vflip: 0.18 + Math.random() * 0.26,
           color: foilPalette[Math.floor(Math.random() * foilPalette.length)],
           life: 1,
-          decay: 0.011 + Math.random() * 0.010
+          decay: 0.010 + Math.random() * 0.009
         });
       }
       if (!fxRafId) fxRafId = requestAnimationFrame(tickFx2D);
@@ -8084,9 +8387,9 @@
       upgradeWin: './sounds/upgrade-win.mp3?v=1'
     };
 
-    const SVG_SOUND_ON = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 9.2h3.4L12 5v14l-5.1-4.2H3.5A1.5 1.5 0 0 1 2 13.3v-2.6a1.5 1.5 0 0 1 1.5-1.5zm12.3-.7a1 1 0 0 1 1.4 0 5.5 5.5 0 0 1 0 7.7 1 1 0 1 1-1.4-1.4 3.5 3.5 0 0 0 0-4.9 1 1 0 0 1 0-1.4zm2.9-2.8a1 1 0 0 1 1.4 0 9.5 9.5 0 0 1 0 13.3 1 1 0 1 1-1.4-1.4 7.5 7.5 0 0 0 0-10.5 1 1 0 0 1 0-1.4z"/></svg>';
-    const SVG_SOUND_OFF = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 9.2h3.4L12 5v14l-5.1-4.2H3.5A1.5 1.5 0 0 1 2 13.3v-2.6a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M16.2 9.4l2.1 2.1 2.1-2.1a1 1 0 1 1 1.4 1.4L19.7 13l2.1 2.1a1 1 0 1 1-1.4 1.4l-2.1-2.1-2.1 2.1a1 1 0 1 1-1.4-1.4l2.1-2.1-2.1-2.1a1 1 0 1 1 1.4-1.4z"/></svg>';
-    const SVG_COIN = '<svg class="ic" viewBox="0 0 24 24" fill="none"><path d="M12 1.8l8.6 4.9v10.6L12 22.2l-8.6-4.9V6.7L12 1.8z" fill="url(#mcRim)" stroke="#92400e" stroke-width="1.2"/><path d="M12 4.2l6.5 3.7v8.2L12 19.8l-6.5-3.7V7.9L12 4.2z" fill="url(#mcFace)" stroke="#fef08a" stroke-width="0.9" stroke-opacity="0.8"/><path d="M13 7.2l-4.2 5.3h3l-.8 4.3 4.3-5.5h-3l.7-4.1z" fill="#78350f"/><path d="M12.6 7.2l-3.8 4.8h2.6l-.6 3.6 3.7-4.7h-2.6l.7-3.7z" fill="#fffbeb"/></svg>';
+    const SVG_SOUND_ON = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M11 4.5L5.8 9H2.5v6h3.3L11 19.5v-15z"/><path d="M14.8 8.3a5.2 5.2 0 0 1 0 7.4l1.5 1.5a7.3 7.3 0 0 0 0-10.4l-1.5 1.5zm3-3a9.3 9.3 0 0 1 0 13.4l1.5 1.5a11.4 11.4 0 0 0 0-16.4L17.8 5.3z"/></svg>';
+    const SVG_SOUND_OFF = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M11 4.5L5.8 9H2.5v6h3.3L11 19.5v-15z"/><path d="M16 9.2l1.4-1.4 2.1 2.1 2.1-2.1 1.4 1.4-2.1 2.1 2.1 2.1-1.4 1.4-2.1-2.1-2.1 2.1-1.4-1.4 2.1-2.1-2.1-2.1z"/></svg>';
+    const SVG_COIN = '<svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2l8.6 5v10L12 22l-8.6-5V7L12 2zm1 4.8L8.8 12h3l-.8 5.2 4.2-5.2h-3l.8-5.2z" fill="#fbbf24"/></svg>';
 
     const soundToggleBtn = document.getElementById('sound-toggle-btn');
     const soundPopover = document.getElementById('sound-popover');
@@ -8109,7 +8412,12 @@
       const effectivePct = soundMuted ? 0 : soundVolume;
       const iconHtml = (soundMuted || soundVolume === 0) ? SVG_SOUND_OFF : SVG_SOUND_ON;
       const slot = document.getElementById('sound-icon-slot');
-      if (slot) slot.innerHTML = iconHtml;
+      if (slot) {
+        slot.innerHTML = iconHtml;
+        slot.classList.remove('icon-kick');
+        void slot.offsetWidth;
+        slot.classList.add('icon-kick');
+      }
       else soundToggleBtn.innerHTML = iconHtml;
       if (soundMuteChip) {
         soundMuteChip.innerHTML = (soundMuted || soundVolume === 0) ? SVG_SOUND_OFF : SVG_SOUND_ON;
@@ -8192,14 +8500,41 @@
       }
     }
 
-    // Воспроизведение с мягкой огибающей (fade-in/out), индивидуальным фильтром тепла и посылом в реверб
+    const HAPTIC_PRESETS = {
+      tap: 8,
+      tab: 11,
+      tick: 6,
+      claim: [18, 32, 46],
+      win: [24, 36, 30, 36, 75],
+      lose: [36, 45, 22],
+      duel: [22, 30, 40]
+    };
+    let hapticEnabled = localStorage.getItem('prisma_haptic') !== '0';
+    let lastHapticAt = 0;
+    function updateHapticUI() {
+      const stateEl = document.getElementById('haptic-toggle-state');
+      if (stateEl) stateEl.textContent = hapticEnabled ? 'ВКЛ' : 'ВЫКЛ';
+    }
+    updateHapticUI();
+    document.getElementById('haptic-toggle-btn')?.addEventListener('click', () => {
+      hapticEnabled = !hapticEnabled;
+      try { localStorage.setItem('prisma_haptic', hapticEnabled ? '1' : '0'); } catch {}
+      updateHapticUI();
+      if (hapticEnabled) triggerHaptic('claim');
+    });
     function triggerHaptic(pattern) {
+      if (!hapticEnabled) return;
+      const now = performance.now();
+      if (now - lastHapticAt < 32) return;
+      lastHapticAt = now;
+      const resolved = typeof pattern === 'string' ? (HAPTIC_PRESETS[pattern] || 8) : pattern;
       try {
         if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-          navigator.vibrate(pattern);
+          navigator.vibrate(resolved);
         }
       } catch {}
     }
+    window.__prismaHaptic = triggerHaptic;
 
     // Мягкий саб-басовый «пульс напряжения» на гаранте (4-5 пак) и редком Near-Miss дропе
     function playTensionPulse(durationSec = 0.42, highStakes = false) {
@@ -11762,6 +12097,8 @@
         if (fallback && fallback !== activePackSeries) setActivePackSeries(fallback);
       }
       hideRevealCallouts();
+      const packFanDockEl = document.getElementById('pack-fan-dock');
+      if (packFanDockEl) { packFanDockEl.hidden = true; packFanDockEl.replaceChildren(); }
       pendingBatch = [];
       summaryBtn.hidden = true;
       batchIndex = 0;
@@ -12158,7 +12495,7 @@
 
       // Сохранение не зависит от последовательного показа анимаций.
       if (packQuantityMode === 'max') packQuantityMode = '1';
-      pendingBatch = opening.reveals || [];
+      pendingBatch = (opening.reveals || []).map((entry) => ({ ...entry, revealed: false }));
       if (!pendingBatch.length) {
         preparePack();
         return;
@@ -12166,8 +12503,10 @@
       batchIndex = 0;
       pendingCard = pendingBatch[0].card;
       pendingFakeout = pendingBatch[0].isFakeout;
-      rarityLight.color.set(pendingCard.color || '#38bdf8');
-      seamGlowMat.color.set(pendingCard.color || '#38bdf8');
+      const tearTier = pendingFakeout ? 'rare' : pendingCard.tier;
+      const tearVariant = pendingFakeout ? 'normal' : (pendingCard.variant || 'normal');
+      rarityLight.color.set(pendingFakeout ? '#38bdf8' : (pendingCard.color || '#38bdf8'));
+      seamGlowMat.color.set(pendingFakeout ? '#38bdf8' : (pendingCard.color || '#38bdf8'));
       popStatPill(packsPill);
       stage = 'emerging';
       if (syncQueued) syncProgressToCloud();
@@ -12176,60 +12515,166 @@
       capFlyVel = { x: 0.065, y: 0.095, rot: -0.085 };
       rarityLight.intensity = 5.5;
       godRaysLife = 1.0;
-      burstSparks(1.18, pendingCard.color, 46, 0.064);
-      triggerRevealFlash(pendingFakeout ? 'rare' : pendingCard.tier);
-      burstFx2D(pendingFakeout ? 'rare' : pendingCard.tier, { count: 22, y: window.innerHeight * 0.36 });
-      spawnFoilScraps(22);
-      playPreRevealCharge(pendingFakeout ? 'rare' : pendingCard.tier, pendingFakeout ? 'normal' : (pendingCard.variant || 'normal'));
+      burstSparks(1.18, pendingFakeout ? '#38bdf8' : pendingCard.color, 46, 0.064);
+      triggerRevealFlash(tearTier, tearVariant);
+      burstFx2D(tearTier, { count: 24, y: window.innerHeight * 0.36, variant: tearVariant });
+      spawnFoilScraps(28, tearTier);
+      playPreRevealCharge(tearTier, tearVariant);
 
       applyCardTextures(pendingCard);
 
       cardGroup.visible = true;
       cardGroup.position.set(0, -1.4, -0.25);
       cardGroup.scale.set(0.84, 0.84, 0.84);
-      cRotX = 0; cRotY = (165 * Math.PI) / 180; cRotZ = 0.035;
+      cRotX = 0; cRotY = (172 * Math.PI) / 180; cRotZ = 0.035;
       cVelX = 0; cVelY = 0;
       flipping = false;
       cornerFlareMat.opacity = 0;
 
-      // Near-Miss / саспенс-пауза 0.4с с саб-басом, вибро и приглушением фона для Леги, Золота, Хрома и Апгрейда!
+      // Slow-Roll Back-First Tease: для Эпика, Леги, Хрома, Золота и Fake-Out держим карту рубашкой вперёд
       const isHighDrama = pendingCard.tier === 'legendary' || pendingCard.variant === 'gold' || pendingCard.variant === 'chrome' || pendingFakeout;
-      if (isHighDrama) {
+      const isSlowRoll = isHighDrama || pendingCard.tier === 'epic';
+      if (isSlowRoll) {
         bgStage.classList.add('tension-dim');
-        playTensionPulse(0.45, true);
-        triggerHaptic([18, 45, 80]);
+        playTensionPulse(isHighDrama ? 0.48 : 0.30, isHighDrama);
+        triggerHaptic(isHighDrama ? [18, 45, 80] : [14, 30, 42]);
       } else {
         bgStage.classList.remove('tension-dim');
         triggerHaptic(18);
       }
-      const revealDelay = isHighDrama ? 720 : 320;
+      const revealDelay = isHighDrama ? 720 : (isSlowRoll ? 460 : 280);
       const firstCard = pendingCard;
       setTimeout(() => {
         if (stage === 'emerging' && pendingCard === firstCard) revealCardFront();
       }, revealDelay);
     }
 
-    function showNextBatchCard() {
-      if (batchIndex + 1 >= pendingBatch.length) {
-        preparePack();
+    function renderPackFanDock() {
+      const dock = document.getElementById('pack-fan-dock');
+      if (!dock) return;
+      if (pendingBatch.length < 2) {
+        dock.hidden = true;
+        dock.replaceChildren();
         return;
       }
-      batchIndex++;
-      const entry = pendingBatch[batchIndex];
+      const total = pendingBatch.length;
+      const row = document.createElement('div');
+      row.className = 'pack-fan-row';
+      const mid = (total - 1) / 2;
+      pendingBatch.forEach((entry, idx) => {
+        const c = entry.card;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const offset = idx - mid;
+        const maxAngle = Math.min(22, total * 3.2);
+        const rot = total > 1 ? (offset / Math.max(1, mid)) * maxAngle : 0;
+        const liftY = Math.abs(offset) * Math.abs(offset) * (total > 6 ? 1.2 : 2.2);
+        btn.className = `pack-fan-card tier-${c.tier}${c.variant === 'gold' ? ' var-gold' : c.variant === 'chrome' ? ' var-chrome' : ''}${entry.revealed ? ' revealed' : ''}${idx === batchIndex ? ' active' : ''}`;
+        btn.style.setProperty('--fan-rot', `${rot.toFixed(1)}deg`);
+        btn.style.setProperty('--fan-y', `${liftY.toFixed(1)}px`);
+        btn.setAttribute('aria-label', entry.revealed ? c.name : `Карта ${idx + 1}`);
+        if (entry.revealed && c.image) {
+          const img = document.createElement('img');
+          img.src = c.image;
+          img.alt = c.name;
+          btn.appendChild(img);
+        } else {
+          const sig = document.createElement('span');
+          sig.className = 'fan-back-sigil';
+          sig.textContent = '?';
+          btn.appendChild(sig);
+        }
+        const num = document.createElement('span');
+        num.className = 'fan-num';
+        num.textContent = `${idx + 1}`;
+        btn.appendChild(num);
+        btn.addEventListener('click', () => {
+          if (flipping) return;
+          playSFX('click', { volume: 0.36, reverb: 0.1 });
+          inspectBatchCard(idx);
+        });
+        row.appendChild(btn);
+      });
+      dock.replaceChildren(row);
+      const unrevealedCount = pendingBatch.filter((e) => !e.revealed).length;
+      if (unrevealedCount > 0) {
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'pack-fan-all-btn';
+        allBtn.textContent = `Открыть все сразу (${unrevealedCount})`;
+        allBtn.addEventListener('click', revealAllFanCards);
+        dock.appendChild(allBtn);
+      }
+      dock.hidden = false;
+    }
+
+    function inspectBatchCard(idx) {
+      const entry = pendingBatch[idx];
+      if (!entry) return;
+      batchIndex = idx;
+      const wasAlreadyRevealed = Boolean(entry.revealed);
       pendingCard = entry.card;
-      pendingFakeout = entry.isFakeout;
+      pendingFakeout = !wasAlreadyRevealed && Boolean(entry.isFakeout);
       hideRevealCallouts();
-      rarityLight.color.set(pendingCard.color);
+      rarityLight.color.set(pendingFakeout ? '#38bdf8' : pendingCard.color);
       applyCardTextures(pendingCard);
       cardGroup.visible = true;
       cardGroup.position.set(0, 0.08, 0.1);
       cardGroup.scale.set(0.95, 0.95, 0.95);
       cRotX = 0;
-      cRotY = (165 * Math.PI) / 180;
+      cRotY = (172 * Math.PI) / 180;
       cRotZ = 0.035;
       cVelX = 0;
       cVelY = 0;
-      revealCardFront(false);
+
+      const isSlowRoll = !wasAlreadyRevealed && (pendingCard.tier === 'epic' || pendingCard.tier === 'legendary' || pendingCard.variant === 'gold' || pendingCard.variant === 'chrome' || pendingFakeout);
+      if (isSlowRoll) {
+        stage = 'emerging';
+        bgStage.classList.add('tension-dim');
+        playTensionPulse(0.32, pendingCard.tier === 'legendary' || pendingCard.variant === 'gold');
+        triggerHaptic([14, 30, 50]);
+        renderPackFanDock();
+        const targetCard = pendingCard;
+        setTimeout(() => {
+          if (stage === 'emerging' && pendingCard === targetCard) revealCardFront(false);
+        }, 320);
+      } else {
+        revealCardFront(false);
+      }
+    }
+
+    function revealAllFanCards() {
+      if (flipping) return;
+      const pendingIndices = pendingBatch.map((e, i) => (!e.revealed ? i : -1)).filter((i) => i >= 0);
+      if (!pendingIndices.length) return;
+      triggerHaptic([18, 25, 45]);
+      // Выбираем лучшую среди неоткрытых карт для финального 3D показа
+      const rankScore = (c) => (c.variant === 'gold' ? 500 : c.variant === 'chrome' ? 400 : c.tier === 'legendary' ? 300 : c.tier === 'epic' ? 200 : c.tier === 'rare' ? 100 : 10);
+      let bestIdx = pendingIndices[0];
+      pendingIndices.forEach((idx) => {
+        if (rankScore(pendingBatch[idx].card) > rankScore(pendingBatch[bestIdx].card)) bestIdx = idx;
+      });
+      pendingIndices.forEach((idx, step) => {
+        setTimeout(() => {
+          if (!pendingBatch[idx]) return;
+          pendingBatch[idx].revealed = true;
+          playSFX('flip', { volume: 0.28, pitchShift: step * 0.06, reverb: 0.2 });
+          renderPackFanDock();
+          if (step === pendingIndices.length - 1) {
+            inspectBatchCard(bestIdx);
+          }
+        }, step * 95);
+      });
+    }
+
+    function showNextBatchCard() {
+      const nextUnrevealed = pendingBatch.findIndex((e, i) => i > batchIndex && !e.revealed);
+      const anyUnrevealed = nextUnrevealed >= 0 ? nextUnrevealed : pendingBatch.findIndex((e) => !e.revealed);
+      if (anyUnrevealed < 0) {
+        preparePack();
+        return;
+      }
+      inspectBatchCard(anyUnrevealed);
     }
 
     // Плавный поворот +165° -> 0° с easeOutQuart + живые звуки + Fake-out апгрейд + Pity-счётчик
@@ -12241,8 +12686,13 @@
       mainHint.classList.add('hidden');
       pityPill.style.display = 'none';
       if (batchSelector) batchSelector.style.display = 'none';
-      if (!fromTradeUp && pendingBatch.length > 1 && batchIndex < pendingBatch.length - 1) {
-        resetBtnLabel.textContent = `Следующая · ${batchIndex + 1}/${pendingBatch.length}`;
+      if (!fromTradeUp && pendingBatch[batchIndex]) {
+        pendingBatch[batchIndex].revealed = true;
+        renderPackFanDock();
+      }
+      const remainingUnrevealed = !fromTradeUp ? pendingBatch.filter((e) => !e.revealed).length : 0;
+      if (remainingUnrevealed > 0) {
+        resetBtnLabel.textContent = `Следующая · ещё ${remainingUnrevealed}`;
       } else {
         resetBtnLabel.textContent = packsCount > 0 ? `К пакам · ${packsCount}` : 'К пакам';
       }
@@ -12253,6 +12703,7 @@
       setBgTheme(pendingCard.variant === 'gold' ? 'legendary' : pendingCard.tier);
 
       const tier = pendingCard.tier;
+      const variant = pendingCard.variant || 'normal';
       const wasFakeout = pendingFakeout;
       flipping = true;
       flipElapsed = 0;
@@ -12262,7 +12713,6 @@
       if (resetBtn) resetBtn.disabled = true;
 
       if (wasFakeout) {
-        rarityLight.color.set(pendingCard.color);
         pendingFakeout = false;
       }
 
@@ -12271,18 +12721,40 @@
 
       // Мягкий взмах карты + единый гармоничный музыкальный хвост редкости в стерео-ревербе
       playSFX('flip', { volume: 0.42, lpFreq: 3400, reverb: 0.32, pitchShift: batchPitchBoost });
-      const soundKey = pendingCard.variant === 'gold' ? 'legendary' : tier;
+      const soundKey = variant === 'gold' ? 'legendary' : tier;
       playSFX(soundKey, {
         volume: soundKey === 'legendary' ? 0.65 : (soundKey === 'epic' ? 0.58 : 0.52),
         lpFreq: soundKey === 'legendary' ? 5000 : 4400,
         reverb: 0.55,
         pitchJitter: 0.015,
         pitchShift: batchPitchBoost,
-        delay: 0.12
+        delay: wasFakeout ? 0.28 : 0.12
       });
 
       const baseZ = getBaseCamZ();
-      if (tier === 'legendary' || pendingCard.variant === 'gold') {
+      if (wasFakeout) {
+        // Fake-Out 2-фазный: 0.26с синее свечение, затем CRACK -> золотой взрыв!
+        flipStartY = cRotY + Math.PI * 2;
+        flipDuration = 0.82;
+        camTargetZ = baseZ - 0.38;
+        rarityLight.color.set('#38bdf8');
+        rarityLight.intensity = 3.8;
+        burstFx2D('rare', { count: 22 });
+        const fakeCard = pendingCard;
+        setTimeout(() => {
+          if (stage !== 'card_front' || pendingCard !== fakeCard) return;
+          rarityLight.color.set(fakeCard.color || '#fbbf24');
+          camShake = 0.072;
+          rarityLight.intensity = 7.2;
+          hitStopUntil = performance.now() + 58;
+          triggerScreenKick(true);
+          triggerHaptic([35, 35, 100]);
+          triggerShockwave('#fbbf24');
+          triggerRevealFlash('legendary', variant);
+          burstSparks(0, '#fbbf24', 90, 0.084);
+          burstFx2D('legendary', { variant });
+        }, 250);
+      } else if (tier === 'legendary' || variant === 'gold') {
         flipStartY = cRotY + Math.PI * 2;
         flipDuration = 0.72;
         camShake = 0.068;
@@ -12292,11 +12764,11 @@
         triggerScreenKick(true);
         triggerHaptic([30, 40, 90]);
         triggerShockwave('#fbbf24');
-        triggerRevealFlash('legendary');
+        triggerRevealFlash('legendary', variant);
         burstSparks(0, '#fbbf24', 85, 0.08);
-        burstFx2D('legendary');
-        setTimeout(() => { if (stage === 'card_front') burstFx2D('legendary', { count: 44, y: window.innerHeight * 0.42 }); }, 280);
-      } else if (tier === 'epic' || pendingCard.variant === 'chrome') {
+        burstFx2D('legendary', { variant });
+        setTimeout(() => { if (stage === 'card_front') burstFx2D('legendary', { count: 44, y: window.innerHeight * 0.42, variant }); }, 280);
+      } else if (tier === 'epic' || variant === 'chrome') {
         flipStartY = cRotY + Math.PI * 2;
         flipDuration = 0.65;
         camShake = 0.042;
@@ -12305,17 +12777,18 @@
         hitStopUntil = performance.now() + 36;
         triggerScreenKick(false);
         triggerHaptic([20, 30, 50]);
-        triggerShockwave(pendingCard.variant === 'chrome' ? '#38bdf8' : '#a855f7');
-        triggerRevealFlash('epic');
-        burstSparks(0, pendingCard.variant === 'chrome' ? '#7dd3fc' : '#a855f7', 58, 0.068);
-        burstFx2D('epic');
+        triggerShockwave(variant === 'chrome' ? '#bae6fd' : '#a855f7');
+        triggerRevealFlash('epic', variant);
+        burstSparks(0, variant === 'chrome' ? '#e0f2fe' : '#a855f7', 58, 0.068);
+        burstFx2D('epic', { variant });
       } else {
         flipStartY = cRotY;
         flipDuration = 0.45;
         camTargetZ = baseZ - 0.16;
         rarityLight.intensity = tier === 'rare' ? 3.8 : 2.2;
+        triggerRevealFlash(tier, variant);
         burstSparks(0, pendingCard.color, tier === 'rare' ? 36 : 16, 0.05);
-        burstFx2D(tier);
+        burstFx2D(tier, { variant });
       }
       flipStartZ = cRotZ;
 
@@ -13782,6 +14255,7 @@
       }));
       if (!res) return { ok: false, error: 'Не удалось забрать награду' };
       playSFX('legendary', { volume: 0.7 });
+      triggerHaptic('claim');
       coinsCountEl.textContent = coins;
       packsCountEl.textContent = packsCount;
       updateMyCollectionBadgesUI();
@@ -13918,6 +14392,7 @@
       document.getElementById('notif-popover')?.classList.remove('open');
       document.getElementById('notif-btn')?.setAttribute('aria-expanded', 'false');
       const prevMode = activeTabMode;
+      if (prevMode !== m) triggerHaptic('tab');
       if (m === 'account' && prevMode && prevMode !== 'account') {
         lastNonAccountTab = prevMode;
       }
@@ -14573,6 +15048,41 @@
       safeLsSet(upgradeStorageKey, JSON.stringify(state));
     }
 
+    function getUpgradeLuck() {
+      try {
+        const key = `${upgradeStorageKey}_luck`;
+        return Math.max(0, Math.min(100, Number(localStorage.getItem(key)) || 0));
+      } catch {
+        return 0;
+      }
+    }
+
+    function saveUpgradeLuck(val) {
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      safeLsSet(`${upgradeStorageKey}_luck`, String(clamped));
+      return clamped;
+    }
+
+    function rollPiggyRewardCard(activeSeries, preferredTarget) {
+      const series = (preferredTarget && getCardSeries(preferredTarget)) || activeSeries[0] || 's1';
+      const pool = CARDS_DECK.filter((c) => getCardSeries(c) === series);
+      const roll = Math.random() * 100;
+      let rewardVariant = 'normal';
+      let rewardLabel = 'Эпическая';
+      let candidates = pool.filter((c) => c.tier === 'epic');
+      if (roll < 20) {
+        rewardVariant = 'gold';
+        rewardLabel = 'ДЖЕКПОТ ЗОЛОТО';
+        candidates = pool.filter((c) => c.tier === 'legendary' || c.tier === 'epic');
+      } else if (roll < 55) {
+        rewardVariant = 'chrome';
+        rewardLabel = 'ХРОМ';
+        candidates = pool.filter((c) => c.tier === 'epic' || c.tier === 'rare');
+      }
+      const chosen = (candidates.length ? candidates : pool)[Math.floor(Math.random() * (candidates.length ? candidates : pool).length)] || preferredTarget;
+      return { chosen, rewardVariant, rewardLabel };
+    }
+
     function computeUpgradeChance() {
       const sources = getSelectedUpgradeSources();
       const tgtDeck = CARDS_DECK.find((d) => d.id === upgSelectedTargetId);
@@ -14661,7 +15171,13 @@
       const chance = computeUpgradeChance();
       const chanceText = chance > 0 ? (Number.isInteger(chance) ? `${chance}%` : `${chance.toFixed(1)}%`) : '0%';
       const shownChance = upgLastChance ?? chance;
-      if (upgChanceVal) upgChanceVal.textContent = shownChance > 0 ? `${shownChance}%` : '0 %';
+      const nextChanceStr = shownChance > 0 ? `${shownChance}%` : '0 %';
+      if (upgChanceVal && upgChanceVal.textContent !== nextChanceStr) {
+        upgChanceVal.textContent = nextChanceStr;
+        upgChanceVal.classList.remove('chance-bump');
+        void upgChanceVal.offsetWidth;
+        upgChanceVal.classList.add('chance-bump');
+      }
       if (upgChanceSub) upgChanceSub.textContent = upgLastChance !== null
         ? upgradeCopy.previousChance : !sources.length || !tgtDeck ? 'Шанс успеха' : chance > 0 && chance < UPGRADE_MIN_CHANCE ? 'Минимум 1%' : 'Шанс успеха';
       const innerLength = UPGRADE_CIRCUMFERENCE * shownChance / 200;
@@ -14676,10 +15192,28 @@
         arc.style.strokeDasharray = `${outerLength.toFixed(2)} ${UPGRADE_OUTER_CIRC.toFixed(2)}`;
       });
 
+      const luckVal = getUpgradeLuck();
+      const isPiggyReady = luckVal >= 100;
+      const luckBox = document.getElementById('upg-luck-box');
+      const luckLabel = document.getElementById('upg-luck-label');
+      const luckPct = document.getElementById('upg-luck-pct');
+      const luckFill = document.getElementById('upg-luck-fill');
+      const luckSub = document.getElementById('upg-luck-sub');
+      if (luckBox) luckBox.classList.toggle('ready', isPiggyReady);
+      if (luckLabel) luckLabel.textContent = isPiggyReady ? '⚡ Копилка 100% готова!' : 'Копилка удачи';
+      if (luckPct) luckPct.textContent = `${luckVal}%`;
+      if (luckFill) luckFill.style.width = `${luckVal}%`;
+      if (luckSub) luckSub.textContent = isPiggyReady
+        ? 'Нажми «Крутка Копилки»: Эпик 45% · Хром 35% · Золото 20%'
+        : 'Неудачи заряжают гарант: Эпик 45% · Хром 35% · Золото 20%';
+
       if (upgGoBtn) {
         if (upgSpinning) {
           upgGoBtn.disabled = true;
           upgGoBtn.textContent = 'Крутим...';
+        } else if (isPiggyReady && sources.length && tgtDeck && (!currentUser || devModeActive)) {
+          upgGoBtn.disabled = false;
+          upgGoBtn.textContent = '⚡ Крутка Копилки · 100%';
         } else if (!sources.length || !tgtDeck || chance <= 0) {
           upgGoBtn.disabled = true;
           upgGoBtn.textContent = 'Апгрейд';
@@ -14987,7 +15521,9 @@
           const sourceCount = pulledCards.length - remaining.length;
           if (!target || !activeSeries.includes(getCardSeries(target)) || !sourceCount || sourceCount !== sourceUids.size || !remaining.length) return null;
           const chance = computeUpgradeChance();
-          if (chance < UPGRADE_MIN_CHANCE) return null;
+          const curLuck = getUpgradeLuck();
+          const isPiggySpin = curLuck >= 100 && (!currentUser || devModeActive);
+          if (!isPiggySpin && chance < UPGRADE_MIN_CHANCE) return null;
           const serverAction = {
             action: 'upgrade',
             sourceUids: [...sourceUids],
@@ -14997,12 +15533,34 @@
           if (currentUser && !devModeActive) {
             return { operationType: 'upgrade', serverAction };
           }
-          const isWin = Math.random() * 100 < chance;
-          const card = isWin ? createCardEntry({
-            ...target, variant: upgTargetVariant, floatVal: rollCS2Float(),
-            wearSeed: Math.floor(1 + Math.random() * 999999), upgradedChance: chance
-          }) : null;
-          const ratingGain = isWin ? Math.max(5, Math.round((100 - chance) * 0.8)) : 0;
+          let isWin = false;
+          let card = null;
+          let piggyLabel = '';
+          let luckDelta = 0;
+          if (isPiggySpin) {
+            isWin = true;
+            const rolled = rollPiggyRewardCard(activeSeries, target);
+            piggyLabel = rolled.rewardLabel;
+            card = createCardEntry({
+              ...rolled.chosen,
+              variant: rolled.rewardVariant,
+              floatVal: rollCS2Float(),
+              wearSeed: Math.floor(1 + Math.random() * 999999),
+              upgradedChance: 100
+            });
+            saveUpgradeLuck(0);
+          } else {
+            isWin = Math.random() * 100 < chance;
+            card = isWin ? createCardEntry({
+              ...target, variant: upgTargetVariant, floatVal: rollCS2Float(),
+              wearSeed: Math.floor(1 + Math.random() * 999999), upgradedChance: chance
+            }) : null;
+            if (!isWin) {
+              luckDelta = Math.max(8, Math.round(chance * 0.65));
+              saveUpgradeLuck(curLuck + luckDelta);
+            }
+          }
+          const ratingGain = isWin ? Math.max(5, Math.round((100 - (isPiggySpin ? 40 : chance)) * 0.8)) : 0;
           const srcTotalVal = pulledCards.filter((item) => sourceUids.has(String(item.uid)))
             .reduce((sum, item) => sum + getCardUpgradeValue(item), 0);
           const cashbackEligible = !isWin && srcTotalVal >= 370;
@@ -15016,7 +15574,9 @@
             operationType: 'upgrade',
             serverAction,
             upgradeRating: getUpgradeDailyState().rating + ratingGain,
-            chance, isWin, card, ratingGain, sourceCount, cashbackCard,
+            chance: isPiggySpin ? 100 : chance,
+            isWin, card, ratingGain, sourceCount, cashbackCard,
+            isPiggySpin, piggyLabel, luckDelta,
             dropEvents: dropEvent ? [dropEvent] : []
           };
         });
@@ -15069,6 +15629,7 @@
           if (activeTabMode === 'upgrade' && tickStep !== lastTickStep && now - lastTickAt >= 45) {
             lastTickStep = tickStep;
             lastTickAt = now;
+            triggerHaptic('tick');
             playSFX('upgradeTick', { volume: Math.max(0.14, 0.34 * (1 - p * 0.5)), reverb: 0.04, pitchShift: 0.14 - p * 0.18 });
           }
 
@@ -15084,14 +15645,21 @@
           }
           if (isWin) {
             if (activeTabMode === 'upgrade') {
+              triggerHaptic('win');
               playSFX('upgradeWin', { volume: 0.7, reverb: 0.4 });
-              if (typeof burstFx2D === 'function') burstFx2D(card.tier, { count: 64, y: window.innerHeight * 0.42 });
+              if (typeof burstFx2D === 'function') burstFx2D(card.tier, { count: result.isPiggySpin ? 76 : 64, y: window.innerHeight * 0.42, variant: card.variant || 'normal' });
             }
-            upgResultBanner.textContent = `Успех! Получена «${card.name}» (${chance}%) · +${ratingGain} к рейтингу. Сгорело карт: ${sourceCount}`;
+            upgResultBanner.textContent = result.isPiggySpin
+              ? `⚡ Копилка 100%! Выпала награда (${result.piggyLabel}): «${card.name}» · +${ratingGain} к рейтингу`
+              : `Успех! Получена «${card.name}» (${chance}%) · +${ratingGain} к рейтингу. Сгорело карт: ${sourceCount}`;
             upgResultBanner.className = 'upgrade-result-banner win';
           } else {
-            if (activeTabMode === 'upgrade') playSFX('click', { volume: 0.45, reverb: 0.18, pitchShift: -0.35 });
-            upgResultBanner.textContent = `Не повезло. Сгорело карт: ${sourceCount}${cashbackCard ? ' · Кэшбэк-карта сохранена' : ''}`;
+            if (activeTabMode === 'upgrade') {
+              triggerHaptic('lose');
+              playSFX('click', { volume: 0.45, reverb: 0.18, pitchShift: -0.35 });
+            }
+            const luckNote = result.luckDelta ? ` · Копилка +${result.luckDelta}%` : '';
+            upgResultBanner.textContent = `Не повезло. Сгорело карт: ${sourceCount}${luckNote}${cashbackCard ? ' · Кэшбэк-карта сохранена' : ''}`;
             upgResultBanner.className = 'upgrade-result-banner lose';
             if (cashbackCard && upgCashbackBtn) {
               upgCashbackBtn.hidden = false;
@@ -15222,7 +15790,8 @@
     resetBtn.addEventListener('click', () => {
       if (flipping) return;
       playSFX('click', { volume: 0.42, reverb: 0.12 });
-      if (pendingBatch.length > 1 && batchIndex < pendingBatch.length - 1) {
+      const hasMoreUnrevealed = pendingBatch.some((e) => !e.revealed);
+      if (pendingBatch.length > 1 && hasMoreUnrevealed) {
         showNextBatchCard();
       } else {
         const ret = inspectReturnTab;
@@ -15910,7 +16479,7 @@
     const friendCardsTitle = document.getElementById('friend-cards-title');
     const friendCardsEmpty = document.getElementById('friend-cards-empty');
 
-    const SVG_GIFT = '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>';
+    const SVG_GIFT = '<svg style="width:15px;height:15px;" viewBox="0 0 24 24" fill="currentColor"><path d="M9.2 3C7.3 3 6 4.2 6 5.6 6 6.8 6.8 7.5 8 7.8H3.5v4h7.3v-4h2.4v4h7.3v-4H16c1.2-.3 2-.9 2-2.2C18 4.2 16.7 3 14.8 3c-1.3 0-2.3.8-2.8 2-.5-1.2-1.5-2-2.8-2zm0 2c.6 0 1.2.5 1.5 1.4H8.5C8 6.4 7.8 6 7.8 5.6 7.8 5.2 8.4 5 9.2 5zm5.6 0c.8 0 1.4.2 1.4.6 0 .4-.2.8-.7.8h-2.2c.3-.9.9-1.4 1.5-1.4zM4.5 13.2V20a1.5 1.5 0 0 0 1.5 1.5h4.8v-8.3H4.5zm8.7 0v8.3H18a1.5 1.5 0 0 0 1.5-1.5v-6.8h-6.3z"/></svg>';
 
     async function refreshFriendBadge() {
       if (!currentUser) return;

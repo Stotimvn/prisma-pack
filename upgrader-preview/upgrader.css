@@ -385,6 +385,8 @@
   font-size: 11.5px;
 }
 .up-preview .upgrade-cta-btn {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   max-width: 240px;
   height: 44px;
@@ -394,6 +396,115 @@
   font-size: 14.5px;
   font-weight: 800;
   box-shadow: 0 8px 24px -4px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease, box-shadow 0.22s ease, opacity 0.18s ease;
+}
+.up-preview .upgrade-cta-btn::after {
+  content: '';
+  position: absolute;
+  top: -30%;
+  left: -45%;
+  width: 34%;
+  height: 160%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.6) 50%, transparent 80%);
+  transform: translateX(-160%) rotate(12deg);
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.up-preview .upgrade-cta-btn:not(:disabled):hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.06);
+  box-shadow: 0 12px 28px -3px rgba(245, 158, 11, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+.up-preview .upgrade-cta-btn:not(:disabled):hover::after {
+  transform: translateX(460%) rotate(12deg);
+}
+.up-preview .upgrade-cta-btn:not(:disabled):active {
+  transform: scale(0.955);
+  box-shadow: 0 3px 10px -2px rgba(245, 158, 11, 0.45);
+}
+.up-preview .upg-luck-box {
+  width: 100%;
+  max-width: 248px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+[data-theme="dark"] .up-preview .upg-luck-box {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.up-preview .upg-luck-box.ready {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.08));
+  border-color: rgba(245, 158, 11, 0.6);
+  box-shadow: 0 0 18px rgba(245, 158, 11, 0.24);
+}
+.up-preview .upg-luck-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-2, #475569);
+}
+.up-preview .upg-luck-box.ready .upg-luck-head {
+  color: #b45309;
+}
+[data-theme="dark"] .up-preview .upg-luck-box.ready .upg-luck-head {
+  color: #fde047;
+}
+.up-preview .upg-luck-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.24);
+  overflow: hidden;
+}
+.up-preview .upg-luck-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #f59e0b);
+  transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.up-preview .upg-luck-box.ready .upg-luck-fill {
+  background: linear-gradient(90deg, #fde047, #f59e0b, #fbbf24);
+}
+.up-preview .upg-luck-sub {
+  font-size: 10px;
+  line-height: 1.25;
+  color: var(--ink-3, #64748b);
+  text-align: center;
+}
+.up-preview #upgrade-target-slot.filled {
+  animation: upTargetLock 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.up-preview-stake-card {
+  animation: upStakePopIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.up-target-presets .upg-preset-btn {
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+.up-target-presets .upg-preset-btn:hover:not(:disabled) { transform: translateY(-1px); }
+.up-target-presets .upg-preset-btn:active:not(:disabled) { transform: scale(0.93); }
+@keyframes upStakePopIn {
+  0% { opacity: 0.4; transform: scale(0.88) translateY(4px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes upTargetLock {
+  0% { transform: scale(0.95); }
+  55% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .up-preview .upgrade-cta-btn, .up-preview .upgrade-cta-btn::after, .up-preview #upgrade-target-slot.filled, .up-preview-stake-card, .up-target-presets .upg-preset-btn {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Нижний инвентарь: всегда виден, 4 в ряд, вертикальный скролл */

@@ -77,7 +77,14 @@ export function createShop(root, { unitPrice, coinIcon, readBalance, readCapacit
       ${button(featured.locked ? 'Подробнее →' : 'Купить паки →', 'is-primary', 'data-featured')}
     `;
     const artStack = [...catalog.filter((item) => item !== featured).slice(0, 2), featured];
-    find('.store-hero-art').innerHTML = artStack.map((item) => `<img src="${item.image}" alt="" loading="lazy">`).join('');
+    const artEl = find('.store-hero-art');
+    const copyEl = find('.store-hero-copy');
+    artEl.innerHTML = artStack.map((item) => `<img src="${item.image}" alt="" loading="lazy">`).join('');
+    artEl.classList.remove('is-entering');
+    copyEl.classList.remove('is-entering');
+    void artEl.offsetWidth;
+    artEl.classList.add('is-entering');
+    copyEl.classList.add('is-entering');
     root.querySelectorAll('[data-page]').forEach((dot) =>
       dot.setAttribute('aria-current', String(Number(dot.dataset.page) === featuredIndex))
     );

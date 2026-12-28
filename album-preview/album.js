@@ -234,8 +234,8 @@ export function mountAlbum(root, game) {
       }
       const hasAnyCopy = groups.has(card.id);
       const actionBtn = collTrack === 'normal'
-        ? `<button type="button" class="ap-coll-upgrade-btn" data-packs>Открыть паки →</button>`
-        : `<button type="button" class="ap-coll-upgrade-btn" data-coll-upgrade="${card.id}">В Апгрейд →</button>`;
+        ? `<button type="button" class="ap-coll-upgrade-btn" data-packs>Открыть паки <span class="ap-btn-arrow" aria-hidden="true">→</span></button>`
+        : `<button type="button" class="ap-coll-upgrade-btn" data-coll-upgrade="${card.id}">В Апгрейд <span class="ap-btn-arrow" aria-hidden="true">→</span></button>`;
       const missingStatus = collTrack === 'normal'
         ? 'Не открыта'
         : (hasAnyCopy ? `Есть база · Нет ${trackIcon}` : `Нет карты · Нет ${trackIcon}`);
@@ -686,6 +686,7 @@ export function mountAlbum(root, game) {
   root.addEventListener('click', async (event) => {
     const button = event.target.closest('button');
     if (!button) return;
+    window.__prismaHaptic?.('tap');
     const data = button.dataset;
     if (data.albumMode) {
       const m = data.albumMode;

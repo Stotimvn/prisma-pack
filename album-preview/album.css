@@ -98,7 +98,26 @@
   padding: 0; border: 0; border-radius: 9px; background: #111e31; color: white;
   text-align: start; font: inherit; cursor: pointer;
 }
-.ap-card-open:hover { filter: brightness(1.12); }
+.ap-card-open::before {
+  content: '';
+  position: absolute;
+  inset: -15% -60%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(112deg, transparent 34%, rgba(255, 255, 255, 0.24) 50%, transparent 66%);
+  transform: translateX(-115%);
+  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ap-card[data-variant="gold"] .ap-card-open::before {
+  background: linear-gradient(112deg, transparent 34%, rgba(253, 224, 71, 0.34) 50%, transparent 66%);
+}
+.ap-card[data-variant="chrome"] .ap-card-open::before {
+  background: linear-gradient(112deg, transparent 34%, rgba(186, 230, 253, 0.32) 50%, transparent 66%);
+}
+.ap-card:not(.ap-locked):hover .ap-card-open::before {
+  transform: translateX(115%);
+}
+.ap-card-open:hover { filter: brightness(1.09); }
 .ap-card-art, .ap-card-art::after, .ap-card-art img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .ap-card-art img { object-fit: cover; object-position: center 36%; }
 .ap-card-art { display: grid; place-items: center; color: var(--ap-rim-light); font-size: 38px; }
@@ -107,8 +126,17 @@
 .ap-card-top strong { font-size: clamp(11px, 1.05vw, 15px); line-height: 1.12; overflow-wrap: anywhere; }
 .ap-card-top small { justify-self: start; font-size: 8px; background: var(--ap-rim-light); color: #151826; font-weight: 850; padding: 1px 4px; border-radius: 5px; }
 .ap-stat { color: #e4eaf4; font-size: 8px; font-weight: 750; }
-.ap-card-select { position: absolute; top: 6px; right: 6px; appearance: none; border: 1px solid #edf4ff; border-radius: 5px; background: #08101bd4; }
-.ap-card-select:checked { background: #edf4ff; }
+.ap-card-select {
+  position: absolute; top: 6px; right: 6px; appearance: none; border: 1px solid #edf4ff; border-radius: 5px; background: #08101bd4;
+  transition: background 0.16s ease, border-color 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ap-card-select:active { transform: scale(0.86); }
+.ap-card-select:checked { background: #edf4ff; animation: apCheckPop 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes apCheckPop {
+  0% { transform: scale(0.82); }
+  55% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
 .ap-card-select:checked::after { content: ""; display: block; border: solid #112039; border-width: 0 2px 2px 0; width: 5px; height: 9px; transform: translate(6px, 2px) rotate(45deg); }
 .ap-stack { position: absolute; top: 30px; right: 5px; padding: 1px 5px; border: 1px solid #b7c3d9; background: #080e18; border-radius: var(--ui-radius-pill); font-size: 10px; }
 .ap-card-flags {
@@ -585,9 +613,60 @@
   background: rgba(34, 197, 94, 0.07);
 }
 .ap-ms-card.is-ready {
+  position: relative;
+  overflow: hidden;
   border-color: rgba(245, 158, 11, 0.8);
   background: linear-gradient(180deg, rgba(245, 158, 11, 0.16), rgba(9, 13, 22, 0.96));
   box-shadow: 0 0 18px rgba(245, 158, 11, 0.18);
+}
+.ap-ms-card.is-ready::before {
+  content: '';
+  position: absolute;
+  inset: -20% -60%;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 36%, rgba(253, 224, 71, 0.18) 50%, transparent 64%);
+  animation: apMsGleam 3.8s ease-in-out infinite;
+}
+@keyframes apMsGleam {
+  0%, 60% { transform: translateX(-110%); }
+  100% { transform: translateX(130%); }
+}
+.ap-ms-btn.is-claim {
+  background: #f1f5f9;
+  color: #0b101b;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, box-shadow 0.2s ease;
+}
+.ap-ms-btn.is-claim:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
+}
+.ap-ms-btn.is-claim:active { transform: scale(0.95); }
+.ap-coll-tile.is-owned {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.ap-coll-tile.is-owned:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px -10px rgba(0, 0, 0, 0.7);
+}
+.ap-coll-tile.is-owned .ap-coll-art img {
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ap-coll-tile.is-owned:hover .ap-coll-art img {
+  transform: scale(1.04);
+}
+.ap-coll-upgrade-btn {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+}
+.ap-coll-upgrade-btn .ap-btn-arrow {
+  display: inline-block;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ap-coll-upgrade-btn:hover .ap-btn-arrow {
+  transform: translateX(3px);
+}
+.ap-coll-upgrade-btn:active {
+  transform: scale(0.955);
 }
 .ap-ms-card.is-final {
   border-color: rgba(250, 204, 21, 0.42);
