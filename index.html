@@ -9035,8 +9035,8 @@
           return t * t * (3 - 2 * t);
         };
 
-        // 1. Лёгкое выцветание / пыльная дымка на сильно потрёпанных (WW/BS)
-        if (floatVal > 0.42) {
+        // 1. Выцветание / пыльная дымка (отключено: оставляем только царапины)
+        if (false && floatVal > 0.42) {
           const fadeAlpha = smooth(0.42, 0.98, floatVal) * 0.14;
           g.save();
           g.fillStyle = `rgba(205, 194, 174, ${fadeAlpha.toFixed(3)})`;
@@ -10927,7 +10927,7 @@
       cardHoloUniforms.uWear.value = wearAmt;
       cardHoloUniforms.uSeed.value = wearSeedVal;
       if (wearAmt > 0.01) {
-        bakeCardWearMaps(0, wearAmt, 10.0 + wearSeedVal * 97.0);
+        bakeCardWearMaps(1, wearAmt, 10.0 + wearSeedVal * 97.0);
       }
       cardHoloUniforms.uNo3dPattern.value = no3dPatterns ? 1.0 : 0.0;
       const labModeVal = isS3Metal ? (card.variant === 'gold' ? 100.0 : 101.0) : (s3Recipe ? s3Recipe.holoMode : -1.0);
