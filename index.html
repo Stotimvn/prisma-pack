@@ -32,8 +32,8 @@
   </script>
   <link rel="icon" type="image/jpeg" href="./art/card-back-s2.jpg?v=1" />
   <link rel="preload" href="./ui/fonts/golos-text.ttf" as="font" type="font/ttf" crossorigin />
-  <link rel="stylesheet" href="./ui/tokens.css?v=shell-3" />
-  <link rel="stylesheet" href="./ui/social.css?v=shell-2" />
+  <link rel="stylesheet" href="./ui/tokens.css?v=shell-4" />
+  <link rel="stylesheet" href="./ui/social.css?v=shell-3" />
   <style>
     * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     button, a, [role="button"] { touch-action: manipulation; }
@@ -503,7 +503,7 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(100, 116, 139, 0.38); border-radius: 999px; }
-    [data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.32); }
+    [data-theme="dark"] ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); }
     .avatar-chip {
       display: inline-flex;
       align-items: center;
@@ -540,7 +540,7 @@
         linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
     }
     [data-theme="dark"] .bg-halo {
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(99, 102, 241, 0.05) 44%, rgba(15, 23, 42, 0) 70%);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 44%, rgba(14, 17, 22, 0) 70%);
     }
     [data-theme="dark"] .nav-glider {
       background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
@@ -551,7 +551,7 @@
     [data-theme="dark"] .stat-pill:hover,
     [data-theme="dark"] .profile-pill:hover,
     [data-theme="dark"] .secondary-btn:hover {
-      background: rgba(36, 49, 76, 0.96);
+      background: rgba(42, 48, 60, 0.92);
     }
     [data-theme="dark"] .primary-btn,
     [data-theme="dark"] .action-btn,
@@ -669,7 +669,7 @@
       border-color: #f59e0b;
     }
     [data-theme="dark"] .streak-cell.day7 {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(139, 92, 246, 0.22) 100%);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22) 0%, rgba(251, 191, 36, 0.08) 100%);
       border-color: rgba(251, 191, 36, 0.45);
     }
     [data-theme="dark"] .duel-hand-nav {
@@ -699,11 +699,12 @@
     }
     [data-theme="dark"] .duel-cta-btn {
       background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      border-color: rgba(251, 191, 36, 0.55);
       color: #1c1917;
     }
     [data-theme="dark"] .duel-slot-empty {
       border-color: rgba(255, 255, 255, 0.22);
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(14, 17, 22, 0.56);
     }
     [data-theme="dark"] .duel-power-pill {
       background: rgba(255, 255, 255, 0.09);
@@ -1950,6 +1951,11 @@
 
     .action-btn:hover { background: #1e293b; transform: translateY(-1px); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.25); }
     .action-btn:active { transform: scale(0.96); }
+    [data-theme="dark"] .action-btn:hover:not(:disabled) {
+      background: #ffffff;
+      color: #0b0f1a;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    }
 
     .action-btn-ghost {
       height: 38px;
@@ -1965,11 +1971,23 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: background 0.15s ease, transform 0.12s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
     }
 
     .action-btn-ghost:hover { background: #ffffff; }
     .action-btn-ghost:active { transform: scale(0.96); }
+    [data-theme="dark"] .action-btn-ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #f4f4f5;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    [data-theme="dark"] .action-btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.13);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
 
     /* --- МИНИМАЛИСТИЧНАЯ КАРТОЧКА-ТАЙМЕР (КОГДА 0 ПАКОВ) --- */
     /* --- КАМЕРА ЗАРЯДКИ ПАКА (ВМЕСТО СКУЧНОЙ БЕЛОЙ КАРТОЧКИ С ТАЙМЕРОМ) --- */
@@ -2077,10 +2095,12 @@
       gap: 6px;
       padding: 6px 13px;
       border-radius: 10px;
-      background: rgba(11, 15, 26, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow: 0 10px 24px rgba(11, 15, 26, 0.38);
-      color: #ffffff;
+      background: rgba(14, 17, 22, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+      color: #f4f4f5;
       font-family: var(--ui-font);
       font-size: 13.5px;
       font-weight: 700;
@@ -2134,12 +2154,17 @@
       align-items: center;
       gap: 8px;
       padding: 6px;
-      border-radius: 15px;
+      border-radius: 999px;
       background: var(--surface-strong);
       border: 1px solid rgba(11, 15, 26, 0.13);
       box-shadow: var(--shadow-md);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    [data-theme="dark"] .empty-actions {
+      background: rgba(14, 17, 22, 0.70);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.50), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .empty-actions > button { white-space: nowrap; }
@@ -3282,6 +3307,16 @@
     }
 
     .danger-btn:hover { background: rgba(254, 202, 202, 0.85); }
+    [data-theme="dark"] .danger-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(248, 113, 113, 0.30);
+      color: #fda4af;
+    }
+    [data-theme="dark"] .danger-btn:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.48);
+      color: #fecdd3;
+    }
 
     .form-msg {
       font-size: 12.5px;
@@ -3625,13 +3660,24 @@
       color: #ffffff;
     }
     .hub-icon-btn.duel {
-      background: linear-gradient(135deg, #6366f1, #7c3aed);
-      border-color: rgba(139, 92, 246, 0.5);
+      background: #0b0f1a;
+      border-color: rgba(15, 23, 42, 0.2);
       color: #ffffff;
     }
     .hub-icon-btn.duel:hover {
       filter: brightness(1.1);
       color: #ffffff;
+    }
+    [data-theme="dark"] .hub-icon-btn.duel {
+      background: #f1f5f9;
+      border-color: #f1f5f9;
+      color: #0b101b;
+    }
+    [data-theme="dark"] .hub-icon-btn.duel:hover {
+      background: #ffffff;
+      border-color: #ffffff;
+      color: #0b101b;
+      filter: none;
     }
     .hub-icon-btn.danger:hover {
       background: rgba(239, 68, 68, 0.15);
@@ -3703,7 +3749,10 @@
       border-color: rgba(255, 255, 255, 0.08);
     }
     .duel-opp-card:hover {
-      border-color: rgba(129, 140, 248, 0.45);
+      border-color: rgba(15, 23, 42, 0.22);
+    }
+    [data-theme="dark"] .duel-opp-card:hover {
+      border-color: rgba(255, 255, 255, 0.18);
     }
     .duel-opp-top {
       display: flex;
@@ -3933,7 +3982,7 @@
       padding: 0 12px;
       border-radius: 999px;
       border: none;
-      background: linear-gradient(135deg, #0f172a, #312e81);
+      background: #0b0f1a;
       color: #ffffff;
       font-size: 12px;
       font-weight: 700;
@@ -3942,6 +3991,10 @@
       align-items: center;
       gap: 5px;
       transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    [data-theme="dark"] .duel-btn-inline {
+      background: #f1f5f9;
+      color: #0b101b;
     }
     .duel-btn-inline:hover { opacity: 0.92; transform: translateY(-1px); }
     .duel-btn-inline:active { transform: scale(0.95); }
@@ -4072,8 +4125,10 @@
       gap: 10px;
       padding: 7px 12px;
       border-radius: 12px;
-      background: rgba(15, 23, 42, 0.55);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(14, 17, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       font-size: 11.5px;
       color: #cbd5e1;
       margin: 0 auto;
@@ -4547,7 +4602,7 @@
     .duel-hand-cooldown {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(14, 17, 22, 0.62);
       color: #ffffff;
       font-size: 10px;
       font-weight: 800;
@@ -4556,6 +4611,57 @@
       justify-content: center;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+    }
+    [data-theme="dark"] .duel-score-pill,
+    [data-theme="dark"] .duel-timer-pill,
+    [data-theme="dark"] .duel-exit-btn,
+    [data-theme="dark"] .duel-mod-bar,
+    [data-theme="dark"] .duel-player-strip {
+      border-color: rgba(255, 255, 255, 0.10);
+    }
+    [data-theme="dark"] .duel-exit-btn:hover {
+      background: rgba(42, 48, 60, 0.96);
+      border-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .duel-exit-btn.surrender {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(248, 113, 113, 0.34);
+      color: #fda4af;
+    }
+    [data-theme="dark"] .duel-exit-btn.surrender:hover {
+      background: rgba(239, 68, 68, 0.24);
+      border-color: rgba(248, 113, 113, 0.52);
+      color: #fecdd3;
+    }
+    [data-theme="dark"] .duel-exit-btn.surrender.confirm {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    [data-theme="dark"] .duel-timer-pill.urgent {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+    [data-theme="dark"] .duel-status-badge {
+      background: rgba(255, 255, 255, 0.08);
+      color: #d4d4d8;
+    }
+    [data-theme="dark"] .duel-status-badge.ready {
+      background: rgba(34, 197, 94, 0.16);
+      color: #86efac;
+    }
+    [data-theme="dark"] .duel-comeback-tag {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.36);
+      color: #fde68a;
+    }
+    [data-theme="dark"] .duel-cta-btn:disabled {
+      background: rgba(34, 39, 51, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9197a3;
+      box-shadow: none;
     }
 
     /* Кнопка-колокольчик уведомлений в HUD */
@@ -4860,6 +4966,78 @@
       gap: 2px;
       z-index: 2;
     }
+    @media (min-width: 881px) {
+      .focus-topbar .nav-tabs {
+        gap: 4px;
+        justify-content: flex-start;
+      }
+      .focus-topbar .nav-glider {
+        transition:
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.2s ease;
+      }
+      .focus-topbar .nav-tab {
+        flex: 0 0 auto;
+        min-width: auto;
+        height: 34px;
+        padding: 0 11px;
+        gap: 0;
+        transition:
+          color 0.22s ease,
+          padding 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.18s ease,
+          transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .focus-topbar .nav-tab:not(.active):hover {
+        background: rgba(15, 23, 42, 0.06);
+      }
+      [data-theme="dark"] .focus-topbar .nav-tab:not(.active):hover {
+        background: rgba(255, 255, 255, 0.08);
+      }
+      .focus-topbar .nav-tab.active {
+        padding: 0 14px;
+      }
+      .focus-topbar .nav-tab .ic {
+        width: 17px;
+        height: 17px;
+        flex-shrink: 0;
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .focus-topbar .nav-tab:not(.active):hover .ic {
+        transform: scale(1.08);
+      }
+      .focus-topbar .nav-tab > span:not(.nav-badge) {
+        display: inline-block;
+        white-space: nowrap;
+        max-width: 0;
+        opacity: 0;
+        overflow: hidden;
+        margin-left: 0;
+        transform: translateX(-6px);
+        transition:
+          max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.22s ease,
+          margin-left 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .focus-topbar .nav-tab.active > span:not(.nav-badge) {
+        max-width: 120px;
+        opacity: 1;
+        margin-left: 7px;
+        transform: translateX(0);
+      }
+      .focus-topbar .nav-tab .nav-badge {
+        margin-left: 5px;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .focus-topbar .nav-tab,
+      .focus-topbar .nav-tab > span:not(.nav-badge),
+      .focus-topbar .nav-tab .ic {
+        transition: none !important;
+      }
+    }
     .focus-topbar .nav-snow-left,
     .focus-topbar .nav-snow-right,
     .focus-topbar .hud-snow-cap {
@@ -4924,7 +5102,7 @@
       border-color: #ffffff;
     }
     [data-theme="dark"] .daily-dot {
-      box-shadow: 0 0 0 2px #0f1626;
+      box-shadow: 0 0 0 2px #0e1116;
     }
     .focus-topbar .site-version-tag {
       display: none !important;
@@ -5941,7 +6119,7 @@
       gap: 12px;
     }
     [data-theme="dark"] .upgrade-picker-panel {
-      background: rgba(13, 19, 33, 0.92);
+      background: rgba(14, 17, 22, 0.80);
       border-color: rgba(255, 255, 255, 0.08);
     }
     .upgrade-picker-head {
@@ -5987,7 +6165,7 @@
       transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
     }
     [data-theme="dark"] .upgrade-item {
-      background: linear-gradient(180deg, rgba(22, 30, 48, 0.85), rgba(14, 20, 34, 0.95));
+      background: rgba(22, 25, 34, 0.86);
     }
     .upgrade-item:hover:not(.disabled) {
       transform: translateY(-2px);
@@ -6110,8 +6288,10 @@
       gap: 7px;
       padding: 6px 11px;
       border-radius: 999px;
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(14, 17, 22, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       color: #fde68a;
       font-family: var(--ui-font);
       font-size: 10px;
@@ -6364,11 +6544,11 @@
       box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
     }
   </style>
-  <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-4" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=shell-7" />
-  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-5" />
-  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-11" />
-  <link rel="stylesheet" href="./profile-preview/profile.css?v=shell-2" />
+  <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-5" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-9" />
+  <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-6" />
+  <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-13" />
+  <link rel="stylesheet" href="./profile-preview/profile.css?v=shell-3" />
   <script>
     if (document.documentElement.dataset.packLayout === 'local') {
       var localPackStyles = document.createElement('link');
@@ -6429,28 +6609,28 @@
 
     <nav class="nav-tabs" id="nav-tabs" aria-label="Разделы игры">
     <div class="nav-glider" id="nav-glider"></div>
-    <button class="nav-tab active" id="tab-open" aria-current="page">
+    <button class="nav-tab active" id="tab-open" aria-current="page" title="Паки">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M6 3h12l1.2 3.5V21l-3.6-1.4L12 21l-3.6-1.4L4.8 21V6.5L6 3zm1.5 5h9v1.8h-9V8zm4.5 3.6L9.4 14.8l2.6 3.2 2.6-3.2L12 11.6z"/></svg>
       <span>Паки</span>
     </button>
-    <button class="nav-tab" id="tab-collection">
+    <button class="nav-tab" id="tab-collection" title="Альбом">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6.5l2.5-.5v12l-2.5.4V6.5zm18 0l-2.5-.5v12l2.5.4V6.5z" opacity="0.55"/><path fill-rule="evenodd" clip-rule="evenodd" d="M7.5 3h9A2 2 0 0 1 18.5 5v14a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm4.5 5.4L9.5 12l2.5 3.6 2.5-3.6L12 8.4z"/></svg>
       <span>Альбом</span>
       <span class="nav-badge" id="tab-collection-count">0</span>
     </button>
-    <button class="nav-tab" id="tab-upgrade">
+    <button class="nav-tab" id="tab-upgrade" title="Апгрейд">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19zm0 4.5l4.4 4.6h-2.9V17h-3v-5.4H7.6L12 7z"/></svg>
       <span>Апгрейд</span>
     </button>
-    <button class="nav-tab" id="tab-shop">
+    <button class="nav-tab" id="tab-shop" title="Магазин">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M4.2 3h15.6l1.5 4.8a2.5 2.5 0 0 1-4.7 1 2.5 2.5 0 0 1-4.6 0 2.5 2.5 0 0 1-4.6 0 2.5 2.5 0 0 1-4.7-1L4.2 3z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M4.5 12h15v6.8A2.2 2.2 0 0 1 17.3 21H6.7a2.2 2.2 0 0 1-2.2-2.2V12zm5.5 3v4h4v-4h-4z"/></svg>
       <span>Магазин</span>
     </button>
-    <button class="nav-tab" id="tab-duels">
+    <button class="nav-tab" id="tab-duels" title="Дуэли">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M3.5 3.5h3.2l11.8 11.8-1.4 1.4 2.4 2.4-1.8 1.8-2.4-2.4-1.4 1.4-1.4-1.4 1.4-1.4L3.5 6.7V3.5zm17 0v3.2L10.1 17.1l1.4 1.4-1.4 1.4-1.4-1.4-2.4 2.4-1.8-1.8 2.4-2.4-1.4-1.4L17.3 3.5h3.2z"/></svg>
       <span>Дуэли</span>
     </button>
-    <button class="nav-tab" id="tab-friends">
+    <button class="nav-tab" id="tab-friends" title="Друзья">
       <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M9 11.5a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-3.8 0-6.5 2.2-6.5 5.5v1.5h13V19c0-3.3-2.7-5.5-6.5-5.5zm7.8-1.5a2.8 2.8 0 1 0 0-5.6 2.8 2.8 0 0 0 0 5.6zm.2 1.8c-.7 0-1.4.1-2 .3 1.4 1.1 2.2 2.7 2.2 4.9v1.5H22V19c0-2.8-2.1-5.2-5-5.2z"/></svg>
       <span>Друзья</span>
       <span class="nav-badge" id="tab-friends-count" style="display:none;">0</span>
@@ -7156,7 +7336,7 @@
   </div>
 
   <script type="module">
-    import { createShop } from './shop-preview/shop.js?v=shell-4';
+    import { createShop } from './shop-preview/shop.js?v=shell-5';
     import { mountAlbum } from './album-preview/album.js?v=shell-6';
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-5';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=shell-2';
@@ -14082,7 +14262,7 @@
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'gift-card-btn';
-        if (isInThisSlot) btn.style.borderColor = '#3b82f6';
+        if (isInThisSlot) btn.style.borderColor = '#fbbf24';
         btn.innerHTML = `
           <img class="gift-card-thumb" loading="lazy" alt="${escapeHtml(deckItem.name)}" />
           <div style="min-width:0;">
@@ -14395,7 +14575,32 @@
     const TAB_ORDER = { open: 0, collection: 1, upgrade: 2, shop: 3, duels: 4, friends: 5, account: 6 };
     const NAV_TAB_MAP = { open: tabOpen, collection: tabCollection, shop: tabShop, friends: tabFriends, duels: tabDuels, upgrade: tabUpgrade };
 
-    function updateNavGlider() {
+    let navGliderSnapTimer = 0;
+    let navGliderAnimatingUntil = 0;
+    function measureDesktopNavTarget(activeBtn) {
+      const navTabs = document.getElementById('nav-tabs');
+      if (!navTabs || window.innerWidth < 881) return null;
+      const tabs = Array.from(navTabs.querySelectorAll('.nav-tab'));
+      const gap = parseFloat(getComputedStyle(navTabs).columnGap || getComputedStyle(navTabs).gap) || 4;
+      let x = 0;
+      for (const btn of tabs) {
+        const ic = btn.querySelector('.ic');
+        const icW = ic ? (ic.getBoundingClientRect().width || 17) : 17;
+        const badge = btn.querySelector('.nav-badge');
+        const badgeVisible = badge && getComputedStyle(badge).display !== 'none';
+        const badgeW = badgeVisible ? (badge.offsetWidth + 5) : 0;
+        if (btn === activeBtn) {
+          const label = btn.querySelector('span:not(.nav-badge)');
+          const labelW = label ? label.scrollWidth : 0;
+          const targetW = Math.round(28 + icW + (labelW > 0 ? 7 + labelW : 0) + badgeW);
+          return { left: Math.round(x), width: targetW };
+        }
+        x += (22 + icW + badgeW) + gap;
+      }
+      return null;
+    }
+
+    function updateNavGlider(predictFinal = false) {
       if (!navGlider) return;
       const activeBtn = NAV_TAB_MAP[activeTabMode];
       if (!activeBtn) {
@@ -14403,18 +14608,53 @@
         return;
       }
       navGlider.style.opacity = '1';
+      if (predictFinal) {
+        const target = measureDesktopNavTarget(activeBtn);
+        if (target) {
+          navGlider.style.width = `${target.width}px`;
+          navGlider.style.transform = `translate3d(${target.left}px, 0, 0)`;
+          return;
+        }
+      }
       navGlider.style.width = `${activeBtn.offsetWidth}px`;
       navGlider.style.transform = `translate3d(${activeBtn.offsetLeft - 4}px, 0, 0)`;
     }
 
-    window.addEventListener('resize', () => requestAnimationFrame(updateNavGlider));
-    if (typeof ResizeObserver !== 'undefined' && document.getElementById('nav-tabs')) {
-      new ResizeObserver(() => requestAnimationFrame(updateNavGlider)).observe(document.getElementById('nav-tabs'));
+    function syncNavGliderDuringTransition(durationMs = 310) {
+      if (navGliderSnapTimer) clearTimeout(navGliderSnapTimer);
+      navGliderAnimatingUntil = performance.now() + durationMs;
+      updateNavGlider(true);
+      navGliderSnapTimer = setTimeout(() => {
+        navGliderAnimatingUntil = 0;
+        updateNavGlider(false);
+      }, durationMs + 30);
+    }
+
+    window.addEventListener('resize', () => {
+      navGliderAnimatingUntil = 0;
+      requestAnimationFrame(() => updateNavGlider(false));
+    });
+    const navTabsEl = document.getElementById('nav-tabs');
+    if (navTabsEl) {
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          if (performance.now() < navGliderAnimatingUntil) return;
+          requestAnimationFrame(() => updateNavGlider(false));
+        });
+        ro.observe(navTabsEl);
+        Object.values(NAV_TAB_MAP).forEach((btn) => btn && ro.observe(btn));
+      }
+      navTabsEl.addEventListener('transitionend', (e) => {
+        if (e.target && e.target !== navGlider && e.propertyName === 'max-width') {
+          navGliderAnimatingUntil = 0;
+          requestAnimationFrame(() => updateNavGlider(false));
+        }
+      });
     }
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => requestAnimationFrame(updateNavGlider));
+      document.fonts.ready.then(() => requestAnimationFrame(() => updateNavGlider(false)));
     }
-    requestAnimationFrame(updateNavGlider);
+    requestAnimationFrame(() => updateNavGlider(false));
 
     let lastNonAccountTab = 'open';
     function switchTab(m) {
@@ -14496,6 +14736,7 @@
           && Date.now() - lastSessionRefreshAt > 15000) {
         refreshSessionFromServer();
       }
+      syncNavGliderDuringTransition(480);
     }
 
     // --- КАМЕРА ЗАРЯДКИ БЕСПЛАТНОГО ПАКА (2 ЧАСА, ДО 3 В СТЕКЕ, С ЖИВЫМ ПРОГРЕССОМ) ---
@@ -16604,7 +16845,7 @@
 
           const meta = document.createElement('div');
           meta.className = 'friend-meta';
-          const meBadge = isMe ? '<span style="font-size:10px;font-weight:700;color:#6366f1;margin-left:5px;">Вы</span>' : '';
+          const meBadge = isMe ? '<span style="font-size:10px;font-weight:800;color:#fde68a;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.34);padding:1px 6px;border-radius:999px;margin-left:5px;">Вы</span>' : '';
           const streakBadge = player.dailyStreak > 0 ? `<span style="font-size:10px;font-weight:700;color:#d97706;margin-left:5px;">🔥${player.dailyStreak}</span>` : '';
           const lbCollBadges = renderCollectionBadgesHtml(player.collectionBadges);
           meta.innerHTML = `<div class="friend-name">@${escapeHtml(player.username)}${meBadge}${lbCollBadges ? `<span class="coll-badges-inline">${lbCollBadges}</span>` : ''}${streakBadge}</div><div class="friend-sub"><span>${(() => { const n = Number(player.totalCards) || 0; const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? `${n} карта` : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? `${n} карты` : `${n} карт`; })()}</span></div>`;

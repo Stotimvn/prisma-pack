@@ -37,14 +37,14 @@
   --tier-rare: #38BDF8;
   --tier-epic: #C084FC;
   --tier-legendary: #F59E0B;
-  --ui-purple: #332c50;
+  --ui-purple: #222733;
   --ui-success: #b7f3ce;
   --ui-danger: #ffd3dd;
-  --ui-shadow-panel: 0 12px 32px #05081459;
-  --ui-shadow-dialog: 0 20px 56px #05081499;
-  --ui-backdrop: #050814cc;
+  --ui-shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --ui-shadow-dialog: 0 20px 56px rgba(0, 0, 0, 0.65);
+  --ui-backdrop: rgba(6, 7, 10, 0.76);
   --ui-action-height: 36px;
-  --ui-scrollbar: #697e9e transparent;
+  --ui-scrollbar: rgba(255, 255, 255, 0.22) transparent;
 }
 
 html {

@@ -1,7 +1,7 @@
 #pk-console, #pk-odds, #pk-summary-dialog {
-  --pk-text: #f8fafc;
-  --pk-subtle: #94a3b8;
-  --pk-edge: rgba(148, 163, 184, 0.16);
+  --pk-text: #f4f4f5;
+  --pk-subtle: #9197a3;
+  --pk-edge: rgba(255, 255, 255, 0.08);
   color: var(--pk-text);
   color-scheme: dark;
 }
@@ -313,17 +313,17 @@
 .pack-side-arrow:focus-visible { outline: 2px solid #fbbf24; outline-offset: 3px; }
 #reveal-dock.visible { display: flex; flex-wrap: wrap; gap: 8px; max-width: 95vw; }
 .pk-secondary {
-  border: 1px solid rgba(148, 163, 184, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 999px;
-  color: #f8fafc;
-  background: #131e33;
+  color: #f4f4f5;
+  background: rgba(34, 39, 51, 0.86);
   padding: 8px 13px;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
-.pk-secondary:hover { background: #1e2d48; }
+.pk-secondary:hover { background: rgba(42, 48, 60, 0.96); border-color: rgba(255, 255, 255, 0.22); }
 
 #pk-summary-dialog {
   margin: auto;
