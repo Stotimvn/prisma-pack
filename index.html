@@ -9361,7 +9361,20 @@
 
       const backImg = isS3 ? ART_IMAGES.cardback_s3 : (isS2 ? ART_IMAGES.cardback_s2 : ART_IMAGES.cardback);
       if (backImg && backImg.complete && backImg.naturalWidth > 0) {
-        g.drawImage(backImg, 0, 0, 560, 784);
+        if (isS3) {
+          g.fillStyle = '#0e253e';
+          g.fillRect(0, 0, 560, 784);
+          const pad = Math.min(8, Math.floor(backImg.naturalWidth * 0.02));
+          g.drawImage(
+            backImg,
+            pad, pad,
+            backImg.naturalWidth - pad * 2,
+            backImg.naturalHeight - pad * 2,
+            0, 0, 560, 784
+          );
+        } else {
+          g.drawImage(backImg, 0, 0, 560, 784);
+        }
       } else {
         const bg = g.createRadialGradient(280, 392, 20, 280, 392, 460);
         if (isS3) {
@@ -10514,7 +10527,7 @@
               vec3 crimGold = mix(vec3(0.92, 0.20, 0.32), vec3(1.0, 0.82, 0.32), smoothstep(0.15, 0.85, sheen + 0.35 * sin(phase * 1.5) + 0.35));
               holoDodge = crimGold * (0.10 + sheen * 0.50 + bevel * 0.40) * weave * textGuard;
               holoAdd = vec3(1.0, 0.84, 0.38) * (bevel * (0.50 + 0.70 * sheen) + border * 0.80) + crimGold * sheen * 0.14 * textGuard;
-            } else {
+            } else if (uLabMode < 99.5) {
               // 17: Glacier Chrome (точная формула Holo Lab)
               float curve = uv.x * 0.88 + sin(uv.y * PI) * 0.20 + uTilt.x * 1.2 + uTilt.y * 0.35 + uTime * 0.14;
               float mirrorBand = exp(-pow(fract(curve * 0.7 + 0.5) - 0.5, 2.0) * 16.0);
@@ -10523,6 +10536,42 @@
               coldPal = mix(coldPal, vec3(0.68, 0.78, 1.0), edgeGlow * 0.55);
               holoDodge = coldPal * (0.10 + mirrorBand * 0.58 + glareSpot * 0.16) * textGuard;
               holoAdd = coldPal * (mirrorBand * 0.22 * textGuard + border * 0.85 + edgeGlow * 0.12);
+            } else if (uLabMode < 100.5) {
+              // 100: Материал Золото из Holo Lab (гильоше-тиснение + двойная рамка + круглые золотые микро-блёстки)
+              vec2 p = (uv - 0.5) * vec2(1.0, 1.39);
+              float etchWave = sin(length(p) * 145.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.4);
+              float etchDiag = sin((p.x + p.y) * 210.0 + uTilt.y * 5.5);
+              float foilRelief = 0.5 + 0.30 * etchWave + 0.20 * etchDiag;
+              vec3 pureGold = vec3(0.96, 0.74, 0.20);
+              vec3 brightGold = vec3(1.00, 0.94, 0.66);
+              float foilWave = pow(0.5 + 0.5 * sin((uv.x * 1.5 + uv.y * 1.0 + uTilt.x * 1.6 - uTilt.y * 1.1) * PI), 3.0);
+              float sweepA = exp(-pow(uv.x * 0.75 + uv.y * 0.65 - 0.70 + uTilt.x * 1.05 + uTilt.y * 0.55, 2.0) * 12.0);
+              float outerBevel = smoothstep(0.012, 0.024, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.024, 0.038, min(edge.x, edge.y * 1.39)));
+              float innerLine = smoothstep(0.044, 0.050, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.050, 0.056, min(edge.x, edge.y * 1.39)));
+              vec2 gCell = uv * vec2(58.0, 81.0);
+              float gDot = smoothstep(0.28, 0.03, length(fract(gCell) - 0.5));
+              float gSpark = pow(hash12_lab(floor(gCell)), 16.0) * gDot * (0.35 + 1.65 * sweepA + 0.8 * glareSpot);
+              holoDodge = mix(pureGold, brightGold, sweepA) * (0.14 + sweepA * 0.42 * foilRelief + foilWave * 0.22) * textGuard;
+              holoAdd = mix(pureGold, brightGold, foilWave) * (outerBevel * 0.75 + innerLine * 0.45 + border * 0.48)
+                      + brightGold * (gSpark * 1.35 * textGuard);
+            } else {
+              // 101: Материал Серебро / Хром из Holo Lab (гильоше-тиснение + двойная рамка + круглые серебряные микро-блёстки)
+              vec2 p = (uv - 0.5) * vec2(1.0, 1.39);
+              float etchWave = sin(length(p) * 145.0 - uTilt.x * 5.0 + sin(p.x * 16.0) * 1.4);
+              float etchDiag = sin((p.x + p.y) * 210.0 + uTilt.y * 5.5);
+              float foilRelief = 0.5 + 0.30 * etchWave + 0.20 * etchDiag;
+              vec3 pureSilver = vec3(0.84, 0.88, 0.94);
+              vec3 brightSilver = vec3(0.99, 0.995, 1.00);
+              float foilWave = pow(0.5 + 0.5 * sin((uv.x * 1.5 + uv.y * 1.0 + uTilt.x * 1.6 - uTilt.y * 1.1) * PI), 3.0);
+              float sweepA = exp(-pow(uv.x * 0.75 + uv.y * 0.65 - 0.70 + uTilt.x * 1.05 + uTilt.y * 0.55, 2.0) * 12.0);
+              float outerBevel = smoothstep(0.012, 0.024, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.024, 0.038, min(edge.x, edge.y * 1.39)));
+              float innerLine = smoothstep(0.044, 0.050, min(edge.x, edge.y * 1.39)) * (1.0 - smoothstep(0.050, 0.056, min(edge.x, edge.y * 1.39)));
+              vec2 sCell = uv * vec2(58.0, 81.0);
+              float sDot = smoothstep(0.28, 0.03, length(fract(sCell) - 0.5));
+              float sSpark = pow(hash12_lab(floor(sCell)), 16.0) * sDot * (0.35 + 1.65 * sweepA + 0.8 * glareSpot);
+              holoDodge = mix(pureSilver, brightSilver, sweepA) * (0.14 + sweepA * 0.42 * foilRelief + foilWave * 0.22) * textGuard;
+              holoAdd = mix(pureSilver, brightSilver, foilWave) * (outerBevel * 0.75 + innerLine * 0.45 + border * 0.48)
+                      + brightSilver * (sSpark * 1.30 * textGuard);
             }
 
             float dLuma = dot(holoDodge, vec3(0.299, 0.587, 0.114));
@@ -10868,20 +10917,23 @@
       const fv = typeof card.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.15;
       const w = Math.pow(fv, 0.75);
       const no3dPatterns = isNo3dPatternCard(card);
-      const s3Recipe = getCardSeries(card) === 's3' ? SERIES_03_LAB_RECIPES[card.id] : null;
+      const isS3 = getCardSeries(card) === 's3';
+      const isS3Metal = isS3 && no3dPatterns;
+      const s3Recipe = (isS3 && !no3dPatterns) ? SERIES_03_LAB_RECIPES[card.id] : null;
 
       const wearAmt = fv <= 0.07 ? 0.0 : w;
       const wearSeedVal = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
-      cardHoloUniforms.uTier.value = tierNum;
+      cardHoloUniforms.uTier.value = isS3 ? 0 : tierNum;
       cardHoloUniforms.uWear.value = wearAmt;
       cardHoloUniforms.uSeed.value = wearSeedVal;
       if (wearAmt > 0.01) {
         bakeCardWearMaps(0, wearAmt, 10.0 + wearSeedVal * 97.0);
       }
       cardHoloUniforms.uNo3dPattern.value = no3dPatterns ? 1.0 : 0.0;
-      cardHoloUniforms.uLabMode.value = s3Recipe ? s3Recipe.holoMode : -1.0;
-      cardHoloUniforms.uLabStrength.value = s3Recipe ? s3Recipe.holoStrength : 1.0;
-      cardHoloMesh.visible = s3Recipe ? (s3Recipe.holoMode >= 0) : (tierNum >= 2);
+      const labModeVal = isS3Metal ? (card.variant === 'gold' ? 100.0 : 101.0) : (s3Recipe ? s3Recipe.holoMode : -1.0);
+      cardHoloUniforms.uLabMode.value = labModeVal;
+      cardHoloUniforms.uLabStrength.value = isS3Metal ? 1.0 : (s3Recipe ? s3Recipe.holoStrength : 1.0);
+      cardHoloMesh.visible = isS3 ? (labModeVal >= 0) : (tierNum >= 2);
       cardWearMesh.visible = cardHoloUniforms.uWear.value > 0.01;
       const showNyFrame = Boolean(s3Recipe?.nyFrame);
       activeCardHasNyFrame = showNyFrame;
@@ -10892,8 +10944,8 @@
       fx3dChampagneGroup.visible = activeCardFx3dMode === 3;
 
       cardFloatFx.forEach(({ sprite, mat, cfg }) => {
-        if (s3Recipe) {
-          sprite.visible = s3Recipe.fx3dMode === 0 && fv < 0.78;
+        if (isS3) {
+          sprite.visible = Boolean(s3Recipe) && s3Recipe.fx3dMode === 0 && fv < 0.78;
         } else {
           sprite.visible = !no3dPatterns && tierNum >= 2 && tierNum >= cfg.minTier && fv < 0.78;
         }
@@ -10903,15 +10955,18 @@
       });
 
       cardFrontMat.iridescenceIOR = 1.48;
+      cardFrontMat.color.set(0xffffff);
       if (card.variant === 'gold') {
+        if (isS3) cardFrontMat.color.set(0xffdf85);
         cardFrontMat.metalness = 0.72; cardFrontMat.roughness = 0.16;
-        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = (s3Recipe && s3Recipe.holoMode >= 0) ? 0.0 : 1.0;
+        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = isS3 ? 0.0 : 1.0;
         cardFrontMat.iridescenceIOR = 1.75; cardFrontMat.iridescenceThicknessRange = [180, 700];
         cardFrontMat.bumpMap = null;
         cardEdgeMat.color.set(0xfde047);
       } else if (card.variant === 'chrome') {
+        if (isS3) cardFrontMat.color.set(0xe2e8f0);
         cardFrontMat.metalness = 0.66; cardFrontMat.roughness = 0.18;
-        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = (s3Recipe && s3Recipe.holoMode >= 0) ? 0.0 : 0.94;
+        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = isS3 ? 0.0 : 0.94;
         cardFrontMat.iridescenceIOR = 1.6; cardFrontMat.iridescenceThicknessRange = [160, 600];
         cardFrontMat.bumpMap = null;
         cardEdgeMat.color.set(0xe2e8f0);
