@@ -10670,8 +10670,8 @@
             float scratchFlash = clamp((anisoGlint1 + anisoGlint2) * (0.75 + 1.9 * F_scratch), 0.0, 2.4);
             vec3 diffTint = mix(vec3(1.0, 0.99, 0.97), spectrum_w(dot(sTan, H1.xy) * 1.8 + 0.15), 0.18 * sDepth);
 
-            float scratchAlpha = clamp(sMask * (0.28 + scratchFlash * (0.62 + 0.70 * sDepth)), 0.0, 0.92);
-            vec3 scratchCol = diffTint * clamp(0.62 + scratchFlash * 0.85, 0.55, 1.4);
+            float scratchAlpha = clamp(sMask * (0.34 + scratchFlash * (0.62 + 0.70 * sDepth)), 0.0, 0.94);
+            vec3 scratchCol = diffTint * clamp(0.24 + scratchFlash * 1.15, 0.20, 1.45);
             col = mix(col, scratchCol, scratchAlpha / max(alpha + scratchAlpha, 0.001));
             alpha = clamp(alpha + scratchAlpha * (1.0 - alpha * 0.4), 0.0, 0.94);
           }
@@ -10868,7 +10868,7 @@
       const fv = typeof card.floatVal === 'number' ? Math.max(0, Math.min(1, card.floatVal)) : 0.15;
       const w = Math.pow(fv, 0.75);
       const no3dPatterns = isNo3dPatternCard(card);
-      const s3Recipe = (!no3dPatterns && getCardSeries(card) === 's3') ? SERIES_03_LAB_RECIPES[card.id] : null;
+      const s3Recipe = getCardSeries(card) === 's3' ? SERIES_03_LAB_RECIPES[card.id] : null;
 
       const wearAmt = fv <= 0.07 ? 0.0 : w;
       const wearSeedVal = typeof card.wearSeed === 'number' ? (card.wearSeed % 997) / 997 : 0.17;
@@ -10905,13 +10905,13 @@
       cardFrontMat.iridescenceIOR = 1.48;
       if (card.variant === 'gold') {
         cardFrontMat.metalness = 0.72; cardFrontMat.roughness = 0.16;
-        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = 1.0;
+        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = (s3Recipe && s3Recipe.holoMode >= 0) ? 0.0 : 1.0;
         cardFrontMat.iridescenceIOR = 1.75; cardFrontMat.iridescenceThicknessRange = [180, 700];
         cardFrontMat.bumpMap = null;
         cardEdgeMat.color.set(0xfde047);
       } else if (card.variant === 'chrome') {
         cardFrontMat.metalness = 0.66; cardFrontMat.roughness = 0.18;
-        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = 0.94;
+        cardFrontMat.clearcoat = 1.0; cardFrontMat.iridescence = (s3Recipe && s3Recipe.holoMode >= 0) ? 0.0 : 0.94;
         cardFrontMat.iridescenceIOR = 1.6; cardFrontMat.iridescenceThicknessRange = [160, 600];
         cardFrontMat.bumpMap = null;
         cardEdgeMat.color.set(0xe2e8f0);
