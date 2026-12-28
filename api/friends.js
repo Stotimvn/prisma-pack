@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ensureSchema, getSql, getAuthUser, getAuthUserLight, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification, getActiveGiftTimestamps, GIFT_LIMIT_COUNT, GIFT_WINDOW_MS } from './_lib/db.js';
+import { ensureSchema, getSql, getAuthUser, getAuthUserLight, readJsonBody, sanitizeUser, getUtcDayString, computeCollectionScore, createNotification, getActiveGiftTimestamps, GIFT_LIMIT_COUNT, GIFT_WINDOW_MS, extractCollectionBadges } from './_lib/db.js';
 import { OPEN_SERIES_ORDER, PACK_ALBUM_CAPACITY, compareCardCopiesBestFirst, getCardSeriesById } from './_lib/economy.js';
 
 export default async function handler(req, res) {
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
       // Просмотр профиля игрока (и альбома, если это друг или свой профиль)
       if (targetUsername) {
         const rows = await sql`
-          SELECT id, username, nickname, avatar, cards_json, showcase_json, daily_streak, created_at
+          SELECT id, username, nickname, avatar, cards_json, showcase_json, daily_streak, claimed_collections_json, created_at
           FROM users WHERE username = ${targetUsername} LIMIT 1
         `;
         const target = rows[0];
@@ -55,6 +55,7 @@ export default async function handler(req, res) {
             chromeCount: stats.chromeCount,
             goldCount: stats.goldCount,
             dailyStreak: Number(target.daily_streak) || 0,
+            collectionBadges: extractCollectionBadges(target.claimed_collections_json),
             showcase,
             cards: canViewAlbum ? cards : [],
             canViewAlbum,
@@ -66,21 +67,21 @@ export default async function handler(req, res) {
       // Принятые друзья, входящие и исходящие заявки — параллельно
       const [friends, incoming, outgoing] = await Promise.all([
         sql`
-          SELECT u.id, u.username, u.nickname, u.avatar, u.cards_json
+          SELECT u.id, u.username, u.nickname, u.avatar, u.cards_json, u.claimed_collections_json
           FROM friendships f
           JOIN users u ON u.id = f.friend_id
           WHERE f.user_id = ${user.id} AND f.status = 'accepted'
           ORDER BY f.created_at DESC
         `,
         sql`
-          SELECT u.id, u.username, u.nickname, u.avatar
+          SELECT u.id, u.username, u.nickname, u.avatar, u.claimed_collections_json
           FROM friendships f
           JOIN users u ON u.id = f.user_id
           WHERE f.friend_id = ${user.id} AND f.status = 'pending'
           ORDER BY f.created_at DESC
         `,
         sql`
-          SELECT u.id, u.username, u.nickname, u.avatar
+          SELECT u.id, u.username, u.nickname, u.avatar, u.claimed_collections_json
           FROM friendships f
           JOIN users u ON u.id = f.friend_id
           WHERE f.user_id = ${user.id} AND f.status = 'pending'
@@ -95,7 +96,8 @@ export default async function handler(req, res) {
         username: r.username,
         nickname: r.nickname,
         avatar: r.avatar,
-        cardsCount: countOpenCards(r.cards_json)
+        cardsCount: countOpenCards(r.cards_json),
+        collectionBadges: extractCollectionBadges(r.claimed_collections_json)
       });
 
       return res.status(200).json({

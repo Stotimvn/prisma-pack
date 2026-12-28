@@ -6038,9 +6038,46 @@
       #dev-modal .modal-card { padding: 14px; }
       .dev-modal-scroll { max-height: 55vh; }
     }
+    .avatar-frame-gold {
+      box-shadow: 0 0 0 2px #fde047, 0 0 12px rgba(245, 158, 11, 0.72) !important;
+      border-color: #fde047 !important;
+    }
+    .avatar-frame-chrome {
+      box-shadow: 0 0 0 2px #7dd3fc, 0 0 10px rgba(56, 189, 248, 0.6) !important;
+      border-color: #7dd3fc !important;
+    }
+    .coll-badges-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 5px;
+      vertical-align: middle;
+    }
+    .coll-badges-inline:empty { display: none; margin-left: 0; }
+    .coll-badge-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.35;
+      white-space: nowrap;
+    }
+    .coll-badge-pill.is-gold {
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      color: #0b101b;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+    }
+    .coll-badge-pill.is-chrome {
+      background: linear-gradient(135deg, #bae6fd, #38bdf8);
+      color: #0b101b;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+    }
   </style>
   <link rel="stylesheet" href="./packs-preview/packs.css?v=shell-2" />
-  <link rel="stylesheet" href="./album-preview/album.css?v=shell-3" />
+  <link rel="stylesheet" href="./album-preview/album.css?v=shell-4" />
   <link rel="stylesheet" href="./shop-preview/shop.css?v=shell-2" />
   <link rel="stylesheet" href="./upgrader-preview/upgrader.css?v=layout-7" />
   <link rel="stylesheet" href="./profile-preview/profile.css" />
@@ -6198,7 +6235,7 @@
           <rect x="2.5" y="13" width="17" height="4.2" rx="2.1" fill="#ffffff"/>
         </svg>
         <span class="mini-avatar" id="hud-avatar">🦝</span>
-        <span id="hud-account-label">Войти</span>
+        <span id="hud-account-label">Войти</span><span id="hud-coll-badges" class="coll-badges-inline"></span>
       </button>
       <span class="site-version-tag" id="site-version-tag">v5.0.0</span>
     </div>
@@ -6652,7 +6689,10 @@
             <div class="profile-side-user">
               <div class="avatar-circle" id="profile-avatar-preview" style="width:40px;height:40px;font-size:20px;flex-shrink:0;">🦊</div>
               <div style="min-width:0;">
-                <div style="font-weight:700; font-size:14px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="profile-display-name">Игрок</div>
+                <div style="display:flex;align-items:center;gap:4px;min-width:0;">
+                  <div style="font-weight:700; font-size:14px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="profile-display-name">Игрок</div>
+                  <span id="profile-coll-badges" class="coll-badges-inline"></span>
+                </div>
                 <div style="font-size:11.5px; color:var(--ink-3); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" id="profile-username-tag">@user</div>
               </div>
             </div>
@@ -6833,7 +6873,7 @@
 
   <script type="module">
     import { createShop } from './shop-preview/shop.js?v=shell-2';
-    import { mountAlbum } from './album-preview/album.js?v=shell-3';
+    import { mountAlbum } from './album-preview/album.js?v=shell-4';
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-4';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=shell-2';
     import { packTierWeights, bonusUpgrade, rarityLabels, renderPackControls, updatePackOdds } from './packs-preview/packs.js?v=grid-2';
@@ -12681,6 +12721,71 @@
       const savedLocks = JSON.parse(localStorage.getItem('prisma_duel_locked') || '[]');
       if (Array.isArray(savedLocks)) duelLockedIds = savedLocks.filter((x) => typeof x === 'string');
     } catch {}
+    let claimedCollections = [];
+    try {
+      const savedClaimed = JSON.parse(localStorage.getItem('prisma_claimed_collections') || '[]');
+      if (Array.isArray(savedClaimed)) claimedCollections = savedClaimed.filter((x) => typeof x === 'string');
+    } catch {}
+    const CLIENT_COLLECTION_REWARDS = {
+      s1: {
+        normal: { 25: { req: 5, coins: 150, packs: 0 }, 50: { req: 9, coins: 350, packs: 1 }, 75: { req: 14, coins: 550, packs: 2 }, 100: { req: 18, coins: 1150, packs: 5 } },
+        chrome: { 25: { req: 5, coins: 400, packs: 0 }, 50: { req: 9, coins: 800, packs: 2 }, 75: { req: 14, coins: 1300, packs: 4 }, 100: { req: 18, coins: 3500, packs: 12 } },
+        gold:   { 25: { req: 5, coins: 800, packs: 0 }, 50: { req: 9, coins: 1600, packs: 5 }, 75: { req: 14, coins: 2800, packs: 8 }, 100: { req: 18, coins: 8000, packs: 30 } }
+      },
+      s2: {
+        normal: { 25: { req: 2, coins: 100, packs: 0 }, 50: { req: 5, coins: 200, packs: 0 }, 75: { req: 7, coins: 300, packs: 1 }, 100: { req: 9, coins: 600, packs: 3 } },
+        chrome: { 25: { req: 2, coins: 250, packs: 0 }, 50: { req: 5, coins: 500, packs: 1 }, 75: { req: 7, coins: 750, packs: 2 }, 100: { req: 9, coins: 1800, packs: 7 } },
+        gold:   { 25: { req: 2, coins: 500, packs: 0 }, 50: { req: 5, coins: 1000, packs: 3 }, 75: { req: 7, coins: 1500, packs: 5 }, 100: { req: 9, coins: 4000, packs: 15 } }
+      },
+      s3: {
+        normal: { 25: { req: 3, coins: 120, packs: 0 }, 50: { req: 6, coins: 240, packs: 0 }, 75: { req: 9, coins: 400, packs: 1 }, 100: { req: 12, coins: 800, packs: 4 } },
+        chrome: { 25: { req: 3, coins: 300, packs: 0 }, 50: { req: 6, coins: 600, packs: 2 }, 75: { req: 9, coins: 900, packs: 3 }, 100: { req: 12, coins: 2400, packs: 9 } },
+        gold:   { 25: { req: 3, coins: 600, packs: 0 }, 50: { req: 6, coins: 1200, packs: 4 }, 75: { req: 9, coins: 2000, packs: 6 }, 100: { req: 12, coins: 5500, packs: 20 } }
+      }
+    };
+    function extractLocalCollectionBadges(list) {
+      const arr = Array.isArray(list) ? list : [];
+      const gold = [];
+      const chrome = [];
+      for (const raw of arr) {
+        if (typeof raw !== 'string') continue;
+        const m = raw.match(/^(s[123]):(gold|chrome):100$/);
+        if (!m) continue;
+        if (m[2] === 'gold' && !gold.includes(m[1])) gold.push(m[1]);
+        if (m[2] === 'chrome' && !chrome.includes(m[1])) chrome.push(m[1]);
+      }
+      return { gold, chrome };
+    }
+    function renderCollectionBadgesHtml(badges) {
+      if (!badges) return '';
+      const gold = Array.isArray(badges.gold) ? badges.gold : [];
+      const chrome = Array.isArray(badges.chrome) ? badges.chrome : [];
+      const pills = [];
+      gold.forEach((s) => pills.push(`<span class="coll-badge-pill is-gold" title="100% Золотая коллекция ${s.toUpperCase()}">★ ${s.toUpperCase()}</span>`));
+      chrome.forEach((s) => {
+        if (!gold.includes(s)) pills.push(`<span class="coll-badge-pill is-chrome" title="100% Хром коллекция ${s.toUpperCase()}">✦ ${s.toUpperCase()}</span>`);
+      });
+      return pills.join('');
+    }
+    function applyAvatarCollectionFrame(el, badges) {
+      if (!el) return;
+      const hasGold = Boolean(badges?.gold?.length);
+      const hasChrome = !hasGold && Boolean(badges?.chrome?.length);
+      el.classList.toggle('avatar-frame-gold', hasGold);
+      el.classList.toggle('avatar-frame-chrome', hasChrome);
+    }
+    function updateMyCollectionBadgesUI() {
+      const badges = extractLocalCollectionBadges(claimedCollections);
+      const html = renderCollectionBadgesHtml(badges);
+      const hudBadgesEl = document.getElementById('hud-coll-badges');
+      const profBadgesEl = document.getElementById('profile-coll-badges');
+      const hudAvEl = document.getElementById('hud-avatar');
+      const profAvEl = document.getElementById('profile-avatar-preview');
+      if (hudBadgesEl) hudBadgesEl.innerHTML = html;
+      if (profBadgesEl) profBadgesEl.innerHTML = html;
+      if (hudAvEl) applyAvatarCollectionFrame(hudAvEl, badges);
+      if (profAvEl) applyAvatarCollectionFrame(profAvEl, badges);
+    }
 
     function isCardDuelLocked(card, locks = duelLockedIds) {
       if (!card || !Array.isArray(locks) || !locks.length) return false;
@@ -12817,6 +12922,10 @@
             } else {
               pruneStaleDuelLocks();
             }
+            if (Array.isArray(srv.claimedCollections)) {
+              claimedCollections = srv.claimedCollections.filter((x) => typeof x === 'string');
+              safeLsSet('prisma_claimed_collections', JSON.stringify(claimedCollections));
+            }
             if (typeof srv.packsRefillAt === 'number' && srv.packsRefillAt > 0) {
               refillAnchorMs = srv.packsRefillAt;
               safeLsSet('prisma_refill_anchor', String(refillAnchorMs));
@@ -12846,6 +12955,10 @@
         if (change.cards) pulledCards = change.cards;
         if (change.packInventory) packInventory = change.packInventory;
         if (change.coins !== undefined) coins = Math.max(0, Math.min(999999, change.coins));
+        if (change.claimedCollections) {
+          claimedCollections = change.claimedCollections;
+          safeLsSet('prisma_claimed_collections', JSON.stringify(claimedCollections));
+        }
         if (change.pityCount !== undefined) setPityCount(change.pityCount);
         if (change.craftUsage) safeLsSet(craftStorageKey, JSON.stringify(change.craftUsage));
         if (change.upgradeRating !== undefined) saveUpgradeDailyState({ rating: change.upgradeRating });
@@ -13639,6 +13752,52 @@
       });
     }
 
+    async function claimCollectionMilestone(series, track, milestone) {
+      const reward = CLIENT_COLLECTION_REWARDS[series]?.[track]?.[milestone];
+      if (!reward) return { ok: false, error: 'Некорректная веха коллекции' };
+      const key = `${series}:${track}:${milestone}`;
+      if (claimedCollections.includes(key)) return { ok: false, error: 'Награда уже получена' };
+      const matched = new Set();
+      for (const c of pulledCards) {
+        if (!c || !c.id || getCardSeries(c) !== series) continue;
+        const v = c.variant || 'normal';
+        if (track === 'normal' || (track === 'chrome' && v === 'chrome') || (track === 'gold' && v === 'gold')) {
+          matched.add(c.id);
+        }
+      }
+      if (matched.size < reward.req) {
+        return { ok: false, error: `Недостаточно карт в Альбоме (${matched.size}/${reward.req})` };
+      }
+      const nextPackInv = { ...packInventory };
+      if (reward.packs > 0) {
+        nextPackInv[series] = Math.min(999, (Number(nextPackInv[series]) || 0) + reward.packs);
+      }
+      const res = await commitInventoryChange(() => ({
+        operationType: 'collection_claim',
+        serverAction: { action: 'claim-collection', series, track, milestone },
+        coins: coins + reward.coins,
+        packInventory: nextPackInv,
+        claimedCollections: [...claimedCollections, key]
+      }));
+      if (!res) return { ok: false, error: 'Не удалось забрать награду' };
+      playSFX('legendary', { volume: 0.7 });
+      coinsCountEl.textContent = coins;
+      packsCountEl.textContent = packsCount;
+      updateMyCollectionBadgesUI();
+      if (shopView.classList.contains('active')) renderShop();
+      return { ok: true, reward };
+    }
+
+    function openUpgraderForCollectionCard(cardId, track) {
+      if (!cardId) return;
+      upgTargetVariant = (track === 'gold' || track === 'chrome') ? track : 'normal';
+      upgSelectedTargetId = cardId;
+      upgTargetRarity = 'all';
+      switchTab('upgrade');
+      if (typeof renderUpgradeView === 'function') renderUpgradeView();
+      playSFX('click', { volume: 0.35, reverb: 0.08 });
+    }
+
     function renderCollection() {
       collectionDirty = false;
       tabCollectionCount.textContent = pulledCards.length;
@@ -13661,6 +13820,9 @@
           toggleCopyShield: toggleCopyDuelLock,
           protectOnlyBest: protectOnlyBestCopy,
           clearShields: clearCardDuelLocks,
+          getClaimedCollections: () => claimedCollections,
+          claimCollection: claimCollectionMilestone,
+          openUpgraderForCard: openUpgraderForCollectionCard,
           openPacks: () => switchTab('open'),
           openCraft: openCraftModal,
           inspect: inspectFromCollection,
@@ -15133,7 +15295,9 @@
       selectedAvatar = currentUser.avatar || '🦊';
       renderAvatarContent(profileAvatarPreview, selectedAvatar);
       updateAvatarPresetSelection();
+      updateMyCollectionBadgesUI();
     }
+    updateMyCollectionBadgesUI();
 
     async function saveAvatarImmediately(nextAvatar) {
       selectedAvatar = nextAvatar;
@@ -15291,6 +15455,11 @@
           duelLockedIds = user.duelLockedIds.filter((x) => typeof x === 'string');
           safeLsSet('prisma_duel_locked', JSON.stringify(duelLockedIds));
         }
+        if (Array.isArray(user.claimedCollections)) {
+          claimedCollections = user.claimedCollections.filter((x) => typeof x === 'string');
+          safeLsSet('prisma_claimed_collections', JSON.stringify(claimedCollections));
+        }
+        updateMyCollectionBadgesUI();
         if (typeof user.totalOpened === 'number') {
           totalOpenedCount = Math.max(accountChanged ? 0 : totalOpenedCount, user.totalOpened, pulledCards.length);
           safeLsSet('prisma_total_opened', String(totalOpenedCount));
@@ -15579,6 +15748,9 @@
       pulledCards = [];
       showcaseIds = [];
       duelLockedIds = [];
+      claimedCollections = [];
+      safeLsRemove('prisma_claimed_collections');
+      updateMyCollectionBadgesUI();
       totalOpenedCount = 0;
       dailyStreak = 0;
       lastDailyClaim = '';
@@ -15753,6 +15925,7 @@
       av.className = 'avatar-circle';
       av.style.width = '36px'; av.style.height = '36px'; av.style.fontSize = '18px';
       renderAvatarContent(av, person.avatar);
+      applyAvatarCollectionFrame(av, person.collectionBadges);
       const meta = document.createElement('div');
       meta.className = 'friend-meta';
       const pluralCardsCount = (n) => {
@@ -15763,7 +15936,8 @@
         return `${n} карт`;
       };
       const sub = person.cardsCount !== undefined ? `<span>${pluralCardsCount(Number(person.cardsCount) || 0)}</span>` : '';
-      meta.innerHTML = `<div class="friend-name">@${escapeHtml(person.username)}</div>${sub ? `<div class="friend-sub">${sub}</div>` : ''}`;
+      const collBadgesHtml = renderCollectionBadgesHtml(person.collectionBadges);
+      meta.innerHTML = `<div class="friend-name">@${escapeHtml(person.username)}${collBadgesHtml ? `<span class="coll-badges-inline">${collBadgesHtml}</span>` : ''}</div>${sub ? `<div class="friend-sub">${sub}</div>` : ''}`;
       info.appendChild(av);
       info.appendChild(meta);
       const btns = document.createElement('div');
@@ -15809,12 +15983,14 @@
           av.style.height = '36px';
           av.style.fontSize = '18px';
           renderAvatarContent(av, player.avatar);
+          applyAvatarCollectionFrame(av, player.collectionBadges);
 
           const meta = document.createElement('div');
           meta.className = 'friend-meta';
           const meBadge = isMe ? '<span style="font-size:10px;font-weight:700;color:#6366f1;margin-left:5px;">Вы</span>' : '';
           const streakBadge = player.dailyStreak > 0 ? `<span style="font-size:10px;font-weight:700;color:#d97706;margin-left:5px;">🔥${player.dailyStreak}</span>` : '';
-          meta.innerHTML = `<div class="friend-name">@${escapeHtml(player.username)}${meBadge}${streakBadge}</div><div class="friend-sub"><span>${(() => { const n = Number(player.totalCards) || 0; const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? `${n} карта` : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? `${n} карты` : `${n} карт`; })()}</span></div>`;
+          const lbCollBadges = renderCollectionBadgesHtml(player.collectionBadges);
+          meta.innerHTML = `<div class="friend-name">@${escapeHtml(player.username)}${meBadge}${lbCollBadges ? `<span class="coll-badges-inline">${lbCollBadges}</span>` : ''}${streakBadge}</div><div class="friend-sub"><span>${(() => { const n = Number(player.totalCards) || 0; const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? `${n} карта` : (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) ? `${n} карты` : `${n} карт`; })()}</span></div>`;
 
           info.appendChild(rank);
           info.appendChild(av);
@@ -16205,7 +16381,7 @@
             <div class="player-profile-user">
               <div class="avatar-chip" id="profile-view-avatar" style="width:46px;height:46px;flex-shrink:0;"></div>
               <div class="player-profile-meta">
-                <div class="player-profile-name"><span>${escapeHtml(f.nickname)}</span>${streakChip}</div>
+                <div class="player-profile-name"><span>${escapeHtml(f.nickname)}</span>${(() => { const b = renderCollectionBadgesHtml(f.collectionBadges); return b ? `<span class="coll-badges-inline">${b}</span>` : ''; })()}${streakChip}</div>
                 <div class="player-profile-handle">@${escapeHtml(f.username)}</div>
               </div>
             </div>
@@ -16220,7 +16396,10 @@
           ${showcaseItems.length ? `<div class="player-profile-showcase" id="profile-showcase-row"></div>` : ''}
         `;
         const profAvEl = profileBox.querySelector('#profile-view-avatar');
-        if (profAvEl) renderAvatarContent(profAvEl, f.avatar);
+        if (profAvEl) {
+          renderAvatarContent(profAvEl, f.avatar);
+          applyAvatarCollectionFrame(profAvEl, f.collectionBadges);
+        }
 
         const actionsEl = profileBox.querySelector('#profile-action-btns');
         if (actionsEl) {
@@ -16649,6 +16828,9 @@
 
     function resetDevLocks() {
       duelLockedIds = [];
+      claimedCollections = [];
+      safeLsRemove('prisma_claimed_collections');
+      updateMyCollectionBadgesUI();
       localStorage.setItem('prisma_duel_locked', '[]');
       upgradeDirty = true;
       if (collectionView?.classList.contains('active')) renderCollection();

@@ -205,6 +205,7 @@ export async function ensureSchema() {
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_coin_reason TEXT`;
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN NOT NULL DEFAULT FALSE`;
   await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_progress_result_json JSONB DEFAULT NULL`;
+  await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS claimed_collections_json JSONB NOT NULL DEFAULT '[]'::jsonb`;
   await sql`
     CREATE TABLE IF NOT EXISTS coin_history (
       id BIGSERIAL PRIMARY KEY,
@@ -742,7 +743,7 @@ export async function getAuthUser(req, retryRefill = true) {
            u.showcase_json, u.daily_streak, u.last_daily_claim, u.last_gift_date, u.gift_history_json,
            u.referral_count, u.duel_cooldowns_json, u.duel_locked_ids_json, u.total_opened,
            u.packs_refill_at, u.progress_version, u.pity_count, u.last_progress_operation,
-           u.last_progress_result_json, u.upgrade_rating, u.craft_usage_json, u.is_admin, u.created_at
+           u.last_progress_result_json, u.upgrade_rating, u.craft_usage_json, u.claimed_collections_json, u.is_admin, u.created_at
     FROM sessions s
     JOIN users u ON u.id = s.user_id
     WHERE s.token_hash = ${tokenHash} AND s.expires_at > NOW()
@@ -852,12 +853,29 @@ export function getActiveGiftTimestamps(rawHistory) {
     .sort((a, b) => a - b);
 }
 
+export function extractCollectionBadges(claimedJson) {
+  const list = Array.isArray(claimedJson) ? claimedJson : [];
+  const gold = [];
+  const chrome = [];
+  for (const raw of list) {
+    if (typeof raw !== 'string') continue;
+    const m = raw.match(/^(s[123]):(gold|chrome):100$/);
+    if (!m) continue;
+    if (m[2] === 'gold' && !gold.includes(m[1])) gold.push(m[1]);
+    if (m[2] === 'chrome' && !chrome.includes(m[1])) chrome.push(m[1]);
+  }
+  return { gold, chrome };
+}
+
 export function sanitizeUser(u) {
   const activeGifts = getActiveGiftTimestamps(u.gift_history_json);
   const giftsRemaining = Math.max(0, GIFT_LIMIT_COUNT - activeGifts.length);
   const nextGiftAt = activeGifts.length >= GIFT_LIMIT_COUNT ? activeGifts[0] + GIFT_WINDOW_MS : null;
   const packInventory = normalizePackInventory(u.pack_inventory_json, Number(u.packs_count) || 0);
   const packsCount = packInventoryTotal(packInventory);
+  const claimedCollections = Array.isArray(u.claimed_collections_json)
+    ? u.claimed_collections_json.filter((x) => typeof x === 'string')
+    : [];
   return {
     id: u.id,
     username: u.username,
@@ -884,6 +902,8 @@ export function sanitizeUser(u) {
     ...(u.pity_count !== undefined && { pityCount: normalizePityCount(u.pity_count) }),
     ...(u.upgrade_rating !== undefined && { upgradeRating: normalizeUpgradeRating(u.upgrade_rating) }),
     ...(u.craft_usage_json !== undefined && { craftUsage: normalizeCraftUsage(u.craft_usage_json) }),
+    claimedCollections,
+    collectionBadges: extractCollectionBadges(claimedCollections),
     createdAt: u.created_at
   };
 }

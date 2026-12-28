@@ -14,7 +14,8 @@ import {
   buyServerPacks,
   craftServerCards,
   upgradeServerCards,
-  deleteServerCards
+  deleteServerCards,
+  claimServerCollection
 } from './_lib/economy.js';
 
 export default async function handler(req, res) {
@@ -78,6 +79,13 @@ export default async function handler(req, res) {
       });
     } else if (action === 'delete-cards') {
       outcome = deleteServerCards({ user, counts: body.counts });
+    } else if (action === 'claim-collection') {
+      outcome = claimServerCollection({
+        user,
+        series: body.series,
+        track: body.track,
+        milestone: body.milestone
+      });
     } else {
       return res.status(400).json({ error: 'Неподдерживаемое игровое действие' });
     }
@@ -93,6 +101,9 @@ export default async function handler(req, res) {
     const nextPity = outcome.pityCount !== undefined ? outcome.pityCount : (Number(user.pity_count) || 0);
     const nextRating = outcome.upgradeRating !== undefined ? outcome.upgradeRating : (Number(user.upgrade_rating) || 0);
     const nextCraftUsage = outcome.craftUsage !== undefined ? outcome.craftUsage : (user.craft_usage_json || {});
+    const nextClaimedCollections = outcome.claimedCollections !== undefined
+      ? outcome.claimedCollections
+      : (Array.isArray(user.claimed_collections_json) ? user.claimed_collections_json : []);
     const nextTotalOpened = outcome.totalOpened !== undefined ? outcome.totalOpened : (Number(user.total_opened) || 0);
     const nextRefillIso = nextPacks >= 3
       ? null
@@ -120,6 +131,7 @@ export default async function handler(req, res) {
     if (outcome.chance !== undefined) resultSummary.chance = outcome.chance;
     if (outcome.ratingGain !== undefined) resultSummary.ratingGain = outcome.ratingGain;
     if (outcome.sourceCount !== undefined) resultSummary.sourceCount = outcome.sourceCount;
+    if (outcome.collectionReward !== undefined) resultSummary.collectionReward = outcome.collectionReward;
 
     const updated = await sql`
       UPDATE users
@@ -135,6 +147,7 @@ export default async function handler(req, res) {
           pity_count = ${nextPity},
           upgrade_rating = ${nextRating},
           craft_usage_json = ${JSON.stringify(nextCraftUsage)}::jsonb,
+          claimed_collections_json = ${JSON.stringify(nextClaimedCollections)}::jsonb,
           last_progress_operation = ${operationId},
           last_progress_result_json = ${JSON.stringify(resultSummary)}::jsonb,
           progress_version = progress_version + 1
@@ -154,7 +167,8 @@ export default async function handler(req, res) {
       RETURNING id, username, nickname, avatar, coins, packs_count, pack_inventory_json, cards_json,
                 showcase_json, daily_streak, last_daily_claim, last_gift_date, gift_history_json,
                 referral_count, duel_cooldowns_json, duel_locked_ids_json, total_opened,
-                packs_refill_at, progress_version, pity_count, upgrade_rating, craft_usage_json, created_at
+                packs_refill_at, progress_version, pity_count, upgrade_rating, craft_usage_json,
+                claimed_collections_json, created_at
     `;
 
     if (!updated[0]) {

@@ -1,4 +1,4 @@
-import { ensureSchema, getSql, computeCollectionScore, getGlobalOpenedPacks } from './_lib/db.js';
+import { ensureSchema, getSql, computeCollectionScore, getGlobalOpenedPacks, extractCollectionBadges } from './_lib/db.js';
 import { OPEN_SERIES_ORDER, getCardSeriesById } from './_lib/economy.js';
 
 let _leaderboardCache = { data: null, at: 0 };
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
 
     const [rows, feedRows, globalOpenedPacks] = await Promise.all([
       sql`
-        SELECT id, username, nickname, avatar, cards_json, showcase_json, daily_streak
+        SELECT id, username, nickname, avatar, cards_json, showcase_json, daily_streak, claimed_collections_json
         FROM users
       `,
       sql`
@@ -52,6 +52,7 @@ export default async function handler(req, res) {
           goldCount: stats.goldCount,
           legendaryCount: stats.legendaryCount,
           dailyStreak: Number(u.daily_streak) || 0,
+          collectionBadges: extractCollectionBadges(u.claimed_collections_json),
           showcase
         };
       })
@@ -74,6 +75,7 @@ export default async function handler(req, res) {
         goldCount: u.goldCount,
         legendaryCount: u.legendaryCount,
         dailyStreak: u.dailyStreak,
+        collectionBadges: u.collectionBadges,
         showcase: u.showcase
       }));
 

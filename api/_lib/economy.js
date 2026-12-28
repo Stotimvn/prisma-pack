@@ -486,3 +486,65 @@ export function deleteServerCards({ user, counts }) {
     operationType: 'delete_cards'
   };
 }
+
+export const COLLECTION_REWARD_TABLE = {
+  s1: {
+    normal: { 25: { req: 5, coins: 150, packs: 0 }, 50: { req: 9, coins: 350, packs: 1 }, 75: { req: 14, coins: 550, packs: 2 }, 100: { req: 18, coins: 1150, packs: 5 } },
+    chrome: { 25: { req: 5, coins: 400, packs: 0 }, 50: { req: 9, coins: 800, packs: 2 }, 75: { req: 14, coins: 1300, packs: 4 }, 100: { req: 18, coins: 3500, packs: 12 } },
+    gold:   { 25: { req: 5, coins: 800, packs: 0 }, 50: { req: 9, coins: 1600, packs: 5 }, 75: { req: 14, coins: 2800, packs: 8 }, 100: { req: 18, coins: 8000, packs: 30 } }
+  },
+  s2: {
+    normal: { 25: { req: 2, coins: 100, packs: 0 }, 50: { req: 5, coins: 200, packs: 0 }, 75: { req: 7, coins: 300, packs: 1 }, 100: { req: 9, coins: 600, packs: 3 } },
+    chrome: { 25: { req: 2, coins: 250, packs: 0 }, 50: { req: 5, coins: 500, packs: 1 }, 75: { req: 7, coins: 750, packs: 2 }, 100: { req: 9, coins: 1800, packs: 7 } },
+    gold:   { 25: { req: 2, coins: 500, packs: 0 }, 50: { req: 5, coins: 1000, packs: 3 }, 75: { req: 7, coins: 1500, packs: 5 }, 100: { req: 9, coins: 4000, packs: 15 } }
+  },
+  s3: {
+    normal: { 25: { req: 3, coins: 120, packs: 0 }, 50: { req: 6, coins: 240, packs: 0 }, 75: { req: 9, coins: 400, packs: 1 }, 100: { req: 12, coins: 800, packs: 4 } },
+    chrome: { 25: { req: 3, coins: 300, packs: 0 }, 50: { req: 6, coins: 600, packs: 2 }, 75: { req: 9, coins: 900, packs: 3 }, 100: { req: 12, coins: 2400, packs: 9 } },
+    gold:   { 25: { req: 3, coins: 600, packs: 0 }, 50: { req: 6, coins: 1200, packs: 4 }, 75: { req: 9, coins: 2000, packs: 6 }, 100: { req: 12, coins: 5500, packs: 20 } }
+  }
+};
+
+export function claimServerCollection({ user, series, track, milestone }) {
+  const s = String(series || '').trim();
+  const tr = String(track || '').trim();
+  const ms = Number(milestone);
+  if (!OPEN_SERIES_ORDER.includes(s)) return { error: 'Эта серия пока недоступна для коллекций' };
+  const reward = COLLECTION_REWARD_TABLE[s]?.[tr]?.[ms];
+  if (!reward) return { error: 'Некорректная веха коллекции' };
+
+  const key = `${s}:${tr}:${ms}`;
+  const existing = Array.isArray(user.claimed_collections_json)
+    ? user.claimed_collections_json.filter((x) => typeof x === 'string')
+    : [];
+  if (existing.includes(key)) return { error: 'Награда за эту веху уже получена' };
+
+  // Вариант Б: считаем живой сет уникальных карт этой серии в текущем Альбоме
+  const cards = Array.isArray(user.cards_json) ? user.cards_json : [];
+  const matchedIds = new Set();
+  for (const c of cards) {
+    if (!c || !c.id || getCardSeriesById(c.id) !== s) continue;
+    const v = c.variant || 'normal';
+    if (tr === 'normal' || (tr === 'chrome' && v === 'chrome') || (tr === 'gold' && v === 'gold')) {
+      matchedIds.add(c.id);
+    }
+  }
+  if (matchedIds.size < reward.req) {
+    return { error: `Недостаточно карт в Альбоме (${matchedIds.size}/${reward.req})` };
+  }
+
+  const nextCoins = (Number(user.coins) || 0) + reward.coins;
+  const curInv = normalizePackInventory(user.pack_inventory_json, Number(user.packs_count) || 0);
+  const nextInv = reward.packs > 0 ? addPacksToInventory(curInv, s, reward.packs, MAX_PACK_INVENTORY) : curInv;
+  const nextPacks = packInventoryTotal(nextInv);
+  const nextClaimed = [...existing, key];
+
+  return {
+    coins: nextCoins,
+    packInventory: nextInv,
+    packsCount: nextPacks,
+    claimedCollections: nextClaimed,
+    collectionReward: { key, series: s, track: tr, milestone: ms, coins: reward.coins, packs: reward.packs },
+    operationType: 'collection_claim'
+  };
+}

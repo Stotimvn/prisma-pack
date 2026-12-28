@@ -4,6 +4,34 @@ const baseSeriesOptions = [
 const categoryOptions = [
   ['all', 'Все карты'], ['new', 'Новые'], ['rare', 'Редкие и выше'], ['dups', 'Дубликаты'], ['catalog', 'Каталог']
 ];
+const SERIES_TITLES = {
+  s1: { code: 'Серия 01', name: 'Мусор Дроп', badge: 'S1' },
+  s2: { code: 'Серия 02', name: 'Свалка Игрушек', badge: 'S2' },
+  s3: { code: 'Серия 03', name: 'Жёлтый Снег', badge: 'S3' }
+};
+const COLLECTION_REWARDS = {
+  s1: {
+    normal: { 25: { req: 5, coins: 150, packs: 0 }, 50: { req: 9, coins: 350, packs: 1 }, 75: { req: 14, coins: 550, packs: 2 }, 100: { req: 18, coins: 1150, packs: 5 } },
+    chrome: { 25: { req: 5, coins: 400, packs: 0 }, 50: { req: 9, coins: 800, packs: 2 }, 75: { req: 14, coins: 1300, packs: 4 }, 100: { req: 18, coins: 3500, packs: 12 } },
+    gold:   { 25: { req: 5, coins: 800, packs: 0 }, 50: { req: 9, coins: 1600, packs: 5 }, 75: { req: 14, coins: 2800, packs: 8 }, 100: { req: 18, coins: 8000, packs: 30 } }
+  },
+  s2: {
+    normal: { 25: { req: 2, coins: 100, packs: 0 }, 50: { req: 5, coins: 200, packs: 0 }, 75: { req: 7, coins: 300, packs: 1 }, 100: { req: 9, coins: 600, packs: 3 } },
+    chrome: { 25: { req: 2, coins: 250, packs: 0 }, 50: { req: 5, coins: 500, packs: 1 }, 75: { req: 7, coins: 750, packs: 2 }, 100: { req: 9, coins: 1800, packs: 7 } },
+    gold:   { 25: { req: 2, coins: 500, packs: 0 }, 50: { req: 5, coins: 1000, packs: 3 }, 75: { req: 7, coins: 1500, packs: 5 }, 100: { req: 9, coins: 4000, packs: 15 } }
+  },
+  s3: {
+    normal: { 25: { req: 3, coins: 120, packs: 0 }, 50: { req: 6, coins: 240, packs: 0 }, 75: { req: 9, coins: 400, packs: 1 }, 100: { req: 12, coins: 800, packs: 4 } },
+    chrome: { 25: { req: 3, coins: 300, packs: 0 }, 50: { req: 6, coins: 600, packs: 2 }, 75: { req: 9, coins: 900, packs: 3 }, 100: { req: 12, coins: 2400, packs: 9 } },
+    gold:   { 25: { req: 3, coins: 600, packs: 0 }, 50: { req: 6, coins: 1200, packs: 4 }, 75: { req: 9, coins: 2000, packs: 6 }, 100: { req: 12, coins: 5500, packs: 20 } }
+  }
+};
+const pluralPack = (n) => {
+  const m10 = n % 10, m100 = n % 100;
+  if (m10 === 1 && m100 !== 11) return 'пак';
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'пака';
+  return 'паков';
+};
 const escape = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
 }[char]));
@@ -13,10 +41,14 @@ const checkbox = (attrs) => `<input type="checkbox" ${attrs}>`;
 export function mountAlbum(root, game) {
   let series = 'all';
   let category = 'all';
+  let viewMode = 'inventory'; // 'inventory' | 'catalog' | 'collections'
+  let collSeries = 's2';
+  let collTrack = 'gold'; // 'normal' | 'chrome' | 'gold'
   let groups = new Map();
   let visible = [];
   let recent = new Set();
   let drawKey = '';
+  let collDrawKey = '';
   const selected = new Set();
   let busy = false;
   let opener;
@@ -32,6 +64,14 @@ export function mountAlbum(root, game) {
       </div>
     </aside>
     <section class="ap-content" aria-label="Карты альбома">
+      <div class="ap-mode-bar">
+        <div class="ap-mode-switch" role="tablist" aria-label="Режим альбома">
+          <button type="button" class="ap-mode-btn" data-album-mode="inventory" aria-selected="true">Инвентарь</button>
+          <button type="button" class="ap-mode-btn" data-album-mode="catalog" aria-selected="false">Каталог</button>
+          <button type="button" class="ap-mode-btn is-gold" data-album-mode="collections" aria-selected="false">Коллекции ★ <span class="ap-mode-dot" data-coll-ready-dot hidden></span></button>
+        </div>
+        <span class="ap-mode-hint" data-coll-hint hidden>🛡 Учитываются карты в Альбоме</span>
+      </div>
       <div class="ap-toolbar">
         <label class="ap-selection">${checkbox('data-select-all aria-label="Выбрать все видимые карты"')}<span data-selected aria-live="polite">Выбрано: 0</span></label>
         <span class="ap-duplicates" data-duplicates></span>
@@ -41,6 +81,7 @@ export function mountAlbum(root, game) {
       <p class="ap-status" role="status"></p>
       <div class="ap-grid"></div>
       <div class="ap-empty" hidden></div>
+      <div class="ap-collections" data-collections hidden></div>
     </section>
     <dialog class="ap-dialog" aria-labelledby="ap-dialog-title">
       <div class="ap-dialog-head">
@@ -59,9 +100,161 @@ export function mountAlbum(root, game) {
     document.body.appendChild(popover);
   }
   const grid = find('.ap-grid');
+  const collHost = find('[data-collections]');
+  const toolbar = find('.ap-toolbar');
   const status = find('.ap-status');
   let popOpenedAt = 0;
   let popScrollTop = 0;
+
+  function getTrackOwnedMap(cards, targetSeries, track) {
+    const map = new Map();
+    for (const c of cards) {
+      if (!c || !c.id || game.getSeries(c) !== targetSeries) continue;
+      const v = c.variant || 'normal';
+      const matches = track === 'normal' || (track === 'chrome' && v === 'chrome') || (track === 'gold' && v === 'gold');
+      if (!matches) continue;
+      if (!map.has(c.id)) map.set(c.id, []);
+      map.get(c.id).push(c);
+    }
+    return map;
+  }
+
+  function hasAnyReadyMilestone(cards, allowS3) {
+    const claimed = new Set(game.getClaimedCollections?.() || []);
+    const activeSeries = allowS3 ? ['s1', 's2', 's3'] : ['s1', 's2'];
+    for (const s of activeSeries) {
+      for (const tr of ['normal', 'chrome', 'gold']) {
+        const ownedCount = getTrackOwnedMap(cards, s, tr).size;
+        const table = COLLECTION_REWARDS[s]?.[tr];
+        if (!table) continue;
+        for (const ms of [25, 50, 75, 100]) {
+          const key = `${s}:${tr}:${ms}`;
+          if (!claimed.has(key) && ownedCount >= table[ms].req) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  function renderCollections(cards, allowS3) {
+    const activeSeries = allowS3 ? ['s1', 's2', 's3'] : ['s1', 's2'];
+    if (!activeSeries.includes(collSeries)) collSeries = activeSeries[0];
+    const claimedList = game.getClaimedCollections?.() || [];
+    const claimedSet = new Set(claimedList);
+    const deckSeries = game.deck.filter((c) => game.getSeries(c) === collSeries);
+    const totalCount = deckSeries.length;
+    const ownedNormal = getTrackOwnedMap(cards, collSeries, 'normal');
+    const ownedChrome = getTrackOwnedMap(cards, collSeries, 'chrome');
+    const ownedGold = getTrackOwnedMap(cards, collSeries, 'gold');
+    const activeMap = collTrack === 'gold' ? ownedGold : (collTrack === 'chrome' ? ownedChrome : ownedNormal);
+    const ownedCount = activeMap.size;
+    const pct = totalCount > 0 ? Math.round((ownedCount / totalCount) * 100) : 0;
+    const rewards = COLLECTION_REWARDS[collSeries]?.[collTrack] || {};
+    const meta = SERIES_TITLES[collSeries] || { code: collSeries, name: collSeries, badge: collSeries.toUpperCase() };
+    const totalCoins = [25, 50, 75, 100].reduce((sum, ms) => sum + (rewards[ms]?.coins || 0), 0);
+    const totalPacks = [25, 50, 75, 100].reduce((sum, ms) => sum + (rewards[ms]?.packs || 0), 0);
+    const trackNoun = collTrack === 'gold' ? 'золотых' : (collTrack === 'chrome' ? 'хромовых' : 'обычных');
+    const trackIcon = collTrack === 'gold' ? '★' : (collTrack === 'chrome' ? '✦' : '');
+    const cKey = JSON.stringify([collSeries, collTrack, allowS3, claimedList, [...activeMap.keys()], cards.length]);
+    if (cKey === collDrawKey) return;
+    collDrawKey = cKey;
+
+    const seriesButtons = activeSeries.map((s) => {
+      const m = SERIES_TITLES[s];
+      const cnt = getTrackOwnedMap(cards, s, collTrack).size;
+      const tot = game.deck.filter((c) => game.getSeries(c) === s).length;
+      return `<button type="button" class="ap-coll-series-btn" data-coll-series="${s}" aria-pressed="${s === collSeries}">${m.code} · ${m.name} (${cnt}/${tot})</button>`;
+    }).join('');
+
+    const milestonesHtml = [25, 50, 75, 100].map((ms) => {
+      const r = rewards[ms];
+      if (!r) return '';
+      const key = `${collSeries}:${collTrack}:${ms}`;
+      const isClaimed = claimedSet.has(key);
+      const isReady = !isClaimed && ownedCount >= r.req;
+      const missing = Math.max(0, r.req - ownedCount);
+      const rewardLine = `${r.coins.toLocaleString('ru-RU')} 🪙${r.packs > 0 ? ` + ${r.packs} ${pluralPack(r.packs)}` : ''}`;
+      const bonusLine = ms === 100 && collTrack === 'gold'
+        ? `<div class="ap-ms-bonus">🏆 Золотая рамка + бейдж ★ ${meta.badge}</div>`
+        : (ms === 100 && collTrack === 'chrome'
+          ? `<div class="ap-ms-bonus" style="color:#7dd3fc;">✦ Серебряный бейдж ✦ ${meta.badge}</div>`
+          : '');
+      const btnHtml = isClaimed
+        ? `<button type="button" class="ap-ms-btn is-done" disabled>✓ Получено</button>`
+        : isReady
+          ? `<button type="button" class="ap-ms-btn is-claim" data-claim-ms="${ms}">Забрать награду</button>`
+          : `<button type="button" class="ap-ms-btn is-locked" disabled>Нужно ещё ${missing}${trackIcon ? ` ${trackIcon}` : ''}</button>`;
+      return `
+        <div class="ap-ms-card${isClaimed ? ' is-claimed' : ''}${isReady ? ' is-ready' : ''}${ms === 100 ? ' is-final' : ''}">
+          <div class="ap-ms-top"><span>${ms === 100 ? 'ФИНАЛ 100%' : `ВЕХА ${ms}%`}</span><span>${r.req} / ${totalCount}</span></div>
+          <div class="ap-ms-reward">${rewardLine}</div>
+          ${bonusLine}
+          ${btnHtml}
+        </div>
+      `;
+    }).join('');
+
+    const cardsHtml = deckSeries.map((card) => {
+      const copies = activeMap.get(card.id);
+      const artHtml = cardArt(card, true);
+      if (copies && copies.length) {
+        const best = game.best(copies);
+        const floatTxt = typeof best.floatVal === 'number' ? best.floatVal.toFixed(3) : '';
+        const isShielded = copies.some((c) => (game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(card.id)));
+        const varBadge = collTrack === 'gold'
+          ? '<span class="ap-coll-var-tag is-gold">★ ЗОЛОТО</span>'
+          : (collTrack === 'chrome' ? '<span class="ap-coll-var-tag is-chrome">✦ ХРОМ</span>' : '');
+        return `
+          <article class="ap-coll-tile is-owned" data-track="${collTrack}">
+            <button type="button" class="ap-coll-art" data-coll-inspect="${card.id}" aria-label="Осмотреть карту «${escape(card.name)}» в 3D">
+              ${artHtml}
+              <span class="ap-coll-status">✓ В альбоме</span>
+              ${varBadge}
+            </button>
+            <div class="ap-coll-name">${escape(card.name)}</div>
+            <div class="ap-coll-meta">
+              <span>${escape(card.rarity)}</span>
+              <span>${isShielded ? '🛡 ' : ''}${floatTxt}</span>
+            </div>
+          </article>
+        `;
+      }
+      return `
+        <article class="ap-coll-tile is-missing" data-track="${collTrack}">
+          <div class="ap-coll-art">${artHtml}</div>
+          <div class="ap-coll-name">${escape(card.name)}</div>
+          <div class="ap-coll-meta">
+            <span>${escape(card.rarity)}</span>
+            <span>Нет${trackIcon ? ` ${trackIcon}` : ''}</span>
+          </div>
+          <button type="button" class="ap-coll-upgrade-btn" data-coll-upgrade="${card.id}">В Апгрейд →</button>
+        </article>
+      `;
+    }).join('');
+
+    collHost.innerHTML = `
+      <div class="ap-coll-header" data-track="${collTrack}">
+        <div class="ap-coll-series-row">${seriesButtons}</div>
+        <div class="ap-coll-top">
+          <div>
+            <h2 class="ap-coll-title">${escape(meta.name)} · ${escape(meta.code)}</h2>
+            <p class="ap-coll-sub">Собери сет из ${totalCount} ${trackNoun} карт в Альбоме — до ${totalCoins.toLocaleString('ru-RU')} 🪙${totalPacks > 0 ? ` и ${totalPacks} ${pluralPack(totalPacks)}` : ''}</p>
+          </div>
+          <div class="ap-coll-tracks">
+            <button type="button" class="ap-coll-track-btn is-normal" data-coll-track="normal" aria-pressed="${collTrack === 'normal'}">Обычные · ${ownedNormal.size}/${totalCount}</button>
+            <button type="button" class="ap-coll-track-btn is-chrome" data-coll-track="chrome" aria-pressed="${collTrack === 'chrome'}">✦ Хром · ${ownedChrome.size}/${totalCount}</button>
+            <button type="button" class="ap-coll-track-btn is-gold" data-coll-track="gold" aria-pressed="${collTrack === 'gold'}">★ Золото · ${ownedGold.size}/${totalCount}</button>
+          </div>
+        </div>
+        <div class="ap-coll-prog">
+          <div class="ap-coll-bar"><div class="ap-coll-fill" style="width:${pct}%"></div></div>
+          <span class="ap-coll-prog-text">${ownedCount} / ${totalCount} (${pct}%)</span>
+        </div>
+        <div class="ap-coll-milestones">${milestonesHtml}</div>
+      </div>
+      <div class="ap-coll-grid">${cardsHtml}</div>
+    `;
+  }
 
   function closePopover(restoreFocus = false) {
     if (!popover || popover.hidden) return;
@@ -196,6 +389,30 @@ export function mountAlbum(root, game) {
     total.textContent = `${cards.length} экз.`;
     total.setAttribute('aria-label', `Всего экземпляров: ${cards.length}`);
     find('[data-duplicates]').textContent = `Лишние копии: ${cards.length - groups.size}`;
+
+    // Синхронизируем переключатель Инвентарь / Каталог / Коллекции ★
+    const effectiveMode = viewMode === 'collections' ? 'collections' : (category === 'catalog' ? 'catalog' : 'inventory');
+    root.querySelectorAll('[data-album-mode]').forEach((btn) => {
+      btn.setAttribute('aria-selected', String(btn.dataset.albumMode === effectiveMode));
+    });
+    const readyDot = find('[data-coll-ready-dot]');
+    if (readyDot) readyDot.hidden = !hasAnyReadyMilestone(cards, allowS3);
+    const collHint = find('[data-coll-hint]');
+    if (collHint) collHint.hidden = viewMode !== 'collections';
+
+    if (viewMode === 'collections') {
+      closePopover();
+      toolbar.hidden = true;
+      grid.hidden = true;
+      find('.ap-empty').hidden = true;
+      collHost.hidden = false;
+      renderCollections(cards, allowS3);
+      return;
+    }
+
+    toolbar.hidden = false;
+    grid.hidden = false;
+    collHost.hidden = true;
     const key = JSON.stringify([series, category, cards.map((c) => [c.id, c.uid, c.variant, !!(game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(c.id)), !!game.isPinned?.(c.id)])]);
     if (key !== drawKey) {
       drawKey = key;
@@ -210,8 +427,13 @@ export function mountAlbum(root, game) {
   }
 
   function setFilter(key, value) {
-    if (key === 'series') series = value;
-    else category = value;
+    if (key === 'series') {
+      series = value;
+      if (value !== 'all') collSeries = value;
+    } else {
+      category = value;
+      if (viewMode === 'collections') viewMode = value === 'catalog' ? 'catalog' : 'inventory';
+    }
     status.textContent = '';
     update();
   }
@@ -435,10 +657,66 @@ export function mountAlbum(root, game) {
     }
   });
 
-  root.addEventListener('click', (event) => {
+  root.addEventListener('click', async (event) => {
     const button = event.target.closest('button');
     if (!button) return;
     const data = button.dataset;
+    if (data.albumMode) {
+      const m = data.albumMode;
+      if (m === 'collections') {
+        viewMode = 'collections';
+        if (series !== 'all') collSeries = series;
+      } else if (m === 'catalog') {
+        viewMode = 'catalog';
+        category = 'catalog';
+      } else {
+        viewMode = 'inventory';
+        if (category === 'catalog') category = 'all';
+      }
+      status.textContent = '';
+      update();
+      return;
+    }
+    if (data.collSeries) {
+      collSeries = data.collSeries;
+      update();
+      return;
+    }
+    if (data.collTrack) {
+      collTrack = data.collTrack;
+      update();
+      return;
+    }
+    if (data.collUpgrade) {
+      game.openUpgraderForCard?.(data.collUpgrade, collTrack);
+      return;
+    }
+    if (data.collInspect) {
+      const cards = game.getCards();
+      const map = getTrackOwnedMap(cards, collSeries, collTrack);
+      const copies = map.get(data.collInspect);
+      if (copies && copies.length) game.inspect(game.best(copies));
+      return;
+    }
+    if (data.claimMs && !busy && game.claimCollection) {
+      busy = true;
+      button.disabled = true;
+      button.textContent = 'Начисляем...';
+      try {
+        const res = await game.claimCollection(collSeries, collTrack, Number(data.claimMs));
+        if (res?.ok) {
+          const rw = res.reward;
+          status.textContent = `Награда получена: +${rw.coins.toLocaleString('ru-RU')} 🪙${rw.packs > 0 ? ` и +${rw.packs} ${pluralPack(rw.packs)}` : ''}!`;
+        } else if (res?.error) {
+          status.textContent = res.error;
+        }
+      } finally {
+        busy = false;
+        collDrawKey = '';
+        update();
+      }
+      return;
+    }
     if (data.filter) setFilter(data.filter, data.value);
     if (data.inspect) openCard(data.inspect, button);
     if (data.close !== undefined && !busy) dialog.close();
