@@ -55,6 +55,8 @@
   transform: translateX(calc(100% + 64px));
   opacity: 0;
   pointer-events: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Layer 2 — HeaderRow */

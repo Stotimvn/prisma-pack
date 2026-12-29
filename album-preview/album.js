@@ -342,7 +342,8 @@ export function mountAlbum(root, game) {
     if (!stack) return `<article class="ap-card ap-locked" data-tier="${card.tier}"><strong>${escape(card.name)}</strong><span>Не открыта</span><span>${escape(card.rarity)}</span></article>`;
     const best = game.best(stack);
     const pinned = game.isPinned?.(card.id);
-    const shieldedCount = stack.filter((c) => (game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(card.id))).length;
+    const duelsOn = window.DUELS_ENABLED !== false;
+    const shieldedCount = duelsOn ? stack.filter((c) => (game.isCopyShielded ? game.isCopyShielded(c) : game.isShielded?.(card.id))).length : 0;
     const shieldTitle = shieldedCount > 0
       ? (stack.length > 1 && shieldedCount < stack.length
         ? `Защищено от дуэли: ${shieldedCount} из ${stack.length}`
@@ -527,6 +528,17 @@ export function mountAlbum(root, game) {
 
     const sync = () => {
       pin.textContent = game.isPinned(id) ? 'Убрать с витрины' : 'На витрину';
+      if (window.DUELS_ENABLED === false) {
+        shield.hidden = true;
+        shield.style.display = 'none';
+        if (copiesPanel) {
+          copiesPanel.hidden = true;
+          copiesPanel.style.display = 'none';
+        }
+        return;
+      }
+      shield.hidden = false;
+      shield.style.display = '';
       const lockedFlags = sortedCopies.map(isCopyLocked);
       const shieldedCount = lockedFlags.filter(Boolean).length;
       const bestLocked = lockedFlags[0];
