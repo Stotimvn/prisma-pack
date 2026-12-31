@@ -5002,8 +5002,13 @@
       [data-theme="dark"] .focus-topbar .nav-tab:not(.active):hover {
         background: rgba(255, 255, 255, 0.08);
       }
-      .focus-topbar .nav-tab.active {
-        padding: 0 14px;
+      .focus-topbar .nav-tab {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 34px;
+        padding: 0 13px;
+        border-radius: 999px;
       }
       .focus-topbar .nav-tab .ic {
         width: 17px;
@@ -5017,22 +5022,7 @@
       .focus-topbar .nav-tab > span:not(.nav-badge) {
         display: inline-block;
         white-space: nowrap;
-        max-width: 0;
-        opacity: 0;
-        overflow: hidden;
-        margin-left: 0;
-        transform: translateX(-6px);
-        transition:
-          max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.22s ease,
-          margin-left 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .focus-topbar .nav-tab.active > span:not(.nav-badge) {
-        max-width: 120px;
-        opacity: 1;
         margin-left: 7px;
-        transform: translateX(0);
       }
       .focus-topbar .nav-tab .nav-badge {
         margin-left: 5px;
@@ -7343,7 +7333,7 @@
   </div>
 
   <script type="module">
-    import { createShop } from './shop-preview/shop.js?v=shell-5';
+    import { createShop } from './shop-preview/shop.js?v=shell-6';
     import { mountAlbum } from './album-preview/album.js?v=shell-7';
     import { renderUpgradeLayout } from './upgrader-preview/layout.js?v=layout-5';
     import { upgradeCopy } from './upgrader-preview/copy.js?v=shell-2';
@@ -7384,9 +7374,9 @@
       s2: { code: 'СЕРИЯ 02', name: 'СВАЛКА ИГРУШЕК', front: './art/pack-front-s2.jpg?v=3', back: './art/pack-back-s2.jpg?v=1', isSeries2: true },
       s3: { code: 'СЕРИЯ 03', name: 'ЖЁЛТЫЙ СНЕГ', front: './art/pack-front-s3.jpg?v=3', back: './art/pack-back-s3.jpg?v=1', isSeries2: false, isSeries3: true }
     };
-    const SERIES_ORDER = ['s1', 's2'];
+    const SERIES_ORDER = ['s1', 's2', 's3'];
     function getActiveSeriesOrder() {
-      return devModeActive ? ['s1', 's2', 's3'] : SERIES_ORDER;
+      return SERIES_ORDER;
     }
     const FREE_TIMER_SERIES = 's2';
     const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
@@ -7398,7 +7388,7 @@
       return 's1';
     }
     const storedPackSeries = localStorage.getItem('prisma_pack_series');
-    let activePackSeries = storedPackSeries === 's1' ? 's1' : 's2';
+    let activePackSeries = (storedPackSeries === 's1' || storedPackSeries === 's3') ? storedPackSeries : 's2';
 
     const PACK_SERIES_IDS = Object.keys(SERIES_CONFIG);
     function normalizePackInventory(raw, fallbackTotal = 0) {
@@ -7874,17 +7864,16 @@
       img.src = url;
     }
 
-    // Сначала грузим рубашки доступных серий; закрытая С3 грузится только в DEV-режиме или по запросу
+    // Грузим рубашки всех открытых серий
     loadArtImage('cardback', ART_URLS.cardback);
     loadArtImage('cardback_s2', ART_URLS.cardback_s2);
-    if (devModeActive) loadArtImage('cardback_s3', ART_URLS.cardback_s3);
+    loadArtImage('cardback_s3', ART_URLS.cardback_s3);
     let artBgPreloaded = false;
     function preloadAllCardArt() {
       if (artBgPreloaded) return;
       artBgPreloaded = true;
       const entries = Object.entries(ART_URLS).filter(([key]) => {
         if (key === 'cardback' || key === 'cardback_s2' || key === 'cardback_s3') return false;
-        if (!devModeActive && key.startsWith('s3_')) return false;
         return true;
       });
       let idx = 0;
@@ -14513,7 +14502,7 @@
         albumPreview = mountAlbum(document.getElementById('album-preview'), {
           deck: CARDS_DECK,
           getCards: () => pulledCards,
-          allowSeries3: () => devModeActive,
+          allowSeries3: () => true,
           usePreviewArt: false,
           getCardFallback: getCardPreviewUrl,
           getSeries: getCardSeries,

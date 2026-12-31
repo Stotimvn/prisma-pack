@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { CARD_BASE_STATS, normalizePackInventory, addPacksToInventory, packInventoryTotal, normalizePityCount, normalizeUpgradeRating, normalizeCraftUsage, getUtcDayString } from './db.js';
 
-export const OPEN_SERIES_ORDER = ['s1', 's2'];
+export const OPEN_SERIES_ORDER = ['s1', 's2', 's3'];
 export const SERIES_02_IDS = new Set(['#019', '#020', '#021', '#022', '#023', '#024', '#025', '#026', '#027']);
 export const SERIES_03_IDS = new Set(['#028', '#029', '#030', '#031', '#032', '#033', '#034', '#035', '#036', '#037', '#038', '#039']);
 
